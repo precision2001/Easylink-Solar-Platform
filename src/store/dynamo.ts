@@ -328,8 +328,18 @@ export class DynamoStore implements Store {
       throw e;
     }
   }
+  /** Every record of a type. Reads page after page: one query returns at most 1 MB, which cut long lists short. */
   async listRecords(type: string) {
-    return this.query<Record<string, unknown>>({ KeyConditionExpression: "pk = :p", ExpressionAttributeValues: { ":p": `REC#${type}` } });
+    const out: Record<string, unknown>[] = [];
+    let from: QueryCommandInput["ExclusiveStartKey"];
+    do {
+      const r = await this.doc.send(
+        new QueryCommand({ TableName: this.table, KeyConditionExpression: "pk = :p", ExpressionAttributeValues: { ":p": `REC#${type}` }, ExclusiveStartKey: from }),
+      );
+      for (const i of r.Items ?? []) out.push(i.data as Record<string, unknown>);
+      from = r.LastEvaluatedKey;
+    } while (from);
+    return out;
   }
   async putScreen(s: ScreenRecord) {
     await this.put({ pk: `SCREEN#${s.ownerId}`, sk: s.id, data: s });
