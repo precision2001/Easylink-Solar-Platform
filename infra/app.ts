@@ -173,6 +173,10 @@ class EasyLinkAiStack extends Stack {
     // Roof faces from the satellite image (Roof Designer): invoked async by the API, so the
     // smart model has more than the API's 29 seconds.
     const roof = fn("RoofFacesFn", "src/handlers/roof-faces.ts", Duration.minutes(5), 512);
+    // Roof watch: marks readings that never finished as failed and raises an alert (src/roof/watch.ts).
+    const roofWatch = fn("RoofWatchFn", "src/handlers/roof-watch.ts", Duration.seconds(60), 256);
+    table.grantReadWriteData(roofWatch);
+    new events.Rule(this, "RoofWatchTimer", { schedule: events.Schedule.rate(Duration.minutes(5)), targets: [new targets.LambdaFunction(roofWatch)] });
     api.addEnvironment("ROOF_FACES_FN", roof.functionName);
     roof.grantInvoke(api);
     // Roof images wait here for RoofFacesFn: private, encrypted, gone after 7 days.
