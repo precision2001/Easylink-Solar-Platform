@@ -84,6 +84,8 @@ export const RoofFacesRequest = z.object({
    * each line snapped onto the photo's edge within 30 cm (owner, 10 Nov 2026).
    */
   refine: z.boolean().optional(),
+  /** Model test only (owner, 29 Nov 2026): read with this model instead of the usual smart model. */
+  smartModel: z.enum(["opus-5-5", "fable-5-2"]).optional(),
 });
 export type RoofFacesRequest = z.infer<typeof RoofFacesRequest>;
 

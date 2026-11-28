@@ -9,7 +9,7 @@ import { AGENTS } from "../ai/agents.js";
 import { LEVEL_LABEL, defaultLevel, suggestPromotion } from "../policy/autonomy.js";
 import { isStaff } from "../policy/policy.js";
 import { RoofFacesRequest } from "../roof/faces.js";
-import { getRoofReading, startRoofReading, type RoofReading } from "../roof/readings.js";
+import { getRoofReading, rerunRoofReading, startRoofReading, ROOF_TEST_MODELS, type RoofReading, type RoofTestModel } from "../roof/readings.js";
 import { generateScreenWithRepair, validateScreen } from "../screens/spec.js";
 import { WORKFLOWS } from "../actions/workflows.js";
 import type { Container } from "../container.js";
@@ -121,6 +121,21 @@ export function createApp(c: Container) {
       return ok(ctx, publicReading(now), 202);
     } catch (err) {
       console.error("roof faces start", err);
+      return ctx.json({ success: false, message: "The roof reading could not be started." }, 502);
+    }
+  });
+  // Model test: re-read a stored roof with another model (owner, 29 Nov 2026).
+  app.post("/v1/roof/faces/:id/rerun", async (ctx) => {
+    if (!roofCaller(ctx.get("principal"))) return ctx.json({ success: false, message: "Not allowed" }, 403);
+    const body = (await ctx.req.json().catch(() => null)) as { model?: string } | null;
+    const m = body?.model;
+    if (!m || !(m in ROOF_TEST_MODELS)) return ctx.json({ success: false, message: `model must be one of ${Object.keys(ROOF_TEST_MODELS).join(", ")}` }, 400);
+    try {
+      const row = await rerunRoofReading(c, ctx.req.param("id"), m as RoofTestModel);
+      if (!row) return ctx.json({ success: false, message: "Not found" }, 404);
+      return ok(ctx, publicReading((await getRoofReading(c, row.id)) ?? row), 202);
+    } catch (err) {
+      console.error("roof faces rerun", err);
       return ctx.json({ success: false, message: "The roof reading could not be started." }, 502);
     }
   });
@@ -528,6 +543,8 @@ function publicReading(r: RoofReading) {
     reviews: r.reviews,
     refined: r.refined,
     message: r.message,
+    smartModel: r.smartModel,
+    rerunOf: r.rerunOf,
     createdAt: r.createdAt,
     finishedAt: r.finishedAt,
   };

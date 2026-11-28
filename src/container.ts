@@ -27,6 +27,8 @@ export type Container = {
   messaging: Messaging;
   files: FileLinks;
   model: ModelClient;
+  /** The same client with another smart model (roof model tests). */
+  modelFor: (smartModelId: string) => ModelClient;
   actions: ActionService;
   runtime: AiRuntime;
   classifier: FileClassifier;
@@ -84,7 +86,9 @@ export function buildContainer(
       : async (id: string) => {
           await processRoofReading(c, id);
         });
-  const c: Container = { store, bus, backend, messaging, files, model, actions, runtime, classifier, contacts, relations, timeline, serviceToken, ingestKey, bytes, roofImages, dispatchRoofReading };
+  const modelFor = (smartModelId: string): ModelClient =>
+    over.model ?? (local ? new FakeModel() : new BedrockModel({ fast: process.env.MODEL_FAST_ID ?? "", smart: smartModelId }));
+  const c: Container = { store, bus, backend, messaging, files, model, modelFor, actions, runtime, classifier, contacts, relations, timeline, serviceToken, ingestKey, bytes, roofImages, dispatchRoofReading };
   jobsSvc = new JobService(c);
   return c;
 }

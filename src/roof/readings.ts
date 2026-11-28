@@ -48,6 +48,10 @@ export type RoofReading = {
   /** Close-ups and edge snap after the self-check. */
   refine?: boolean;
   refined?: import("./faces.js").RefineReport;
+  /** Model test only: which model read this roof instead of the usual smart model (see ROOF_TEST_MODELS). */
+  smartModel?: RoofTestModel;
+  /** Model test only: the reading whose image this one re-read. */
+  rerunOf?: string;
   faces?: RoofFaceReading[];
   /** The full trace: per building its border, intersection points, lines, faces and obstructions. */
   buildings?: RoofBuilding[];
@@ -59,6 +63,46 @@ export type RoofReading = {
   createdAt: string;
   finishedAt?: string;
 };
+
+/**
+ * Models that may re-read a stored roof for a side-by-side test (owner, 29 Nov
+ * 2026). Fable models are only offered through Bedrock's global profile from
+ * Sydney and need the account's data retention set to aws_review.
+ */
+export const ROOF_TEST_MODELS = {
+  "opus-5-5": "au.anthropic.claude-opus-5-5",
+  "fable-5-2": "global.anthropic.claude-fable-5-2",
+} as const;
+export type RoofTestModel = keyof typeof ROOF_TEST_MODELS;
+
+/** Re-read a stored roof's image with another model, as a new reading (nothing else changes). */
+export async function rerunRoofReading(c: Container, sourceId: string, smartModel: RoofTestModel, now = new Date()): Promise<RoofReading | undefined> {
+  const src = await getRoofReading(c, sourceId);
+  if (!src) return undefined;
+  const row: RoofReading = {
+    id: newId("roof_"),
+    status: "pending",
+    s3Key: src.s3Key,
+    format: src.format,
+    widthPx: src.widthPx,
+    heightPx: src.heightPx,
+    metresPerPixel: src.metresPerPixel,
+    hint: src.hint,
+    contrastKey: src.contrastKey,
+    secondKey: src.secondKey,
+    secondNote: src.secondNote,
+    lot: src.lot,
+    scope: src.scope,
+    review: src.review,
+    refine: src.refine,
+    smartModel,
+    rerunOf: src.id,
+    createdAt: now.toISOString(),
+  };
+  await c.store.putRecord(ROOF_READING, row);
+  await c.dispatchRoofReading(row.id);
+  return row;
+}
 
 const CONTENT_TYPE: Record<RoofFacesRequest["format"], string> = { png: "image/png", jpeg: "image/jpeg", webp: "image/webp" };
 
@@ -87,6 +131,7 @@ export async function startRoofReading(c: Container, req: RoofFacesRequest, now 
     scope: req.scope,
     review: req.review,
     refine: req.refine,
+    smartModel: req.smartModel,
     createdAt: now.toISOString(),
   };
   await c.store.putRecord(ROOF_READING, row);
@@ -112,7 +157,8 @@ export async function processRoofReading(c: Container, id: string, now = () => n
     if (!img) return finish({ status: "error", message: "The roof image could not be read back." });
     const contrast = row.contrastKey ? await c.roofImages.get(row.contrastKey) : null;
     const second = row.secondKey ? await c.roofImages.get(row.secondKey) : null;
-    const r = await readRoofFaces(c.model, {
+    const model = row.smartModel ? c.modelFor(ROOF_TEST_MODELS[row.smartModel]) : c.model;
+    const r = await readRoofFaces(model, {
       imageBase64: Buffer.from(img).toString("base64"),
       contrastBase64: contrast ? Buffer.from(contrast).toString("base64") : undefined,
       secondImageBase64: second ? Buffer.from(second).toString("base64") : undefined,

@@ -134,6 +134,38 @@ describe("POST /v1/roof/faces", () => {
     expect(decisions[0]?.reasoningSummary).toContain("2 faces");
   });
 
+  it("re-reads a stored roof with a test model, as a new reading on the same image", async () => {
+    const { c } = setup([{ text: reply }, { text: reply }]);
+    const asked: string[] = [];
+    const base = c.modelFor;
+    c.modelFor = (id) => { asked.push(id); return base(id); };
+    const app = createApp(c);
+    const first = (await (await app.request("/v1/roof/faces", { method: "POST", headers: KEY, body: JSON.stringify(body) })).json()) as { data: { id: string } };
+    const bad = await app.request(`/v1/roof/faces/${first.data.id}/rerun`, { method: "POST", headers: KEY, body: JSON.stringify({ model: "gpt" }) });
+    expect(bad.status).toBe(400);
+    const r = await app.request(`/v1/roof/faces/${first.data.id}/rerun`, { method: "POST", headers: KEY, body: JSON.stringify({ model: "fable-5-2" }) });
+    expect(r.status).toBe(202);
+    const re = (await r.json()) as { data: { id: string; status: string; smartModel: string; rerunOf: string } };
+    expect(re.data.id).not.toBe(first.data.id);
+    expect(re.data).toMatchObject({ status: "done", smartModel: "fable-5-2", rerunOf: first.data.id });
+    expect(asked).toEqual(["global.anthropic.claude-fable-5-2"]);
+    const missing = await app.request(`/v1/roof/faces/roof_nope/rerun`, { method: "POST", headers: KEY, body: JSON.stringify({ model: "opus-5-5" }) });
+    expect(missing.status).toBe(404);
+  });
+
+  it("traces a new roof with the test model when asked", async () => {
+    const { c } = setup([{ text: reply }]);
+    const asked: string[] = [];
+    const base = c.modelFor;
+    c.modelFor = (id) => { asked.push(id); return base(id); };
+    const app = createApp(c);
+    const r = await app.request("/v1/roof/faces", { method: "POST", headers: KEY, body: JSON.stringify({ ...body, smartModel: "fable-5-2" }) });
+    expect(r.status).toBe(202);
+    expect(asked).toEqual(["global.anthropic.claude-fable-5-2"]);
+    const bad = await app.request("/v1/roof/faces", { method: "POST", headers: KEY, body: JSON.stringify({ ...body, smartModel: "gpt" }) });
+    expect(bad.status).toBe(400);
+  });
+
   it("asks the smart tier with the image", async () => {
     const { c } = setup([{ text: reply }]);
     const app = createApp(c);
