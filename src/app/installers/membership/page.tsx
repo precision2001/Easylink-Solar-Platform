@@ -24,7 +24,9 @@ export default function InstallerMembershipPage() {
   return (
     <>
       <Header />
-      <InstallerMembershipLevels />
+      <main>
+        <InstallerMembershipLevels />
+      </main>
       <FooterSection />
     </>
   );
