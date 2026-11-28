@@ -14,6 +14,7 @@ import {
   type AiDecision,
   type AutonomyRule,
   type ControlState,
+  type SpendDay,
   type Fact,
   type FileLabels,
   type InboxItem,
@@ -209,6 +210,39 @@ export class DynamoStore implements Store {
   async putAutonomyRule(rule: AutonomyRule) {
     const cond = Object.entries(rule.condition).sort().map(([k, v]) => `${k}=${v}`).join("&") || "*";
     await this.put({ pk: `RULE#${rule.agentId}`, sk: `${rule.action}#${cond}`, gsi1pk: "RULES", gsi1sk: `${rule.agentId}#${rule.action}#${cond}`, data: rule });
+  }
+  async listDecisionsBetween(fromIso: string, toIso: string) {
+    const out: AiDecision[] = [];
+    let start: Record<string, unknown> | undefined;
+    do {
+      const r = await this.doc.send(
+        new QueryCommand({
+          TableName: this.table,
+          KeyConditionExpression: "pk = :p AND sk BETWEEN :a AND :b",
+          ExpressionAttributeValues: { ":p": "DEC", ":a": fromIso, ":b": toIso },
+          ExclusiveStartKey: start,
+        }),
+      );
+      for (const i of r.Items ?? []) {
+        const d = i.data as AiDecision;
+        if (d.createdAt >= fromIso && d.createdAt < toIso) out.push(d);
+      }
+      start = r.LastEvaluatedKey;
+    } while (start);
+    return out;
+  }
+  async putSpendDay(d: SpendDay) {
+    await this.put({ pk: "SPENDDAY", sk: d.day, data: d });
+  }
+  async listSpendDays(fromDay: string, toDay: string) {
+    if (fromDay > toDay) return [];
+    return this.query<SpendDay>({ KeyConditionExpression: "pk = :p AND sk BETWEEN :a AND :b", ExpressionAttributeValues: { ":p": "SPENDDAY", ":a": fromDay, ":b": toDay } });
+  }
+  async getSpendMeta() {
+    return (await this.get<{ rolledThrough: string }>("SPENDMETA", "SPENDMETA")) ?? null;
+  }
+  async putSpendMeta(m: { rolledThrough: string }) {
+    await this.put({ pk: "SPENDMETA", sk: "SPENDMETA", data: m });
   }
   async getControl() {
     return (await this.get<ControlState>("CONTROL", "CONTROL")) ?? { ...DEFAULT_CONTROL };

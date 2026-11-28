@@ -3,6 +3,7 @@ import type { Tool } from "@aws-sdk/client-bedrock-runtime";
 import { toolSpecFor } from "../core/actions.js";
 import { isRegisteredType } from "../core/catalogue.js";
 import { EventEnvelope, newId, redactEvent, type Principal } from "../core/envelope.js";
+import { spendStop } from "./spend.js";
 import type { ActionService, ActionResult } from "../actions/service.js";
 import type { Store, AiDecision } from "../store/types.js";
 import { isOptOut } from "../compliance/au.js";
@@ -105,13 +106,9 @@ export class AiRuntime {
     });
   }
 
-  private async overBudget(): Promise<boolean> {
-    const control = await this.deps.store.getControl();
-    if (control.dailyBudgetAud == null) return false;
-    const start = new Date(this.now());
-    start.setUTCHours(0, 0, 0, 0);
-    const today = await this.deps.store.listDecisions({ sinceIso: start.toISOString(), limit: 10_000 });
-    return today.reduce((s, d) => s + d.costAud, 0) >= control.dailyBudgetAud;
+  /** A day, month or year spend limit (Sydney time) has been reached. */
+  private async overBudget(): Promise<{ stopped: boolean; message: string }> {
+    return spendStop(this.deps.store, this.now());
   }
 
   async runAgent(agent: AgentDef, evt: EventEnvelope): Promise<TriageResult["agents"][number]> {
@@ -125,9 +122,10 @@ export class AiRuntime {
     let summary = "";
 
     const control = await this.deps.store.getControl();
-    if (control.pausedAgents[agent.id] || (await this.overBudget())) {
+    const budget = control.pausedAgents[agent.id] ? { stopped: false, message: "" } : await this.overBudget();
+    if (control.pausedAgents[agent.id] || budget.stopped) {
       outcome = "escalated";
-      summary = control.pausedAgents[agent.id] ? "Agent paused." : "Daily AI budget reached.";
+      summary = control.pausedAgents[agent.id] ? "Agent paused." : budget.message;
       await this.saveDecision({ decisionId, agent, evt, summary, lastAction, lastLevel, outcome, cost, contextHash: null });
       return { agentId: agent.id, outcome, steps: 0, results };
     }

@@ -6,6 +6,7 @@ import {
   type AiDecision,
   type AutonomyRule,
   type ControlState,
+  type SpendDay,
   type Fact,
   type FileLabels,
   type InboxItem,
@@ -106,6 +107,23 @@ export class MemoryStore implements Store {
       r.agentId === rule.agentId && r.action === rule.action && JSON.stringify(r.condition) === JSON.stringify(rule.condition);
     this.rules = this.rules.filter((r) => !same(r));
     this.rules.push(rule);
+  }
+  spendDays = new Map<string, SpendDay>();
+  spendMeta: { rolledThrough: string } | null = null;
+  async listDecisionsBetween(fromIso: string, toIso: string) {
+    return this.decisions.filter((d) => d.createdAt >= fromIso && d.createdAt < toIso).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  }
+  async putSpendDay(d: SpendDay) {
+    this.spendDays.set(d.day, d);
+  }
+  async listSpendDays(fromDay: string, toDay: string) {
+    return [...this.spendDays.values()].filter((d) => d.day >= fromDay && d.day <= toDay).sort((a, b) => a.day.localeCompare(b.day));
+  }
+  async getSpendMeta() {
+    return this.spendMeta;
+  }
+  async putSpendMeta(m: { rolledThrough: string }) {
+    this.spendMeta = m;
   }
   async getControl() {
     return this.control;

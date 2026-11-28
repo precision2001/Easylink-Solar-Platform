@@ -69,10 +69,14 @@ export function inferenceFor(modelId: string, maxTokens: number, effort: Effort 
 const rejectsTemperature = (err: unknown) =>
   err instanceof Error && err.name === "ValidationException" && /temperature/i.test(err.message);
 
-/** Approximate AUD cost per 1k tokens, for the daily budget meter. Set from current pricing. */
+/**
+ * Approximate AUD cost per 1k tokens, for the spend meter.
+ * Smart tier: US$4 in / US$20 out per million tokens (list price, Sept 2026) at A$1 = US$0.66.
+ * Fast tier rates are unchanged. Override with COST_* when prices or the exchange rate move.
+ */
 export const COST_PER_1K_AUD: Record<ModelTier, { in: number; out: number }> = {
   fast: { in: Number(process.env.COST_FAST_IN ?? 0.0015), out: Number(process.env.COST_FAST_OUT ?? 0.0075) },
-  smart: { in: Number(process.env.COST_SMART_IN ?? 0.0046), out: Number(process.env.COST_SMART_OUT ?? 0.023) },
+  smart: { in: Number(process.env.COST_SMART_IN ?? 0.0061), out: Number(process.env.COST_SMART_OUT ?? 0.0303) },
 };
 
 export function turnCostAud(tier: ModelTier, t: ModelTurn) {

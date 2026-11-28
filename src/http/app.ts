@@ -19,6 +19,7 @@ import { registerVoiceRoutes } from "./voice.js";
 import { registerMarketRoutes } from "./market.js";
 import type { ActionName } from "../core/actions.js";
 import type { AutonomyLevel } from "../store/types.js";
+import { clearSpendCache, spendStop, spendSummary } from "../ai/spend.js";
 
 export type Env = { Variables: { principal: Principal; token: string | null; relay: boolean; user: Record<string, unknown> } };
 
@@ -107,14 +108,8 @@ export function createApp(c: Container) {
     if (control.familiesOff.roof || control.pausedAgents["roof-designer"]) {
       return ctx.json({ success: false, message: "Roof reading is switched off.", code: "OFF" }, 503);
     }
-    if (control.dailyBudgetAud != null) {
-      const start = new Date();
-      start.setUTCHours(0, 0, 0, 0);
-      const today = await c.store.listDecisions({ sinceIso: start.toISOString(), limit: 10_000 });
-      if (today.reduce((s, d) => s + d.costAud, 0) >= control.dailyBudgetAud) {
-        return ctx.json({ success: false, message: "Daily AI budget reached.", code: "BUDGET" }, 503);
-      }
-    }
+    const budget = await spendStop(c.store, new Date(), control);
+    if (budget.stopped) return ctx.json({ success: false, message: budget.message, code: "BUDGET" }, 503);
     try {
       const row = await startRoofReading(c, parsed.data);
       const now = (await getRoofReading(c, row.id)) ?? row;
@@ -304,13 +299,26 @@ export function createApp(c: Container) {
     await audit(c, ctx.get("principal"), off ? "ai.paused" : "ai.resumed", { family });
     return ok(ctx, next);
   });
+  // Spend limits for the Sydney day, month and year. Send only the ones to change; null removes a limit.
   app.put("/v1/ai/control/budget", staffOnly, async (ctx) => {
-    const { dailyBudgetAud } = z.object({ dailyBudgetAud: z.number().min(0).nullable() }).parse(await ctx.req.json());
+    const limit = z.number().min(0).max(10_000_000).nullable().optional();
+    const body = z.object({ dailyBudgetAud: limit, monthlyBudgetAud: limit, yearlyBudgetAud: limit }).safeParse(await ctx.req.json().catch(() => null));
+    if (!body.success) return ctx.json({ success: false, message: "Limits must be dollar amounts of 0 or more, or empty for no limit." }, 400);
     const cur = await c.store.getControl();
-    const next = { ...cur, dailyBudgetAud, updatedBy: ctx.get("principal").id, updatedAt: new Date().toISOString() };
+    const next = {
+      ...cur,
+      ...(body.data.dailyBudgetAud !== undefined ? { dailyBudgetAud: body.data.dailyBudgetAud } : {}),
+      ...(body.data.monthlyBudgetAud !== undefined ? { monthlyBudgetAud: body.data.monthlyBudgetAud } : {}),
+      ...(body.data.yearlyBudgetAud !== undefined ? { yearlyBudgetAud: body.data.yearlyBudgetAud } : {}),
+      updatedBy: ctx.get("principal").id,
+      updatedAt: new Date().toISOString(),
+    };
     await c.store.putControl(next);
+    clearSpendCache();
     return ok(ctx, next);
   });
+  // AI spend for today, this month and this year (Sydney time), by agent, with the limits.
+  app.get("/v1/ai/spend", staffOnly, async (ctx) => ok(ctx, await spendSummary(c.store, new Date(), { fresh: ctx.req.query("fresh") === "1" })));
   app.put("/v1/ai/control/autonomy", staffOnly, async (ctx) => {
     const body = z
       .object({
