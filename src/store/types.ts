@@ -67,6 +67,9 @@ export type AutonomyRule = {
   reason: string;
 };
 
+/** AI spend for one finished Sydney calendar day (src/ai/spend.ts). */
+export type SpendDay = { day: string; aud: number; runs: number; byAgent: Record<string, { aud: number; runs: number }> };
+
 export type ControlState = {
   /** The red "Set all agents to recommend-only" switch. */
   globalRecommendOnly: boolean;
@@ -74,6 +77,9 @@ export type ControlState = {
   /** Action kill switches by family. true = off. */
   familiesOff: Record<string, boolean>;
   dailyBudgetAud: number | null;
+  /** Limits for the Sydney calendar month and year. Absent or null = no limit. */
+  monthlyBudgetAud?: number | null;
+  yearlyBudgetAud?: number | null;
   updatedBy: string;
   updatedAt: string;
 };
@@ -209,6 +215,13 @@ export interface Store {
   // autonomy and control
   listAutonomyRules(agentId?: string): Promise<AutonomyRule[]>;
   putAutonomyRule(rule: AutonomyRule): Promise<void>;
+  /** Every decision created in [fromIso, toIso), oldest first. Reads all pages. */
+  listDecisionsBetween(fromIso: string, toIso: string): Promise<AiDecision[]>;
+  putSpendDay(d: SpendDay): Promise<void>;
+  /** Spend rows for days from..to inclusive ("YYYY-MM-DD"). */
+  listSpendDays(fromDay: string, toDay: string): Promise<SpendDay[]>;
+  getSpendMeta(): Promise<{ rolledThrough: string } | null>;
+  putSpendMeta(m: { rolledThrough: string }): Promise<void>;
   getControl(): Promise<ControlState>;
   putControl(state: ControlState): Promise<void>;
 
