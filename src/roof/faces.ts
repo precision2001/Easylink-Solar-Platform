@@ -325,6 +325,19 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
   let turn = await model.converse({ tier: "smart", effort: "high", maxTokens, system: ROOF_FACES_SYSTEM, messages });
   let result = cleanFaces(jsonIn(turn.text), req);
   const usage = { ...turn.usage };
+  // A reply cut off by the token limit (a model that thinks longer, e.g. Fable
+  // 5.2 in the 29 Nov 2026 model test) is asked once more with twice the room.
+  if (!result.buildings.length && !result.noRoof && turn.stopReason === "max_tokens") {
+    turn = await model.converse({ tier: "smart", effort: "high", maxTokens: maxTokens * 2, system: ROOF_FACES_SYSTEM, messages });
+    usage.inputTokens += turn.usage.inputTokens;
+    usage.outputTokens += turn.usage.outputTokens;
+    result = cleanFaces(jsonIn(turn.text), req);
+  }
+  // Nothing readable: say why, so an empty reading is never silent.
+  if (!result.buildings.length && !result.noRoof) {
+    const why = `Unreadable reply (stop: ${turn.stopReason}, ${turn.text.length} characters, ${turn.usage.outputTokens} output tokens).`;
+    return { ...result, notes: [why, turn.text.slice(0, 300)].filter(Boolean).join(" "), usage, reviews: 0 };
+  }
   let reviews = 0;
   // STEP 1, HARD-CODED (owner, 10 Nov 2026: "identifying precise intersection
   // points" is the first step of every roof). Before anything else looks at
