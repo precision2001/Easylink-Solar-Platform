@@ -583,6 +583,21 @@ export class ActionService {
         ctx.events.push(this.event(ctx, "task.created", { type: "task", id: String(r.data?.id ?? "") }, {}, about ? [about] : []));
         return r.data;
       }
+      case "mark_do_not_call": {
+        const r = await b.call(
+          "POST",
+          "/do-not-call",
+          {
+            phone: String(input.phone).trim(),
+            source: ["agent", "system", "integration"].includes(ctx.req.principal.kind) ? "AI" : "STAFF",
+            evidence: String(input.their_words).slice(0, 1000),
+            ...(input.reason ? { reason: String(input.reason).slice(0, 500) } : {}),
+          },
+          auth,
+        );
+        if (!r.ok) throw new Error(r.message ?? `Backend returned ${r.status}`);
+        return r.data;
+      }
       case "start_workflow":
         return this.startWorkflow(ctx);
       case "assign_installer": {
@@ -965,6 +980,8 @@ export function describeAction(name: ActionName, input: Record<string, unknown>)
       return `Run workflow "${input.template}"`;
     case "create_task":
       return `Create task: ${input.title}`;
+    case "mark_do_not_call":
+      return `Do not call ${input.phone}`;
     default:
       return name.replace(/_/g, " ");
   }

@@ -52,6 +52,47 @@ describe("AI runtime", () => {
     expect((await store.searchChunks("meter photos", "all", 5)).length).toBe(1);
   });
 
+  it("a caller who says stop calling me is put on the do-not-call list without waiting for a person", async () => {
+    const { c, backend } = setup([
+      // Concierge reads the call first and has nothing to do.
+      { text: "No action needed." },
+      // The Do not call agent sees the caller's words and records the request.
+      ({ messages }) => {
+        const first = (messages[0] as { text?: string }).text ?? "";
+        expect(first).toContain("stop calling me");
+        return { text: "Clear request to stop.", tools: [{ name: "mark_do_not_call", input: { phone: "+61419682098", their_words: "please stop calling me, take me off your list" } }] };
+      },
+      { text: "Recorded." },
+    ]);
+    const evt = makeEvent({
+      type: "call.transcribed",
+      source: "contact-centre",
+      principal: connect,
+      subject: { type: "contact", id: "ct_1" },
+      data: { from: "+61419682098", transcript: "Hello? Look, I have told you people before, please stop calling me, take me off your list. Goodbye." },
+      pii: ["transcript"],
+    });
+    const r = await c.runtime.handle(evt);
+    const dnc = r.agents.find((a) => a.agentId === "compliance")!;
+    expect(dnc.outcome).toBe("executed");
+    const sent = backend.calls.filter((x) => x.path === "/do-not-call");
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ method: "POST", token: "svc", body: { phone: "+61419682098", source: "AI" } });
+  });
+
+  it("the Do not call agent stays asleep on an ordinary call", async () => {
+    const { c } = setup([{ text: "No action needed." }]);
+    const evt = makeEvent({
+      type: "call.transcribed",
+      source: "contact-centre",
+      principal: connect,
+      subject: { type: "contact", id: "ct_2" },
+      data: { from: "+61400000555", transcript: "Hi, I'd like a quote for a 10 kilowatt system. Can someone call me back tomorrow afternoon?" },
+    });
+    const r = await c.runtime.handle(evt);
+    expect(r.agents.map((a) => a.agentId)).toEqual(["concierge"]);
+  });
+
   it("quarantines unknown types and ignores duplicates", async () => {
     const { c, store } = setup();
     const bad = makeEvent({ type: "spaceship.landed", source: "x", principal: connect, subject: { type: "x", id: "1" } });

@@ -63,10 +63,10 @@ export class AiRuntime {
     await this.rules(evt);
     if (MEMORY_ONLY.has(evt.type)) return { event_id: evt.event_id, status: "memory_only", agents: [] };
 
-    const agents = agentsForEvent(evt.type).filter(
+    const agents = agentsForEvent(evt.type)
       // An agent is never woken by its own actions (prevents loops).
-      (a) => !(evt.principal.kind === "agent" && evt.principal.id === a.id),
-    );
+      .filter((a) => !(evt.principal.kind === "agent" && evt.principal.id === a.id))
+      .filter((a) => !a.wakeIf || a.wakeIf(evt));
     const out: TriageResult["agents"] = [];
     for (const agent of agents) out.push(await this.runAgent(agent, evt));
     return { event_id: evt.event_id, status: "handled", agents: out };
@@ -221,6 +221,8 @@ export class AiRuntime {
       });
       if (r.status === "executed") parts.push(`Subject record (${evt.subject.type} ${evt.subject.id}):\n${JSON.stringify(r.result, null, 2).slice(0, 6000)}`);
     }
+    const extra = agent.extraContext?.(evt);
+    if (extra) parts.push(extra);
     const recent = await this.deps.store.searchChunks(String(evt.data.transcript ?? evt.data.body ?? evt.type), [evt.subject], 3);
     if (recent.length) parts.push(`Related memory:\n${recent.map((c) => `- [${c.sourceType} ${c.occurredAt}] ${c.text.slice(0, 400)}`).join("\n")}`);
     parts.push("Decide what, if anything, needs doing for this event and do it with the tools.");
