@@ -64,3 +64,99 @@
 .demo{display:inline-block;padding:2px 10px;border-radius:999px;background:#FEF3C7;color:#78350F;font-size:13px;font-weight:700}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:14px;color:#CBD5E1}
 .embedded .wrap{padding-top:80px}
+/* Landing page (embedded): fit the level cards to one screen; the full lists sit behind "Compare every feature". */
+.more{font-size:14px;font-weight:600;color:var(--muted);padding-left:34px}
+.elite .more{color:#CBD5E1}
+@media (min-width:761px){
+.embedded{min-height:calc(100svh - 64px);display:flex;flex-direction:column;justify-content:center}
+.embedded .wrap{width:100%;padding:clamp(20px,4vh,56px) 24px;gap:clamp(14px,2.6vh,32px)}
+.embedded .hero{gap:clamp(6px,1.2vh,16px)}
+.embedded .title{font-size:clamp(28px,min(4.2vw,5.6vh),48px)}
+.embedded .lede{font-size:clamp(15px,2.1vh,18px);line-height:1.5}
+.embedded .cards{margin-top:clamp(6px,1.4vh,12px)}
+.embedded .card{padding:clamp(22px,3.2vh,40px) 28px;gap:clamp(10px,1.7vh,24px)}
+.embedded .card h2{font-size:clamp(22px,3vh,28px)}
+.embedded .tag{margin-top:4px;font-size:15px;line-height:1.4}
+.embedded .price .amt{font-size:clamp(40px,6vh,64px)}
+.embedded .note{margin:-6px 0 0}
+.embedded .feat{gap:8px;margin:0}
+.embedded .feat li{font-size:14px;line-height:20px}
+.embedded .cta{min-height:46px}
+}
+@media (min-width:761px) and (max-height:820px){
+.embedded .lede,.embedded .note{display:none}
+.embedded .eyebrow{display:none}
+}
+@media (min-width:761px){
+.embedded .title{font-size:clamp(26px,min(3vw,5vh),40px);max-width:1120px}
+.embedded .lede{max-width:900px}
+.embedded .note{font-size:13px;line-height:1.4}
+.embedded .vol p{margin-bottom:6px}
+}
+@media (min-width:761px) and (max-height:960px){
+.embedded .lede,.embedded .note{display:none}
+.embedded .folded li:nth-child(3){display:none}
+}
+@media (min-width:761px){
+.embedded .wrap{padding-block:clamp(14px,3vh,48px);gap:clamp(10px,2vh,28px)}
+.embedded .card{gap:clamp(8px,1.3vh,20px);padding-block:clamp(20px,2.8vh,36px)}
+.embedded .price .amt{font-size:clamp(36px,5.2vh,60px)}
+.embedded .card h2{font-size:clamp(20px,2.7vh,26px)}
+}
+/* Expand in the middle: cards and comparison groups open with a centred pill. */
+.expand{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;font:700 14px var(--font-inter),Inter,sans-serif;background:linear-gradient(90deg,var(--sun1),var(--sun2));color:var(--sun-ink);box-shadow:0 6px 16px -6px rgba(246,138,10,.6);transition:transform .15s}
+.expand:hover{transform:translateY(-1px)}
+.expandAll{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--sun1);background:transparent;color:var(--sun1);font:700 15px var(--font-inter),Inter,sans-serif;cursor:pointer}
+.expandAll:hover{background:rgba(255,232,102,.1)}
+.grp th{padding:0;border-top:1px solid #E2E8F0}
+.grpBtn{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:18px 28px}
+.grpBtn:hover{background:#F8FAFC}
+.grpBtn:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.grpText{display:block}
+.grpBtn .expand{grid-column:2;pointer-events:none}
+@media (max-width:700px){.grpBtn{grid-template-columns:minmax(0,1fr)}.grpBtn .expand{grid-column:1;justify-self:start}}
+.grp .expand{display:inline-flex;color:var(--sun-ink);font-size:14px;font-weight:700}
+.folded{}
+/* Compare cards: one level bar, then equal-size group cards that open in the middle into a full-width table. */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tierBar{display:grid;grid-template-columns:40% 20% 20% 20%;border-radius:18px;overflow:hidden;background:#F1F5F9;color:var(--ink);text-align:center;font-size:18px;font-weight:800;letter-spacing:.06em}
+.tierBar>span{padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tierBar .tbFeat{align-items:flex-start;padding-left:24px;font:600 14px var(--font-inter),Inter,sans-serif;color:var(--muted);letter-spacing:0}
+.tierBar .p{background:#E0F2FE;color:var(--sky-ink)}.tierBar .e{background:var(--night1);color:#fff}
+.groupGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;grid-auto-flow:row dense}
+@media (max-width:1100px){.groupGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.groupGrid{grid-template-columns:minmax(0,1fr)}.tierBar{font-size:14px}.tierBar .tbFeat{display:none}.tierBar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gcard{background:#fff;color:var(--ink);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-height:clamp(88px,13vh,132px)}
+.gcard.gopen{grid-column:1/-1;box-shadow:0 0 0 3px var(--sun1)}
+.gcardBtn{all:unset;box-sizing:border-box;flex:1;width:100%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:14px 18px}
+.gcardBtn:hover{background:#F8FAFC}
+.gcardBtn:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.gcardBtn b{font-family:var(--font-source-sans),"Source Sans 3",sans-serif;font-size:18px;font-weight:800;line-height:1.2}
+.blurb{font-size:13px;line-height:1.35;color:var(--muted)}
+.gcardBtn .expand{pointer-events:none;margin-top:4px;min-height:34px;font-size:13px}
+.gtableBox{overflow-x:auto;border-top:1px solid #E2E8F0}
+.gtable{width:100%;min-width:720px;border-collapse:collapse;table-layout:fixed;font-size:15px;line-height:22px}
+.gtable .row{border-top:1px solid #F1F5F9}
+@media (min-width:761px) and (max-height:960px){
+.embedded #compare .lede{display:none}
+.blurb{display:none}
+.gcard{min-height:clamp(72px,10vh,100px)}
+}
+@media (min-width:761px){.embedded #compare{min-height:calc(100svh - 64px - 2 * clamp(14px,3vh,48px));justify-content:center}
+.embedded #compare .sec{font-size:clamp(26px,min(3.4vw,4.6vh),44px)}}
+/* group cards: fixed, equal size; they never move when one opens */
+.groupGrid{grid-auto-flow:row}
+.gcard{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;color:var(--ink);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:12px 18px;height:clamp(88px,13vh,132px);min-height:0;overflow:hidden;transition:box-shadow .2s}
+.gcard:hover{background:#F8FAFC}
+.gcard:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.gcard.gopen{grid-column:auto;box-shadow:0 0 0 3px var(--sun1);background:#FFFBEA}
+.gcard b{font-family:var(--font-source-sans),"Source Sans 3",sans-serif;font-size:18px;font-weight:800;line-height:1.2}
+.blurb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gcard .expand{pointer-events:none;margin-top:4px;min-height:34px;font-size:13px}
+.gpanel{background:#fff;color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px var(--sun1);scroll-margin-top:84px}
+.gpanelHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 14px 28px;background:linear-gradient(90deg,var(--sun1),var(--sun2));color:var(--sun-ink)}
+.gpanelHead h3{margin:0;font-size:20px;font-weight:800}
+.gpanelHead .expand{background:#fff;box-shadow:none}
+.gthead th{padding:10px 16px;font-size:13px;font-weight:700;color:var(--muted);text-align:center;background:#F8FAFC}
+.gthead th:first-child{text-align:left;padding-left:28px}
+@media (min-width:761px) and (max-height:960px){.gcard{height:clamp(72px,10vh,100px)}.blurb{display:none}}

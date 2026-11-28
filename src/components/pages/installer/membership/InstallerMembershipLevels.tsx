@@ -262,8 +262,24 @@ const SIGN_UP = "/installers/auth";
  * `embedded`: shown as a section inside another page (the installer landing page),
  * so it uses an h2 heading, less top padding and a #membership anchor.
  */
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"
+      strokeLinecap="round" strokeLinejoin="round" style={{ transform: open ? "rotate(180deg)" : undefined, transition: "transform .2s" }}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 export function InstallerMembershipLevels({ embedded = false }: { embedded?: boolean }) {
   const [idx, setIdx] = useState<Record<TierKey, number>>({ std: 0, pro: 1, eli: 0 });
+  // Cards and comparison groups start folded; a click in the middle opens them.
+  const [cardsOpen, setCardsOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const allOpen = GROUPS.every((g) => openGroups[g.name]);
+  const toggleGroup = (name: string) => setOpenGroups((cur) => ({ ...cur, [name]: !cur[name] }));
+  const setAllGroups = (open: boolean) =>
+    setOpenGroups(Object.fromEntries(GROUPS.map((g) => [g.name, open])));
 
   const view = (t: Tier) => {
     const i = idx[t.key];
@@ -337,14 +353,25 @@ export function InstallerMembershipLevels({ embedded = false }: { embedded?: boo
                   </div>
                 </div>
                 {t.plus ? <p className={s.plus}>{t.plus}</p> : null}
-                <ul className={s.feat}>
-                  {t.features.map((f) => (
+                <ul className={`${s.feat} ${cardsOpen ? "" : s.folded}`}>
+                  {(cardsOpen ? t.features : t.features.slice(0, 3)).map((f) => (
                     <li key={f}>
                       <Check fill={t.check[0]} stroke={t.check[1]} />
                       <span>{f}</span>
                     </li>
                   ))}
                 </ul>
+                {t.features.length > 3 ? (
+                  <button
+                    type="button"
+                    className={s.expand}
+                    aria-expanded={cardsOpen}
+                    onClick={() => setCardsOpen((v) => !v)}
+                  >
+                    {cardsOpen ? "Show less" : `Show all ${t.features.length} features`}
+                    <Chevron open={cardsOpen} />
+                  </button>
+                ) : null}
                 <Link className={s.cta} href={SIGN_UP}>
                   {t.cta}
                 </Link>
@@ -352,6 +379,113 @@ export function InstallerMembershipLevels({ embedded = false }: { embedded?: boo
             );
           })}
         </div>
+
+
+        <section id="compare" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <p className={s.eyebrow}>Compare membership levels</p>
+          <h2 className={`${s.sec} ${s.display}`}>Every EasyLink AI touch point, level by level</h2>
+          <p className={s.lede} style={{ maxWidth: 760 }}>
+            Grouped by the AI entity that does the work, so you can see exactly where each level adds design, sales,
+            communication and supply power.
+          </p>
+          <button type="button" className={s.expandAll} onClick={() => setAllGroups(!allOpen)} aria-expanded={allOpen}>
+            {allOpen ? "Collapse every group" : "Expand every group"}
+            <Chevron open={allOpen} />
+          </button>
+          <div className={s.tierBar} role="presentation">
+            <span className={s.tbFeat}>Feature</span>
+            {TIERS.map((t, n) => {
+              const v = view(t);
+              return (
+                <span key={t.key} className={`${[s.s, s.p, s.e][n]} ${s.display}`}>
+                  {t.name}
+                  <span className={s.hp}>
+                    {money(v.price)}/month
+                    <small>{t.recharge ? "First month free" : `${v.label} designs/month`}</small>
+                  </span>
+                </span>
+              );
+            })}
+          </div>
+          <div className={s.groupGrid}>
+            {GROUPS.map((g, gi) => {
+              const open = !!openGroups[g.name];
+              return (
+                <button
+                  key={g.name}
+                  type="button"
+                  className={`${s.gcard} ${open ? s.gopen : ""}`}
+                  aria-expanded={open}
+                  aria-controls={`grp-${gi}`}
+                  onClick={() => {
+                    toggleGroup(g.name);
+                    if (!open)
+                      requestAnimationFrame(() =>
+                        document.getElementById(`grp-${gi}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+                      );
+                  }}
+                >
+                  <b>{g.name}</b>
+                  <span className={s.blurb}>{g.blurb}</span>
+                  <span className={s.expand}>
+                    {open ? "Hide" : `Show ${g.rows.length} features`}
+                    <Chevron open={open} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {GROUPS.map((g, gi) =>
+            openGroups[g.name] ? (
+              <div key={g.name} className={s.gpanel} id={`grp-${gi}`}>
+                <div className={s.gpanelHead}>
+                  <h3 className={s.display}>{g.name}</h3>
+                  <button type="button" className={s.expand} onClick={() => toggleGroup(g.name)}>
+                    Hide
+                    <Chevron open />
+                  </button>
+                </div>
+                <div className={s.gtableBox}>
+                  <table className={s.gtable}>
+                    <caption className={s.sr}>{g.name}: Standard, Pro and Elite</caption>
+                    <colgroup>
+                      <col style={{ width: "40%" }} />
+                      <col style={{ width: "20%" }} />
+                      <col style={{ width: "20%" }} />
+                      <col style={{ width: "20%" }} />
+                    </colgroup>
+                    <thead>
+                      <tr className={s.gthead}>
+                        <th scope="col">Feature</th>
+                        {TIERS.map((t) => (
+                          <th key={t.key} scope="col">
+                            {t.name}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {g.rows.map((r) => (
+                        <tr key={r[0]} className={s.row}>
+                          <th scope="row">{r[0]}</th>
+                          <td>
+                            <Cell v={r[1]} />
+                          </td>
+                          <td>
+                            <Cell v={r[2]} />
+                          </td>
+                          <td>
+                            <Cell v={r[3]} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : null,
+          )}
+        </section>
 
         <section className={s.shared} aria-labelledby="every">
           <h2 id="every" className={s.display}>
@@ -364,60 +498,6 @@ export function InstallerMembershipLevels({ embedded = false }: { embedded?: boo
                 <span>{body}</span>
               </div>
             ))}
-          </div>
-        </section>
-
-        <section id="compare" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <p className={s.eyebrow}>Compare membership levels</p>
-          <h2 className={`${s.sec} ${s.display}`}>Every EasyLink AI touch point, level by level</h2>
-          <p className={s.lede} style={{ maxWidth: 760 }}>
-            Grouped by the AI entity that does the work, so you can see exactly where each level adds design, sales,
-            communication and supply power.
-          </p>
-          <div className={s.tablebox}>
-            <table className={s.table}>
-              <thead>
-                <tr>
-                  <th scope="col">Feature</th>
-                  {TIERS.map((t, n) => {
-                    const v = view(t);
-                    return (
-                      <th key={t.key} scope="col" className={`${[s.s, s.p, s.e][n]} ${s.display}`}>
-                        {t.name}
-                        <span className={s.hp}>
-                          {money(v.price)}/month
-                          <small>{t.recharge ? "First month free" : `${v.label} designs/month`}</small>
-                        </span>
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              {GROUPS.map((g) => (
-                <tbody key={g.name}>
-                  <tr className={s.grp}>
-                    <th scope="colgroup" colSpan={4}>
-                      <b>{g.name}</b>
-                      <span>{g.blurb}</span>
-                    </th>
-                  </tr>
-                  {g.rows.map((r) => (
-                    <tr key={r[0]} className={s.row}>
-                      <th scope="row">{r[0]}</th>
-                      <td>
-                        <Cell v={r[1]} />
-                      </td>
-                      <td>
-                        <Cell v={r[2]} />
-                      </td>
-                      <td>
-                        <Cell v={r[3]} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              ))}
-            </table>
           </div>
         </section>
 

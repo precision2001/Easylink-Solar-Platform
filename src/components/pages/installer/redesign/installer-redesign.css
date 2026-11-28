@@ -308,3 +308,114 @@ body.lights-off .elx .theatre{background-image:none;background-color:#000}
 .elx{font-family:"Source Sans 3",var(--font-source-sans),system-ui,sans-serif}
 .elx .hero{padding-top:calc(72px + clamp(28px,4vw,56px))}
 .elx [id]{scroll-margin-top:80px}
+
+/* ---- Fit each section to one screen (desktop and laptop). Header is 64px. ---- */
+@media (min-width:761px){
+.elx .hero,.elx .theatre,.elx #how,.elx #features,.elx #coverage,.elx #reviews,.elx .final{min-height:calc(100svh - 64px);display:flex;flex-direction:column;justify-content:center}
+.elx .wrap,.elx .sunband{width:100%}
+.elx .band{padding-block:clamp(20px,4.5vh,64px)}
+.elx .hero{min-height:100svh;padding-top:calc(64px + clamp(14px,3vh,40px));padding-bottom:clamp(14px,3vh,40px)}
+.elx .hero h1{font-size:clamp(34px,min(5.2vw,7.4vh),68px);margin:2vh 0 1.6vh}
+.elx .hero .lead{font-size:clamp(16px,2.2vh,19px)}
+.elx .hero .cta{margin-top:2.6vh}
+.elx .facts{margin-top:2.6vh}
+.elx .suncard{padding:clamp(22px,4vh,52px) clamp(22px,3.4vw,52px)}
+.elx .screenAI{min-height:min(440px,62vh)}
+.elx h2{font-size:clamp(28px,min(4.2vw,5.6vh),48px)}
+.elx .lead{font-size:clamp(15px,2.1vh,18px)}
+/* films: the stage shrinks so heading, player and gallery share one screen */
+.elx .th-head{margin-bottom:clamp(10px,2vh,28px)}
+.elx .screen{max-width:min(100%,calc(max(240px,100svh - 64px - 440px) * 2.39));margin-inline:auto}
+.elx .theatre .wrap>div[style]{margin-top:clamp(10px,1.8vh,28px)!important}
+.elx .gal{padding-top:clamp(8px,1.4vh,22px);padding-bottom:6px}
+.elx .gal button{flex-basis:clamp(190px,17vw,250px)}
+.elx .gt{padding:9px 14px 12px}
+.elx .gt strong{font-size:16px}
+/* pipeline */
+.elx .pipe{margin-top:clamp(20px,5vh,48px)}
+/* features: compact cards, icon beside the title */
+.elx #features{padding-block:clamp(10px,2.2vh,32px)}
+.elx .sunband{padding:clamp(22px,4vh,60px) clamp(22px,4vw,60px)}
+.elx .grid{margin-top:clamp(14px,3vh,40px);gap:clamp(10px,1.6vh,18px)}
+.elx .card{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;padding:clamp(14px,2.2vh,24px) 20px;align-content:start}
+.elx .card svg{width:48px;height:48px;margin:0;grid-row:1/3}
+.elx .card h3{font-size:18px;align-self:center}
+.elx .card p{grid-column:2;font-size:15px;margin-top:4px;line-height:1.45}
+.elx .card ul{grid-column:2;margin-top:8px}
+/* map */
+.elx .mapbox{max-width:calc((100svh - 64px - 2 * clamp(20px,4.5vh,64px)) * 1.067);margin-inline:auto}
+.elx .stats{margin-top:clamp(14px,3vh,28px)}
+.elx .stats b{font-size:clamp(24px,3.4vh,30px)}
+.elx .hubs{margin-top:clamp(12px,2.4vh,22px)}
+/* reviews */
+.elx .rv{margin-top:clamp(16px,3.4vh,48px)}
+.elx .rcard{min-height:0;grid-template-columns:minmax(0,min(338px,38vh)) minmax(0,1fr);padding:clamp(20px,3.4vh,44px) clamp(20px,3vw,44px)}
+.elx .rphoto{aspect-ratio:auto;height:clamp(200px,40vh,332px)}
+.elx .rq{font-size:clamp(16px,min(1.7vw,2.4vh),21px)}
+.elx .rq.long{font-size:clamp(14.5px,min(1.3vw,2vh),18px);line-height:1.5}
+.elx .rbody{gap:14px}
+.elx .rname{font-size:clamp(18px,2.4vh,22px)}
+.elx .dots{margin-top:clamp(10px,2vh,24px)}
+/* closing call to action */
+.elx .final{padding-block:clamp(14px,3vh,40px)}
+.elx .final .sunband{padding:clamp(32px,7vh,88px) clamp(24px,5vw,72px)}
+}
+/* short laptop screens: keep the essentials, drop the extras */
+@media (min-width:761px) and (max-height:960px){
+.elx .card ul,.elx .gt p{display:none}
+.elx .step p{font-size:14px}
+}
+@media (min-width:761px) and (max-height:800px){
+.elx .facts{display:none}
+.elx .card p{font-size:14px}
+.elx .hubs button{min-height:34px;padding:5px 12px;font-size:14px}
+}
+/* films fit (tuned by measurement at 1366×768, 1440×900, 1920×1080) */
+@media (min-width:761px){
+.elx .screen{container-type:inline-size;max-width:min(100%,calc(max(220px,100svh - 64px - 630px) * 2.39))}
+.elx .bar{flex-wrap:nowrap}
+.elx .gal button{flex-basis:clamp(170px,14vw,230px)}
+}
+@container (max-width:780px){.elx .now{display:none}.elx .tm{min-width:0}}
+@media (min-width:761px) and (max-height:960px){
+.elx .screen{max-width:min(100%,calc(max(220px,100svh - 64px - 480px) * 2.39))}
+.elx .theatre .wrap>div[style]{display:none!important}
+.elx .gal{padding-top:clamp(10px,1.8vh,20px)}
+}
+.elx .sub span{font-size:clamp(12px,2.4cqw,19px)}
+@media (min-width:761px) and (max-height:820px){
+.elx .theatre .th-head .lead,.elx .gt small{display:none}
+.elx .screen{max-width:min(100%,calc(max(220px,100svh - 64px - 400px) * 2.39))}
+}
+/* Features in two screens: 4 cards (2×2), then 5 cards (3 + 2). Bullets always shown. */
+.elx .kick{display:inline-block;margin:0 0 12px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.7);font-weight:700;font-size:14px;color:#6b4f1e}
+.elx .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.elx .grid.g5{grid-template-columns:repeat(6,minmax(0,1fr))}
+.elx .grid.g5>.card{grid-column:span 2}
+.elx .grid.g5>.card:nth-child(n+4){grid-column:span 3}
+@media (max-width:960px){.elx .grid.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.elx .grid.g5>.card,.elx .grid.g5>.card:nth-child(n+4){grid-column:auto}}
+@media (max-width:600px){.elx .grid.g4,.elx .grid.g5{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:761px){
+.elx .feat-screen{min-height:calc(100svh - 64px);display:flex;flex-direction:column;justify-content:center;padding-block:clamp(10px,2.2vh,32px)}
+.elx .feat-screen .card{grid-template-columns:clamp(48px,7vh,64px) minmax(0,1fr);column-gap:18px;padding:clamp(16px,2.8vh,30px) clamp(18px,2vw,28px)}
+.elx .feat-screen .card svg{width:clamp(48px,7vh,64px);height:clamp(48px,7vh,64px)}
+.elx .feat-screen .card h3{font-size:clamp(18px,2.5vh,22px)}
+.elx .feat-screen .card p{font-size:clamp(14.5px,2vh,16.5px)}
+.elx .feat-screen .card ul{display:block;font-size:clamp(14px,1.9vh,15.5px)}
+.elx .feat-screen .grid{gap:clamp(12px,2vh,20px)}
+}
+@media (min-width:761px){
+.elx .feat-screen .card{grid-template-columns:auto minmax(0,1fr);row-gap:clamp(6px,1.2vh,12px)}
+.elx .feat-screen .card svg{grid-row:1;width:clamp(44px,6vh,56px);height:clamp(44px,6vh,56px)}
+.elx .feat-screen .card h3{grid-column:2;grid-row:1}
+.elx .feat-screen .card p,.elx .feat-screen .card ul{grid-column:1/-1;margin-top:0}
+}
+@media (min-width:761px) and (max-height:800px){
+.elx .feat-screen .lead{display:none}
+}
+/* All feature cards the same size: equal rows; screen 2's last two centred at the same width. */
+.elx .grid.g4,.elx .grid.g5{grid-auto-rows:1fr}
+@media (min-width:961px){
+.elx .grid.g5>.card:nth-child(n+4){grid-column:span 2}
+.elx .grid.g5>.card:nth-child(4){grid-column:2/span 2}
+}

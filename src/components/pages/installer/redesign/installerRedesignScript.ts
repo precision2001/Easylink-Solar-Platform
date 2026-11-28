@@ -331,7 +331,10 @@ const FEAT=[
  ['Branded proposals',I('<rect x="16" y="11" width="24" height="34" rx="3" stroke="#081f43" stroke-width="2.4"/><rect x="20" y="31" width="4" height="9" fill="#081f43"/><rect x="26" y="26" width="4" height="14" fill="#0b8fd0"/><rect x="32" y="20" width="4" height="20" fill="#081f43" class="an-blink"/>'),'PDF and animated proposals with your logo and colours, built around free energy, lower bills and export income.',['Pick sections from a content library','Customers accept and pay in their portal']],
  ['Technical section',I('<path d="M12 28h8l3-8 6 16 3-8h12" stroke="#081f43" stroke-width="2.4" class="an-draw"/><circle cx="28" cy="28" r="19" stroke="#0b8fd0" stroke-width="1.6" stroke-dasharray="3 5" class="an-spin"/>'),'Wiring diagrams, device installation diagrams, circuit protection and CT routing to Australian and New Zealand standards.',['On every sale lead','Shared with your crew on site']],
  ['Customer-ready payments',I('<rect x="11" y="17" width="34" height="23" rx="4" stroke="#081f43" stroke-width="2.4"/><path d="M11 24h34" stroke="#081f43" stroke-width="2.4"/><rect x="16" y="31" width="11" height="4" rx="2" fill="#0b8fd0" class="an-blink"/>'),'Deposits on acceptance, payment links from staff, Zip and Afterpay, and automatic reminders by SMS and email.',['Two-way SMS with customers','Payment status on every job']]];
-$('grid').innerHTML=FEAT.map(f=>`<article class="card">${f[1]}<h3>${f[0]}</h3><p>${f[2]}</p><ul>${f[3].map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('');
+const featCard=f=>`<article class="card">${f[1]}<h3>${f[0]}</h3><p>${f[2]}</p><ul>${f[3].map(x=>`<li>${x}</li>`).join('')}</ul></article>`;
+/* screen 1: win the work · screen 2: close and deliver */
+$('grid').innerHTML=[0,2,1,3].map(i=>featCard(FEAT[i])).join('');
+$('grid2').innerHTML=[4,6,5,7,8].map(i=>featCard(FEAT[i])).join('');
 
 /* ---------- animated map (positions measured on the EasyLink map image) ---------- */
 const MH=[['Darwin',539,169],['Cairns',932,324],['Noosa',1073,492],['Brisbane',1101,548],['Gold Coast',1091,595],['Tweed Heads',1080,649],['Byron Bay',1114,703],['Newcastle',1063,780],['Sydney',1041,831],['Wollongong',1033,883],['Melbourne',963,934],['Geelong',916,941],['Adelaide',763,857],['Perth',145,770]];
@@ -374,7 +377,7 @@ const shown=()=>reviews.filter(r=>r.live&&r.on.includes('Installers'));
 function drawCarousel(){const list=shown(),card=$('rcard'),dots=$('rDots');
   if(!list.length){card.innerHTML='<p class="empty">Reviews are loading.</p>';dots.innerHTML='';return}
   rc=(rc+list.length)%list.length;const r=list[rc];
-  card.innerHTML=`<div class="rphoto"><img src="${esc(r.img)}" alt="Solar installation for ${esc(r.name)}"></div><div class="rbody"><div><div class="stars" role="img" aria-label="Rated ${r.rating} out of 5">${STAR.repeat(r.rating)}</div><p class="rq" style="margin-top:26px">“${esc(r.quote)}”</p></div><p class="rname">${esc(r.name)}</p></div>`;
+  card.innerHTML=`<div class="rphoto"><img src="${esc(r.img)}" alt="Solar installation for ${esc(r.name)}"></div><div class="rbody"><div><div class="stars" role="img" aria-label="Rated ${r.rating} out of 5">${STAR.repeat(r.rating)}</div><p class="rq${r.quote.length>260?" long":""}" style="margin-top:clamp(12px,2.4vh,26px)">“${esc(r.quote)}”</p></div><p class="rname">${esc(r.name)}</p></div>`;
   dots.innerHTML=list.map((x,i)=>`<button type="button" aria-label="Show review ${i+1} of ${list.length}" aria-current="${i===rc}" data-i="${i}"></button>`).join('')}
 function auto(){clearInterval(rTimer);if(!RM)rTimer=setInterval(()=>{rc++;drawCarousel()},6000)}
 $('rPrev').onclick=()=>{rc--;drawCarousel();auto()};
