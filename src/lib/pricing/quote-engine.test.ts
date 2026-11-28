@@ -179,8 +179,8 @@ describe("battery inverter families", () => {
     expect(three.inverter?.model).toBe("Sample hybrid inverter 15 kW 3-phase");
   });
 
-  it("warns when an inverter outside the family is chosen by hand", () => {
+  it("refuses an inverter outside the family chosen by hand", () => {
     const q = priceQuote(book, { ...QUOTE_DEFAULTS, batteryId: "fam", inverterId: "i5" });
-    expect(q.warns.some((w) => /runs with/.test(w))).toBe(true);
+    expect(q.blocks.some((w) => /runs only with/.test(w))).toBe(true);
   });
 });

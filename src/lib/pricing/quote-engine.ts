@@ -394,8 +394,9 @@ export function priceQuote(
       if (battery && LOCKED_BRANDS.includes(brandOf(battery.model)) && brandOf(inverter.model) !== brandOf(battery.model)) {
         warns.push(`${battery.model} normally needs a ${brandOf(battery.model)} inverter, but ${inverter.model} is selected.`);
       }
-      if (battery && !pairsWith(battery, inverter)) {
-        warns.push(`${battery.model} runs with ${battery.pairsWith!.join(" / ")} inverters, but ${inverter.model} is selected.`);
+      if (battery && !battery.inv && !pairsWith(battery, inverter)) {
+        // Not a choice: the battery doesn't run on another family's inverter (mirrors the backend, 28 Nov 2026).
+        blocks.push(`${battery.model} runs only with ${battery.pairsWith!.join(" / ")} inverters, not the ${inverter.model}.`);
       }
     } else {
       blocks.push('No inverter in the price book fits this system type.');
