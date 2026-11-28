@@ -128,6 +128,7 @@ const GROUPS: NavGroup[] = [
     tag: "new",
     items: [
       { key: "aiControl", label: "AI control centre", icon: "spark", href: "/master/ai-control" },
+      { key: "aiSpend", label: "AI spend", icon: "percent", href: "/master/ai-spend" },
       { key: "aiJourneys", label: "Live journeys", icon: "route", href: "/master/live-journeys" },
       { key: "aiApprovals", label: "AI approvals", icon: "check", href: "/master/ai-approvals" },
       { key: "aiDecisions", label: "Decision records", icon: "file", href: "/master/ai-decisions" },
