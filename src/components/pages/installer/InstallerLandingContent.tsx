@@ -21,10 +21,10 @@ export function InstallerLandingContent() {
       <InstallerValueBands bands={INSTALLER_LANDING_BANDS_AFTER_PRODUCTS} />
       <VideoShowcaseSection />
       <AcrossAustraliaSection />
+      <InstallerMembershipLevels embedded />
       <TechnologySection />
       <CustomerReviewsSection />
       <PaymentOptionsSection />
-      <InstallerMembershipLevels embedded />
     </main>
   );
 }
