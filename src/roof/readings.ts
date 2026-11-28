@@ -131,6 +131,7 @@ export async function startRoofReading(c: Container, req: RoofFacesRequest, now 
     scope: req.scope,
     review: req.review,
     refine: req.refine,
+    smartModel: req.smartModel,
     createdAt: now.toISOString(),
   };
   await c.store.putRecord(ROOF_READING, row);

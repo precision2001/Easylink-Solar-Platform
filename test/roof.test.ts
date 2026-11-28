@@ -153,6 +153,19 @@ describe("POST /v1/roof/faces", () => {
     expect(missing.status).toBe(404);
   });
 
+  it("traces a new roof with the test model when asked", async () => {
+    const { c } = setup([{ text: reply }]);
+    const asked: string[] = [];
+    const base = c.modelFor;
+    c.modelFor = (id) => { asked.push(id); return base(id); };
+    const app = createApp(c);
+    const r = await app.request("/v1/roof/faces", { method: "POST", headers: KEY, body: JSON.stringify({ ...body, smartModel: "fable-5-2" }) });
+    expect(r.status).toBe(202);
+    expect(asked).toEqual(["global.anthropic.claude-fable-5-2"]);
+    const bad = await app.request("/v1/roof/faces", { method: "POST", headers: KEY, body: JSON.stringify({ ...body, smartModel: "gpt" }) });
+    expect(bad.status).toBe(400);
+  });
+
   it("asks the smart tier with the image", async () => {
     const { c } = setup([{ text: reply }]);
     const app = createApp(c);
