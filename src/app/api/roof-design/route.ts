@@ -5,6 +5,7 @@ import type { LatLng, LatLngRing } from "@/lib/roof-design";
 import { googleMapsKey } from "@/lib/roof-design/server";
 import { roofJob, roofJobPending } from "@/lib/server/roofDesignPool";
 import { ROOF_ENGINE_VERSION } from "@/lib/roof-design/engine";
+import { ROOF_TEST_MODELS, type RoofTestModel } from "@/lib/roof-design/aiFaces";
 import { cachedJson, cacheRead, cacheWrite, placeKey } from "@/lib/server/roofDataCache";
 
 /**
@@ -117,7 +118,12 @@ async function handle(request: Request, origin: string | null): Promise<NextResp
   // Who is asking decides the limit; it's charged only when a design has to
   // be made (a design kept from earlier costs nothing).
   let takeRate: () => NextResponse | null;
-  if (key) {
+  // The owner's model test (29 Nov 2026): its own key, no visitor limit.
+  const testKey = (process.env.ROOF_MODEL_TEST_KEY ?? "").trim();
+  const modelTester = testKey.length >= 16 && keyMatches(request.headers.get("x-roof-test-key") ?? "", [testKey]) !== null;
+  if (modelTester) {
+    takeRate = () => null;
+  } else if (key) {
     takeRate = () => {
       const rate = limiter.check(key);
       return rate.allowed ? null : fail(429, "Too many roof designs for this key; try again later.", { "Retry-After": String(Math.ceil(rate.retryAfterMs / 1000)) });
@@ -170,6 +176,9 @@ async function handle(request: Request, origin: string | null): Promise<NextResp
   // Finished designs are kept by address, options and engine version; an
   // edited outline is its own entry, so a user's edit is never answered with
   // the automatic design.
+  // Model test (owner, 29 Nov 2026): another model traces, only with the test key.
+  const aiModel = modelTester && ROOF_TEST_MODELS.includes(body.aiModel as RoofTestModel) ? (body.aiModel as RoofTestModel) : undefined;
+
   const designKey = [
     "design",
     ROOF_ENGINE_VERSION,
@@ -180,6 +189,7 @@ async function handle(request: Request, origin: string | null): Promise<NextResp
     panelDims ? `${panelDims.heightM}x${panelDims.widthM}` : "-",
     outline?.length ? createHash("sha1").update(JSON.stringify(outline)).digest("hex") : "auto",
     body.includeImage === true ? "img" : "-",
+    ...(aiModel ? [`m:${aiModel}`] : []),
   ].join("|");
   const kept = await cacheRead(designKey);
   if (kept) {
@@ -206,6 +216,7 @@ async function handle(request: Request, origin: string | null): Promise<NextResp
         panelDims,
         outline: outline?.length ? outline : undefined,
         includeImage: body.includeImage === true,
+        aiModel,
       },
       { key: designKey, signal: request.signal },
     );
