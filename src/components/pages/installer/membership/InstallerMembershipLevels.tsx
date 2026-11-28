@@ -258,7 +258,11 @@ function Cell({ v }: { v: string }) {
 
 const SIGN_UP = "/installers/auth";
 
-export function InstallerMembershipLevels() {
+/**
+ * `embedded`: shown as a section inside another page (the installer landing page),
+ * so it uses an h2 heading, less top padding and a #membership anchor.
+ */
+export function InstallerMembershipLevels({ embedded = false }: { embedded?: boolean }) {
   const [idx, setIdx] = useState<Record<TierKey, number>>({ std: 0, pro: 1, eli: 0 });
 
   const view = (t: Tier) => {
@@ -277,11 +281,15 @@ export function InstallerMembershipLevels() {
   };
 
   return (
-    <main className={s.page}>
+    <div className={`${s.page} ${embedded ? s.embedded : ""}`} id={embedded ? "membership" : undefined}>
       <div className={s.wrap}>
         <header className={s.hero}>
           <p className={s.eyebrow}>Installer membership</p>
-          <h1 className={s.display}>Choose how much of EasyLink AI works for your business</h1>
+          {embedded ? (
+            <h2 className={`${s.title} ${s.display}`}>Choose how much of EasyLink AI works for your business</h2>
+          ) : (
+            <h1 className={`${s.title} ${s.display}`}>Choose how much of EasyLink AI works for your business</h1>
+          )}
           <p className={s.lede}>
             Every level designs roofs, prices jobs and takes payments with EasyLink AI. Higher levels put your brand on every
             customer touch point and add the AI that finds, calls and follows up your leads.
@@ -418,6 +426,6 @@ export function InstallerMembershipLevels() {
           <a href="#compare">Compare every feature ↑</a>
         </footer>
       </div>
-    </main>
+    </div>
   );
 }
