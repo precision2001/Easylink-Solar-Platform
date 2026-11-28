@@ -14,8 +14,8 @@ import Link from "next/link";
  * renewal line are the mock's sample data, and changing plan is not offered as
  * a button that would appear to charge money.
  *
- * The tier preview is the mock's own logic ported across: picking Starter,
- * Professional or Elite re-renders the Communication menu beside it as that
+ * The tier preview is the mock's own logic ported across: picking Standard,
+ * Pro or Elite re-renders the Communication menu beside it as that
  * tier would see it, which is the whole point of the control.
  */
 
@@ -47,7 +47,7 @@ type Tier = {
 
 const TIERS: Tier[] = [
   {
-    name: "Starter",
+    name: "Standard",
     blurb: "For installers taking EasyLink jobs",
     features: [
       yes("Job offers, My jobs, handover packs"),
@@ -61,10 +61,10 @@ const TIERS: Tier[] = [
     current: false,
   },
   {
-    name: "Professional",
+    name: "Pro",
     blurb: "Run your own customers as well",
     features: [
-      yes("Everything in Starter"),
+      yes("Everything in Standard"),
       yes("Customers, pipeline, project workflow"),
       yes("Customer portal for your customers"),
       yes("Equipment ordering, reports"),
@@ -78,7 +78,7 @@ const TIERS: Tier[] = [
     name: "Elite",
     blurb: "Top level · a full contact centre",
     features: [
-      yes("Everything in Professional"),
+      yes("Everything in Pro"),
       yes("Contact Centre and agent dialer"),
       yes("Inbox · SMS, WhatsApp, web chat, portal, calls"),
       yes("Campaigns and contact lists"),
