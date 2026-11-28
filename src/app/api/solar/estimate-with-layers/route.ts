@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCombinedSolar } from "@/lib/server/roofDataCache";
 import { DEFAULT_PANEL } from "@/lib/roof-design/engine";
+import { clientIpFrom, createRateLimiter } from "@/lib/server/rate-limit";
 import type { SolarEstimateResult } from "@/types/solar";
 
 interface DataLayersResult {
@@ -22,7 +23,22 @@ export interface CombinedSolarResult {
  * See useSolarEstimate/useSolarLayers, which both read off this one fetch.
  */
 
+/**
+ * Per-visitor limit on Google Solar lookups. The backend can't tell visitors
+ * apart (this server calls it from 127.0.0.1), so the limit lives here.
+ */
+const visitorLimiter = createRateLimiter({ limit: 60, windowMs: 15 * 60_000 });
+
 export async function POST(request: Request) {
+  const limit = visitorLimiter.check(clientIpFrom(request.headers));
+  if (!limit.allowed) {
+    const minutes = Math.max(1, Math.ceil(limit.retryAfterMs / 60_000));
+    return NextResponse.json(
+      { message: `Too many roof lookups from here. Please try again in ${minutes} min.` },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)) } },
+    );
+  }
+
   let body: unknown;
 
   try {
