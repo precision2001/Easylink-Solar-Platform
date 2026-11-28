@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ai, AiNotConnectedError, AiSignedOutError, timeAgo, type AiSpendSummary } from "@/lib/ai-platform/client";
+import { ai, AiNotConnectedError, AiOwnerOnlyError, AiSignedOutError, timeAgo, type AiSpendSummary } from "@/lib/ai-platform/client";
 
 /**
  * AI spend: what EasyLink AI has cost today, this month and this year (Sydney
@@ -154,7 +154,7 @@ function DayChart({ days, dailyLimit }: { days: AiSpendSummary["days"]; dailyLim
 
 export function MasterAiSpend() {
   const [data, setData] = useState<AiSpendSummary | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "offline" | "signedout" | "error">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "offline" | "signedout" | "owneronly" | "error">("loading");
   const [draft, setDraft] = useState<Record<LimitKey, string>>({ dailyBudgetAud: "", monthlyBudgetAud: "", yearlyBudgetAud: "" });
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -162,6 +162,8 @@ export function MasterAiSpend() {
   const [, tick] = useState(0);
   const dirtyRef = useRef(false);
   dirtyRef.current = dirty;
+  const blockedRef = useRef(false);
+  blockedRef.current = state === "owneronly";
 
   const fill = useCallback((s: AiSpendSummary) => {
     const str = (n: number | null) => (n == null ? "" : String(n));
@@ -178,6 +180,10 @@ export function MasterAiSpend() {
       } catch (e) {
         if (e instanceof AiNotConnectedError) setState("offline");
         else if (e instanceof AiSignedOutError) setState("signedout");
+        else if (e instanceof AiOwnerOnlyError) {
+          setData(null);
+          setState("owneronly");
+        }
         else setState((cur) => (cur === "ready" ? "ready" : "error"));
       }
     },
@@ -187,7 +193,7 @@ export function MasterAiSpend() {
   useEffect(() => {
     void load(true);
     const t = setInterval(() => {
-      if (document.visibilityState === "visible") void load();
+      if (document.visibilityState === "visible" && !blockedRef.current) void load();
     }, REFRESH_MS);
     const clock = setInterval(() => tick((n) => n + 1), 10_000);
     return () => {
@@ -229,6 +235,7 @@ export function MasterAiSpend() {
       await load(true);
       setNote({ ok: true, text: "Limits saved" });
     } catch (e) {
+      if (e instanceof AiOwnerOnlyError) return setNote({ ok: false, text: "Only the owner can change the limits." });
       setNote({ ok: false, text: e instanceof Error && e.message ? `Couldn't save the limits: ${e.message}` : "Couldn't save the limits. Try again." });
     } finally {
       setSaving(false);
@@ -269,6 +276,11 @@ export function MasterAiSpend() {
 
         {state === "loading" && <p className="text-[14px] text-[#475569]">Loading spend…</p>}
         {state === "offline" && <p className="rounded-[12px] border border-[#E3E8EF] bg-white p-5 text-[14px] text-[#334155]">The AI platform isn&apos;t connected to this site, so there is no spend to show.</p>}
+        {state === "owneronly" && (
+          <p className="rounded-[12px] border border-[#E3E8EF] bg-white p-5 text-[14px] text-[#334155]">
+            <strong className="text-[#0F172A]">AI spend is for the owner only.</strong> Sign in with the owner account to see spend and change the limits.
+          </p>
+        )}
         {state === "signedout" && <p className="rounded-[12px] border border-[#E3E8EF] bg-white p-5 text-[14px] text-[#334155]">Your sign-in has expired. Sign in again to see AI spend.</p>}
         {state === "error" && (
           <p className="rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] p-5 text-[14px] text-[#991B1B]">

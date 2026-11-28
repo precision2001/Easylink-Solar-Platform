@@ -8,6 +8,7 @@ import { CollapseButton } from "@/components/navigation/CollapseButton";
 import { orderGroups, useMenuCollapsed, useMenuOrder, useMenuTracking } from "@/components/navigation/menuPrefs";
 import { usePortalLogout } from "@/hooks/usePortalLogout";
 import { useAppSelector } from "@/lib/store/hooks";
+import { aiSpendOwner } from "@/lib/ai-platform/client";
 
 /**
  * Admin/operations sidebar, matching the Easylink Designer DistNav artboard:
@@ -259,6 +260,21 @@ function GlitterIcon({ d, active, sun }: { d: string; active?: boolean; sun?: bo
   );
 }
 
+/** Menu items only the owner sees. The pages behind them are checked again by the AI platform. */
+const OWNER_ONLY_KEYS = new Set(["aiSpend"]);
+
+function useOwner(): boolean {
+  const [owner, setOwner] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void aiSpendOwner().then((o) => live && setOwner(o));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return owner;
+}
+
 type Props = {
   active: string;
   accountName?: string;
@@ -349,6 +365,7 @@ function SidebarNav({
   const folded = desktop && foldedPref;
   const groups = orderGroups(GROUPS, useMenuOrder("admin"));
   const { logout, pending } = usePortalLogout("admin");
+  const owner = useOwner();
   // The signed-in staff member, never a fixed sample person.
   const user = useAppSelector((st) => st.adminAuth.user);
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim();
@@ -444,7 +461,7 @@ function SidebarNav({
               </div>
             ) : null}
 
-            {group.items.map((item) => {
+            {group.items.filter((item) => !OWNER_ONLY_KEYS.has(item.key) || owner).map((item) => {
               const isActive = item.key === active;
               const d = ICONS[item.icon];
 
