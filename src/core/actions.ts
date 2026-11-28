@@ -170,13 +170,16 @@ export const ACTIONS = {
     kind: "write",
     family: "records",
     sensitivity: "low",
-    description: "Hand a piece of work to a person: title, details, due date and the record it is about.",
+    description:
+      "Hand a piece of work to a person: title, details, due date and the record it is about. A task needs a lead it is about, or the phone number to ring (for a caller with no record, use the event's from number).",
     input: z.object({
       title: z.string().min(3).max(200),
       details: z.string().max(4000).default(""),
       due: z.string().optional(),
       about: RecordRef.optional(),
       assignee_id: z.string().optional(),
+      phone: z.string().max(40).optional(),
+      kind: z.enum(["TASK", "CALLBACK"]).default("TASK"),
     }),
   },
   start_workflow: {

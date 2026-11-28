@@ -101,6 +101,21 @@ export const RECORD_TYPES: Record<string, RecordTypeDef> = {
     supports: { list: true, get: true, create: true, update: true, delete: false },
     events: { created: "task.created", updated: "task.updated" },
   },
+  /**
+   * A staff follow-up in the contact centre (callbacks and tasks with an owner
+   * and a due time). Agents and staff create these; /installer-tasks belongs to
+   * installers and refuses anyone else.
+   */
+  followup: {
+    type: "followup",
+    path: "/follow-ups",
+    portal: "admin",
+    search: ["leadId", "status"],
+    pii: ["phone"],
+    aiWritable: [],
+    supports: { list: true, get: false, create: true, update: false, delete: false },
+    events: { created: "task.created", updated: "task.updated" },
+  },
   note: {
     type: "note",
     path: "/installer-notes",

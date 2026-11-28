@@ -541,14 +541,44 @@ export class ActionService {
         return this.schedule(ctx);
       case "create_task": {
         const about = input.about as RecordRef | undefined;
-        const fields: Record<string, unknown> = {
-          title: input.title,
-          description: input.details,
-          dueDate: input.due,
-          assignedToId: input.assignee_id,
-          ...(about ? { [`${about.type}Id`]: about.id } : {}),
-        };
-        const r = await b.create("task", fields, auth);
+        let r;
+        if (ctx.req.principal.kind === "installer") {
+          // An installer's own task list.
+          r = await b.create(
+            "task",
+            {
+              title: input.title,
+              description: input.details,
+              dueDate: input.due,
+              assignedToId: input.assignee_id,
+              ...(about ? { [`${about.type}Id`]: about.id } : {}),
+            },
+            auth,
+          );
+        } else {
+          // Agents and staff: a staff follow-up in the contact centre. It has to
+          // hang off a lead, or carry the number to ring.
+          const leadId = about?.type === "lead" ? about.id : undefined;
+          const phone = typeof input.phone === "string" && input.phone.trim() ? input.phone.trim() : undefined;
+          if (!leadId && !phone) throw new Error("A task needs a lead it is about, or the phone number to ring.");
+          const asked = input.due ? new Date(String(input.due)) : null;
+          const dueAt = asked && !Number.isNaN(asked.getTime()) ? asked : new Date(this.now().getTime() + 4 * 3_600_000);
+          const aboutNote = about && about.type !== "lead" ? `About ${about.type} ${about.id}. ` : "";
+          const notes = `${aboutNote}${String(input.details ?? "")}`.trim().slice(0, 2000);
+          r = await b.create(
+            "followup",
+            {
+              kind: input.kind ?? "TASK",
+              title: input.title,
+              ...(notes ? { notes } : {}),
+              ...(leadId ? { leadId } : {}),
+              ...(phone ? { phone } : {}),
+              dueAt: dueAt.toISOString(),
+              ...(input.assignee_id ? { assigneeId: input.assignee_id } : {}),
+            },
+            auth,
+          );
+        }
         if (!r.ok) throw new Error(r.message ?? `Backend returned ${r.status}`);
         ctx.events.push(this.event(ctx, "task.created", { type: "task", id: String(r.data?.id ?? "") }, {}, about ? [about] : []));
         return r.data;
