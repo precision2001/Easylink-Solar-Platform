@@ -113,9 +113,16 @@ def rows(data):
     return []
 
 
-def find_lead(phone=None, email=None, lead_id=None):
+def find_lead(phone=None, email=None, lead_id=None, reference=None):
     if lead_id:
         return api("GET", f"/leads/{lead_id}")
+    ref_digits = re.sub(r"\D", "", reference or "")  # not digits(): that rewrites a leading 61 (WA postcodes 61xx)
+    if len(ref_digits) == 8:
+        # ELS-SANT-2557-2947: the backend matches the 8 digits (and the first
+        # surname letter if given); keep only leads whose reference has them.
+        found = [l for l in rows(api("GET", "/leads?" + qs(limit=10, search=reference.strip()))) if re.sub(r"\D", "", l.get("reference") or "") == ref_digits]
+        if found:
+            return found[0]
     for term in [digits(phone)[-9:] if phone else None, (email or "").strip().lower() or None]:
         if not term:
             continue
@@ -161,12 +168,13 @@ def say_time(dt):
 
 
 def find_customer(a):
-    lead = find_lead(a.get("phone"), a.get("email"))
+    lead = find_lead(a.get("phone"), a.get("email"), reference=a.get("reference"))
     if not lead:
         return {"found": False, "message": "No EasyLink record for this caller yet."}
     return {
         "found": True,
         "leadId": lead["id"],
+        "reference": lead.get("reference"),
         "firstName": None if lead.get("customerName") in (None, "", "Phone enquiry") else lead["customerName"].split(" ")[0],
         "area": suburb(lead.get("address")),
         "stage": lead.get("status"),

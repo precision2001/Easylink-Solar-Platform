@@ -1,16 +1,20 @@
 [
  {
   "name": "find_customer",
-  "description": "Look up the caller in EasyLink by phone (preferred) or email. Call at the start of every call. Returns their first name, area, sales stage and project phase, or found=false.",
+  "description": "Look up the caller in EasyLink by phone (preferred), their EasyLink reference (ELS-SANT-2557-2947, on their proposal email and SMS) or email. Call at the start of every call. Returns their first name, area, reference, sales stage and project phase, or found=false. Before discussing anything found by reference, confirm their first name and suburb.",
   "inputSchema": {
    "type": "object",
    "properties": {
     "phone": {
      "type": "string",
-     "description": "Caller's phone number, any format"
+     "description": "Caller's phone number, any format. On outbound calls use the number you dialled."
     },
     "email": {
      "type": "string"
+    },
+    "reference": {
+     "type": "string",
+     "description": "Their EasyLink reference as they say it, e.g. ELS-SANT-2557-2947 or SANT 2557 2947. Letters and dashes optional."
     }
    }
   }
