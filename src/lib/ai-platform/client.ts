@@ -265,6 +265,7 @@ export const AGENT_NAMES: Record<string, string> = {
   vpp: "VPP",
   finance: "Finance",
   support: "Support",
+  compliance: "Do not call",
 };
 
 export const LABEL_NAMES: Record<string, string> = {

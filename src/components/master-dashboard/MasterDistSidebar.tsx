@@ -199,6 +199,7 @@ const GROUPS: NavGroup[] = [
       { key: "review", label: "Call Review", icon: "pulse", href: "/master/call-review" },
       { key: "campaigns", label: "Campaigns", icon: "send", href: "/master/campaigns" },
       { key: "lists", label: "Contact lists", icon: "upload", href: "/master/contact-lists" },
+      { key: "doNotCall", label: "Do not call", icon: "shield", href: "/master/do-not-call" },
       { key: "inbox", label: "Inbox", icon: "chat", href: "/master/inbox" },
       { key: "email", label: "Email", icon: "mail", href: "/master/email" },
     ],
