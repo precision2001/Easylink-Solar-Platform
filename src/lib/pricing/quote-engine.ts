@@ -145,6 +145,21 @@ export const LOCKED_BRANDS = [
   'Sigenergy', 'AlphaESS', 'ESY', 'Sungrow', 'FOX', 'GoodWe', 'SolarEdge', 'Fronius', 'Anker', 'SAJ', 'Kstar', 'SOL',
 ];
 export const brandOf = (model: string) => (model || '').split(' ')[0];
+
+/**
+ * Battery ↔ inverter compatibility, family first then others (mirrors the
+ * backend compatibility engine, 29 Nov 2026): family = the battery maker's
+ * own approved inverter; other = another maker's inverter on its approved
+ * list; null = doesn't run it (brand-locked makers never take another brand).
+ */
+export type CompatTier = 'family' | 'other';
+export const makerOf = (model: string): string => brandOf(model).toLowerCase().replace(/ess$/, '').replace(/-.*$/, '');
+export function compatTier(battery: Battery, inverter: { model: string }): CompatTier | null {
+  if (battery.inv || !battery.pairsWith?.length) return null;
+  if (!battery.pairsWith.some((f) => inverter.model.includes(f))) return null;
+  if (makerOf(battery.model) === makerOf(inverter.model)) return 'family';
+  return LOCKED_BRANDS.includes(brandOf(battery.model)) ? null : 'other';
+}
 /** True when the battery has no family list, or the inverter is in it. */
 export const pairsWith = (battery: Battery, inverter: Inverter) =>
   !battery.pairsWith?.length || battery.pairsWith.some((f) => inverter.model.includes(f));
@@ -244,17 +259,19 @@ export function autoInverter(
     const same = pool.filter((i) => brandOf(i.model) === batteryBrand);
     if (same.length) pool = same;
   }
-  if (battery?.pairsWith?.length) {
-    // Only this battery's own inverter family; none on this supply = no inverter.
-    pool = pool.filter((i) => pairsWith(battery, i));
-  }
-  if (!pool.length) return null;
   const limit = phase === 3 ? pb.settings.threeMax : pb.settings.singleMax;
   const rank = (a: Inverter, b: Inverter) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind) || a.supply - b.supply;
-  const fits = pool
-    .filter((i) => i.kw <= limit && i.kw * dcacFor(i.kind, withBattery, pb.settings) >= arrayKw)
-    .sort(rank);
-  return fits[0] ?? [...pool].sort((a, b) => b.kw - a.kw)[0];
+  const fitting = (list: Inverter[]) =>
+    list.filter((i) => i.kw <= limit && i.kw * dcacFor(i.kind, withBattery, pb.settings) >= arrayKw).sort(rank);
+  if (battery?.pairsWith?.length) {
+    // Family first, then others; none on this supply = no inverter.
+    const family = pool.filter((i) => compatTier(battery, i) === 'family');
+    const other = pool.filter((i) => compatTier(battery, i) === 'other');
+    const largest = (list: Inverter[]) => [...list].sort((a, b) => b.kw - a.kw)[0];
+    return fitting(family)[0] ?? fitting(other)[0] ?? largest(family) ?? largest(other) ?? null;
+  }
+  if (!pool.length) return null;
+  return fitting(pool)[0] ?? [...pool].sort((a, b) => b.kw - a.kw)[0];
 }
 
 /* --------------------------------------------------------------- quoting */
@@ -394,9 +411,9 @@ export function priceQuote(
       if (battery && LOCKED_BRANDS.includes(brandOf(battery.model)) && brandOf(inverter.model) !== brandOf(battery.model)) {
         warns.push(`${battery.model} normally needs a ${brandOf(battery.model)} inverter, but ${inverter.model} is selected.`);
       }
-      if (battery && !battery.inv && !pairsWith(battery, inverter)) {
+      if (battery && !battery.inv && battery.pairsWith?.length && !compatTier(battery, inverter)) {
         // Not a choice: the battery doesn't run on another family's inverter (mirrors the backend, 28 Nov 2026).
-        blocks.push(`${battery.model} runs only with ${battery.pairsWith!.join(" / ")} inverters, not the ${inverter.model}.`);
+        blocks.push(`${battery.model} runs only with ${battery.pairsWith.join(" / ")} inverters, not the ${inverter.model}.`);
       }
     } else {
       blocks.push('No inverter in the price book fits this system type.');
