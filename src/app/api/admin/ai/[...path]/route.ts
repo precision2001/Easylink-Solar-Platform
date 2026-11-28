@@ -3,13 +3,14 @@ import { aiFetch, forwardAiJson, proxyBody } from "@/lib/server/ai-platform";
 /**
  * Master portal → AI platform. Only these prefixes are forwarded:
  *   /api/admin/ai/control/...   → /v1/ai/control/...
+ *   /api/admin/ai/spend         → /v1/ai/spend
  *   /api/admin/ai/inbox/...     → /v1/ai/inbox/...
  *   /api/admin/ai/activity      → /v1/ai/activity
  *   /api/admin/ai/records/...   → /v1/ai/records/...
  *   /api/admin/ai/screens/...   → /v1/ai/screens/...
  *   /api/admin/ai/actions/:name → /v1/actions/:name
  */
-const ALLOWED = new Set(["control", "inbox", "activity", "records", "screens", "actions", "partners", "config", "projects", "messages", "files", "people", "installers", "jobs", "documents", "market"]);
+const ALLOWED = new Set(["control", "spend", "inbox", "activity", "records", "screens", "actions", "partners", "config", "projects", "messages", "files", "people", "installers", "jobs", "documents", "market"]);
 
 type Ctx = { params: Promise<{ path: string[] }> };
 

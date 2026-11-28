@@ -27,8 +27,25 @@ export type AiControlState = {
   pausedAgents: Record<string, boolean>;
   familiesOff: Record<string, boolean>;
   dailyBudgetAud: number | null;
+  monthlyBudgetAud?: number | null;
+  yearlyBudgetAud?: number | null;
   updatedBy: string;
   updatedAt: string;
+};
+
+type AiSpendPeriod = { spentAud: number; runs: number; limitAud: number | null; leftAud: number | null; over: boolean };
+/** AI spend for today, this month and this year in Sydney time (AI platform GET /v1/ai/spend). */
+export type AiSpendSummary = {
+  asOf: string;
+  timeZone: string;
+  today: AiSpendPeriod & { day: string };
+  month: AiSpendPeriod & { month: string };
+  year: AiSpendPeriod & { year: string };
+  stoppedBy: "day" | "month" | "year" | null;
+  agents: { agentId: string; name: string; todayAud: number; monthAud: number; yearAud: number; runsToday: number }[];
+  days: { day: string; aud: number; runs: number }[];
+  limitsUpdatedBy: string | null;
+  limitsUpdatedAt: string | null;
 };
 
 export type AiControlResponse = {
@@ -209,6 +226,9 @@ export const ai = {
   setGlobal: (recommendOnly: boolean) => aiRequest<AiControlState>("admin", "/control/global", { method: "PUT", body: JSON.stringify({ recommendOnly }) }),
   pauseAgent: (id: string, paused: boolean) => aiRequest<AiControlState>("admin", `/control/agents/${encodeURIComponent(id)}/pause`, { method: "POST", body: JSON.stringify({ paused }) }),
   setSwitch: (family: string, off: boolean) => aiRequest<AiControlState>("admin", `/control/switches/${encodeURIComponent(family)}`, { method: "PUT", body: JSON.stringify({ off }) }),
+  spend: (fresh = false) => aiRequest<AiSpendSummary>("admin", `/spend${fresh ? "?fresh=1" : ""}`),
+  setLimits: (limits: { dailyBudgetAud?: number | null; monthlyBudgetAud?: number | null; yearlyBudgetAud?: number | null }) =>
+    aiRequest<AiControlState>("admin", "/control/budget", { method: "PUT", body: JSON.stringify(limits) }),
   setBudget: (dailyBudgetAud: number | null) => aiRequest<AiControlState>("admin", "/control/budget", { method: "PUT", body: JSON.stringify({ dailyBudgetAud }) }),
   setAutonomy: (rule: { agentId: string; action: string; level: AutonomyLevel; reason: string; condition?: Record<string, string> }) =>
     aiRequest("admin", "/control/autonomy", { method: "PUT", body: JSON.stringify(rule) }),
