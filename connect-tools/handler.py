@@ -128,7 +128,7 @@ def staff_numbers():
         page = 1
         while page <= 20:
             data = api("GET", "/users?" + qs(role=role, limit=100, page=page))
-            users = (data or {}).get("users", []) if isinstance(data, dict) else []
+            users = data if isinstance(data, list) else (data or {}).get("users", [])  # paginated list
             for u in users:
                 d = digits(u.get("phone"))[-9:]
                 if len(d) == 9:
