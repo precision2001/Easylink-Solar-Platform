@@ -44,7 +44,9 @@ export async function handler(input: Inbound) {
       duration_sec: input.durationSec ?? null,
       matched: !!subject,
     },
-    pii: ["from", "transcript", "body"],
+    // The number stays visible to agents: without it an unmatched caller can't be
+    // matched, rung back or taken off the call list.
+    pii: ["transcript", "body"],
   });
   await c.store.recordEvent(evt);
   await c.bus.publish([evt]);

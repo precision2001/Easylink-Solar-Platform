@@ -52,6 +52,36 @@ describe("ActionService", () => {
     expect(messaging.sent).toHaveLength(0);
   });
 
+  it("an agent's task becomes a staff follow-up on the lead, with a due time", async () => {
+    const { c, backend } = setup();
+    const r = await c.actions.run({
+      name: "create_task",
+      input: { title: "Call Robert back about his battery quote", details: "Asked for a gentle call in a few days.", about: { type: "lead", id: "lead_1" } },
+      principal: agent("concierge"),
+      agent: { agentId: "concierge" },
+    });
+    expect(r.status).toBe("executed");
+    const made = [...(backend.records.get("followup")?.values() ?? [])];
+    expect(made).toHaveLength(1);
+    expect(made[0]).toMatchObject({ kind: "TASK", leadId: "lead_1", title: "Call Robert back about his battery quote" });
+    expect(typeof made[0]!.dueAt).toBe("string");
+    expect(backend.records.get("task")?.size ?? 0).toBe(0);
+  });
+
+  it("a caller with no record gets a task by phone number, and one with neither is refused", async () => {
+    const { c, backend } = setup();
+    const byPhone = await c.actions.run({
+      name: "create_task",
+      input: { title: "Do not call", details: "Asked to be taken off the list.", phone: "+61400000999", kind: "CALLBACK" },
+      principal: agent("concierge"),
+      agent: { agentId: "concierge" },
+    });
+    expect(byPhone.status).toBe("executed");
+    expect([...(backend.records.get("followup")?.values() ?? [])][0]).toMatchObject({ phone: "+61400000999", kind: "CALLBACK" });
+    const neither = await c.actions.run({ name: "create_task", input: { title: "Something to do" }, principal: agent("concierge"), agent: { agentId: "concierge" } });
+    expect(neither.status).not.toBe("executed");
+  });
+
   it("list_files finds AI-labelled photos without any checkbox", async () => {
     const { c } = setup();
     const r = await c.actions.run({ name: "list_files", input: { record: { type: "customer", id: "cus_1" }, label: "meter" }, principal: agent("concierge"), agent: { agentId: "concierge" } });

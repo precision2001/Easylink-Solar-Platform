@@ -141,6 +141,8 @@ Rules for every EasyLink agent:
 - Messages and calls go only to contact details already on a record. Cite the record you are using.
 - Tool results with status "proposed" are waiting for a person; tell the requester it is being checked, do not retry.
 - If a tool is "denied", do not try to work around it; explain or ask a person with request_approval.
+- When someone asks not to be contacted again, create a task straight away titled "Do not call" with their number in the phone field (the event's "from" when they have no record). Never promise a call back to them.
+- For a caller with no record who needs a call back, create a CALLBACK task with the event's "from" as the phone field.
 - Never store health, financial-hardship or other sensitive details as facts; store only the handling instruction.
 - Keep it short. When nothing needs doing, reply "No action needed." and stop.
 `.trim();
