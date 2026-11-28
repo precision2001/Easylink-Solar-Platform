@@ -113,9 +113,63 @@ def rows(data):
     return []
 
 
-def find_lead(phone=None, email=None, lead_id=None):
+# Staff numbers (admin and installer accounts): a call from or to one is a
+# test or a lead edit/creation by staff, never the customer themselves
+# (owner, 29 Nov 2026). Such a number never identifies or is saved on a lead;
+# the lead is found by reference, email, leadId or name and address instead.
+_staff = {"at": 0.0, "nums": {}}
+
+
+def staff_numbers():
+    if time.time() - _staff["at"] < 600:
+        return _staff["nums"]
+    nums = {}
+    for role in ("ADMIN", "INSTALLER"):
+        page = 1
+        while page <= 20:
+            data = api("GET", "/users?" + qs(role=role, limit=100, page=page))
+            users = (data or {}).get("users", []) if isinstance(data, dict) else []
+            for u in users:
+                d = digits(u.get("phone"))[-9:]
+                if len(d) == 9:
+                    nums[d] = {"name": " ".join(x for x in [u.get("firstName"), u.get("lastName")] if x) or "staff", "role": role}
+            if len(users) < 100:
+                break
+            page += 1
+    _staff.update(at=time.time(), nums=nums)
+    return nums
+
+
+def staff_caller(phone):
+    d = digits(phone)[-9:] if phone else ""
+    if len(d) < 9:
+        return None
+    try:
+        return staff_numbers().get(d)
+    except Exception as e:  # noqa: BLE001 - never block a call on this check
+        print(f"staff number check failed: {e!r}")
+        return None
+
+
+STAFF_SAY = (
+    "This is an EasyLink staff number ({name}), so this is a test or a lead edit by staff, not the customer. "
+    "Don't look anyone up or save anything by this number. Ask which customer: their EasyLink reference, "
+    "email, or name and address. For a new lead, ask for the customer's own phone number."
+)
+
+
+def find_lead(phone=None, email=None, lead_id=None, reference=None):
     if lead_id:
         return api("GET", f"/leads/{lead_id}")
+    if phone and staff_caller(phone):
+        phone = None
+    ref_digits = re.sub(r"\D", "", reference or "")  # not digits(): that rewrites a leading 61 (WA postcodes 61xx)
+    if len(ref_digits) == 8:
+        # ELS-SANT-2557-2947: the backend matches the 8 digits (and the first
+        # surname letter if given); keep only leads whose reference has them.
+        found = [l for l in rows(api("GET", "/leads?" + qs(limit=10, search=reference.strip()))) if re.sub(r"\D", "", l.get("reference") or "") == ref_digits]
+        if found:
+            return found[0]
     for term in [digits(phone)[-9:] if phone else None, (email or "").strip().lower() or None]:
         if not term:
             continue
@@ -161,12 +215,17 @@ def say_time(dt):
 
 
 def find_customer(a):
-    lead = find_lead(a.get("phone"), a.get("email"))
+    staff = staff_caller(a.get("phone"))
+    lead = find_lead(a.get("phone"), a.get("email"), reference=a.get("reference"))
     if not lead:
+        if staff:
+            return {"found": False, "staffCaller": True, "staffName": staff["name"], "message": STAFF_SAY.format(name=staff["name"])}
         return {"found": False, "message": "No EasyLink record for this caller yet."}
     return {
+        **({"staffCaller": True, "staffName": staff["name"]} if staff else {}),
         "found": True,
         "leadId": lead["id"],
+        "reference": lead.get("reference"),
         "firstName": None if lead.get("customerName") in (None, "", "Phone enquiry") else lead["customerName"].split(" ")[0],
         "area": suburb(lead.get("address")),
         "stage": lead.get("status"),
@@ -227,8 +286,15 @@ def _save_enquiry(a):
         f"Budget: {a['budget']}" if a.get("budget") else None,
         a.get("notes"),
     ]
+    staff = staff_caller(a.get("phone"))
+    if staff:
+        # Never put a staff number on a customer's lead.
+        a = {**a, "phone": None}
+        details.append(f"Entered by EasyLink staff ({staff['name']}) on a test or admin call")
     text = "; ".join(d for d in details if d)
-    lead = find_lead(a.get("phone"), a.get("email"))
+    lead = find_lead(a.get("phone"), a.get("email"), a.get("leadId"), reference=a.get("reference"))
+    if not lead and staff and not a.get("email") and not (a.get("firstName") or a.get("lastName")):
+        raise ToolError(STAFF_SAY.format(name=staff["name"]))
     if lead:
         patch = {k: v for k, v in {"customerEmail": a.get("email"), "address": a.get("address")}.items() if v and not lead.get(k)}
         if patch:
