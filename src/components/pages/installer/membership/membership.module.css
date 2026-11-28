@@ -1,0 +1,65 @@
+/* Public installer membership page (/installers/membership). Colours from the EasyLink Solar design system. */
+.page{box-sizing:border-box;background:var(--page);color:#fff;font-family:var(--font-inter),Inter,system-ui,sans-serif;--page:#0B1A2E;--night1:#1E3A5F;--night2:#0B1426;--ink:#0F172A;--muted:#475569;--sky:#0EA5E9;--sky-ink:#0B2540;--sun1:#FFE866;--sun2:#F68A0A;--sun-ink:#3B1D00;--accent:#2196F3}
+.page a{color:#7DD3FC}.page a:hover{color:#fff}.page *{box-sizing:border-box}
+.display{font-family:var(--font-source-sans),"Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:128px 24px 80px;display:flex;flex-direction:column;gap:40px}
+.hero{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.eyebrow{margin:0;font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--sun1)}
+.page h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.12;font-weight:800;max-width:860px}
+.lede{margin:0;font-size:18px;line-height:28px;color:#CBD5E1;max-width:720px}
+.cards{display:flex;flex-wrap:wrap;gap:24px;align-items:stretch;margin-top:12px}
+.card{flex:1 1 340px;min-width:0;position:relative;border-radius:28px;padding:40px 32px;display:flex;flex-direction:column;gap:24px;background:#fff;color:var(--ink)}
+.card.pro{border:3px solid var(--sky)}
+.card.elite{background:linear-gradient(160deg,var(--night1),var(--night2));color:#fff;border:1px solid var(--sun2)}
+.badge{position:absolute;top:-16px;left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.std .badge{background:#86EFAC;color:#052E16}
+.pro .badge{background:var(--sky);color:var(--sky-ink)}
+.elite .badge{background:linear-gradient(90deg,var(--sun1),var(--sun2));color:var(--sun-ink)}
+.card h2{margin:0;font-size:28px;font-weight:800;letter-spacing:.08em;text-align:center;display:flex;gap:10px;justify-content:center;align-items:center}
+.tag{margin:8px 0 0;font-size:16px;line-height:24px;color:var(--muted);text-align:center}
+.elite .tag,.elite .unit,.elite .note{color:#CBD5E1}
+.price{display:flex;align-items:baseline;justify-content:center;gap:6px}
+.price .amt{font-size:64px;line-height:1;font-weight:800}
+.unit{font-size:18px;color:var(--muted)}
+.note{margin:-12px 0 0;text-align:center;font-size:14px;color:var(--muted)}
+.vol p{margin:0 0 10px;font-size:14px;font-weight:600}
+.track{height:8px;border-radius:999px;background:#E2E8F0;overflow:hidden}
+.pro .track{background:#E0F2FE}.elite .track{background:#334155}
+.fill{height:8px;border-radius:999px;background:var(--accent);transition:width .2s}
+.pro .fill{background:var(--sky)}.elite .fill{background:linear-gradient(90deg,var(--sun1),var(--sun2))}
+.steps{display:flex;justify-content:space-between}
+.steps button{min-width:44px;min-height:44px;border:0;background:transparent;font:500 15px var(--font-inter),Inter,sans-serif;color:#64748B;cursor:pointer}
+.elite .steps button{color:#94A3B8}
+.steps button[aria-pressed=true]{font-weight:700;color:var(--ink)}
+.elite .steps button[aria-pressed=true]{color:#fff}
+.plus{margin:0;font-size:15px;font-weight:700}
+.feat{list-style:none;margin:-8px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.feat li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:22px}
+.feat svg{flex:none}
+.cta{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;font-size:17px;font-weight:800;text-decoration:none}
+.std .cta{border:2px solid var(--ink);color:var(--ink)}
+.pro .cta{background:var(--sky);color:var(--sky-ink)}
+.elite .cta{background:linear-gradient(90deg,var(--sun1),var(--sun2));color:var(--sun-ink)}
+.shared{border:1px solid var(--night1);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:20px}
+.shared h2{margin:0;font-size:24px;font-weight:700}
+.tiles{display:flex;flex-wrap:wrap;gap:16px}
+.tile{flex:1 1 240px;padding:20px;border-radius:16px;background:#13263F}
+.tile b{display:block;font-size:16px;margin-bottom:6px}
+.tile span{font-size:14px;line-height:21px;color:#CBD5E1}
+.sec{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.15;font-weight:800}
+.tablebox{overflow-x:auto;border-radius:24px;background:#fff}
+.table{width:100%;min-width:820px;border-collapse:collapse;color:var(--ink);font-size:15px;line-height:22px}
+.table thead th{padding:24px 16px;font-size:20px;font-weight:800;letter-spacing:.06em;position:sticky;top:0}
+.table thead th:first-child{text-align:left;padding-left:28px;font:600 14px var(--font-inter),Inter,sans-serif;color:var(--muted);letter-spacing:0;background:#F1F5F9;width:40%}
+.table thead th.s{background:#F1F5F9}.table thead th.p{background:#E0F2FE;color:var(--sky-ink)}.table thead th.e{background:var(--night1);color:#fff}
+.hp{display:block;margin-top:6px;font:700 24px var(--font-source-sans),"Source Sans 3",sans-serif;letter-spacing:0}
+.hp small{display:block;font:500 13px var(--font-inter),Inter,sans-serif;letter-spacing:0;opacity:.85}
+.grp th{text-align:left;padding:28px 28px 10px;border-top:1px solid #E2E8F0}
+.grp b{display:block;font-family:var(--font-source-sans),"Source Sans 3",sans-serif;font-size:20px;font-weight:800}
+.grp span{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.table tbody .row{border-top:1px solid #F1F5F9}
+.row th{text-align:left;padding:14px 28px;font-weight:500}
+.row td{text-align:center;padding:14px 16px;font-size:14px;font-weight:600}
+.dash{color:#94A3B8;font-size:18px;font-weight:400}
+.demo{display:inline-block;padding:2px 10px;border-radius:999px;background:#FEF3C7;color:#78350F;font-size:13px;font-weight:700}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:14px;color:#CBD5E1}
