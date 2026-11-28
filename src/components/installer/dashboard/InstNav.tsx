@@ -124,6 +124,7 @@ function buildGroups(elite: boolean): NavGroup[] {
         },
         { key: "equipment", label: "Equipment", icon: "panel", href: "/installers/dashboard/equipment" },
         { key: "validity", label: "Equipment validity", icon: "check", href: "/installers/dashboard/equipment-validity" },
+        { key: "compatibility", label: "Battery ↔ inverter", icon: "panel", href: "/installers/dashboard/compatibility" },
         {
           key: "reports",
           label: "Reports",
