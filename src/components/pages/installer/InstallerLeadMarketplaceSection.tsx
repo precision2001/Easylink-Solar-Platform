@@ -19,6 +19,27 @@ function useDebouncedValue<T>(value: T, delay: number): T {
   return d;
 }
 
+/** Rows shown per fold; each "Show more" opens one more fold of this many rows. */
+const ROWS_PER_FOLD = 3;
+
+/** Cards per row, matching the grid: 1 column, 2 from sm (640px), 4 from xl (1280px). */
+function useGridColumns(): number {
+  const [cols, setCols] = useState(4);
+  useEffect(() => {
+    const sm = window.matchMedia("(min-width: 640px)");
+    const xl = window.matchMedia("(min-width: 1280px)");
+    const update = () => setCols(xl.matches ? 4 : sm.matches ? 2 : 1);
+    update();
+    sm.addEventListener("change", update);
+    xl.addEventListener("change", update);
+    return () => {
+      sm.removeEventListener("change", update);
+      xl.removeEventListener("change", update);
+    };
+  }, []);
+  return cols;
+}
+
 function filterLocal(
   cards: readonly InstallerLeadMarketplaceCard[],
   f: {
@@ -111,6 +132,16 @@ export function InstallerLeadMarketplaceSection() {
     debouncedPostcode,
   ]);
 
+  const columns = useGridColumns();
+  const [folds, setFolds] = useState(1);
+  // A new search starts again at one fold.
+  useEffect(() => {
+    setFolds(1);
+  }, [buildingType, systemType, city, debouncedPostcode]);
+  const perFold = columns * ROWS_PER_FOLD;
+  const visible = displayed.slice(0, folds * perFold);
+  const remaining = displayed.length - visible.length;
+
   const {
     heading,
     signUpCta,
@@ -171,8 +202,12 @@ export function InstallerLeadMarketplaceSection() {
               &ldquo;All&rdquo; in the dropdowns.
             </p>
           ) : (
-            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6">
-              {displayed.map((card) => (
+            <>
+            <ul
+              id="installer-lead-marketplace-list"
+              className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6"
+            >
+              {visible.map((card) => (
                 <li key={card.id}>
                   <LeadMarketplaceCard
                     card={card}
@@ -182,6 +217,42 @@ export function InstallerLeadMarketplaceSection() {
                 </li>
               ))}
             </ul>
+            {displayed.length > perFold ? (
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <p className="m-0 w-full text-center font-source-sans text-[14px] text-muted" role="status">
+                  Showing {visible.length} of {displayed.length} leads
+                </p>
+                {remaining > 0 ? (
+                  <button
+                    type="button"
+                    aria-controls="installer-lead-marketplace-list"
+                    onClick={() => setFolds((f) => f + 1)}
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-lead-marketplace-button px-6 font-source-sans text-[16px] font-semibold text-white transition-opacity hover:opacity-95"
+                  >
+                    Show {Math.min(remaining, perFold)} more lead{Math.min(remaining, perFold) === 1 ? "" : "s"}
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
+                ) : null}
+                {folds > 1 ? (
+                  <button
+                    type="button"
+                    aria-controls="installer-lead-marketplace-list"
+                    onClick={() => {
+                      setFolds(1);
+                      document
+                        .getElementById("installer-lead-marketplace-heading")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className="inline-flex min-h-[48px] items-center rounded-lg border-2 border-lead-marketplace-button bg-white px-6 font-source-sans text-[16px] font-semibold text-ink"
+                  >
+                    Show fewer
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            </>
           )}
         </div>
       </div>
