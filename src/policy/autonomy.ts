@@ -20,6 +20,8 @@ export function defaultLevel(action: ActionName): AutonomyLevel {
   const def = ACTIONS[action];
   if (def.kind === "read") return "L3";
   if (action === "write_fact" || action === "create_task" || action === "request_approval" || action === "find_contact") return "L2";
+  // Honouring "stop calling me" only ever restricts contact, so it does not wait for a person.
+  if (action === "mark_do_not_call") return "L2";
   return "L1";
 }
 

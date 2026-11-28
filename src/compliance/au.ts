@@ -104,3 +104,31 @@ export function withinSmsHours(at: Date, state: AuState | null): boolean {
 export function isOptOut(text: string): boolean {
   return /^\s*(stop|stop all|unsubscribe|cancel|end|quit|opt out|optout)\s*[.!]?\s*$/i.test(text);
 }
+
+/**
+ * Wording that may be a request not to be called or contacted again. Deliberately
+ * broad: it only decides whether the Do not call agent takes a look, and the agent
+ * then reads the words in context ("don't call before five" is not an opt-out).
+ */
+const STOP_CONTACT =
+  /\b(?:do\s*n[o'’]?t|do not|stop|quit|never|no more|cease)\s+(?:\w+\s+){0,3}(?:call|calls|calling|contact|contacting|ring|ringing|phone|phoning|text|texting|message|messaging|email|emailing)\b|\btake\s+(?:me|us|my\s+\w+|this\s+number)\s+off\b|\bremove\s+(?:me|us|my\s+(?:number|name|details)|this\s+number)\b|\boff\s+(?:your|the|this)\s+(?:\w+\s+)?(?:list|database|system)\b|\bnot\s+to\s+be\s+(?:called|contacted|rung)\b|\bdo\s+not\s+call\s+(?:list|register)\b|\bunsubscribe\b|\bharass/gi;
+
+/** The parts of a transcript or message around possible "stop contacting me" wording (at most three). */
+export function stopContactExcerpts(text: string, around = 320): string[] {
+  const out: string[] = [];
+  let lastEnd = -1;
+  for (const m of text.matchAll(STOP_CONTACT)) {
+    const start = Math.max(0, (m.index ?? 0) - around);
+    if (start < lastEnd) continue;
+    const end = Math.min(text.length, (m.index ?? 0) + m[0].length + around);
+    out.push(`${start > 0 ? "…" : ""}${text.slice(start, end).trim()}${end < text.length ? "…" : ""}`);
+    lastEnd = end;
+    if (out.length === 3) break;
+  }
+  return out;
+}
+
+/** The transcript or message text carried by a contact event. */
+export function contactText(data: Record<string, unknown>): string {
+  return [data.transcript, data.body, data.text].filter((v): v is string => typeof v === "string").join("\n");
+}

@@ -182,6 +182,19 @@ export const ACTIONS = {
       kind: z.enum(["TASK", "CALLBACK"]).default("TASK"),
     }),
   },
+  mark_do_not_call: {
+    name: "mark_do_not_call",
+    kind: "write",
+    family: "records",
+    sensitivity: "low",
+    description:
+      "Record that a person asked not to be called or contacted again. Puts their number on the do-not-call list, marks matching contacts and leads, and cancels open call-backs. Only ever restricts contact.",
+    input: z.object({
+      phone: z.string().min(6).max(40),
+      their_words: z.string().min(3).max(600),
+      reason: z.string().max(300).optional(),
+    }),
+  },
   start_workflow: {
     name: "start_workflow",
     kind: "write",
