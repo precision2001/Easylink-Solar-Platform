@@ -412,6 +412,22 @@ def report_service_issue(a):
     return {"logged": True, "urgent": safety, "callBack": say_time(when), "message": "A team member will call back." + (" Tell them to isolate the system if safe and call 000 if there is fire." if safety else "")}
 
 
+def customer_history(a):
+    """The customer's history in one read: every proposal version and which
+    were sent, deposit status, bookings, recent calls and shared-mailbox
+    emails, the roof design and payments. No internal notes or costs."""
+    who = {k: a.get(k) for k in ("leadId", "reference", "phone") if a.get(k)}
+    if who.get("phone") and staff_caller(who["phone"]):
+        who.pop("phone")
+    if not who:
+        lead = find_lead(a.get("phone"), a.get("email"))
+        if not lead:
+            staff = staff_caller(a.get("phone"))
+            raise ToolError(STAFF_SAY.format(name=staff["name"]) if staff else "Find the customer first (find_customer), then ask again with their leadId.")
+        who = {"leadId": lead["id"]}
+    return api("POST", "/ai-sales/history", who)
+
+
 def add_call_note(a):
     lead = find_lead(a.get("phone"), a.get("email"), a.get("leadId"))
     if not lead:
@@ -430,6 +446,7 @@ TOOLS = {
     "request_callback": request_callback,
     "report_service_issue": report_service_issue,
     "add_call_note": add_call_note,
+    "customer_history": customer_history,
 }
 
 

@@ -249,5 +249,29 @@
     "note"
    ]
   }
+ },
+ {
+  "name": "customer_history",
+  "description": "The customer's history in one read (read-only): every proposal version and which ones were sent, deposit status, bookings, recent calls (date, who, one-line summary), recent emails, roof design size and panel count, and payments. Use it when the customer asks about anything earlier (\"what did you send me\", \"did my deposit go through\", \"when did we last talk\"). Summarise in a sentence or two; never read out lists. Contains no internal notes or costs.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "leadId": {
+     "type": "string",
+     "description": "leadId from find_customer (preferred)"
+    },
+    "reference": {
+     "type": "string",
+     "description": "Their EasyLink reference, e.g. ELS-SANT-2557-2947"
+    },
+    "phone": {
+     "type": "string",
+     "description": "Customer's phone number, any format (never a staff number)"
+    },
+    "email": {
+     "type": "string"
+    }
+   }
+  }
  }
 ]
