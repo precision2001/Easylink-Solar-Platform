@@ -99,8 +99,32 @@ describe("spendSummary", () => {
 describe("spend API", () => {
   beforeEach(() => clearSpendCache());
 
-  it("staff set day, month and year limits one at a time and read spend", async () => {
-    const app = createApp(setup().c);
+  it("only an owner named in the control state can see spend or change limits", async () => {
+    const { c, backend } = setup();
+    const app = createApp(c);
+    backend.users.set("admin", { id: "usr_admin", role: "ADMIN", email: "Owner@Example.test" });
+    backend.users.set("staff2", { id: "usr_staff2", role: "ADMIN", email: "rep@example.test" });
+    const rep = { authorization: "Bearer staff2", "content-type": "application/json" };
+    // Nobody is an owner until one is named.
+    expect((await app.request("/v1/ai/spend", { headers: admin })).status).toBe(403);
+    await c.store.putControl({ ...(await c.store.getControl()), ownerEmails: ["owner@example.test"] });
+    expect((await app.request("/v1/ai/spend", { headers: admin })).status).toBe(200);
+    expect((await (await app.request("/v1/ai/spend/access", { headers: admin })).json()).data).toEqual({ owner: true });
+    const blocked = await app.request("/v1/ai/spend", { headers: rep });
+    expect(blocked.status).toBe(403);
+    expect((await blocked.json()).code).toBe("OWNER_ONLY");
+    expect((await (await app.request("/v1/ai/spend/access", { headers: rep })).json()).data).toEqual({ owner: false });
+    expect((await app.request("/v1/ai/control/budget", { method: "PUT", headers: rep, body: JSON.stringify({ dailyBudgetAud: 1 }) })).status).toBe(403);
+    // Saving limits keeps the owner list.
+    expect((await app.request("/v1/ai/control/budget", { method: "PUT", headers: admin, body: JSON.stringify({ dailyBudgetAud: 30 }) })).status).toBe(200);
+    expect((await c.store.getControl()).ownerEmails).toEqual(["owner@example.test"]);
+  });
+
+  it("the owner sets day, month and year limits one at a time and reads spend", async () => {
+    const { c, backend } = setup();
+    backend.users.set("admin", { id: "usr_admin", role: "ADMIN", email: "owner@example.test" });
+    await c.store.putControl({ ...(await c.store.getControl()), ownerEmails: ["owner@example.test"] });
+    const app = createApp(c);
     const put = (body: unknown) => app.request("/v1/ai/control/budget", { method: "PUT", headers: admin, body: JSON.stringify(body) });
     expect((await put({ dailyBudgetAud: 25 })).status).toBe(200);
     expect((await put({ monthlyBudgetAud: 400, yearlyBudgetAud: 3000 })).status).toBe(200);
@@ -117,7 +141,7 @@ describe("spend API", () => {
     expect(after.month.limitAud).toBe(400);
   });
 
-  it("is staff only", async () => {
+  it("is closed to installers", async () => {
     const app = createApp(setup().c);
     expect((await app.request("/v1/ai/spend", { headers: { authorization: "Bearer inst" } })).status).toBe(403);
   });

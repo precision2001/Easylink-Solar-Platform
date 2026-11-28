@@ -80,6 +80,11 @@ export type ControlState = {
   /** Limits for the Sydney calendar month and year. Absent or null = no limit. */
   monthlyBudgetAud?: number | null;
   yearlyBudgetAud?: number | null;
+  /**
+   * Sign-in emails of the owner(s). Only they may see AI spend and change its
+   * limits. Kept here, not in code or settings files; empty means nobody.
+   */
+  ownerEmails?: string[];
   updatedBy: string;
   updatedAt: string;
 };

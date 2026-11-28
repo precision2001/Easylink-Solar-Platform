@@ -1,0 +1,4 @@
+{
+  "/api/admin/nav-usage/[...path]/route": "app/api/admin/nav-usage/[...path]/route.js",
+  "/master/ai-spend/page": "app/master/ai-spend/page.js"
+}
