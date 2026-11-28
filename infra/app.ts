@@ -172,7 +172,9 @@ class EasyLinkAiStack extends Stack {
     const contact = fn("ContactEventsFn", "src/handlers/contact-events.ts", Duration.seconds(30), 512);
     // Roof faces from the satellite image (Roof Designer): invoked async by the API, so the
     // smart model has more than the API's 29 seconds.
-    const roof = fn("RoofFacesFn", "src/handlers/roof-faces.ts", Duration.minutes(5), 512);
+    // 15 minutes, the limit the live function has run on since 29 Nov 2026. With the self-checks and
+    // the cut-off-reply retry a reading can pass 5 minutes (up to 8 seen); at 5 those were cut off and lost.
+    const roof = fn("RoofFacesFn", "src/handlers/roof-faces.ts", Duration.minutes(15), 512);
     // Roof watch: marks readings that never finished as failed and raises an alert (src/roof/watch.ts).
     const roofWatch = fn("RoofWatchFn", "src/handlers/roof-watch.ts", Duration.seconds(60), 256);
     table.grantReadWriteData(roofWatch);
