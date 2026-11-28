@@ -1,0 +1,1 @@
+self.__NEXT_FONT_MANIFEST="{\"pages\":{},\"app\":{\"/home/claude/easylink-solar-platform/src/app/layout\":[\"static/media/4103274d095002e3-s.p.woff2\",\"static/media/76ba26f12b5e00f7-s.p.woff2\",\"static/media/19a695ab0dbea103-s.p.woff2\",\"static/media/834a81333f3ff5ce-s.p.woff2\"]},\"appUsingSizeAdjust\":true,\"pagesUsingSizeAdjust\":false}"

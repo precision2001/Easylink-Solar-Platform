@@ -92,6 +92,18 @@ export function createApp(c: Container) {
     if (!isStaff(ctx.get("principal"))) return ctx.json({ success: false, message: "Staff only" }, 403);
     await next();
   };
+  /** The signed-in person is staff and one of the owners named in the control state. */
+  const isOwner = async (ctx: Context<Env>): Promise<boolean> => {
+    if (!isStaff(ctx.get("principal"))) return false;
+    const email = String((ctx.get("user") as { email?: unknown } | undefined)?.email ?? "").trim().toLowerCase();
+    if (!email) return false;
+    const owners = ((await c.store.getControl()).ownerEmails ?? []).map((e) => e.trim().toLowerCase());
+    return owners.includes(email);
+  };
+  const ownerOnly = async (ctx: Context<Env>, next: () => Promise<void>) => {
+    if (!(await isOwner(ctx))) return ctx.json({ success: false, message: "Only the owner can see AI spend and change its limits.", code: "OWNER_ONLY" }, 403);
+    await next();
+  };
   const ok = <T>(ctx: Context<Env>, data: T, status = 200) => ctx.json({ success: true, message: "OK", data }, status as 200);
 
   // ---------- roof faces (Roof Designer) ----------
@@ -300,7 +312,7 @@ export function createApp(c: Container) {
     return ok(ctx, next);
   });
   // Spend limits for the Sydney day, month and year. Send only the ones to change; null removes a limit.
-  app.put("/v1/ai/control/budget", staffOnly, async (ctx) => {
+  app.put("/v1/ai/control/budget", ownerOnly, async (ctx) => {
     const limit = z.number().min(0).max(10_000_000).nullable().optional();
     const body = z.object({ dailyBudgetAud: limit, monthlyBudgetAud: limit, yearlyBudgetAud: limit }).safeParse(await ctx.req.json().catch(() => null));
     if (!body.success) return ctx.json({ success: false, message: "Limits must be dollar amounts of 0 or more, or empty for no limit." }, 400);
@@ -318,7 +330,9 @@ export function createApp(c: Container) {
     return ok(ctx, next);
   });
   // AI spend for today, this month and this year (Sydney time), by agent, with the limits.
-  app.get("/v1/ai/spend", staffOnly, async (ctx) => ok(ctx, await spendSummary(c.store, new Date(), { fresh: ctx.req.query("fresh") === "1" })));
+  // Whether this person may open AI spend (the menu hides it otherwise).
+  app.get("/v1/ai/spend/access", staffOnly, async (ctx) => ok(ctx, { owner: await isOwner(ctx) }));
+  app.get("/v1/ai/spend", ownerOnly, async (ctx) => ok(ctx, await spendSummary(c.store, new Date(), { fresh: ctx.req.query("fresh") === "1" })));
   app.put("/v1/ai/control/autonomy", staffOnly, async (ctx) => {
     const body = z
       .object({

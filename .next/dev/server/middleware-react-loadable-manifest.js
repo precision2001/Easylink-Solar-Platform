@@ -1,0 +1,1 @@
+self.__REACT_LOADABLE_MANIFEST="{\"components/ai-chat/EasylinkAiChatbot.tsx -> @/components/messages/ChatMessageMarkdown\":{\"id\":\"components/ai-chat/EasylinkAiChatbot.tsx -> @/components/messages/ChatMessageMarkdown\",\"files\":[\"static/chunks/_app-pages-browser_src_components_messages_ChatMessageMarkdown_tsx.js\"]}}"
