@@ -419,3 +419,4 @@ body.lights-off .elx .theatre{background-image:none;background-color:#000}
 .elx .grid.g5>.card:nth-child(n+4){grid-column:span 2}
 .elx .grid.g5>.card:nth-child(4){grid-column:2/span 2}
 }
+@media (min-width:761px) and (max-height:960px){.elx .feat-screen .lead{display:none}}
