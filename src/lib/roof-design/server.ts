@@ -16,7 +16,7 @@ import { alignedNswSnapshot, getNswSnapshotPng, inNsw, nswImageryDate } from "@/
 import type { SolarEstimateResult } from "@/types/solar";
 import { designRoof, googleDataStale, lotForDesign, type DesignRoofOptions, type RoofDesign, type RoofDesignContext } from "./engine";
 import { panelCorners, ringAreaM2, type LatLng, type LatLngRing } from "./geometry";
-import { AI_CROP_PX, aiRoofFacesEnabled, aiTraceKey, aiTraceRunning, fetchAiRoofTrace } from "./aiFaces";
+import { AI_CROP_PX, aiRoofFacesEnabled, aiTraceKey, aiTraceRunning, fetchAiRoofTrace, type RoofTestModel } from "./aiFaces";
 
 /* ── Satellite image ────────────────────────────────────────────────── */
 
@@ -347,6 +347,8 @@ export async function designRoofAt(
     context?: RoofDesignContext;
     source?: RoofDataSource | null;
     fetchImage?: (pin: LatLng, zoom: number) => Promise<Snapshot>;
+    /** Model test only: trace with this model; its trace is kept apart from the normal one. */
+    aiModel?: RoofTestModel;
   } = {},
 ): Promise<DesignRoofAtResult> {
   // The satellite image doesn't depend on Google's data: fetch it alongside.
@@ -378,7 +380,7 @@ export async function designRoofAt(
     : null;
   const nswP = traceImgP && inNsw(pin.lat, pin.lng) ? traceImgP.then((img) => nswSecondPhoto(img, pin)).catch(() => null) : Promise.resolve(null);
   const traceP = traceImgP
-    ? Promise.all([traceImgP, contextP.catch(() => null), nswP]).then(([img, ctx, second]) => fetchAiRoofTrace(img, { lot: ctx?.parcel?.ring ?? null, key: traceKey(pin, img.geo.zoom), second })).catch(() => null)
+    ? Promise.all([traceImgP, contextP.catch(() => null), nswP]).then(([img, ctx, second]) => fetchAiRoofTrace(img, { lot: ctx?.parcel?.ring ?? null, key: traceKey(pin, img.geo.zoom) + (opts.aiModel ? `|m:${opts.aiModel}` : ""), second, model: opts.aiModel })).catch(() => null)
     : null;
   const context = await contextP;
   // The lot may not hold the whole house (a property over two lots): widen it first.
