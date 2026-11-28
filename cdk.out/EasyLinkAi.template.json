@@ -1,0 +1,3012 @@
+{
+ "Description": "EasyLink Solar AI platform: events, actions, agents, inbox",
+ "Resources": {
+  "AiKeyB744E889": {
+   "Type": "AWS::KMS::Key",
+   "Properties": {
+    "EnableKeyRotation": true,
+    "KeyPolicy": {
+     "Statement": [
+      {
+       "Action": "kms:*",
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::Join": [
+          "",
+          [
+           "arn:",
+           {
+            "Ref": "AWS::Partition"
+           },
+           ":iam::",
+           {
+            "Ref": "AWS::AccountId"
+           },
+           ":root"
+          ]
+         ]
+        }
+       },
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "events.amazonaws.com"
+       },
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Condition": {
+        "StringEquals": {
+         "kms:ViaService": "secretsmanager.ap-southeast-2.amazonaws.com"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::Join": [
+          "",
+          [
+           "arn:",
+           {
+            "Ref": "AWS::Partition"
+           },
+           ":iam::",
+           {
+            "Ref": "AWS::AccountId"
+           },
+           ":root"
+          ]
+         ]
+        }
+       },
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "kms:CreateGrant",
+        "kms:DescribeKey"
+       ],
+       "Condition": {
+        "StringEquals": {
+         "kms:ViaService": "secretsmanager.ap-southeast-2.amazonaws.com"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::Join": [
+          "",
+          [
+           "arn:",
+           {
+            "Ref": "AWS::Partition"
+           },
+           ":iam::",
+           {
+            "Ref": "AWS::AccountId"
+           },
+           ":root"
+          ]
+         ]
+        }
+       },
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "kms:GenerateDataKey*",
+        "kms:Decrypt"
+       ],
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceAccount": {
+          "Ref": "AWS::AccountId"
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ses.amazonaws.com"
+       },
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "kms:GenerateDataKey*",
+        "kms:Decrypt"
+       ],
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceAccount": {
+          "Ref": "AWS::AccountId"
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "sms-voice.amazonaws.com"
+       },
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ses.amazonaws.com"
+       },
+       "Resource": "*"
+      },
+      {
+       "Action": "kms:Decrypt",
+       "Condition": {
+        "StringEquals": {
+         "kms:ViaService": "secretsmanager.ap-southeast-2.amazonaws.com"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "ApiFnServiceRoleD18AAE0E",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": "*"
+      },
+      {
+       "Action": "kms:Decrypt",
+       "Condition": {
+        "StringEquals": {
+         "kms:ViaService": "secretsmanager.ap-southeast-2.amazonaws.com"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "AiConsumerFnServiceRole814B9C5F",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": "*"
+      },
+      {
+       "Action": "kms:Decrypt",
+       "Condition": {
+        "StringEquals": {
+         "kms:ViaService": "secretsmanager.ap-southeast-2.amazonaws.com"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "ContactEventsFnServiceRole767B322C",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": "*"
+      },
+      {
+       "Action": "kms:Decrypt",
+       "Condition": {
+        "StringEquals": {
+         "kms:ViaService": "secretsmanager.ap-southeast-2.amazonaws.com"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "DeliveryReceiptsFnServiceRoleD2A38205",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": "*"
+      },
+      {
+       "Action": "kms:Decrypt",
+       "Condition": {
+        "StringEquals": {
+         "kms:ViaService": "secretsmanager.ap-southeast-2.amazonaws.com"
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "RoofFacesFnServiceRole5C26D15E",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiKey/Resource"
+   }
+  },
+  "AiKeyAlias9BC0E85A": {
+   "Type": "AWS::KMS::Alias",
+   "Properties": {
+    "AliasName": "alias/easylink-ai",
+    "TargetKeyId": {
+     "Fn::GetAtt": [
+      "AiKeyB744E889",
+      "Arn"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiKey/Alias/Resource"
+   }
+  },
+  "AiTable3985A15D": {
+   "Type": "AWS::DynamoDB::GlobalTable",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "pk",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "sk",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "gsi1pk",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "gsi1sk",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "gsi2pk",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "gsi2sk",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "GlobalSecondaryIndexes": [
+     {
+      "IndexName": "gsi1",
+      "KeySchema": [
+       {
+        "AttributeName": "gsi1pk",
+        "KeyType": "HASH"
+       },
+       {
+        "AttributeName": "gsi1sk",
+        "KeyType": "RANGE"
+       }
+      ],
+      "Projection": {
+       "ProjectionType": "ALL"
+      }
+     },
+     {
+      "IndexName": "gsi2",
+      "KeySchema": [
+       {
+        "AttributeName": "gsi2pk",
+        "KeyType": "HASH"
+       },
+       {
+        "AttributeName": "gsi2sk",
+        "KeyType": "RANGE"
+       }
+      ],
+      "Projection": {
+       "ProjectionType": "ALL"
+      }
+     }
+    ],
+    "KeySchema": [
+     {
+      "AttributeName": "pk",
+      "KeyType": "HASH"
+     },
+     {
+      "AttributeName": "sk",
+      "KeyType": "RANGE"
+     }
+    ],
+    "Replicas": [
+     {
+      "DeletionProtectionEnabled": true,
+      "GlobalSecondaryIndexes": [
+       {
+        "IndexName": "gsi1"
+       },
+       {
+        "IndexName": "gsi2"
+       }
+      ],
+      "PointInTimeRecoverySpecification": {
+       "PointInTimeRecoveryEnabled": true
+      },
+      "Region": "ap-southeast-2",
+      "SSESpecification": {
+       "KMSMasterKeyId": {
+        "Fn::GetAtt": [
+         "AiKeyB744E889",
+         "Arn"
+        ]
+       }
+      }
+     }
+    ],
+    "SSESpecification": {
+     "SSEEnabled": true,
+     "SSEType": "KMS"
+    },
+    "TableName": "easylink-ai",
+    "TimeToLiveSpecification": {
+     "AttributeName": "ttl",
+     "Enabled": true
+    }
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiTable/Resource"
+   }
+  },
+  "CoreBus119C979E": {
+   "Type": "AWS::Events::EventBus",
+   "Properties": {
+    "Name": "easylink-core"
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/CoreBus/Resource"
+   }
+  },
+  "CoreBusCoreArchiveFE5EF50B": {
+   "Type": "AWS::Events::Archive",
+   "Properties": {
+    "ArchiveName": "easylink-core-archive",
+    "Description": {
+     "Fn::Join": [
+      "",
+      [
+       "Event Archive for ",
+       {
+        "Ref": "CoreBus119C979E"
+       },
+       " Event Bus"
+      ]
+     ]
+    },
+    "EventPattern": {
+     "source": [
+      {
+       "prefix": "easylink."
+      }
+     ]
+    },
+    "KmsKeyIdentifier": "",
+    "RetentionDays": 2557,
+    "SourceArn": {
+     "Fn::GetAtt": [
+      "CoreBus119C979E",
+      "Arn"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/CoreBus/CoreArchive/Archive"
+   }
+  },
+  "AiDlq9E3402E2": {
+   "Type": "AWS::SQS::Queue",
+   "Properties": {
+    "KmsMasterKeyId": {
+     "Fn::GetAtt": [
+      "AiKeyB744E889",
+      "Arn"
+     ]
+    },
+    "MessageRetentionPeriod": 1209600
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiDlq/Resource"
+   }
+  },
+  "AiQueue264DCB43": {
+   "Type": "AWS::SQS::Queue",
+   "Properties": {
+    "KmsMasterKeyId": {
+     "Fn::GetAtt": [
+      "AiKeyB744E889",
+      "Arn"
+     ]
+    },
+    "RedrivePolicy": {
+     "deadLetterTargetArn": {
+      "Fn::GetAtt": [
+       "AiDlq9E3402E2",
+       "Arn"
+      ]
+     },
+     "maxReceiveCount": 3
+    },
+    "VisibilityTimeout": 360
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiQueue/Resource"
+   }
+  },
+  "AiQueuePolicy47D3C4F8": {
+   "Type": "AWS::SQS::QueuePolicy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "sqs:SendMessage",
+        "sqs:GetQueueAttributes",
+        "sqs:GetQueueUrl"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "events.amazonaws.com"
+       },
+       "Resource": {
+        "Fn::GetAtt": [
+         "AiQueue264DCB43",
+         "Arn"
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "Queues": [
+     {
+      "Ref": "AiQueue264DCB43"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiQueue/Policy/Resource"
+   }
+  },
+  "ToAiACF23ACF": {
+   "Type": "AWS::Events::Rule",
+   "Properties": {
+    "EventBusName": {
+     "Ref": "CoreBus119C979E"
+    },
+    "EventPattern": {
+     "source": [
+      {
+       "prefix": "easylink."
+      }
+     ],
+     "detail-type": [
+      {
+       "anything-but": {
+        "prefix": "ai."
+       }
+      }
+     ]
+    },
+    "State": "ENABLED",
+    "Targets": [
+     {
+      "Arn": {
+       "Fn::GetAtt": [
+        "AiQueue264DCB43",
+        "Arn"
+       ]
+      },
+      "Id": "Target0"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/ToAi/Resource"
+   }
+  },
+  "AiServiceToken82BD16AD": {
+   "Type": "AWS::SecretsManager::Secret",
+   "Properties": {
+    "Description": "Bearer token for the AI service account in the existing backend (ADMIN user created for the AI platform). Set manually.",
+    "GenerateSecretString": {},
+    "KmsKeyId": {
+     "Fn::GetAtt": [
+      "AiKeyB744E889",
+      "Arn"
+     ]
+    },
+    "Name": "easylink/ai/service-token"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiServiceToken/Resource"
+   }
+  },
+  "IngestKey175ACF81": {
+   "Type": "AWS::SecretsManager::Secret",
+   "Properties": {
+    "GenerateSecretString": {
+     "ExcludePunctuation": true,
+     "PasswordLength": 48
+    },
+    "KmsKeyId": {
+     "Fn::GetAtt": [
+      "AiKeyB744E889",
+      "Arn"
+     ]
+    },
+    "Name": "easylink/ai/ingest-key"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/IngestKey/Resource"
+   }
+  },
+  "VoiceKey07A911DD": {
+   "Type": "AWS::SecretsManager::Secret",
+   "Properties": {
+    "GenerateSecretString": {
+     "ExcludePunctuation": true,
+     "PasswordLength": 48
+    },
+    "KmsKeyId": {
+     "Fn::GetAtt": [
+      "AiKeyB744E889",
+      "Arn"
+     ]
+    },
+    "Name": "easylink/ai/voice-key"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/VoiceKey/Resource"
+   }
+  },
+  "SearchApiKey5F04BC36": {
+   "Type": "AWS::SecretsManager::Secret",
+   "Properties": {
+    "Description": "Web search API key used to find contacts that aren't on file (Brave Search). Set manually.",
+    "GenerateSecretString": {},
+    "KmsKeyId": {
+     "Fn::GetAtt": [
+      "AiKeyB744E889",
+      "Arn"
+     ]
+    },
+    "Name": "easylink/ai/search-api-key"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/SearchApiKey/Resource"
+   }
+  },
+  "DeliveryReceipts2A4C98D3": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "KmsMasterKeyId": {
+     "Fn::GetAtt": [
+      "AiKeyB744E889",
+      "Arn"
+     ]
+    },
+    "TopicName": "easylink-delivery-receipts"
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/DeliveryReceipts/Resource"
+   }
+  },
+  "DeliveryReceiptsPolicyF9F0BBA0": {
+   "Type": "AWS::SNS::TopicPolicy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sns:Publish",
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceAccount": {
+          "Ref": "AWS::AccountId"
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ses.amazonaws.com"
+       },
+       "Resource": {
+        "Ref": "DeliveryReceipts2A4C98D3"
+       },
+       "Sid": "0"
+      },
+      {
+       "Action": "sns:Publish",
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceAccount": {
+          "Ref": "AWS::AccountId"
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "sms-voice.amazonaws.com"
+       },
+       "Resource": {
+        "Ref": "DeliveryReceipts2A4C98D3"
+       },
+       "Sid": "1"
+      },
+      {
+       "Action": "sns:Publish",
+       "Condition": {
+        "StringEquals": {
+         "AWS:SourceAccount": {
+          "Ref": "AWS::AccountId"
+         },
+         "AWS:SourceArn": {
+          "Fn::Join": [
+           "",
+           [
+            "arn:",
+            {
+             "Ref": "AWS::Partition"
+            },
+            ":ses:ap-southeast-2:",
+            {
+             "Ref": "AWS::AccountId"
+            },
+            ":configuration-set/",
+            {
+             "Ref": "EmailConfig482F88BD"
+            }
+           ]
+          ]
+         }
+        }
+       },
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ses.amazonaws.com"
+       },
+       "Resource": {
+        "Ref": "DeliveryReceipts2A4C98D3"
+       },
+       "Sid": "2"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "Topics": [
+     {
+      "Ref": "DeliveryReceipts2A4C98D3"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/DeliveryReceipts/Policy/Resource"
+   }
+  },
+  "EmailConfig482F88BD": {
+   "Type": "AWS::SES::ConfigurationSet",
+   "Properties": {
+    "Name": "easylink-ai"
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/EmailConfig/Resource"
+   }
+  },
+  "EmailConfigToReceiptsFACE1742": {
+   "Type": "AWS::SES::ConfigurationSetEventDestination",
+   "Properties": {
+    "ConfigurationSetName": {
+     "Ref": "EmailConfig482F88BD"
+    },
+    "EventDestination": {
+     "Enabled": true,
+     "MatchingEventTypes": [
+      "delivery",
+      "bounce",
+      "complaint",
+      "open",
+      "reject"
+     ],
+     "SnsDestination": {
+      "TopicARN": {
+       "Ref": "DeliveryReceipts2A4C98D3"
+      }
+     }
+    }
+   },
+   "DependsOn": [
+    "DeliveryReceiptsPolicyF9F0BBA0"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/EmailConfig/ToReceipts/Resource"
+   }
+  },
+  "ApiFnLogsADB874AE": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": 90
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/ApiFnLogs/Resource"
+   }
+  },
+  "ApiFnServiceRoleD18AAE0E": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/ApiFn/ServiceRole/Resource"
+   }
+  },
+  "ApiFnServiceRoleDefaultPolicy56A1E6E5": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "xray:PutTraceSegments",
+        "xray:PutTelemetryRecords"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      },
+      {
+       "Action": "lambda:InvokeFunction",
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "RoofFacesFn485C381B",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "RoofFacesFn485C381B",
+             "Arn"
+            ]
+           },
+           ":*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "s3:PutObject",
+        "s3:PutObjectLegalHold",
+        "s3:PutObjectRetention",
+        "s3:PutObjectTagging",
+        "s3:PutObjectVersionTagging",
+        "s3:Abort*"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          {
+           "Fn::GetAtt": [
+            "RoofImages5C2ADE4F",
+            "Arn"
+           ]
+          },
+          "/*"
+         ]
+        ]
+       }
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "AiKeyB744E889",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AiTable3985A15D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AiTable3985A15D",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AiTable3985A15D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AiTable3985A15D",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "events:PutEvents",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "CoreBus119C979E",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "AiServiceToken82BD16AD"
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "IngestKey175ACF81"
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "SearchApiKey5F04BC36"
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "VoiceKey07A911DD"
+       }
+      },
+      {
+       "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream",
+        "bedrock:Converse"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        "arn:aws:bedrock:*::foundation-model/*",
+        {
+         "Fn::Join": [
+          "",
+          [
+           "arn:aws:bedrock:ap-southeast-2:",
+           {
+            "Ref": "AWS::AccountId"
+           },
+           ":inference-profile/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "ses:SendEmail",
+        "sms-voice:SendTextMessage"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "ApiFnServiceRoleDefaultPolicy56A1E6E5",
+    "Roles": [
+     {
+      "Ref": "ApiFnServiceRoleD18AAE0E"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/ApiFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "ApiFnE0725F78": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-ap-southeast-2"
+     },
+     "S3Key": "3aba5deb569cc55222721f28576f4c422914000cc396e44308fca2fbd42b0512.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "AI_TABLE": {
+       "Ref": "AiTable3985A15D"
+      },
+      "EVENT_BUS_NAME": {
+       "Ref": "CoreBus119C979E"
+      },
+      "BACKEND_API_BASE_URL": "",
+      "FILES_BUCKET": "",
+      "PUBLIC_SITE_URL": "https://easylinksolar.com.au",
+      "MODEL_FAST_ID": "",
+      "MODEL_SMART_ID": "",
+      "EMAIL_FROM": "EasyLink Solar <hello@easylinksolar.com.au>",
+      "SMS_ORIGINATOR": "EasyLink",
+      "SECRETS_SERVICE_TOKEN_ARN": {
+       "Ref": "AiServiceToken82BD16AD"
+      },
+      "SECRETS_INGEST_KEY_ARN": {
+       "Ref": "IngestKey175ACF81"
+      },
+      "SECRETS_SEARCH_KEY_ARN": {
+       "Ref": "SearchApiKey5F04BC36"
+      },
+      "SECRETS_VOICE_KEY_ARN": {
+       "Ref": "VoiceKey07A911DD"
+      },
+      "STAFF_EMAIL": "sales@easylinksolar.com.au",
+      "PORTAL_BASE_URL": "https://www.easylinksolar.com.au",
+      "SES_CONFIGURATION_SET": "easylink-ai",
+      "SMS_CONFIGURATION_SET": "",
+      "PUBLIC_API_URL": "",
+      "BACKEND_PROJECTS_API": "0",
+      "NODE_OPTIONS": "--enable-source-maps",
+      "ROOF_FACES_FN": {
+       "Ref": "RoofFacesFn485C381B"
+      },
+      "ROOF_IMAGES_BUCKET": {
+       "Ref": "RoofImages5C2ADE4F"
+      }
+     }
+    },
+    "Handler": "index.handler",
+    "LoggingConfig": {
+     "LogGroup": {
+      "Ref": "ApiFnLogsADB874AE"
+     }
+    },
+    "MemorySize": 1024,
+    "Role": {
+     "Fn::GetAtt": [
+      "ApiFnServiceRoleD18AAE0E",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 29,
+    "TracingConfig": {
+     "Mode": "Active"
+    }
+   },
+   "DependsOn": [
+    "ApiFnServiceRoleDefaultPolicy56A1E6E5",
+    "ApiFnServiceRoleD18AAE0E"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/ApiFn/Resource",
+    "aws:asset:path": "asset.3aba5deb569cc55222721f28576f4c422914000cc396e44308fca2fbd42b0512",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "AiConsumerFnLogs8519AF6C": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": 90
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiConsumerFnLogs/Resource"
+   }
+  },
+  "AiConsumerFnServiceRole814B9C5F": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiConsumerFn/ServiceRole/Resource"
+   }
+  },
+  "AiConsumerFnServiceRoleDefaultPolicyEAC4644B": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "xray:PutTraceSegments",
+        "xray:PutTelemetryRecords"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "sqs:ReceiveMessage",
+        "sqs:ChangeMessageVisibility",
+        "sqs:GetQueueUrl",
+        "sqs:DeleteMessage",
+        "sqs:GetQueueAttributes"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "AiQueue264DCB43",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": "kms:Decrypt",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "AiKeyB744E889",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "AiKeyB744E889",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AiTable3985A15D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AiTable3985A15D",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AiTable3985A15D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AiTable3985A15D",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "events:PutEvents",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "CoreBus119C979E",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "AiServiceToken82BD16AD"
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "IngestKey175ACF81"
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "SearchApiKey5F04BC36"
+       }
+      },
+      {
+       "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream",
+        "bedrock:Converse"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        "arn:aws:bedrock:*::foundation-model/*",
+        {
+         "Fn::Join": [
+          "",
+          [
+           "arn:aws:bedrock:ap-southeast-2:",
+           {
+            "Ref": "AWS::AccountId"
+           },
+           ":inference-profile/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "ses:SendEmail",
+       "Effect": "Allow",
+       "Resource": "*"
+      },
+      {
+       "Action": "sms-voice:SendTextMessage",
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "AiConsumerFnServiceRoleDefaultPolicyEAC4644B",
+    "Roles": [
+     {
+      "Ref": "AiConsumerFnServiceRole814B9C5F"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiConsumerFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "AiConsumerFn025105B6": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-ap-southeast-2"
+     },
+     "S3Key": "46b6a89928d61b65c72930e4598b23cb7e04ecf0be498acfe4ee1e7fae85ba88.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "AI_TABLE": {
+       "Ref": "AiTable3985A15D"
+      },
+      "EVENT_BUS_NAME": {
+       "Ref": "CoreBus119C979E"
+      },
+      "BACKEND_API_BASE_URL": "",
+      "FILES_BUCKET": "",
+      "PUBLIC_SITE_URL": "https://easylinksolar.com.au",
+      "MODEL_FAST_ID": "",
+      "MODEL_SMART_ID": "",
+      "EMAIL_FROM": "EasyLink Solar <hello@easylinksolar.com.au>",
+      "SMS_ORIGINATOR": "EasyLink",
+      "SECRETS_SERVICE_TOKEN_ARN": {
+       "Ref": "AiServiceToken82BD16AD"
+      },
+      "SECRETS_INGEST_KEY_ARN": {
+       "Ref": "IngestKey175ACF81"
+      },
+      "SECRETS_SEARCH_KEY_ARN": {
+       "Ref": "SearchApiKey5F04BC36"
+      },
+      "SECRETS_VOICE_KEY_ARN": {
+       "Ref": "VoiceKey07A911DD"
+      },
+      "STAFF_EMAIL": "sales@easylinksolar.com.au",
+      "PORTAL_BASE_URL": "https://www.easylinksolar.com.au",
+      "SES_CONFIGURATION_SET": "easylink-ai",
+      "SMS_CONFIGURATION_SET": "",
+      "PUBLIC_API_URL": "",
+      "BACKEND_PROJECTS_API": "0",
+      "NODE_OPTIONS": "--enable-source-maps"
+     }
+    },
+    "Handler": "index.handler",
+    "LoggingConfig": {
+     "LogGroup": {
+      "Ref": "AiConsumerFnLogs8519AF6C"
+     }
+    },
+    "MemorySize": 1536,
+    "Role": {
+     "Fn::GetAtt": [
+      "AiConsumerFnServiceRole814B9C5F",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 300,
+    "TracingConfig": {
+     "Mode": "Active"
+    }
+   },
+   "DependsOn": [
+    "AiConsumerFnServiceRoleDefaultPolicyEAC4644B",
+    "AiConsumerFnServiceRole814B9C5F"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiConsumerFn/Resource",
+    "aws:asset:path": "asset.46b6a89928d61b65c72930e4598b23cb7e04ecf0be498acfe4ee1e7fae85ba88",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "AiConsumerFnSqsEventSourceEasyLinkAiAiQueueA4202F31B5210A64": {
+   "Type": "AWS::Lambda::EventSourceMapping",
+   "Properties": {
+    "BatchSize": 5,
+    "EventSourceArn": {
+     "Fn::GetAtt": [
+      "AiQueue264DCB43",
+      "Arn"
+     ]
+    },
+    "FunctionName": {
+     "Ref": "AiConsumerFn025105B6"
+    },
+    "FunctionResponseTypes": [
+     "ReportBatchItemFailures"
+    ],
+    "ScalingConfig": {
+     "MaximumConcurrency": 20
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiConsumerFn/SqsEventSource:EasyLinkAiAiQueueA4202F31/Resource"
+   }
+  },
+  "ContactEventsFnLogsDEFC7594": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": 90
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/ContactEventsFnLogs/Resource"
+   }
+  },
+  "ContactEventsFnServiceRole767B322C": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/ContactEventsFn/ServiceRole/Resource"
+   }
+  },
+  "ContactEventsFnServiceRoleDefaultPolicyE3B6FD63": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "xray:PutTraceSegments",
+        "xray:PutTelemetryRecords"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "AiKeyB744E889",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AiTable3985A15D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AiTable3985A15D",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AiTable3985A15D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AiTable3985A15D",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "events:PutEvents",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "CoreBus119C979E",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "AiServiceToken82BD16AD"
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "IngestKey175ACF81"
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "SearchApiKey5F04BC36"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "ContactEventsFnServiceRoleDefaultPolicyE3B6FD63",
+    "Roles": [
+     {
+      "Ref": "ContactEventsFnServiceRole767B322C"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/ContactEventsFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "ContactEventsFnA8F79537": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-ap-southeast-2"
+     },
+     "S3Key": "6871d3c8b9a072ce21f367a28d98d8f5a143bbf9a200ebdd4d01d1c437cf029a.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "AI_TABLE": {
+       "Ref": "AiTable3985A15D"
+      },
+      "EVENT_BUS_NAME": {
+       "Ref": "CoreBus119C979E"
+      },
+      "BACKEND_API_BASE_URL": "",
+      "FILES_BUCKET": "",
+      "PUBLIC_SITE_URL": "https://easylinksolar.com.au",
+      "MODEL_FAST_ID": "",
+      "MODEL_SMART_ID": "",
+      "EMAIL_FROM": "EasyLink Solar <hello@easylinksolar.com.au>",
+      "SMS_ORIGINATOR": "EasyLink",
+      "SECRETS_SERVICE_TOKEN_ARN": {
+       "Ref": "AiServiceToken82BD16AD"
+      },
+      "SECRETS_INGEST_KEY_ARN": {
+       "Ref": "IngestKey175ACF81"
+      },
+      "SECRETS_SEARCH_KEY_ARN": {
+       "Ref": "SearchApiKey5F04BC36"
+      },
+      "SECRETS_VOICE_KEY_ARN": {
+       "Ref": "VoiceKey07A911DD"
+      },
+      "STAFF_EMAIL": "sales@easylinksolar.com.au",
+      "PORTAL_BASE_URL": "https://www.easylinksolar.com.au",
+      "SES_CONFIGURATION_SET": "easylink-ai",
+      "SMS_CONFIGURATION_SET": "",
+      "PUBLIC_API_URL": "",
+      "BACKEND_PROJECTS_API": "0",
+      "NODE_OPTIONS": "--enable-source-maps"
+     }
+    },
+    "Handler": "index.handler",
+    "LoggingConfig": {
+     "LogGroup": {
+      "Ref": "ContactEventsFnLogsDEFC7594"
+     }
+    },
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "ContactEventsFnServiceRole767B322C",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 30,
+    "TracingConfig": {
+     "Mode": "Active"
+    }
+   },
+   "DependsOn": [
+    "ContactEventsFnServiceRoleDefaultPolicyE3B6FD63",
+    "ContactEventsFnServiceRole767B322C"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/ContactEventsFn/Resource",
+    "aws:asset:path": "asset.6871d3c8b9a072ce21f367a28d98d8f5a143bbf9a200ebdd4d01d1c437cf029a",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "RoofFacesFnLogsC2918611": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": 90
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/RoofFacesFnLogs/Resource"
+   }
+  },
+  "RoofFacesFnServiceRole5C26D15E": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/RoofFacesFn/ServiceRole/Resource"
+   }
+  },
+  "RoofFacesFnServiceRoleDefaultPolicy0D650325": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "xray:PutTraceSegments",
+        "xray:PutTelemetryRecords"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "s3:GetObject*",
+        "s3:GetBucket*",
+        "s3:List*"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "RoofImages5C2ADE4F",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "RoofImages5C2ADE4F",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "AiKeyB744E889",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AiTable3985A15D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AiTable3985A15D",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AiTable3985A15D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AiTable3985A15D",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "events:PutEvents",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "CoreBus119C979E",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "AiServiceToken82BD16AD"
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "IngestKey175ACF81"
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "SearchApiKey5F04BC36"
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "VoiceKey07A911DD"
+       }
+      },
+      {
+       "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream",
+        "bedrock:Converse"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        "arn:aws:bedrock:*::foundation-model/*",
+        {
+         "Fn::Join": [
+          "",
+          [
+           "arn:aws:bedrock:ap-southeast-2:",
+           {
+            "Ref": "AWS::AccountId"
+           },
+           ":inference-profile/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "RoofFacesFnServiceRoleDefaultPolicy0D650325",
+    "Roles": [
+     {
+      "Ref": "RoofFacesFnServiceRole5C26D15E"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/RoofFacesFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "RoofFacesFn485C381B": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-ap-southeast-2"
+     },
+     "S3Key": "1ecffee33e055574084c046ff5a15e98efc18a224237591006d78e5a4118674d.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "AI_TABLE": {
+       "Ref": "AiTable3985A15D"
+      },
+      "EVENT_BUS_NAME": {
+       "Ref": "CoreBus119C979E"
+      },
+      "BACKEND_API_BASE_URL": "",
+      "FILES_BUCKET": "",
+      "PUBLIC_SITE_URL": "https://easylinksolar.com.au",
+      "MODEL_FAST_ID": "",
+      "MODEL_SMART_ID": "",
+      "EMAIL_FROM": "EasyLink Solar <hello@easylinksolar.com.au>",
+      "SMS_ORIGINATOR": "EasyLink",
+      "SECRETS_SERVICE_TOKEN_ARN": {
+       "Ref": "AiServiceToken82BD16AD"
+      },
+      "SECRETS_INGEST_KEY_ARN": {
+       "Ref": "IngestKey175ACF81"
+      },
+      "SECRETS_SEARCH_KEY_ARN": {
+       "Ref": "SearchApiKey5F04BC36"
+      },
+      "SECRETS_VOICE_KEY_ARN": {
+       "Ref": "VoiceKey07A911DD"
+      },
+      "STAFF_EMAIL": "sales@easylinksolar.com.au",
+      "PORTAL_BASE_URL": "https://www.easylinksolar.com.au",
+      "SES_CONFIGURATION_SET": "easylink-ai",
+      "SMS_CONFIGURATION_SET": "",
+      "PUBLIC_API_URL": "",
+      "BACKEND_PROJECTS_API": "0",
+      "NODE_OPTIONS": "--enable-source-maps",
+      "ROOF_IMAGES_BUCKET": {
+       "Ref": "RoofImages5C2ADE4F"
+      }
+     }
+    },
+    "Handler": "index.handler",
+    "LoggingConfig": {
+     "LogGroup": {
+      "Ref": "RoofFacesFnLogsC2918611"
+     }
+    },
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "RoofFacesFnServiceRole5C26D15E",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 900,
+    "TracingConfig": {
+     "Mode": "Active"
+    }
+   },
+   "DependsOn": [
+    "RoofFacesFnServiceRoleDefaultPolicy0D650325",
+    "RoofFacesFnServiceRole5C26D15E"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/RoofFacesFn/Resource",
+    "aws:asset:path": "asset.1ecffee33e055574084c046ff5a15e98efc18a224237591006d78e5a4118674d",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "RoofWatchFnLogs094FAFF3": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": 90
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/RoofWatchFnLogs/Resource"
+   }
+  },
+  "RoofWatchFnServiceRole4D9FF963": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/RoofWatchFn/ServiceRole/Resource"
+   }
+  },
+  "RoofWatchFnServiceRoleDefaultPolicyAC3DB582": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "xray:PutTraceSegments",
+        "xray:PutTelemetryRecords"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "AiKeyB744E889",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AiTable3985A15D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AiTable3985A15D",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AiTable3985A15D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AiTable3985A15D",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "RoofWatchFnServiceRoleDefaultPolicyAC3DB582",
+    "Roles": [
+     {
+      "Ref": "RoofWatchFnServiceRole4D9FF963"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/RoofWatchFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "RoofWatchFn6D004860": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-ap-southeast-2"
+     },
+     "S3Key": "de4f7df7f7d9d3f110c3b120813b9a76b61f84d7cbc35adc0b965fdef7dfe724.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "AI_TABLE": {
+       "Ref": "AiTable3985A15D"
+      },
+      "EVENT_BUS_NAME": {
+       "Ref": "CoreBus119C979E"
+      },
+      "BACKEND_API_BASE_URL": "",
+      "FILES_BUCKET": "",
+      "PUBLIC_SITE_URL": "https://easylinksolar.com.au",
+      "MODEL_FAST_ID": "",
+      "MODEL_SMART_ID": "",
+      "EMAIL_FROM": "EasyLink Solar <hello@easylinksolar.com.au>",
+      "SMS_ORIGINATOR": "EasyLink",
+      "SECRETS_SERVICE_TOKEN_ARN": {
+       "Ref": "AiServiceToken82BD16AD"
+      },
+      "SECRETS_INGEST_KEY_ARN": {
+       "Ref": "IngestKey175ACF81"
+      },
+      "SECRETS_SEARCH_KEY_ARN": {
+       "Ref": "SearchApiKey5F04BC36"
+      },
+      "SECRETS_VOICE_KEY_ARN": {
+       "Ref": "VoiceKey07A911DD"
+      },
+      "STAFF_EMAIL": "sales@easylinksolar.com.au",
+      "PORTAL_BASE_URL": "https://www.easylinksolar.com.au",
+      "SES_CONFIGURATION_SET": "easylink-ai",
+      "SMS_CONFIGURATION_SET": "",
+      "PUBLIC_API_URL": "",
+      "BACKEND_PROJECTS_API": "0",
+      "NODE_OPTIONS": "--enable-source-maps"
+     }
+    },
+    "Handler": "index.handler",
+    "LoggingConfig": {
+     "LogGroup": {
+      "Ref": "RoofWatchFnLogs094FAFF3"
+     }
+    },
+    "MemorySize": 256,
+    "Role": {
+     "Fn::GetAtt": [
+      "RoofWatchFnServiceRole4D9FF963",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 60,
+    "TracingConfig": {
+     "Mode": "Active"
+    }
+   },
+   "DependsOn": [
+    "RoofWatchFnServiceRoleDefaultPolicyAC3DB582",
+    "RoofWatchFnServiceRole4D9FF963"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/RoofWatchFn/Resource",
+    "aws:asset:path": "asset.de4f7df7f7d9d3f110c3b120813b9a76b61f84d7cbc35adc0b965fdef7dfe724",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "RoofWatchTimer6CFB75D6": {
+   "Type": "AWS::Events::Rule",
+   "Properties": {
+    "ScheduleExpression": "rate(5 minutes)",
+    "State": "ENABLED",
+    "Targets": [
+     {
+      "Arn": {
+       "Fn::GetAtt": [
+        "RoofWatchFn6D004860",
+        "Arn"
+       ]
+      },
+      "Id": "Target0"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/RoofWatchTimer/Resource"
+   }
+  },
+  "RoofWatchTimerAllowEventRuleEasyLinkAiRoofWatchFnE8DDEDC2C6DC9CC4": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "RoofWatchFn6D004860",
+      "Arn"
+     ]
+    },
+    "Principal": "events.amazonaws.com",
+    "SourceArn": {
+     "Fn::GetAtt": [
+      "RoofWatchTimer6CFB75D6",
+      "Arn"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/RoofWatchTimer/AllowEventRuleEasyLinkAiRoofWatchFnE8DDEDC2"
+   }
+  },
+  "RoofImages5C2ADE4F": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketEncryption": {
+     "ServerSideEncryptionConfiguration": [
+      {
+       "ServerSideEncryptionByDefault": {
+        "SSEAlgorithm": "AES256"
+       }
+      }
+     ]
+    },
+    "LifecycleConfiguration": {
+     "Rules": [
+      {
+       "ExpirationInDays": 7,
+       "Status": "Enabled"
+      }
+     ]
+    },
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/RoofImages/Resource"
+   }
+  },
+  "RoofImagesPolicy7F167938": {
+   "Type": "AWS::S3::BucketPolicy",
+   "Properties": {
+    "Bucket": {
+     "Ref": "RoofImages5C2ADE4F"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "s3:*",
+       "Condition": {
+        "Bool": {
+         "aws:SecureTransport": "false"
+        }
+       },
+       "Effect": "Deny",
+       "Principal": {
+        "AWS": "*"
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "RoofImages5C2ADE4F",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "RoofImages5C2ADE4F",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/RoofImages/Policy/Resource"
+   }
+  },
+  "DeliveryReceiptsFnLogsBAEB3337": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": 90
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/DeliveryReceiptsFnLogs/Resource"
+   }
+  },
+  "DeliveryReceiptsFnServiceRoleD2A38205": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/DeliveryReceiptsFn/ServiceRole/Resource"
+   }
+  },
+  "DeliveryReceiptsFnServiceRoleDefaultPolicy7649889C": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "xray:PutTraceSegments",
+        "xray:PutTelemetryRecords"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      },
+      {
+       "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey",
+        "kms:Encrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "AiKeyB744E889",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:Scan",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AiTable3985A15D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AiTable3985A15D",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AiTable3985A15D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AiTable3985A15D",
+             "Arn"
+            ]
+           },
+           "/index/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "events:PutEvents",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "CoreBus119C979E",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "AiServiceToken82BD16AD"
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "IngestKey175ACF81"
+       }
+      },
+      {
+       "Action": [
+        "secretsmanager:GetSecretValue",
+        "secretsmanager:DescribeSecret"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "SearchApiKey5F04BC36"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "DeliveryReceiptsFnServiceRoleDefaultPolicy7649889C",
+    "Roles": [
+     {
+      "Ref": "DeliveryReceiptsFnServiceRoleD2A38205"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/DeliveryReceiptsFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "DeliveryReceiptsFnAE5A68DA": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-ap-southeast-2"
+     },
+     "S3Key": "554a470ca2b979824727d5a0760f144213f337c116cf0ecd8c0fb4a88082c758.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "AI_TABLE": {
+       "Ref": "AiTable3985A15D"
+      },
+      "EVENT_BUS_NAME": {
+       "Ref": "CoreBus119C979E"
+      },
+      "BACKEND_API_BASE_URL": "",
+      "FILES_BUCKET": "",
+      "PUBLIC_SITE_URL": "https://easylinksolar.com.au",
+      "MODEL_FAST_ID": "",
+      "MODEL_SMART_ID": "",
+      "EMAIL_FROM": "EasyLink Solar <hello@easylinksolar.com.au>",
+      "SMS_ORIGINATOR": "EasyLink",
+      "SECRETS_SERVICE_TOKEN_ARN": {
+       "Ref": "AiServiceToken82BD16AD"
+      },
+      "SECRETS_INGEST_KEY_ARN": {
+       "Ref": "IngestKey175ACF81"
+      },
+      "SECRETS_SEARCH_KEY_ARN": {
+       "Ref": "SearchApiKey5F04BC36"
+      },
+      "SECRETS_VOICE_KEY_ARN": {
+       "Ref": "VoiceKey07A911DD"
+      },
+      "STAFF_EMAIL": "sales@easylinksolar.com.au",
+      "PORTAL_BASE_URL": "https://www.easylinksolar.com.au",
+      "SES_CONFIGURATION_SET": "easylink-ai",
+      "SMS_CONFIGURATION_SET": "",
+      "PUBLIC_API_URL": "",
+      "BACKEND_PROJECTS_API": "0",
+      "NODE_OPTIONS": "--enable-source-maps"
+     }
+    },
+    "Handler": "index.handler",
+    "LoggingConfig": {
+     "LogGroup": {
+      "Ref": "DeliveryReceiptsFnLogsBAEB3337"
+     }
+    },
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "DeliveryReceiptsFnServiceRoleD2A38205",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 30,
+    "TracingConfig": {
+     "Mode": "Active"
+    }
+   },
+   "DependsOn": [
+    "DeliveryReceiptsFnServiceRoleDefaultPolicy7649889C",
+    "DeliveryReceiptsFnServiceRoleD2A38205"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/DeliveryReceiptsFn/Resource",
+    "aws:asset:path": "asset.554a470ca2b979824727d5a0760f144213f337c116cf0ecd8c0fb4a88082c758",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "DeliveryReceiptsFnAllowInvokeEasyLinkAiDeliveryReceipts7C579B9D996AFBBB": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "DeliveryReceiptsFnAE5A68DA",
+      "Arn"
+     ]
+    },
+    "Principal": "sns.amazonaws.com",
+    "SourceArn": {
+     "Ref": "DeliveryReceipts2A4C98D3"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/DeliveryReceiptsFn/AllowInvoke:EasyLinkAiDeliveryReceipts7C579B9D"
+   }
+  },
+  "DeliveryReceiptsFnDeliveryReceiptsFB7907D3": {
+   "Type": "AWS::SNS::Subscription",
+   "Properties": {
+    "Endpoint": {
+     "Fn::GetAtt": [
+      "DeliveryReceiptsFnAE5A68DA",
+      "Arn"
+     ]
+    },
+    "Protocol": "lambda",
+    "TopicArn": {
+     "Ref": "DeliveryReceipts2A4C98D3"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/DeliveryReceiptsFn/DeliveryReceipts/Resource"
+   }
+  },
+  "AiApi0F735406": {
+   "Type": "AWS::ApiGatewayV2::Api",
+   "Properties": {
+    "CorsConfiguration": {
+     "AllowHeaders": [
+      "authorization",
+      "content-type",
+      "idempotency-key",
+      "x-ingest-key",
+      "x-visitor-id"
+     ],
+     "AllowMethods": [
+      "GET",
+      "POST",
+      "PUT"
+     ],
+     "AllowOrigins": [
+      "https://easylinksolar.com.au"
+     ]
+    },
+    "Name": "easylink-ai",
+    "ProtocolType": "HTTP"
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiApi/Resource"
+   }
+  },
+  "AiApiDefaultRouteApiIntegration25304BAF": {
+   "Type": "AWS::ApiGatewayV2::Integration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "AiApi0F735406"
+    },
+    "IntegrationType": "AWS_PROXY",
+    "IntegrationUri": {
+     "Fn::GetAtt": [
+      "ApiFnE0725F78",
+      "Arn"
+     ]
+    },
+    "PayloadFormatVersion": "2.0"
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiApi/DefaultRoute/ApiIntegration/Resource"
+   }
+  },
+  "AiApiDefaultRouteApiIntegrationPermission89D263D8": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "ApiFnE0725F78",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:ap-southeast-2:",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":",
+       {
+        "Ref": "AiApi0F735406"
+       },
+       "/*/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiApi/DefaultRoute/ApiIntegration-Permission"
+   }
+  },
+  "AiApiDefaultRouteED9EDCC2": {
+   "Type": "AWS::ApiGatewayV2::Route",
+   "Properties": {
+    "ApiId": {
+     "Ref": "AiApi0F735406"
+    },
+    "AuthorizationType": "NONE",
+    "RouteKey": "$default",
+    "Target": {
+     "Fn::Join": [
+      "",
+      [
+       "integrations/",
+       {
+        "Ref": "AiApiDefaultRouteApiIntegration25304BAF"
+       }
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiApi/DefaultRoute/Resource"
+   }
+  },
+  "AiApiDefaultStage6266628D": {
+   "Type": "AWS::ApiGatewayV2::Stage",
+   "Properties": {
+    "ApiId": {
+     "Ref": "AiApi0F735406"
+    },
+    "AutoDeploy": true,
+    "StageName": "$default"
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/AiApi/DefaultStage/Resource"
+   }
+  },
+  "DlqNotEmpty1C59537F": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "AlarmDescription": "AI events failed 3 times and are waiting in the DLQ",
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "Dimensions": [
+     {
+      "Name": "QueueName",
+      "Value": {
+       "Fn::GetAtt": [
+        "AiDlq9E3402E2",
+        "QueueName"
+       ]
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "ApproximateNumberOfMessagesVisible",
+    "Namespace": "AWS/SQS",
+    "Period": 300,
+    "Statistic": "Maximum",
+    "Threshold": 1
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/DlqNotEmpty/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/4VSS28bIRD+LbnjabWO1LPtNmnUV+qNerVmWbzBZmHLgC0L8d8rZu21lRx64XvADMwnKqg+zeHjHR5pJtv9zOgGUh1Q7gUeaZP2PUH6pk5itbUFFkYjFcEki/ZksXdtA+kFG6P+VGXv0bgGDRtZqIOygSB9KbiMXDzxhZev+qC44Zmuo2FdMAv6S5B+RxXZGwmvz85oeZrMUWZBSnoVqEeLnfKQatbl2MiyIEuQXtygZXFHwuu1462sY0PS6yFoZ7nNjS7XEaSVs1vdRY/Fq8fb3ntvDI7gs6KgLV56/+9MFsZ1BOm76x69i0OpufAsDPZNixvrWrUj+MnwEK3k7hp7SGt3jrbgddwpu/kGiVQgWBQQNIe0jHKvwhJJiZGWgjMb4drnVl+eA2m1tdMreKDaRS/VDxwGbbvpN7xzn5XvNRGPjYPuMKgjng4VpK8hDItB86cZtChy7WJQzJ5sUJ2fIn0jr+fqgB2HwSQLaVxsjxjkK6SFQd+Pnxx9n3Ohv2IYYhCcTCnRtsuiZA07+nCoKqjmcH+3I61nPtqgewXrEf8BlOa0Y2MDAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "EasyLinkAi/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "DeliveryReceiptsTopicArn": {
+   "Value": {
+    "Ref": "DeliveryReceipts2A4C98D3"
+   }
+  },
+  "ApiUrl": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AiApi0F735406",
+     "ApiEndpoint"
+    ]
+   }
+  },
+  "EventBusName": {
+   "Value": {
+    "Ref": "CoreBus119C979E"
+   }
+  },
+  "ContactEventsFunction": {
+   "Value": {
+    "Ref": "ContactEventsFnA8F79537"
+   }
+  },
+  "ExportsOutputFnGetAttAiApi0F735406ApiEndpointC3353A37": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AiApi0F735406",
+     "ApiEndpoint"
+    ]
+   },
+   "Export": {
+    "Name": "EasyLinkAi:ExportsOutputFnGetAttAiApi0F735406ApiEndpointC3353A37"
+   }
+  },
+  "ExportsOutputFnGetAttAiKeyB744E889Arn719BCCB8": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AiKeyB744E889",
+     "Arn"
+    ]
+   },
+   "Export": {
+    "Name": "EasyLinkAi:ExportsOutputFnGetAttAiKeyB744E889Arn719BCCB8"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
