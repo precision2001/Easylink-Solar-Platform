@@ -493,3 +493,24 @@ body.lights-off .elx .th2 .th-bg{opacity:.35}
 .elx .th2 .screen{padding:7px;border-radius:20px}
 .elx .th2 .glare{inset:7px}
 }
+/* Player at 55% of the screen height; heading, button and cards scale with the screen (owner, 30 Nov). */
+@media (min-width:761px){
+.elx .th2{padding-block:clamp(10px,2vh,28px)}
+.elx .th2 .th-head{margin-bottom:clamp(8px,1.6vh,22px)}
+.elx .th-title{font-size:clamp(26px,min(4.6vw,5.4svh),70px)}
+.elx .goldbtn{min-height:clamp(40px,5.2svh,58px);font-size:clamp(15px,1.9svh,20px);padding:0 clamp(18px,2.4svh,32px)}
+.elx .th2 .screen{height:55svh;max-width:100%;width:calc((55svh - 20px - var(--barh,52px)) * 2.39 + 20px);display:flex;flex-direction:column}
+.elx .th2 .stage{flex:1 1 auto;min-height:0;aspect-ratio:auto}
+.elx .th2 .bar{--barh:52px;flex:none}
+.elx .th2 .gal{padding-top:clamp(10px,1.8svh,26px);gap:clamp(10px,1.2vw,20px)}
+.elx .th2 .fcard{padding:clamp(7px,1vh,12px) clamp(7px,1vh,12px) clamp(9px,1.4vh,16px);gap:clamp(6px,1vh,12px)}
+.elx .th2 .gt strong{font-size:clamp(13.5px,min(1.2vw,1.9svh),20px)}
+.elx .th2 .shelf{margin-top:clamp(2px,.6vh,8px)}
+}
+@media (min-width:761px){
+.elx .th2 .wrap{max-width:1780px}
+.elx .th2 .screen{height:auto}
+.elx .th2 .stage{flex:none;width:100%;aspect-ratio:2.39/1}
+.elx .th2 .gal{max-width:1320px;margin-inline:auto}
+.elx .th2 .shelf{max-width:1320px;margin-inline:auto}
+}
