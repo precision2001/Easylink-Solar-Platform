@@ -1042,7 +1042,7 @@ function BackCover({ doc, images }: PageProps) {
           ["One team, start to finish", "Design, approval, install and aftercare, with one person you can call."],
           ["Designed, not guessed", "Every panel placed on your real roof, every number from your real bill."],
           ["Looked after for years", "We watch your system and tell you if anything drops off."],
-          ["Local to Sydney", "Our team is based in Lidcombe and installs across NSW."],
+          ["Local to Sydney", "Our team is based in Sydney and installs Australia-wide."],
         ].map(([t, b]) => (
           <div key={t} style={{ background: "rgba(255,255,255,0.07)", borderRadius: 20, padding: "20px 22px" }}>
             <b style={{ fontFamily: DISPLAY, fontSize: 22 }}>{t}</b>
