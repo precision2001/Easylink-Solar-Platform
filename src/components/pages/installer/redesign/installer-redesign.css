@@ -536,3 +536,6 @@ body.lights-off .elx .th2 .th-bg{opacity:.35}
 .elx .facts b{font-size:clamp(14px,1.25vw,18px)}
 .elx .screenAI{min-height:min(560px,70vh)}
 }
+
+/* status line under the AI universe: centred (owner, 1 Dec) */
+.elx .status{justify-content:center;text-align:center}
