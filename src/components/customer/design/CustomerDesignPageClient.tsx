@@ -9,6 +9,7 @@ import {
   fetchReferralOverview,
   type ReferralOverview,
 } from "@/lib/customers/referrals";
+import { CustomerBookingCard } from "@/components/booking/CustomerBookingCard";
 import { CustomerDashboardHeader } from "@/components/customer/dashboard/CustomerDashboardHeader";
 import { DesignComparisonTable } from "@/components/customer/design/DesignComparisonTable";
 import { ReferralProgramCard } from "@/components/customer/design/ReferralProgramCard";
@@ -214,6 +215,7 @@ export function CustomerDesignPageClient({
       />
 
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-4 py-5 md:gap-5 md:px-5">
+        <CustomerBookingCard variant="row" />
         {loading ? (
           <div className="customer-card-bg customer-cream-card-border rounded-[10px] border p-8 text-center font-dm-sans text-sm customer-text-subtle">
             Loading your designs…

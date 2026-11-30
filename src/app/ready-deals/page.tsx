@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FooterSection } from "@/components/modules/LandingFooter";
 import { Header } from "@/components/modules/LandingHero";
+import { BookVisitCallout } from "@/components/booking/BookVisitCallout";
 import { ReadyDealsBrowser } from "@/components/market/ReadyDealsBrowser";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://easylinksolar.com.au";
@@ -26,6 +27,14 @@ export default function ReadyDealsPage() {
           </p>
         </section>
         <ReadyDealsBrowser />
+        <div className="mx-auto max-w-[1180px] px-4 pb-14 md:px-6">
+          <BookVisitCallout
+            title="Not sure which deal fits your roof?"
+            body="Book a free site visit and we'll check your roof and switchboard before you buy, or have a specialist call you."
+            secondaryLabel="Book a call back"
+            secondaryHref="/book?kind=CALLBACK"
+          />
+        </div>
       </main>
       <FooterSection proudlyAustralianBadge="emblem" />
     </>

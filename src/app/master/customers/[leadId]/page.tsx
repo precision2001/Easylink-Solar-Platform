@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { use } from "react";
 import { MasterDistSidebar } from "@/components/master-dashboard/MasterDistSidebar";
+import { CopyBookingLinkButton } from "@/components/booking/CopyBookingLinkButton";
 import { CustomerRecordView } from "@/components/contact-centre/CustomerRecord";
 import { SignalsPanel } from "@/components/master-dashboard/quotes-leads/LeadSignals";
 
@@ -21,6 +22,7 @@ export default function MasterCustomerRecordPage({ params }: { params: Promise<{
             </Link>{" "}
             <span aria-hidden="true">/</span> <span className="font-semibold text-[#0F172A]">Customer record</span>
           </nav>
+          <CopyBookingLinkButton portal="admin" leadId={leadId} />
         </header>
         <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-8 py-6 pb-14">
           <section aria-label="Signals" className="@container flex flex-col gap-1 rounded-[14px] border border-[#E3E8EF] bg-white px-5 pb-5 pt-4">
