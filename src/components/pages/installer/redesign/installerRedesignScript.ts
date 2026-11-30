@@ -258,14 +258,14 @@ function frame(cv,f,t){const {w,h}=fit(cv),c=cv.getContext('2d');c.setTransform(
 const cv=$('filmCv'),sub=$('sub'),progB=$('progB'),prog=$('prog'),tm=$('tm'),now=$('now'),gal=$('gal'),playBtn=$('play'),playIc=$('playIc');
 let cur=0,ft=0,playing=!RM,visible=false,lastSub=null;
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-gal.innerHTML=FILMS.map((f,i)=>`<button type="button" role="listitem" data-i="${i}" aria-label="Play ${f.title}"><canvas aria-hidden="true"></canvas><div class="gt"><small>Film ${i+1} · ${fmt(f.dur)}</small><strong>${f.title}</strong><p>${f.short}</p></div></button>`).join('');
+gal.innerHTML=FILMS.map((f,i)=>`<button type="button" class="fcard" role="listitem" data-i="${i}" aria-label="Play film ${i+1}: ${f.title}"><span class="fglare" aria-hidden="true"></span><span class="fthumb"><canvas aria-hidden="true"></canvas></span><span class="gt"><small>Film ${i+1} · ${fmt(f.dur)}</small><strong>${f.title}</strong></span></button>`).join('');
 const thumbs=[...gal.querySelectorAll('button')];let hover=-1;
 function drawThumb(i,t){frame(thumbs[i].querySelector('canvas'),FILMS[i],t??FILMS[i].dur*.68)}
 function marks(){prog.querySelectorAll('em').forEach(e=>e.remove());FILMS[cur].caps.slice(1).forEach(cp=>{const e=document.createElement('em');e.style.left=(cp[0]/FILMS[cur].dur*100)+'%';prog.appendChild(e)})}
 function setPlay(p){playing=p;playBtn.setAttribute('aria-label',p?'Pause':'Play');playIc.innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>'}
 function render(){const f=FILMS[cur];frame(cv,f,ft);const pct=ft/f.dur*100;progB.style.width=pct+'%';prog.setAttribute('aria-valuenow',Math.round(pct));tm.textContent=`${fmt(ft)} / ${fmt(f.dur)}`;
   let s='';f.caps.forEach(cp=>{if(ft>=cp[0])s=cp[1]});if(ft>f.dur-1.7)s='';if(s!==lastSub){lastSub=s;sub.style.opacity=s?1:0;if(s)sub.textContent=s}}
-function select(i,play=true){cur=(i+FILMS.length)%FILMS.length;ft=0;lastSub=null;thumbs.forEach((b,j)=>b.setAttribute('aria-current',j===cur));now.textContent=`${cur+1}. ${FILMS[cur].title}`;marks();if(play)setPlay(true);render()}
+function select(i,play=true){const sc=$('screen');if(sc&&cur!==((i+FILMS.length)%FILMS.length)){sc.classList.remove('switch');void sc.offsetWidth;sc.classList.add('switch')}cur=(i+FILMS.length)%FILMS.length;ft=0;lastSub=null;thumbs.forEach((b,j)=>b.setAttribute('aria-current',j===cur));now.textContent=`${cur+1}. ${FILMS[cur].title}`;marks();if(play)setPlay(true);render()}
 thumbs.forEach((b,i)=>{b.addEventListener('click',()=>{select(i);$('screen').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})});b.addEventListener('mouseenter',()=>hover=i);b.addEventListener('mouseleave',()=>{hover=-1;drawThumb(i)})});
 playBtn.onclick=()=>{if(!playing&&ft>=FILMS[cur].dur-.05)ft=0;setPlay(!playing)};
 $('prev').onclick=()=>select(cur-1);
@@ -281,9 +281,33 @@ const lights=$('lights');lights.onclick=()=>{const on=document.body.classList.to
 const gscroll=d=>{const w=thumbs[0].getBoundingClientRect().width+18;gal.scrollBy({left:d*w,behavior:RM?'auto':'smooth'})};
 $('gl').onclick=()=>gscroll(-1);$('gr').onclick=()=>gscroll(1);
 gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const i=thumbs.indexOf(document.activeElement);const n=clamp(i+(e.key==='ArrowRight'?1:-1),0,thumbs.length-1);thumbs[n].focus();thumbs[n].scrollIntoView({block:'nearest',inline:'nearest'})}});
+/* ---------- theatre: card tilt with a light glare ---------- */
+if(!RM&&matchMedia('(hover:hover)').matches){
+  gal.addEventListener('pointermove',e=>{const b=e.target.closest('.fcard');if(!b)return;const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    b.style.transform=`perspective(700px) rotateX(${((.5-y)*10).toFixed(2)}deg) rotateY(${((x-.5)*12).toFixed(2)}deg) translateY(-6px)`;b.style.setProperty('--gx',(x*100).toFixed(1)+'%');b.style.setProperty('--gy',(y*100).toFixed(1)+'%')});
+  gal.addEventListener('pointerout',e=>{const b=e.target.closest('.fcard');if(b&&!b.contains(e.relatedTarget))b.style.transform=''});
+}
+/* ---------- theatre: gold circuit board with travelling light ---------- */
+const thBg=$('thBg');let thVis=false,traces=[],motes=[],thStatic=null;
+function buildCircuit(){const {w,h}=fit(thBg),d=Math.min(2,devicePixelRatio||1),W=w/d,H=h/d,r=rnd(2026);traces=[];
+  for(const side of[-1,1])for(let i=0;i<26;i++){const y0=H*(.04+.92*r()),x0=side<0?-10:W+10,reach=W*(.16+.22*r()),pts=[[x0,y0]];
+    let x=x0,y=y0;const a=reach*(.3+.4*r());x+=-side*a;pts.push([x,y]);const dv=(r()<.5?-1:1)*Math.min(H*.18,reach*(.15+.3*r()));x+=-side*Math.abs(dv);y+=dv;pts.push([x,y]);x+=-side*(reach-a);pts.push([x,y]);
+    let len=0;for(let k=1;k<pts.length;k++)len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);traces.push({pts,len,sp:.08+.12*r(),off:r()*3,w:r()<.25?2:1.1})}
+  motes=Array.from({length:70},()=>({x:r()*W,y:r()*H,s:.4+r()*1.6,v:4+r()*10,p:r()*6}));
+  thStatic=document.createElement('canvas');thStatic.width=w;thStatic.height=h;const c=thStatic.getContext('2d');c.setTransform(d,0,0,d,0,0);
+  traces.forEach(t=>{c.strokeStyle=`rgba(232,170,60,${t.w>1.5?.28:.16})`;c.lineWidth=t.w;c.beginPath();t.pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
+    const e=t.pts[t.pts.length-1];c.strokeStyle='rgba(255,200,90,.55)';c.lineWidth=1.2;c.beginPath();c.arc(e[0],e[1],3.2,0,7);c.stroke()});
+  for(let i=0;i<120;i++){const x=r()*W,y=r()*H;if(Math.abs(x-W/2)<W*.22)continue;c.fillStyle=`rgba(255,196,80,${.08+r()*.2})`;c.fillRect(Math.round(x/14)*14,Math.round(y/14)*14,2,2)}}
+function along(t,k){let d=k*t.len;for(let i=1;i<t.pts.length;i++){const a=t.pts[i-1],b=t.pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=L)return[a[0]+(b[0]-a[0])*d/L,a[1]+(b[1]-a[1])*d/L];d-=L}return t.pts[t.pts.length-1]}
+function circuit(t){if(!thStatic)buildCircuit();const {w,h}=fit(thBg);if(thStatic.width!==w||thStatic.height!==h)buildCircuit();const c=thBg.getContext('2d'),d=Math.min(2,devicePixelRatio||1),W=w/d,H=h/d;
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.drawImage(thStatic,0,0);c.setTransform(d,0,0,d,0,0);c.globalCompositeOperation='lighter';
+  traces.forEach(tr=>{const k=((t*tr.sp+tr.off)%1.7);if(k>1)return;for(let q=0;q<6;q++){const kk=k-q*.012;if(kk<0)break;const [x,y]=along(tr,kk),rad=q?3-q*.4:7,a=q?.35-q*.05:.9;const g=c.createRadialGradient(x,y,0,x,y,rad*2.4);g.addColorStop(0,`rgba(255,230,150,${a})`);g.addColorStop(1,'rgba(255,170,40,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rad*2.4,0,7);c.fill()}
+    if(k>.96){const e=tr.pts[tr.pts.length-1],g=c.createRadialGradient(e[0],e[1],0,e[0],e[1],16);g.addColorStop(0,'rgba(255,220,120,.8)');g.addColorStop(1,'rgba(255,170,40,0)');c.fillStyle=g;c.beginPath();c.arc(e[0],e[1],16,0,7);c.fill()}});
+  motes.forEach(m=>{const y=(m.y-t*m.v)%H,yy=y<0?y+H:y,a=.25+.25*Math.sin(t*2+m.p);c.fillStyle=`rgba(255,205,110,${a})`;c.beginPath();c.arc(m.x,yy,m.s,0,7);c.fill()});
+  c.globalCompositeOperation='source-over'}
 const heroCv=$('heroCv');let heroVis=true;
-const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.target===stage)visible=en.isIntersecting;if(en.target===heroCv)heroVis=en.isIntersecting}),{threshold:.15});
-io.observe(stage);io.observe(heroCv);
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.target===thBg)thVis=en.isIntersecting;if(en.target===stage)visible=en.isIntersecting;if(en.target===heroCv)heroVis=en.isIntersecting}),{threshold:.15});
+io.observe(stage);io.observe(heroCv);io.observe(thBg);
 
 /* ---------- hero: EasyLink AI core on the design-platform screen ---------- */
 const CAPS=['Roof Designer','Lead marketplace','Signal Engine','Voice agent','Pricing engine','Your brand'];
@@ -307,11 +331,11 @@ function hero(t){const {w,h}=fit(heroCv),c=heroCv.getContext('2d'),d=Math.min(2,
 /* ---------- loop ---------- */
 let prev=performance.now();
 function loop(n){if(!alive)return;const dt=Math.min(.05,(n-prev)/1000);prev=n;const t=n/1000;
-  if(heroVis)hero(t);
+  if(heroVis)hero(t);if(thVis)circuit(t);
   if(visible){if(playing){ft+=dt;if(ft>=FILMS[cur].dur)select(cur+1,true)}render()}
   if(hover>=0)drawThumb(hover,(t*1.1)%FILMS[hover].dur);
   raf=requestAnimationFrame(loop)}
-if(RM){hero(4);select(0,false);ft=FILMS[0].dur*.7;setPlay(false);render();
+if(RM){hero(4);circuit(3);select(0,false);ft=FILMS[0].dur*.7;setPlay(false);render();
   playBtn.addEventListener('click',()=>{if(playing){prev=performance.now();const tick=n=>{if(!playing||!alive)return;const dt=Math.min(.05,(n-prev)/1000);prev=n;ft+=dt;if(ft>=FILMS[cur].dur)select(cur+1,true);render();requestAnimationFrame(tick)};requestAnimationFrame(tick)}})}
 else{select(0,true);setPlay(true);raf=requestAnimationFrame(loop)}
 const thumbRO=new ResizeObserver(()=>{thumbs.forEach((b,i)=>drawThumb(i));render()});thumbRO.observe(gal);
