@@ -339,7 +339,7 @@ function hero(t){const {w,h}=fit(heroCv),c=heroCv.getContext('2d'),d=Math.min(2,
   const dt=Math.min(.05,Math.max(0,t-heroPrev));heroPrev=t;
   if(!uni.drag){if(uni.target!=null){uni.ay+=(uni.target-uni.ay)*Math.min(1,dt*3.2);if(Math.abs(uni.target-uni.ay)<.002)uni.target=null}else if(t>uni.hold)uni.ay+=dt*.16;uni.ax+=(-.32-uni.ax)*Math.min(1,dt*.6)}
   if(t>uni.hold&&!uni.drag){const k=Math.floor(t/3.2)%ENT.length;if(k!==uni.lastAuto){uni.lastAuto=k;setActive(k,false)}}
-  const cx=W/2,cy=H*.58,R=Math.min(W*.33,H*.3),F=3.2;
+  const cx=W/2,cy=H*.55,R=Math.min(W*.33,H*.31),F=3.2;
   const P=v=>{const [x,y,z]=rot(v),s=F/(F-z);return[cx+x*R*s,cy-y*R*s,z,s]};
   STARS.forEach(s=>{const a=.25+.35*Math.sin(t*1.5+s[3]);c.fillStyle=`rgba(200,225,255,${a})`;c.fillRect(s[0]*W,s[1]*H,s[2],s[2])});
   const halo=c.createRadialGradient(cx,cy,R*.2,cx,cy,R*1.35);halo.addColorStop(0,'rgba(5,175,209,.16)');halo.addColorStop(.7,'rgba(5,175,209,.05)');halo.addColorStop(1,'rgba(5,175,209,0)');c.fillStyle=halo;c.beginPath();c.arc(cx,cy,R*1.35,0,7);c.fill();

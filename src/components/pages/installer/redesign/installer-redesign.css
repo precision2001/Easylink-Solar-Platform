@@ -576,3 +576,15 @@ body.lights-off .elx .th2 .th-bg{opacity:.35}
 .elx .hero .screenAI{min-height:calc(100svh - 64px - 2 * clamp(14px,3vh,40px))}
 .elx .hero .suncard{padding-block:clamp(28px,5vh,64px)}
 }
+/* entity chips: all ten in one row, compact (owner, 1 Dec) */
+@media (min-width:761px){
+.elx .vC .tabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,.5vw,8px);left:clamp(10px,1.2vw,18px);right:clamp(10px,1.2vw,18px);top:14px}
+.elx .vC .tabs button{flex-direction:column;justify-content:center;gap:3px;min-height:0;padding:7px 2px 6px;border-radius:11px;font-size:clamp(10.5px,.78vw,12.5px);font-weight:700;line-height:1.1;white-space:nowrap}
+.elx .vC .ring{width:24px;height:24px}
+.elx .vC .ring svg.r{width:24px;height:24px}
+.elx .vC .ring svg.ic{inset:4.5px;width:15px;height:15px}
+.elx .vC .tabs .live{position:absolute;top:5px;right:5px;width:6px;height:6px}
+.elx .vC .tabs button.on{transform:translateY(-3px) rotateX(8deg)}
+}
+@media (min-width:761px) and (max-width:1100px){.elx .vC .tabs button{font-size:10px;letter-spacing:-.2px}.elx .vC .tabs{gap:3px}}
+@media (min-width:761px) and (max-width:1100px){.elx .vC .tabs button{padding-inline:0}.elx .vC .tabs{left:8px;right:8px;gap:2px}}
