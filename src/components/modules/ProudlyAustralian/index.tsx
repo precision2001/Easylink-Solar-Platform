@@ -167,12 +167,11 @@ export function ProudlyAustralianTrigger({
 
 /* eslint-disable @next/next/no-img-element */
 
-/** Header pill: small mark plus "Proudly Australian" (text hidden on phones). */
-export function ProudlyAustralianPill() {
+/** Header: the round mark alone, at the right end of the menu. */
+export function ProudlyAustralianMark() {
   return (
-    <ProudlyAustralianTrigger className="inline-flex h-9 items-center gap-2 rounded-full border border-[#E9C877] bg-[#0B1A2E] p-1 text-[13px] font-semibold text-[#F5C04E] transition hover:shadow-[0_0_16px_rgba(245,192,78,0.45)] sm:pr-3.5 lg:pr-1 2xl:pr-3.5">
-      <img src={PROUDLY_AUSTRALIAN_IMAGES.mark} alt="" width={28} height={28} className="size-7" />
-      <span className="hidden whitespace-nowrap sm:inline lg:hidden 2xl:inline">Proudly Australian</span>
+    <ProudlyAustralianTrigger className="inline-flex size-10 shrink-0 items-center justify-center rounded-full transition hover:shadow-[0_0_16px_rgba(245,192,78,0.55)]">
+      <img src={PROUDLY_AUSTRALIAN_IMAGES.mark} alt="" width={40} height={40} className="size-10" />
     </ProudlyAustralianTrigger>
   );
 }
@@ -201,18 +200,28 @@ export function ProudlyAustralianEmblem({ className = "", imageClassName = "" }:
   );
 }
 
-/** Strip above the footer on shop and service pages. */
-export function ProudlyAustralianStrip() {
+/**
+ * Footer badge, bottom right. "emblem": the gold emblem card (Home and the shop
+ * and service pages); "seal": the round seal with the company line (every
+ * other page).
+ */
+export function ProudlyAustralianFooterBadge({ variant = "seal" }: { variant?: "seal" | "emblem" }) {
+  if (variant === "emblem") {
+    return (
+      <div className="w-[190px]">
+      <ProudlyAustralianEmblem
+        className="rounded-[22px] border border-[#F5C04E]/55 bg-[#0B1A2E] p-1.5 shadow-[0_0_40px_rgba(245,192,78,0.3)] transition hover:shadow-[0_0_60px_rgba(245,192,78,0.45)]"
+        imageClassName="rounded-[16px]"
+      />
+      </div>
+    );
+  }
   return (
-    <div className="px-4 pb-12 sm:px-6 lg:px-8">
-      <ProudlyAustralianTrigger className="mx-auto flex w-full max-w-[1226px] flex-wrap items-center gap-x-5 gap-y-2 rounded-[20px] border border-[#22344F] bg-linear-to-r from-[#1E3A5F] to-[#0B1426] px-5 py-4 text-left text-white transition hover:shadow-[0_0_30px_rgba(245,192,78,0.25)] sm:px-6">
-        <img src={PROUDLY_AUSTRALIAN_IMAGES.seal} alt="" width={64} height={64} className="size-16" />
-        <span className="font-source-sans text-[22px] font-bold">Proudly Australian</span>
-        <span className="text-sm text-[#C7D2E0]">
-          Australian owned and operated · Accredited installers in every state · Local support
-        </span>
-        <span className="text-sm font-semibold text-[#F5C04E] sm:ml-auto">Learn more →</span>
-      </ProudlyAustralianTrigger>
+    <div className="flex items-center gap-4">
+      <ProudlyAustralianSeal size={96} />
+      <p className="max-w-[200px] text-sm text-slate-600">
+        Easylink Plus Pty Ltd · Australian owned and operated · Sydney
+      </p>
     </div>
   );
 }

@@ -29,7 +29,7 @@ export default function Home() {
         <CustomerReviewsSection />
         <PaymentOptionsSection />
       </main>
-      <FooterSection showProudlyAustralianStrip showBookVisit />
+      <FooterSection proudlyAustralianBadge="emblem" showBookVisit />
     </>
   );
 }
