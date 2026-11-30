@@ -1,16 +1,20 @@
 [
  {
   "name": "find_customer",
-  "description": "Look up the caller in EasyLink by phone (preferred) or email. Call at the start of every call. Returns their first name, area, sales stage and project phase, or found=false.",
+  "description": "Look up the caller in EasyLink by phone (preferred), their EasyLink reference (ELS-SANT-2557-2947, on their proposal email and SMS) or email. Call at the start of every call. Returns their first name, area, reference, sales stage and project phase, or found=false. Before discussing anything found by reference, confirm their first name and suburb. If it returns staffCaller=true the number belongs to EasyLink staff: it's a test or a lead edit, so identify the customer by reference, email, or name and address instead.",
   "inputSchema": {
    "type": "object",
    "properties": {
     "phone": {
      "type": "string",
-     "description": "Caller's phone number, any format"
+     "description": "Caller's phone number, any format. On outbound calls use the number you dialled."
     },
     "email": {
      "type": "string"
+    },
+    "reference": {
+     "type": "string",
+     "description": "Their EasyLink reference as they say it, e.g. ELS-SANT-2557-2947 or SANT 2557 2947. Letters and dashes optional."
     }
    }
   }
@@ -22,7 +26,8 @@
    "type": "object",
    "properties": {
     "phone": {
-     "type": "string"
+     "type": "string",
+     "description": "The customer's phone number. If the caller is EasyLink staff, ask for the customer's own number; a staff number is never saved."
     },
     "firstName": {
      "type": "string"
@@ -62,6 +67,14 @@
     },
     "notes": {
      "type": "string"
+    },
+    "reference": {
+     "type": "string",
+     "description": "To update an existing customer: their EasyLink reference (e.g. ELS-SANT-2557-2947)."
+    },
+    "leadId": {
+     "type": "string",
+     "description": "To update an existing customer: leadId from find_customer."
     }
    },
    "required": [
