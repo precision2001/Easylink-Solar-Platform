@@ -607,3 +607,14 @@ body.lights-off .elx .th2 .th-bg{opacity:.35}
 .elx .vC .tabs button:nth-child(n+6).on{--nudge:-4px}
 }
 @media (min-width:761px) and (max-width:1100px){.elx .vC .tabs button{min-width:0;font-size:11.5px;padding:6px 8px 6px 6px;letter-spacing:0}}
+
+/* EasyLink AI nucleus chip (Dec 2026) */
+.elx .vC .tabs button.core{background:linear-gradient(160deg,rgba(255,232,102,.22),rgba(10,30,70,.75));box-shadow:inset 0 0 0 1px rgba(255,214,90,.75),0 10px 24px -14px #000;color:#fff3c4}
+.elx .vC .tabs button.core svg.ic{color:#FFE866}
+.elx .vC .tabs button.core.on{color:#2b1a02;background:linear-gradient(90deg,#FFE866,#F68A0A)}
+.elx .vC .tabs button.core.on svg.ic{color:#2b1a02}
+.elx .vC .tabs button.core{grid-column:1/-1;justify-self:center;width:auto}
+@media (min-width:761px){
+.elx .vC .tabs button.core{grid-column:2;grid-row:1;align-self:start;justify-self:center;width:auto;min-width:0}
+.elx .vC .tabs button.core.on{transform:translateY(2px) scale(1.04)}
+}
