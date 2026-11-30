@@ -307,11 +307,16 @@ io.observe(stage);io.observe(heroCv);io.observe(thBg);
 /* ---------- hero: EasyLink AI core on the design-platform screen ---------- */
 /* ---------- hero: EasyLink AI universe (rotating sphere of entities) ---------- */
 const ENT=[
- {n:'Design',lat:22,lon:0,moons:['Roof Designer','Proposals'],say:'Design · tracing every roof face and border…'},
- {n:'Leads',lat:-24,lon:72,moons:['Marketplace','Ready Sites'],say:'Leads · matching a Ready Site to your service area…'},
- {n:'Signals',lat:34,lon:144,moons:['Influencer Engine','Next best action'],say:'Signals · proposal opened 3 times, call this afternoon'},
- {n:'Sales',lat:-14,lon:216,moons:['Pricing engine','Payments'],say:'Sales · cheapest warehouse in stock, STCs checked…'},
- {n:'Voice',lat:12,lon:288,moons:['Jay','Call Review'],say:'Voice · Jay is calling a new lead…'}];
+ {n:"Design",lat:24,lon:0,moons:["Roof Designer", "3D roof twin"],say:"Design \u00b7 tracing every roof face and border\u2026"},
+ {n:"Leads",lat:-20,lon:36,moons:["Quotes", "AI bookings"],say:"Leads \u00b7 a new lead arrived with its roof design attached"},
+ {n:"Marketplace",lat:34,lon:72,moons:["Ready Sites", "Ready Deals"],say:"Marketplace \u00b7 matching a Ready Site to your service area\u2026"},
+ {n:"Signals",lat:-30,lon:108,moons:["Influencer Engine", "Next best action"],say:"Signals \u00b7 proposal opened 3 times, call this afternoon"},
+ {n:"Pricing",lat:10,lon:144,moons:["Price book", "STC checks"],say:"Pricing \u00b7 live warehouse prices with STCs checked"},
+ {n:"Proposals",lat:-8,lon:180,moons:["Proposal Studio", "Animated proposal"],say:"Proposals \u00b7 your branded proposal is ready to send"},
+ {n:"Jobs",lat:30,lon:216,moons:["Installs", "SLD Editor"],say:"Jobs \u00b7 install booked, wiring diagram attached"},
+ {n:"Orders",lat:-26,lon:252,moons:["Kit ordering", "Warehouses"],say:"Orders \u00b7 kit sent to the cheapest warehouse in stock"},
+ {n:"Voice",lat:16,lon:288,moons:["Jay", "Call Review"],say:"Voice \u00b7 Jay is calling a new lead\u2026"},
+ {n:"Payments",lat:-12,lon:324,moons:["Deposits", "Zip and Afterpay"],say:"Payments \u00b7 deposit paid in the customer portal"}];
 const heroStatus=$('heroStatus'),uniTabs=$('uniTabs');
 const SPH=(()=>{const n=320,o=[],g=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*g;o.push([Math.cos(a)*r,y,Math.sin(a)*r])}return o})();
 const STARS=(()=>{const r=rnd(77);return Array.from({length:140},()=>[r(),r(),r()*1.4+.2,r()*6])})();
@@ -321,19 +326,20 @@ let uni={ay:0,ax:-.32,target:null,hold:0,drag:null,active:-1,lastAuto:-1};
 function rot(v){const [x,y,z]=v,cy=Math.cos(uni.ay),sy=Math.sin(uni.ay),x1=x*cy+z*sy,z1=-x*sy+z*cy,cx=Math.cos(uni.ax),sx=Math.sin(uni.ax);return[x1,y*cx-z1*sx,y*sx+z1*cx]}
 function slerp(a,b,k){const d=Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])),w=Math.acos(d);if(w<1e-4)return a;const s1=Math.sin((1-k)*w)/Math.sin(w),s2=Math.sin(k*w)/Math.sin(w);return[a[0]*s1+b[0]*s2,a[1]*s1+b[1]*s2,a[2]*s1+b[2]*s2]}
 function setActive(i,fromUser){uni.active=i;uniTabs&&uniTabs.querySelectorAll('button').forEach(b=>{const on=+b.dataset.e===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  heroStatus.textContent=i<0?'EasyLink AI · connecting every design, lead, signal, sale and call':ENT[i].say;
+  heroStatus.textContent=i<0?'EasyLink AI · the nucleus connecting every design, lead, sale and job':ENT[i].say;spawnFly(i);
   if(fromUser){uni.hold=performance.now()/1000+7;if(i>=0){let t=-ENT[i].lon*Math.PI/180;const cur=uni.ay;t+=Math.round((cur-t)/(2*Math.PI))*2*Math.PI;uni.target=t}else uni.target=null}}
 uniTabs&&uniTabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setActive(+b.dataset.e,true)});
 heroCv.style.touchAction='pan-y';heroCv.style.cursor='grab';
 heroCv.addEventListener('pointerdown',e=>{uni.drag={x:e.clientX,y:e.clientY,ay:uni.ay,ax:uni.ax};uni.target=null;heroCv.setPointerCapture(e.pointerId);heroCv.style.cursor='grabbing'});
 heroCv.addEventListener('pointermove',e=>{if(!uni.drag)return;uni.ay=uni.drag.ay+(e.clientX-uni.drag.x)*.008;uni.ax=Math.max(-1.1,Math.min(1.1,uni.drag.ax+(e.clientY-uni.drag.y)*.006));uni.hold=performance.now()/1000+5});
 const endDrag=()=>{uni.drag=null;heroCv.style.cursor='grab'};heroCv.addEventListener('pointerup',endDrag);heroCv.addEventListener('pointercancel',endDrag);
+function spawnFly(i){const b=uniTabs&&uniTabs.querySelector('button[data-e="'+i+'"]');if(!b||RM)return;const br=b.getBoundingClientRect(),cr=heroCv.getBoundingClientRect();if(!cr.width)return;uni.fly={i,t0:performance.now()/1000,x:br.left+br.width/2-cr.left,y:br.top+br.height/2-cr.top}}
 let heroPrev=0;
 function hero(t){const {w,h}=fit(heroCv),c=heroCv.getContext('2d'),d=Math.min(2,devicePixelRatio||1);c.setTransform(d,0,0,d,0,0);const W=w/d,H=h/d;c.clearRect(0,0,W,H);
   const dt=Math.min(.05,Math.max(0,t-heroPrev));heroPrev=t;
   if(!uni.drag){if(uni.target!=null){uni.ay+=(uni.target-uni.ay)*Math.min(1,dt*3.2);if(Math.abs(uni.target-uni.ay)<.002)uni.target=null}else if(t>uni.hold)uni.ay+=dt*.16;uni.ax+=(-.32-uni.ax)*Math.min(1,dt*.6)}
-  if(t>uni.hold&&!uni.drag){const k=Math.floor(t/3.2)%6-1;if(k!==uni.lastAuto){uni.lastAuto=k;setActive(k,false)}}
-  const cx=W/2,cy=H*.54,R=Math.min(W*.34,H*.33),F=3.2;
+  if(t>uni.hold&&!uni.drag){const k=Math.floor(t/3.2)%ENT.length;if(k!==uni.lastAuto){uni.lastAuto=k;setActive(k,false)}}
+  const cx=W/2,cy=H*.58,R=Math.min(W*.33,H*.3),F=3.2;
   const P=v=>{const [x,y,z]=rot(v),s=F/(F-z);return[cx+x*R*s,cy-y*R*s,z,s]};
   STARS.forEach(s=>{const a=.25+.35*Math.sin(t*1.5+s[3]);c.fillStyle=`rgba(200,225,255,${a})`;c.fillRect(s[0]*W,s[1]*H,s[2],s[2])});
   const halo=c.createRadialGradient(cx,cy,R*.2,cx,cy,R*1.35);halo.addColorStop(0,'rgba(5,175,209,.16)');halo.addColorStop(.7,'rgba(5,175,209,.05)');halo.addColorStop(1,'rgba(5,175,209,0)');c.fillStyle=halo;c.beginPath();c.arc(cx,cy,R*1.35,0,7);c.fill();
@@ -357,14 +363,25 @@ function hero(t){const {w,h}=fit(heroCv),c=heroCv.getContext('2d'),d=Math.min(2,
     c.fillStyle='#081f43';c.beginPath();c.arc(cx,cy,R*.14,0,7);c.fill();c.strokeStyle='#00b0f0';c.lineWidth=2;c.stroke();
     c.textAlign='center';c.textBaseline='middle';c.font=`800 ${Math.max(11,R*.07)}px "Source Sans 3",sans-serif`;c.fillStyle='#fff';c.fillText('EasyLink',cx,cy-R*.035);c.fillStyle='#FFE866';c.fillText('AI',cx,cy+R*.055)}});
   const labels=[];items.sort((a,b)=>a.z-b.z).forEach(it=>it.draw());labels.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());
-  function drawEnt(e,i,p){const k=(p[2]+1)/2,on=uni.active===i,s=(.72+.45*k)*(on?1.12:1);c.globalAlpha=.35+.65*k;
+  // the entity token flies from its button into its place on the sphere, then opens an orbit ring
+  if(uni.fly){const f=uni.fly,k=(t-f.t0)/.95,to=f.i<0?[cx,cy,1,1]:P(ENT[f.i].v);
+    if(k<1){const e=1-Math.pow(1-Math.max(0,k),3),mx=(f.x+to[0])/2,my=Math.min(f.y,to[1])-Math.max(40,H*.12);
+      const bz=u=>{const a=(1-u)*(1-u),b2=2*(1-u)*u,c2=u*u;return[a*f.x+b2*mx+c2*to[0],a*f.y+b2*my+c2*to[1]]};
+      for(let q=14;q>=0;q--){const u=Math.max(0,e-q*.022),[x,y]=bz(u),rad=q?3.6-q*.2:8.5;const g=c.createRadialGradient(x,y,0,x,y,rad*2.4);g.addColorStop(0,q?`rgba(255,226,140,${Math.max(0,.55-q*.035)})`:'rgba(255,252,225,1)');g.addColorStop(1,'rgba(246,138,10,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rad*2.4,0,7);c.fill()}
+      const [x,y]=bz(e);c.fillStyle='#FFE866';c.beginPath();c.arc(x,y,6.5,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke()}
+    else if(k<1.9){const bb=(k-1)/.9;for(let r=0;r<3;r++){c.strokeStyle=`rgba(255,214,90,${Math.max(0,(1-bb)*(.95-r*.28))})`;c.lineWidth=2.6-r*.7;c.beginPath();c.ellipse(to[0],to[1],16+64*bb+r*16,7+26*bb+r*7,-.28,0,7);c.stroke()}
+      const g=c.createRadialGradient(to[0],to[1],0,to[0],to[1],40*(1-bb)+6);g.addColorStop(0,`rgba(255,240,180,${.8*(1-bb)})`);g.addColorStop(1,'rgba(255,200,80,0)');c.fillStyle=g;c.beginPath();c.arc(to[0],to[1],40*(1-bb)+6,0,7);c.fill()}
+    else uni.fly=null}
+  // countdown ring on the active chip
+  const cdEl=uniTabs&&uniTabs.querySelector('button.on .cd');if(cdEl){const ph=t>uni.hold?(t%3.2)/3.2:0;cdEl.setAttribute('stroke-dashoffset',(88*(1-ph)).toFixed(1))}
+  function drawEnt(e,i,p){const k=(p[2]+1)/2,on=uni.active===i,s=(.62+.38*k)*(on?1.25:1);c.globalAlpha=.35+.65*k;
     const g=c.createRadialGradient(p[0],p[1],0,p[0],p[1],26*s);g.addColorStop(0,on?'rgba(255,222,11,.55)':'rgba(63,211,240,.4)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(p[0],p[1],26*s,0,7);c.fill();
     c.fillStyle=on?'#ffd21f':'#3fd3f0';c.beginPath();c.arc(p[0],p[1],7*s,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();
     c.globalAlpha=1;labels.push([p[2]+(on?5:2),()=>{c.globalAlpha=.45+.55*k;c.font=`800 ${15*s}px "Source Sans 3",sans-serif`;const tw=c.measureText(e.n).width+24,bx=p[0]-tw/2,by=p[1]+12*s;rr(c,bx,by,tw,26*s,13*s);
     if(on){const lg=c.createLinearGradient(bx,0,bx+tw,0);lg.addColorStop(0,'#FFE866');lg.addColorStop(1,'#F68A0A');c.fillStyle=lg}else c.fillStyle='rgba(255,255,255,.95)';c.fill();
     c.fillStyle=on?'#3d2a0a':'#1c6fd1';c.textAlign='center';c.textBaseline='middle';c.fillText(e.n,p[0],by+13*s+1);c.globalAlpha=1}])}
   function drawMoon(n,q,i){const k=(q[2]+1)/2,on=uni.active===i;c.globalAlpha=.25+.75*k;c.fillStyle=on?'#FFE866':'#bfefff';c.beginPath();c.arc(q[0],q[1],(2.2+2*k)*q[3],0,7);c.fill();
-    c.globalAlpha=1;if(k>.55)labels.push([q[2],()=>{c.globalAlpha=Math.min(1,(k-.55)*3);c.font=`600 ${11*q[3]}px "Source Sans 3",sans-serif`;c.fillStyle=on?'#ffe9a8':'rgba(220,240,255,.85)';c.textAlign='left';c.textBaseline='middle';c.fillText(n,q[0]+7,q[1]);c.globalAlpha=1}])}
+    c.globalAlpha=1;if(on&&k>.3)labels.push([q[2]+3,()=>{c.globalAlpha=Math.min(1,(k-.55)*3);c.font=`600 ${11*q[3]}px "Source Sans 3",sans-serif`;c.fillStyle=on?'#ffe9a8':'rgba(220,240,255,.85)';c.textAlign='left';c.textBaseline='middle';c.fillText(n,q[0]+7,q[1]);c.globalAlpha=1}])}
 }
 
 /* ---------- loop ---------- */
