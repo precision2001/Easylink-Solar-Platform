@@ -247,7 +247,23 @@ const FILMS=[
   {kicker:'Film 6 · Your brand',title:'Your brand on every proposal',end:'Your logo. Your colours. EasyLink AI underneath.',short:'Branded design pages and proposals in your colours.',dur:16,draw:film6,
    caps:[[0,''],[1.6,'Your customers design their system on a page in your brand.'],[5.6,'Proposals pick up your logo and colour theme automatically.'],[9.6,'Savings, bills and export income are shown the way customers understand.'],[12.6,'One platform underneath, your brand on top.']]}
 ];
-FILMS.forEach(f=>{const d=f.draw;f.draw=(c,t)=>{d(c,t);bookends(c,t,f)}});
+/* Spotlight beam per film (owner, 30 Nov): house · Australia · circle · circle · live warehouse prices · installer box. */
+const FOCUS=[{x:600,y:262,rx:300,ry:175},{x:355,y:255,rx:300,ry:240},{x:600,y:250,rx:205,ry:150},{x:300,y:262,rx:195,ry:185},{x:620,y:245,rx:215,ry:190},{x:310,y:250,rx:280,ry:205}];
+function beam(c,t,i){const f=FOCUS[i],a=P(t,1.5,2.6);if(!a)return;const br=.92+.08*Math.sin(t*1.3);
+  // dim everything outside the pool of light
+  c.save();c.translate(f.x,f.y);c.scale(1,f.ry/f.rx);const dim=c.createRadialGradient(0,0,f.rx*.55,0,0,f.rx*1.6);dim.addColorStop(0,'rgba(1,5,14,0)');dim.addColorStop(1,`rgba(1,5,14,${.58*a})`);c.fillStyle=dim;c.fillRect(-FW*3,-FW*3,FW*6,FW*6);c.restore();
+  // the beam: a soft cone from above the frame down onto the subject
+  const sx=f.x+(f.x<600?60:-60),top=-30,half=34,bl=f.x-f.rx*.92,brx=f.x+f.rx*.92,by=f.y+f.ry*.35;
+  c.save();c.globalCompositeOperation='screen';
+  const cone=c.createLinearGradient(0,top,0,by);cone.addColorStop(0,`rgba(255,236,190,${.34*a*br})`);cone.addColorStop(.6,`rgba(255,214,140,${.13*a*br})`);cone.addColorStop(1,'rgba(255,200,120,0)');
+  c.fillStyle=cone;c.beginPath();c.moveTo(sx-half,top);c.lineTo(sx+half,top);c.lineTo(brx,by);c.lineTo(bl,by);c.closePath();c.fill();
+  const core=c.createLinearGradient(0,top,0,by);core.addColorStop(0,`rgba(255,248,220,${.22*a*br})`);core.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=core;c.beginPath();c.moveTo(sx-10,top);c.lineTo(sx+10,top);c.lineTo(f.x+f.rx*.35,by);c.lineTo(f.x-f.rx*.35,by);c.closePath();c.fill();
+  // pool of light on the subject
+  c.translate(f.x,f.y);c.scale(1,f.ry/f.rx);const pool=c.createRadialGradient(0,0,0,0,0,f.rx);pool.addColorStop(0,`rgba(255,226,160,${.16*a*br})`);pool.addColorStop(.7,`rgba(255,200,110,${.06*a*br})`);pool.addColorStop(1,'rgba(255,190,90,0)');c.fillStyle=pool;c.beginPath();c.arc(0,0,f.rx,0,7);c.fill();
+  c.restore();
+  // source glow at the top edge
+  const g=c.createRadialGradient(sx,0,0,sx,0,90);g.addColorStop(0,`rgba(255,240,200,${.35*a})`);g.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=g;c.beginPath();c.arc(sx,0,90,0,7);c.fill()}
+FILMS.forEach((f,i)=>{const d=f.draw;f.draw=(c,t)=>{d(c,t);beam(c,t,i);bookends(c,t,f)}});
 
 
 /* ---------- canvas sizing ---------- */
