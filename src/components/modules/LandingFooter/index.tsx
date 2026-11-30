@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import Icon, { type IconType } from "@/components/ui/Icons";
+import { ProudlyAustralianSeal, ProudlyAustralianStrip } from "@/components/modules/ProudlyAustralian";
 import { RainbowButton } from "@/components/ui/RainbowButton";
 import { LANDING_ENERGY_CTA, LANDING_FOOTER_COLUMNS } from "@/utils/constant";
 
@@ -26,16 +27,21 @@ export type FooterSectionProps = {
   customCta?: FooterCustomCta;
   /** Show "Book a Visit" between the two buttons (customer page and contact page only). */
   showBookVisit?: boolean;
+  /** "Proudly Australian" strip above the footer (shop and service pages). */
+  showProudlyAustralianStrip?: boolean;
 };
 
 export function FooterSection({
   showReadyToControlCta = true,
   customCta,
   showBookVisit = false,
+  showProudlyAustralianStrip = false,
 }: FooterSectionProps) {
   const showCta = showReadyToControlCta || Boolean(customCta);
 
   return (
+    <>
+    {showProudlyAustralianStrip ? <ProudlyAustralianStrip /> : null}
     <footer className="border-t border-gray-7 bg-gray-8 pb-6">
       <div className="mx-auto w-full px-4 pt-14 sm:px-6 lg:px-8">
         {customCta ? (
@@ -139,6 +145,12 @@ export function FooterSection({
               </Link>{" "}
               Distributor
             </p>
+            <div className="mt-5 flex items-center gap-4">
+              <ProudlyAustralianSeal size={96} />
+              <p className="max-w-[200px] text-sm text-slate-600">
+                Easylink Plus Pty Ltd · Australian owned and operated · Sydney
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-8 lg:grid-cols-4 lg:gap-y-8 lg:gap-x-10">
@@ -175,5 +187,6 @@ export function FooterSection({
         </div>
       </div>
     </footer>
+    </>
   );
 }

@@ -129,7 +129,7 @@ export default function ServicesPage() {
       </main>
 
       {/* No footer CTA card — the final CTA section directly above already owns it. */}
-      <FooterSection showReadyToControlCta={false} />
+      <FooterSection showProudlyAustralianStrip showReadyToControlCta={false} />
 
       <script
         type="application/ld+json"

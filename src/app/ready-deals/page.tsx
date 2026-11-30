@@ -27,7 +27,7 @@ export default function ReadyDealsPage() {
         </section>
         <ReadyDealsBrowser />
       </main>
-      <FooterSection />
+      <FooterSection showProudlyAustralianStrip />
     </>
   );
 }

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { ProudlyAustralianEmblem } from "@/components/modules/ProudlyAustralian";
 import rightArrow from "@/components/ui/Icons/rightArrow.svg";
 import { HOME_PAGE } from "@/utils/constant";
 
@@ -25,6 +26,12 @@ export function HomeHeroContent() {
       </div>
 
       <div className="flex w-full max-w-[383px] flex-col gap-[14px] lg:items-end">
+        <div className="flex w-[180px] flex-col items-center gap-1.5 self-start sm:w-[240px] lg:w-[300px] lg:self-end">
+          <ProudlyAustralianEmblem
+            className="rounded-[22px] border border-[#F5C04E]/55 bg-[#0B1A2E]/55 p-1.5 shadow-[0_0_60px_rgba(245,192,78,0.3)] backdrop-blur-md transition hover:shadow-[0_0_80px_rgba(245,192,78,0.45)]"
+            imageClassName="rounded-[16px]"
+          />
+        </div>
         <div className="flex items-center gap-2">
           <Link
             href={primaryCta.href}

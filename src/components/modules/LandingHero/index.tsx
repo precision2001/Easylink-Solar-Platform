@@ -1,4 +1,5 @@
 "use client";
+import { ProudlyAustralianPill } from "@/components/modules/ProudlyAustralian";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -103,6 +104,7 @@ export function Header() {
   return (
     <header className="fixed top-0 z-30 w-full bg-white/75 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-3">
         <Link
           href="/"
           className="flex items-center gap-2 text-sm font-semibold text-slate-900 sm:text-base"
@@ -117,6 +119,8 @@ export function Header() {
           />
           <span>EASYLINK SOLAR</span>
         </Link>
+          <ProudlyAustralianPill />
+        </div>
 
         <nav className="hidden items-center gap-4 text-sm text-slate-800 lg:flex xl:gap-5">
           {LANDING_NAV_ITEMS.map((item, index) => (

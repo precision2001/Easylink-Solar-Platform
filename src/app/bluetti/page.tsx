@@ -34,7 +34,7 @@ export default function BluettiPage() {
         <BluettiBackupCinemaSection />
         <BluettiAppCtaSection />
       </main>
-      <FooterSection showReadyToControlCta={false} />
+      <FooterSection showProudlyAustralianStrip showReadyToControlCta={false} />
     </>
   );
 }
