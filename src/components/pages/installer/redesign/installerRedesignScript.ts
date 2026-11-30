@@ -322,6 +322,9 @@ const SPH=(()=>{const n=320,o=[],g=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++)
 const STARS=(()=>{const r=rnd(77);return Array.from({length:140},()=>[r(),r(),r()*1.4+.2,r()*6])})();
 const toV=(lat,lon)=>{const la=lat*Math.PI/180,lo=lon*Math.PI/180;return[Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)]};
 ENT.forEach(e=>e.v=toV(e.lat,e.lon));
+// entities that work together (index pairs): Design-Proposals, Design-Pricing, Leads-Signals, Leads-Marketplace, Leads-Voice, Signals-Voice, Pricing-Orders, Pricing-Proposals, Proposals-Payments, Jobs-Orders, Jobs-Payments, Marketplace-Jobs
+const LINKS=[[0,5],[0,4],[1,3],[1,2],[1,8],[3,8],[4,7],[4,5],[5,9],[6,7],[6,9],[2,6]];
+const SYN=(()=>{const r=rnd(31),o=[];for(let n=0;n<90;n++){const i=Math.floor(r()*SPH.length);let best=-1,bd=9;for(let k=0;k<SPH.length;k++){if(k===i)continue;const d=(SPH[i][0]-SPH[k][0])**2+(SPH[i][1]-SPH[k][1])**2+(SPH[i][2]-SPH[k][2])**2;if(d<bd&&r()<.5){bd=d;best=k}}if(best>=0)o.push([i,best,.6+r()*1.6,r()*6])}return o})();
 let uni={ay:0,ax:-.32,target:null,hold:0,drag:null,active:-1,lastAuto:-1};
 function rot(v){const [x,y,z]=v,cy=Math.cos(uni.ay),sy=Math.sin(uni.ay),x1=x*cy+z*sy,z1=-x*sy+z*cy,cx=Math.cos(uni.ax),sx=Math.sin(uni.ax);return[x1,y*cx-z1*sx,y*sx+z1*cx]}
 function slerp(a,b,k){const d=Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])),w=Math.acos(d);if(w<1e-4)return a;const s1=Math.sin((1-k)*w)/Math.sin(w),s2=Math.sin(k*w)/Math.sin(w);return[a[0]*s1+b[0]*s2,a[1]*s1+b[1]*s2,a[2]*s1+b[2]*s2]}
@@ -339,7 +342,8 @@ function hero(t){const {w,h}=fit(heroCv),c=heroCv.getContext('2d'),d=Math.min(2,
   const dt=Math.min(.05,Math.max(0,t-heroPrev));heroPrev=t;
   if(!uni.drag){if(uni.target!=null){uni.ay+=(uni.target-uni.ay)*Math.min(1,dt*3.2);if(Math.abs(uni.target-uni.ay)<.002)uni.target=null}else if(t>uni.hold)uni.ay+=dt*.16;uni.ax+=(-.32-uni.ax)*Math.min(1,dt*.6)}
   if(t>uni.hold&&!uni.drag){const k=Math.floor(t/3.2)%ENT.length;if(k!==uni.lastAuto){uni.lastAuto=k;setActive(k,false)}}
-  const cx=W/2,cy=H*.55,R=Math.min(W*.33,H*.31),F=3.2;
+  const side=uniTabs&&W>700?Math.max(...[...uniTabs.querySelectorAll('button')].map(b=>b.offsetWidth))+26:0;
+  const cx=W/2,cy=H*.46,R=Math.max(80,Math.min((W-2*side)*.47,H*.37)),F=3.2;
   const P=v=>{const [x,y,z]=rot(v),s=F/(F-z);return[cx+x*R*s,cy-y*R*s,z,s]};
   STARS.forEach(s=>{const a=.25+.35*Math.sin(t*1.5+s[3]);c.fillStyle=`rgba(200,225,255,${a})`;c.fillRect(s[0]*W,s[1]*H,s[2],s[2])});
   const halo=c.createRadialGradient(cx,cy,R*.2,cx,cy,R*1.35);halo.addColorStop(0,'rgba(5,175,209,.16)');halo.addColorStop(.7,'rgba(5,175,209,.05)');halo.addColorStop(1,'rgba(5,175,209,0)');c.fillStyle=halo;c.beginPath();c.arc(cx,cy,R*1.35,0,7);c.fill();
@@ -351,6 +355,17 @@ function hero(t){const {w,h}=fit(heroCv),c=heroCv.getContext('2d'),d=Math.min(2,
   // great-circle links between neighbouring entities
   ENT.forEach((e,i)=>{const f=ENT[(i+1)%ENT.length];let prev=null;for(let s=0;s<=40;s++){const v=slerp(e.v,f.v,s/40),p=P(v);if(prev){const k=(p[2]+1)/2;c.strokeStyle=`rgba(255,214,90,${.06+.4*k})`;c.lineWidth=.8+1.2*k;c.beginPath();c.moveTo(prev[0],prev[1]);c.lineTo(p[0],p[1]);c.stroke()}prev=p}
     const k=((t*.22+i*.2)%1),pv=P(slerp(e.v,f.v,k)),g=c.createRadialGradient(pv[0],pv[1],0,pv[0],pv[1],7*pv[3]);g.addColorStop(0,'rgba(255,240,170,.95)');g.addColorStop(1,'rgba(255,190,40,0)');c.fillStyle=g;c.beginPath();c.arc(pv[0],pv[1],7*pv[3],0,7);c.fill()});
+  // AI activity inside the sphere: flickering synapses between nearby lattice points
+  SYN.forEach(sp=>{const a=Math.pow(Math.max(0,Math.sin(t*sp[2]+sp[3])),6);if(a<.03)return;const p1=P(SPH[sp[0]]),p2=P(SPH[sp[1]]),k=((p1[2]+p2[2])/2+1)/2;c.strokeStyle=`rgba(127,227,247,${a*.7*k})`;c.lineWidth=1;c.beginPath();c.moveTo(p1[0],p1[1]);c.lineTo(p2[0],p2[1]);c.stroke()});
+  // chords through the inside of the sphere between entities that work together, with data packets both ways
+  LINKS.forEach((lk,li)=>{const a=P(ENT[lk[0]].v),b=P(ENT[lk[1]].v),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,qx=mx+(cx-mx)*.55,qy=my+(cy-my)*.55,dz=((a[2]+b[2])/2+1)/2,hot=uni.active===lk[0]||uni.active===lk[1];
+    const bz=u=>[(1-u)*(1-u)*a[0]+2*(1-u)*u*qx+u*u*b[0],(1-u)*(1-u)*a[1]+2*(1-u)*u*qy+u*u*b[1]];
+    c.strokeStyle=hot?`rgba(255,214,90,${.35+.4*dz})`:`rgba(63,211,240,${.08+.22*dz})`;c.lineWidth=hot?1.8:1;c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(qx,qy,b[0],b[1]);c.stroke();
+    for(const dir of[0,1]){const u0=((t*(.18+li%3*.05)+li*.137+dir*.5)%1),u=dir?1-u0:u0,[x,y]=bz(u),rad=hot?5.5:4;const g=c.createRadialGradient(x,y,0,x,y,rad*2);g.addColorStop(0,hot?'rgba(255,236,170,.95)':'rgba(170,240,255,.85)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rad*2,0,7);c.fill()}});
+  // leader lines from each chip to its entity on the sphere
+  if(side&&uniTabs){const cr=heroCv.getBoundingClientRect();uniTabs.querySelectorAll('button').forEach(bt=>{const i=+bt.dataset.e;if(i<0)return;const br=bt.getBoundingClientRect(),left=br.left+br.width/2-cr.left<W/2,sx=(left?br.right:br.left)-cr.left,sy=br.top+br.height/2-cr.top,p=P(ENT[i].v),on=uni.active===i,k=(p[2]+1)/2;
+    const mx=sx+(left?1:-1)*Math.min(60,Math.abs(p[0]-sx)*.5);c.strokeStyle=on?'rgba(255,214,90,.9)':`rgba(63,211,240,${.22+.35*k})`;c.lineWidth=on?2.2:1.2;c.setLineDash(on?[]:[4,5]);c.beginPath();c.moveTo(sx,sy);c.bezierCurveTo(mx,sy,mx,p[1],p[0],p[1]);c.stroke();c.setLineDash([]);
+    const u=(t*.35+i*.1)%1,x=Math.pow(1-u,3)*sx+3*Math.pow(1-u,2)*u*mx+3*(1-u)*u*u*mx+u*u*u*p[0],y=Math.pow(1-u,3)*sy+3*Math.pow(1-u,2)*u*sy+3*(1-u)*u*u*p[1]+u*u*u*p[1];const g=c.createRadialGradient(x,y,0,x,y,on?8:5);g.addColorStop(0,on?'#FFE866':'rgba(127,227,247,.8)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,on?8:5,0,7);c.fill()})}
   // core
   const pl=1+Math.sin(t*2)*.05,gr=c.createRadialGradient(cx,cy,0,cx,cy,R*.42*pl);gr.addColorStop(0,'rgba(255,250,210,1)');gr.addColorStop(.3,'rgba(255,222,90,.9)');gr.addColorStop(.62,'rgba(246,138,10,.4)');gr.addColorStop(1,'rgba(246,138,10,0)');
   // entities + moons, depth sorted (core drawn in the middle of the stack)
