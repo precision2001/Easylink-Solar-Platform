@@ -1,3 +1,4 @@
+import { BookVisitCallout } from "@/components/booking/BookVisitCallout";
 import { SharedJourneyView } from "@/components/customer/design/SharedJourneyView";
 
 type Props = {
@@ -19,6 +20,14 @@ export default async function SharedDesignPage({ params, searchParams }: Props) 
   return (
     <main className="customer-page-bg flex min-h-screen flex-col">
       <SharedJourneyView token={token} referralCode={referralCode ?? null} />
+      <div className="mx-auto w-full max-w-[720px] px-4 pb-10">
+        <BookVisitCallout
+          title="Want this for your home?"
+          body="Book a free site visit and we'll check your roof and switchboard, or have a specialist call you."
+          secondaryLabel="Book a call back"
+          secondaryHref="/book?kind=CALLBACK"
+        />
+      </div>
     </main>
   );
 }

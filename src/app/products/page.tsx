@@ -16,7 +16,7 @@ export default function ProductsPage() {
       <main className="overflow-x-hidden bg-white">
         <ProductsPageSection />
       </main>
-      <FooterSection />
+      <FooterSection proudlyAustralianBadge="emblem" />
     </>
   );
 }

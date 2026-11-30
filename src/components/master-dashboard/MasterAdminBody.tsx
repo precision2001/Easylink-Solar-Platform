@@ -53,8 +53,8 @@ const ST: Record<string, readonly [string, Pair]> = {
 };
 
 const TIER: Record<string, string> = {
-  starter: "Starter",
-  professional: "Professional",
+  starter: "Standard",
+  professional: "Pro",
   elite: "Elite",
 };
 
@@ -240,7 +240,7 @@ const ORGS: readonly Org[] = [
       ["Public liability insurance", "$20m · to Mar 2027", "Current"],
       ["Battery SWMS induction", "Due before Thu 16 Oct", "Due soon"],
     ],
-    history: ["Daniel Shaw changed membership: Professional → Elite · 6 h ago"],
+    history: ["Daniel Shaw changed membership: Pro → Elite · 6 h ago"],
   },
   {
     name: "Sunrise Electrical Pty Ltd",
@@ -463,7 +463,7 @@ const STAFF: readonly Staff[] = [
 const PLANS: readonly Plan[] = [
   {
     key: "starter",
-    name: "Starter",
+    name: "Standard",
     price: "",
     limits: [["Job offers", "3rd"], ["Users", "2"], ["Live Ready Deals", "2"], ["Communication", "No"]],
     feats: [
@@ -474,10 +474,10 @@ const PLANS: readonly Plan[] = [
   },
   {
     key: "professional",
-    name: "Professional",
+    name: "Pro",
     price: "",
     limits: [["Job offers", "2nd"], ["Users", "5"], ["Live Ready Deals", "6"], ["Communication", "No"]],
-    feats: ["Everything in Starter", "Job offers before Starter", "Sales dashboard and reports"],
+    feats: ["Everything in Standard", "Job offers before Standard", "Sales dashboard and reports"],
   },
   {
     key: "elite",
@@ -485,7 +485,7 @@ const PLANS: readonly Plan[] = [
     price: "",
     limits: [["Job offers", "1st"], ["Users", "20"], ["Live Ready Deals", "20"], ["Communication", "Yes"]],
     feats: [
-      "Everything in Professional",
+      "Everything in Pro",
       "Ready Sites head start",
       "Contact centre, contact lists, campaigns, AI agents",
     ],
@@ -498,7 +498,7 @@ const LOG: readonly LogEntry[] = [
     who: "Daniel Shaw",
     what: "Changed membership",
     target: "Solarman Pty Ltd",
-    detail: "Professional → Elite",
+    detail: "Pro → Elite",
     g: "org",
   },
   {
@@ -715,7 +715,7 @@ export function MasterAdminBody({ screen = "home" }: { screen?: AdminScreen }) {
     {
       l: "Installers",
       v: String(installers.filter((o) => o.status === "active").length),
-      s: "1 Elite · 1 Professional · 0 Starter active",
+      s: "1 Elite · 1 Pro · 0 Standard active",
       to: ROUTE.installers,
     },
     { l: "Customers", v: "19", s: "3 with portal login", to: ROUTE.customers },

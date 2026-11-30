@@ -5,6 +5,7 @@ import type { LatLng, LatLngRing } from "@/lib/roof-design";
 import { googleMapsKey } from "@/lib/roof-design/server";
 import { roofJob, roofJobPending } from "@/lib/server/roofDesignPool";
 import { ROOF_ENGINE_VERSION } from "@/lib/roof-design/engine";
+import { ROOF_TEST_MODELS, type RoofTestModel } from "@/lib/roof-design/aiFaces";
 import { cachedJson, cacheRead, cacheWrite, placeKey } from "@/lib/server/roofDataCache";
 
 /**
@@ -92,8 +93,9 @@ async function geocode(address: string): Promise<{ pin: LatLng; formattedAddress
     headers: { Referer: "https://www.easylinksolar.com.au/" },
   });
   if (!res.ok) return null;
-  const j = (await res.json()) as { status: string; results?: { formatted_address: string; geometry: { location: LatLng } }[] };
-  const hit = j.status === "OK" ? j.results?.[0] : undefined;
+  const j = (await res.json()) as { status: string; results?: { formatted_address: string; types?: string[]; geometry: { location: LatLng } }[] };
+  // Only the property itself, never a suburb or street a misspelt address falls back to.
+  const hit = j.status === "OK" ? j.results?.find((r) => (r.types ?? []).some((t) => t === "street_address" || t === "premise" || t === "subpremise")) : undefined;
   return hit ? { pin: hit.geometry.location, formattedAddress: hit.formatted_address } : null;
 }
 
@@ -116,7 +118,12 @@ async function handle(request: Request, origin: string | null): Promise<NextResp
   // Who is asking decides the limit; it's charged only when a design has to
   // be made (a design kept from earlier costs nothing).
   let takeRate: () => NextResponse | null;
-  if (key) {
+  // The owner's model test (29 Nov 2026): its own key, no visitor limit.
+  const testKey = (process.env.ROOF_MODEL_TEST_KEY ?? "").trim();
+  const modelTester = testKey.length >= 16 && keyMatches(request.headers.get("x-roof-test-key") ?? "", [testKey]) !== null;
+  if (modelTester) {
+    takeRate = () => null;
+  } else if (key) {
     takeRate = () => {
       const rate = limiter.check(key);
       return rate.allowed ? null : fail(429, "Too many roof designs for this key; try again later.", { "Retry-After": String(Math.ceil(rate.retryAfterMs / 1000)) });
@@ -146,7 +153,7 @@ async function handle(request: Request, origin: string | null): Promise<NextResp
   else if (typeof body.address === "string" && body.address.trim().length > 4) {
     const addr = body.address.trim().slice(0, 300);
     const g = await cachedJson(`geocode|${addr.toLowerCase()}`, () => geocode(addr).catch(() => null));
-    if (!g) return fail(422, "Couldn't find this address on the map.");
+    if (!g) return fail(422, "Address not found – please check the street name and number.");
     ({ pin, formattedAddress } = g);
   } else return fail(400, "Give either lat and lng, or an address.");
   if (Math.abs(pin.lat) > 90 || Math.abs(pin.lng) > 180) return fail(400, "lat/lng out of range.");
@@ -169,6 +176,9 @@ async function handle(request: Request, origin: string | null): Promise<NextResp
   // Finished designs are kept by address, options and engine version; an
   // edited outline is its own entry, so a user's edit is never answered with
   // the automatic design.
+  // Model test (owner, 29 Nov 2026): another model traces, only with the test key.
+  const aiModel = modelTester && ROOF_TEST_MODELS.includes(body.aiModel as RoofTestModel) ? (body.aiModel as RoofTestModel) : undefined;
+
   const designKey = [
     "design",
     ROOF_ENGINE_VERSION,
@@ -179,6 +189,7 @@ async function handle(request: Request, origin: string | null): Promise<NextResp
     panelDims ? `${panelDims.heightM}x${panelDims.widthM}` : "-",
     outline?.length ? createHash("sha1").update(JSON.stringify(outline)).digest("hex") : "auto",
     body.includeImage === true ? "img" : "-",
+    ...(aiModel ? [`m:${aiModel}`] : []),
   ].join("|");
   const kept = await cacheRead(designKey);
   if (kept) {
@@ -205,6 +216,7 @@ async function handle(request: Request, origin: string | null): Promise<NextResp
         panelDims,
         outline: outline?.length ? outline : undefined,
         includeImage: body.includeImage === true,
+        aiModel,
       },
       { key: designKey, signal: request.signal },
     );

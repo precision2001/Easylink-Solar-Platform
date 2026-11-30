@@ -1,4 +1,5 @@
 "use client";
+import { ProudlyAustralianMark } from "@/components/modules/ProudlyAustralian";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -158,12 +159,6 @@ export function Header() {
             </details>
             <CartButton />
 
-            <Link
-              href="/book"
-              className="rounded-xl border border-slate-900/15 bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-cyan-50 xl:px-5"
-            >
-              Book a visit
-            </Link>
             <RainbowButton
               href="/contact-us"
               shape="rounded"
@@ -177,6 +172,7 @@ export function Header() {
             >
               Buy Now
             </Link>
+            <ProudlyAustralianMark />
           </div>
           <p className="hidden text-[11px] font-medium tracking-wide text-slate-800 2xl:block">
             Powered by{" "}
@@ -187,6 +183,7 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
+          <ProudlyAustralianMark />
           <CartButton />
           <details className="relative">
             <summary
@@ -223,12 +220,6 @@ export function Header() {
               ))}
             </div>
             <div className="grid gap-2">
-              <Link
-                href="/book"
-                className="rounded-md bg-white px-3 py-2 text-center text-xs font-semibold text-slate-950"
-              >
-                Book a free site visit
-              </Link>
               <Link
                 href="/contact-us"
                 className="rounded-md border border-cyan-300/80 px-3 py-2 text-center text-xs font-semibold text-cyan-200"

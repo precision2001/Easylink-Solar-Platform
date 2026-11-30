@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CustomerBookingCard } from "@/components/booking/CustomerBookingCard";
 import { CustomerDashboardHeader } from "@/components/customer/dashboard/CustomerDashboardHeader";
 import { ProjectWorkspace } from "@/components/ai/ProjectWorkspace";
 import { MyJob } from "@/components/jobs/JobWorkspace";
@@ -31,6 +32,7 @@ export default function CustomerProjectPage() {
           <h1 className="m-0 font-source-sans text-[26px] font-bold text-white">My Project</h1>
           <p className="m-0 text-[14px] text-white/75">Your installation step by step, and every document, photo and message from EasyLink and your installer.</p>
         </div>
+        <CustomerBookingCard variant="row" />
         {state === "loading" && <p className="text-[14px] text-white/75">Loading…</p>}
         {state === "none" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project will appear here once EasyLink has set it up.</div>}
         {state === "offline" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project files will appear here soon.</div>}

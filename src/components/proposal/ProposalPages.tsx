@@ -886,7 +886,11 @@ function Options({ doc, images }: PageProps) {
                     {o.label.startsWith("Option ") ? o.title : o.isDesign ? (o.batteryKwh > 0 ? "Power all evening" : "Start saving") : o.title}
                   </div>
                 </div>
-                <div style={big(36, dark ? C.sun : undefined)}>{formatAud(o.price)}</div>
+                {o.price != null ? (
+                  <div style={big(36, dark ? C.sun : undefined)}>{formatAud(o.price)}</div>
+                ) : (
+                  <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 24, lineHeight: 1.2, color: dark ? C.sun : C.ink }}>Price on request</div>
+                )}
                 <div style={{ fontSize: 13, lineHeight: 1.55, color: mut }}>
                   {doc.systemKw} kW solar
                   <br />
@@ -1038,7 +1042,7 @@ function BackCover({ doc, images }: PageProps) {
           ["One team, start to finish", "Design, approval, install and aftercare, with one person you can call."],
           ["Designed, not guessed", "Every panel placed on your real roof, every number from your real bill."],
           ["Looked after for years", "We watch your system and tell you if anything drops off."],
-          ["Local to Sydney", "Our team is based in Lidcombe and installs across NSW."],
+          ["Local to Sydney", "Our team is based in Sydney and installs Australia-wide."],
         ].map(([t, b]) => (
           <div key={t} style={{ background: "rgba(255,255,255,0.07)", borderRadius: 20, padding: "20px 22px" }}>
             <b style={{ fontFamily: DISPLAY, fontSize: 22 }}>{t}</b>

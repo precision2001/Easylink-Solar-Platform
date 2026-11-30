@@ -23,6 +23,7 @@ const PUBLIC_ROUTES = [
   "/firmware",
   "/customers",
   "/installers/landing",
+  "/installers/membership",
 ] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

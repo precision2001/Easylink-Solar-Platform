@@ -1,0 +1,51 @@
+/* Animated "Across Australia" coverage section (shared). All rules scoped under .elcov. */
+.elcov{--ink:#111c27;--muted:#65758b;--sun1:#FFE866;--sun2:#F68A0A;--brown:#3d2a0a;
+  --sun:linear-gradient(90deg,var(--sun1),var(--sun2));--sunD:linear-gradient(135deg,var(--sun1) 0%,var(--sun2) 100%);
+  background:#fff;color:var(--ink);padding:clamp(56px,7vw,104px) max(5vw,16px);
+  font:17px/1.6 var(--font-source-sans),"Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.elcov *,.elcov *::before,.elcov *::after{box-sizing:border-box;min-width:0}
+.elcov-wrap{max-width:1242px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:48px;align-items:center}
+.elcov h2{margin:0;font-size:clamp(32px,4.2vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+.elcov .hl{background:var(--sun);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--sun2);
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;padding-bottom:.06em}
+.elcov-lead{margin:14px 0 0;color:var(--muted);font-size:18px;max-width:64ch}
+.elcov-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.elcov-stats div{border-radius:18px;padding:16px;background:var(--sunD);color:#4a3510;font-size:14px;line-height:1.3}
+.elcov-stats b{display:block;font-size:30px;font-weight:900;color:#1c1306;line-height:1.2}
+.elcov-hubs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.elcov-hubs button{font:600 15px var(--font-source-sans),"Source Sans 3",sans-serif;padding:8px 14px;min-height:40px;border-radius:999px;border:0;background:#fff;box-shadow:0 2px 10px rgba(17,28,39,.12);color:var(--ink);cursor:pointer;transition:background .2s}
+.elcov-hubs button:hover,.elcov-hubs button.on{background:var(--sun);color:var(--brown)}
+.elcov-hubs button:focus-visible{outline:3px solid #00b0f0;outline-offset:3px}
+
+.elcov-map{position:relative;aspect-ratio:1286/1205;width:100%}
+.elcov-map::before{content:"";position:absolute;inset:6% 4% 2% 10%;border-radius:50%;background:radial-gradient(circle,rgba(255,232,102,.55),rgba(246,138,10,.12) 55%,transparent 72%);filter:blur(10px);opacity:0;transition:opacity 1.6s .4s}
+.elcov-map img{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 100% 0 0);transform:translateY(16px);transition:clip-path 1.8s cubic-bezier(.2,.7,.1,1),transform 1.8s}
+.elcov-map .shine{position:absolute;inset:0;-webkit-mask:url(/images/installer/aus-map.webp) center/100% 100% no-repeat;mask:url(/images/installer/aus-map.webp) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.75) 50%,transparent 58%);background-size:260% 100%;background-position:120% 0;opacity:0}
+.elcov-map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;transition:opacity .8s 1.4s}
+.elcov-map.in::before{opacity:1}
+.elcov-map.in img{clip-path:inset(0 0 0 0);transform:none}
+.elcov-map.in .shine{opacity:1;animation:elcov-shine 5.5s 2s ease-in-out infinite}
+.elcov-map.in svg{opacity:1}
+@keyframes elcov-shine{0%{background-position:120% 0}60%,100%{background-position:-20% 0}}
+.elcov .net{stroke-dasharray:14 12;animation:elcov-dash 1.6s linear infinite}
+@keyframes elcov-dash{to{stroke-dashoffset:-26}}
+.elcov .hubp{transform-box:fill-box;transform-origin:center;animation:elcov-hub 2.6s ease-out infinite}
+@keyframes elcov-hub{0%{transform:scale(.5);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+.elcov .inst{animation:elcov-blk 1.8s step-end infinite}
+@keyframes elcov-blk{50%{opacity:.25}}
+
+@media (min-width:901px){
+  .elcov{min-height:calc(100svh - 64px);display:flex;flex-direction:column;justify-content:center;padding-block:clamp(20px,4.5vh,64px)}
+  .elcov-wrap{width:100%}
+  .elcov-map{max-width:calc((100svh - 64px - 2 * clamp(20px,4.5vh,64px)) * 1.067);margin-inline:auto}
+  .elcov-stats{margin-top:clamp(14px,3vh,28px)}
+  .elcov-stats b{font-size:clamp(24px,3.4vh,30px)}
+  .elcov-hubs{margin-top:clamp(12px,2.4vh,22px)}
+}
+@media (max-width:900px){.elcov-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.elcov-stats{gap:8px}.elcov-stats div{padding:12px;font-size:13px}.elcov-hubs button{min-height:34px;padding:5px 12px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){
+  .elcov *,.elcov *::before,.elcov *::after{animation:none!important;transition:none!important}
+  .elcov-map img{clip-path:none;transform:none}
+  .elcov-map svg{opacity:1}
+}

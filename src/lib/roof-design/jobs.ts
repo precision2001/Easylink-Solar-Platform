@@ -7,6 +7,7 @@
  */
 import { panelCorners, type LatLng, type LatLngRing } from "./geometry";
 import { designRoofAt, renderRoofDesign } from "./server";
+import type { RoofTestModel } from "./aiFaces";
 import type { PanelOrientation } from "@/lib/designer/designRules";
 import { runAutoRoofDesign, type AutoRoofDesign, type RoofDesignInputs } from "@/lib/server/auto-roof-design";
 
@@ -21,6 +22,8 @@ export type ApiDesignJob = {
   panelDims?: { heightM: number; widthM: number };
   outline?: LatLngRing[];
   includeImage?: boolean;
+  /** Model test only (owner, 29 Nov 2026). */
+  aiModel?: RoofTestModel;
 };
 export type AutoDesignJob = { kind: "auto"; inputs: RoofDesignInputs };
 export type RoofJob = ApiDesignJob | AutoDesignJob;
@@ -37,6 +40,7 @@ export async function runApiDesign(job: ApiDesignJob): Promise<ApiDesignResult> 
     panelWatts: job.panelWatts,
     dims: job.panelDims,
     outline: job.outline?.length ? job.outline : undefined,
+    aiModel: job.aiModel,
   });
   if (r.status !== "READY") return { status: "NO_ROOF", body: { status: "NO_ROOF", pin, formattedAddress, message: r.message } };
   const d = r.design;

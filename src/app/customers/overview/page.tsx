@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { askEasylinkAi } from "@/components/ai-chat/EasylinkAiChatbot";
+import { CustomerBookingCard } from "@/components/booking/CustomerBookingCard";
 import { CustomerPortalShell, PortalPageHeader } from "@/components/customer/portal/CustomerPortalShell";
 import { PortalIcon } from "@/components/customer/portal/PortalIcon";
 import { ButtonLink, EmptyNote, JourneySteps, Panel, Skeleton, Stat } from "@/components/customer/portal/PortalParts";
@@ -96,6 +97,8 @@ export default function CustomerDashboardPage() {
         eyebrow={pct !== null ? `Your solar journey is ${pct}% complete` : "Your solar portal"}
         title={`${greeting()}${user?.firstName ? `, ${user.firstName}` : ""}`}
       />
+
+      <CustomerBookingCard variant="row" />
 
       <Panel title="Your solar journey" meta="Every step explained. We update it as your job moves.">
         {loading ? <Skeleton className="h-[84px]" /> : <JourneySteps milestones={steps} />}

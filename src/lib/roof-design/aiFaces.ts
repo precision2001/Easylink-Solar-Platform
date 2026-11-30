@@ -186,6 +186,10 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * borders, faces, obstructions), or null (not configured, not readable, or not
  * back in time). Never throws.
  */
+/** Models the AI platform may trace with for a side-by-side test (see the roof-design API's aiModel). */
+export const ROOF_TEST_MODELS = ["opus-5-5", "fable-5-2"] as const;
+export type RoofTestModel = (typeof ROOF_TEST_MODELS)[number];
+
 export async function fetchAiRoofTrace(
   image: Snapshot,
   opts: {
@@ -195,6 +199,8 @@ export async function fetchAiRoofTrace(
     key?: string;
     /** A second aerial photo in the same frame, lined up with `image` (NSW Spatial Services), and what it is. */
     second?: { png: Buffer; note: string } | null;
+    /** Model test only (owner, 29 Nov 2026): which model traces instead of the usual one. */
+    model?: RoofTestModel;
   } = {},
 ): Promise<AiRoofTrace | null> {
   if (!aiRoofFacesEnabled()) return null;
@@ -232,6 +238,7 @@ export async function fetchAiRoofTrace(
         review: 2,
         // Close-ups of every point, then the edge snap within 30 cm (owner, 10 Nov 2026).
         refine: true,
+        smartModel: opts.model,
       }),
     });
     if (!started?.id) return null;

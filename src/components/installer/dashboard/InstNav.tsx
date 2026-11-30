@@ -124,6 +124,7 @@ function buildGroups(elite: boolean): NavGroup[] {
         },
         { key: "equipment", label: "Equipment", icon: "panel", href: "/installers/dashboard/equipment" },
         { key: "validity", label: "Equipment validity", icon: "check", href: "/installers/dashboard/equipment-validity" },
+        { key: "compatibility", label: "Battery ↔ inverter", icon: "panel", href: "/installers/dashboard/compatibility" },
         {
           key: "reports",
           label: "Reports",
@@ -353,8 +354,8 @@ function resolveActive(pathname: string | null): string {
 }
 
 const TIER_LABEL: Record<NonNullable<Props["tier"]>, { label: string; bg: string; fg: string }> = {
-  starter: { label: "Starter", bg: "#E2E8F0", fg: "#334155" },
-  professional: { label: "Professional", bg: "#7EC8F7", fg: "#0B2540" },
+  starter: { label: "Standard", bg: "#E2E8F0", fg: "#334155" },
+  professional: { label: "Pro", bg: "#7EC8F7", fg: "#0B2540" },
   elite: { label: "Elite", bg: "#FFB547", fg: "#3B1D00" },
 };
 

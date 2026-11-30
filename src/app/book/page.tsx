@@ -7,10 +7,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/book" },
 };
 
-type Props = { searchParams: Promise<{ i?: string | string[] }> };
+type Props = { searchParams: Promise<{ i?: string | string[]; kind?: string | string[] }> };
 
 /** easylinksolar.com.au/book (public), or /book?i=<token> (an installer's own link). */
 export default async function BookPage({ searchParams }: Props) {
-  const { i } = await searchParams;
-  return <BookingFlow installerToken={typeof i === "string" ? i : null} />;
+  const { i, kind } = await searchParams;
+  const k = kind === "CALLBACK" || kind === "SITE_VISIT" || kind === "SERVICE" ? kind : null;
+  return <BookingFlow installerToken={typeof i === "string" ? i : null} initialKind={k} />;
 }

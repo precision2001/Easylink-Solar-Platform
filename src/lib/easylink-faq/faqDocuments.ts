@@ -1,76 +1,110 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { Document } from "@langchain/core/documents";
-import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { buildServicesKnowledgeDocuments } from "./servicesKnowledge";
 
-const FAQ_PDF = path.join(process.cwd(), "data", "easylink-solar-faq.pdf");
+const FAQ_MD = path.join(process.cwd(), "data", "easylink-ai-faq-knowledge.md");
 
 let cachedDocs: Document[] | null = null;
+
+const STOP = new Set([
+  "the", "and", "for", "are", "you", "your", "can", "what", "how", "does", "with", "is", "do", "of", "to", "an",
+  "in", "on", "my", "it", "me", "we", "our", "easylink", "solar", "offer", "have", "get", "any", "there", "about",
+]);
+
+/** Everyday words visitors use, mapped to the words the FAQ uses. */
+const SYNONYMS: Record<string, string[]> = {
+  phone: ["contact"], call: ["contact"], email: ["contact"], number: ["contact"],
+  price: ["pricing", "cost"], cost: ["price", "pricing"], cheap: ["price"],
+  clean: ["maintenance"], drone: ["maintenance"], rebate: ["incentive"], cancel: ["cooling"],
+  pay: ["payment"], afterpay: ["payment"], zip: ["payment"], loan: ["finance"],
+  where: ["location", "based"], office: ["location", "based"],
+};
+
+function stem(w: string): string {
+  if (w.length > 4 && w.endsWith("ies")) return `${w.slice(0, -3)}y`;
+  if (w.length > 5 && w.endsWith("ing")) return w.slice(0, -3);
+  if (w.length > 4 && w.endsWith("ed")) return w.slice(0, -2);
+  if (w.length > 4 && w.endsWith("es")) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+  return w;
+}
 
 function tokenize(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
-    .filter((w) => w.length > 1);
+    .filter((w) => w.length > 1 && !STOP.has(w))
+    .map(stem);
 }
 
+/** Each matched word counts once per chunk; a match in the chunk's heading or question counts triple. */
 function scoreDocuments(query: string, docs: Document[]): number[] {
-  const terms = tokenize(query);
-  if (terms.length === 0) return docs.map(() => 0);
+  const base = [...new Set(tokenize(query))];
+  if (base.length === 0) return docs.map(() => 0);
+  const terms = [...new Set([...base, ...base.flatMap((t) => (SYNONYMS[t] ?? []).map(stem))])];
   return docs.map((doc) => {
-    const body = doc.pageContent.toLowerCase();
+    const lines = doc.pageContent.split("\n");
+    const headLines = lines.slice(0, 2).join(" ");
+    const head = new Set(tokenize(headLines));
+    const body = new Set(tokenize(doc.pageContent));
     let score = 0;
-    for (const term of terms) {
-      let idx = 0;
-      while (idx < body.length) {
-        const found = body.indexOf(term, idx);
-        if (found === -1) break;
-        score += 1;
-        idx = found + term.length;
-      }
-    }
+    for (const term of terms) score += (head.has(term) ? 3 : 0) + (body.has(term) ? 1 : 0);
     return score;
   });
 }
 
-async function loadPdfText(): Promise<string> {
-  const { PDFParse } = await import("pdf-parse");
-  const buf = await readFile(FAQ_PDF);
-  const parser = new PDFParse({ data: new Uint8Array(buf) });
-  try {
-    const result = await parser.getText();
-    const text = result.text?.trim() ?? "";
-    if (!text.length) {
-      throw new Error("FAQ PDF contained no extractable text.");
+/**
+ * Splits the December 2026 FAQ (`data/easylink-ai-faq-knowledge.md`, the same file as the project doc
+ * `claude/easylink-ai-faq-knowledge.md`) into one chunk per question, each tagged with its section.
+ * The "How the AI must use this knowledge" rules and "What's new" summary become their own chunks.
+ */
+async function loadFaqDocuments(): Promise<Document[]> {
+  const raw = await readFile(FAQ_MD, "utf8");
+  if (!raw.trim().length) throw new Error("FAQ knowledge file is empty.");
+  const docs: Document[] = [];
+  let section = "";
+  let heading = "";
+  let body: string[] = [];
+  const flush = () => {
+    const text = body.join("\n").trim();
+    if (heading && text) {
+      docs.push(
+        new Document({
+          pageContent: section && section !== heading ? `${section}\n${heading}\n${text}` : `${heading}\n${text}`,
+          metadata: { source: "easylink-ai-faq-knowledge.md", section },
+        }),
+      );
     }
-    return text;
-  } finally {
-    await parser.destroy();
+    body = [];
+  };
+  for (const line of raw.split(/\r?\n/)) {
+    if (line.startsWith("## ")) {
+      flush();
+      section = line.slice(3).trim();
+      heading = section;
+    } else if (line.startsWith("### ")) {
+      flush();
+      heading = `Q: ${line.slice(4).trim()}`;
+    } else if (!line.startsWith("# ")) {
+      body.push(line);
+    }
   }
-}
-
-async function loadPdfDocuments(): Promise<Document[]> {
-  const raw = await loadPdfText();
-  const splitter = new RecursiveCharacterTextSplitter({
-    chunkSize: 1200,
-    chunkOverlap: 150,
-    separators: ["\n\n", "\n", ". ", " ", ""],
-  });
-  return splitter.createDocuments([raw], [{ source: "easylink-solar-faq.pdf" }]);
+  flush();
+  return docs;
 }
 
 /**
- * Loads solar FAQ PDF chunks plus `/services` page knowledge, cached as {@link Document} chunks.
+ * Loads the solar FAQ (one chunk per question) plus `/services` page knowledge, cached as {@link Document} chunks.
  */
 export async function getFaqDocuments(): Promise<Document[]> {
   if (cachedDocs) return cachedDocs;
-  const [pdfDocs, servicesDocs] = await Promise.all([
-    loadPdfDocuments(),
+  const [faqDocs, servicesDocs] = await Promise.all([
+    loadFaqDocuments(),
     Promise.resolve(buildServicesKnowledgeDocuments()),
   ]);
-  cachedDocs = [...pdfDocs, ...servicesDocs];
+  cachedDocs = [...faqDocs, ...servicesDocs];
   return cachedDocs;
 }
 

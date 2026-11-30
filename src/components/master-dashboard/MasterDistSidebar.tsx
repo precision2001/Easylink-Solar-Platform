@@ -8,6 +8,7 @@ import { CollapseButton } from "@/components/navigation/CollapseButton";
 import { orderGroups, useMenuCollapsed, useMenuOrder, useMenuTracking } from "@/components/navigation/menuPrefs";
 import { usePortalLogout } from "@/hooks/usePortalLogout";
 import { useAppSelector } from "@/lib/store/hooks";
+import { aiSpendOwner } from "@/lib/ai-platform/client";
 
 /**
  * Admin/operations sidebar, matching the Easylink Designer DistNav artboard:
@@ -88,6 +89,7 @@ const GROUPS: NavGroup[] = [
       { key: "sales", label: "Sales dashboard", icon: "grid", href: "/master/sales" },
       { key: "quotes", label: "Quotes & Leads", icon: "file", href: "/master/quotes-leads" },
       { key: "pipeline", label: "Pipeline", icon: "layers", href: "/master/pipeline" },
+      { key: "signals", label: "Signals", icon: "spark", href: "/master/signals" },
       { key: "insights", label: "Insights · Clarity", icon: "eye" },
     ],
   },
@@ -128,6 +130,7 @@ const GROUPS: NavGroup[] = [
     tag: "new",
     items: [
       { key: "aiControl", label: "AI control centre", icon: "spark", href: "/master/ai-control" },
+      { key: "aiSpend", label: "AI spend", icon: "percent", href: "/master/ai-spend" },
       { key: "aiJourneys", label: "Live journeys", icon: "route", href: "/master/live-journeys" },
       { key: "aiApprovals", label: "AI approvals", icon: "check", href: "/master/ai-approvals" },
       { key: "aiDecisions", label: "Decision records", icon: "file", href: "/master/ai-decisions" },
@@ -184,6 +187,7 @@ const GROUPS: NavGroup[] = [
     items: [
       { key: "designs", label: "Solar designer · SLD", icon: "layers", href: "/master/solar-designer" },
       { key: "validity", label: "Equipment validity", icon: "shield", href: "/master/equipment-validity" },
+      { key: "compatibility", label: "Battery ↔ inverter", icon: "link", href: "/master/compatibility" },
     ],
   },
   {
@@ -195,6 +199,7 @@ const GROUPS: NavGroup[] = [
       { key: "review", label: "Call Review", icon: "pulse", href: "/master/call-review" },
       { key: "campaigns", label: "Campaigns", icon: "send", href: "/master/campaigns" },
       { key: "lists", label: "Contact lists", icon: "upload", href: "/master/contact-lists" },
+      { key: "doNotCall", label: "Do not call", icon: "shield", href: "/master/do-not-call" },
       { key: "inbox", label: "Inbox", icon: "chat", href: "/master/inbox" },
       { key: "email", label: "Email", icon: "mail", href: "/master/email" },
     ],
@@ -255,6 +260,21 @@ function GlitterIcon({ d, active, sun }: { d: string; active?: boolean; sun?: bo
       <circle className="sp s3" cx="21" cy="20.5" r="1" />
     </svg>
   );
+}
+
+/** Menu items only the owner sees. The pages behind them are checked again by the AI platform. */
+const OWNER_ONLY_KEYS = new Set(["aiSpend"]);
+
+function useOwner(): boolean {
+  const [owner, setOwner] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void aiSpendOwner().then((o) => live && setOwner(o));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return owner;
 }
 
 type Props = {
@@ -347,6 +367,7 @@ function SidebarNav({
   const folded = desktop && foldedPref;
   const groups = orderGroups(GROUPS, useMenuOrder("admin"));
   const { logout, pending } = usePortalLogout("admin");
+  const owner = useOwner();
   // The signed-in staff member, never a fixed sample person.
   const user = useAppSelector((st) => st.adminAuth.user);
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim();
@@ -442,7 +463,7 @@ function SidebarNav({
               </div>
             ) : null}
 
-            {group.items.map((item) => {
+            {group.items.filter((item) => !OWNER_ONLY_KEYS.has(item.key) || owner).map((item) => {
               const isActive = item.key === active;
               const d = ICONS[item.icon];
 

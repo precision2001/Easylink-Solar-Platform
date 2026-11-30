@@ -74,9 +74,26 @@ function faceLight(face: { azimuthDeg?: number }, ring: XY[], roofMid: XY): numb
   return 0.5 + 0.5 * Math.cos((az * Math.PI) / 180);
 }
 
+/**
+ * The panels the customer actually chose: the designer packs the whole roof
+ * (generatedPanels) and shows the first N, N being the count typed in the
+ * panel box ("" = all of them). Same rule as the designer's visiblePanels,
+ * so the proposal draws exactly the saved design (20 chosen, not all 26+).
+ */
+export function chosenPanels(
+  sd: Pick<DesignProposalSolarDesign, "generatedPanels" | "panelCountInput"> | null | undefined,
+): NonNullable<DesignProposalSolarDesign["generatedPanels"]> {
+  const all = sd?.generatedPanels ?? [];
+  const raw = sd?.panelCountInput ?? "";
+  if (raw === "") return all;
+  const n = Number.parseInt(raw, 10);
+  if (!Number.isFinite(n)) return all;
+  return all.slice(0, Math.min(Math.max(n, 0), all.length));
+}
+
 export function buildRoofDrawing(sd: DesignProposalSolarDesign | null | undefined): RoofDrawing | null {
   if (!sd) return null;
-  const panelsLL = sd.generatedPanels ?? [];
+  const panelsLL = chosenPanels(sd);
   const outlines = (sd.savedRoofs ?? []).filter((r) => r.length >= 3);
   // Faces the designer saved; designs saved before that get the outline
   // split into faces the way the designer splits a roof with nothing better.

@@ -123,3 +123,15 @@ describe("orientForBox", () => {
     expect(o.maxY - o.minY).toBeCloseTo(6, 1);
   });
 });
+
+describe("chosenPanels", () => {
+  it("draws only the panels chosen in the designer (first N), all when the box is empty", async () => {
+    const { chosenPanels, buildRoofDrawing } = await import("./roofGeometry");
+    const p = (x: number) => ({ center: at(x, 0), orientation: "PORTRAIT" as const, rotationDegrees: 0, slopeDegrees: 0, segmentIndex: 0, yearlyEnergyDcKwh: 0 });
+    const many = Array.from({ length: 26 }, (_, i) => p(-4 + i * 0.3));
+    expect(chosenPanels({ generatedPanels: many, panelCountInput: "20" })).toHaveLength(20);
+    expect(chosenPanels({ generatedPanels: many, panelCountInput: "" })).toHaveLength(26);
+    expect(chosenPanels({ generatedPanels: many, panelCountInput: "99" })).toHaveLength(26);
+    expect(buildRoofDrawing(design({ generatedPanels: many, panelCountInput: "20" }))!.panels).toHaveLength(20);
+  });
+});

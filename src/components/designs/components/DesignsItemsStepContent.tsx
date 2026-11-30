@@ -485,6 +485,26 @@ function batteryHint(options: BatteryOptions | null, sizeId: string): string | u
   return `Works with: ${picked.size.inverters.join("; ")}.${est}`;
 }
 
+const brandKey = (text: string | undefined) => (text ?? "").trim().split(/\s+/)[0].toLowerCase().replace(/ess$/, "");
+
+/**
+ * A battery that runs only on its own inverters (Sigenergy SigenStor on
+ * Sigenergy EC power controllers, FoxESS on FoxESS …) with another brand's
+ * inverter picked: the proposal is priced with the battery's own inverter,
+ * so say so on both cards (owner, 28 Nov 2026).
+ */
+function inverterMismatch(options: BatteryOptions | null, entries: Record<EquipmentCategoryKey, StackEntry[]>): string | undefined {
+  const battery = entries.battery.at(-1)?.item;
+  const inverter = entries.inverter.at(-1)?.item;
+  if (!battery || !inverter) return undefined;
+  const picked = findSize(options, battery.productId);
+  if (!picked || !picked.size.inverters.length) return undefined;
+  const brands = new Set(picked.size.inverters.map(brandKey));
+  if (brands.has(brandKey(inverter.brand)) || brands.has(brandKey(inverter.name))) return undefined;
+  const own = picked.size.inverters.join("; ");
+  return `${picked.range.brand} ${picked.range.range} runs only with ${own}, not the ${[inverter.brand, inverter.name].filter(Boolean).join(" ")}. Your proposal is priced with the ${picked.range.brand} inverter.`;
+}
+
 const EMPTY_DRAFTS: Record<EquipmentCategoryKey, Draft> = {
   solarPanel: { brand: "", size: "" },
   inverter: { brand: "", size: "" },
@@ -680,7 +700,13 @@ export const DesignsItemsStepContent = forwardRef<
               catalogueProducts={catalogue[key]}
               batteryOptions={batteryOptions}
               secondPlaceholder={key === "battery" && bySize ? "Select Size" : "Select Model"}
-              hint={key === "battery" ? batteryHint(batteryOptions, drafts.battery.size) : undefined}
+              hint={
+                key === "battery"
+                  ? (batteryHint(batteryOptions, drafts.battery.size) ?? inverterMismatch(batteryOptions, entriesByCategory))
+                  : key === "inverter"
+                    ? inverterMismatch(batteryOptions, entriesByCategory)
+                    : undefined
+              }
               onRemove={(index) => handleRemove(key, index)}
               onBringToFront={(index) => handleBringToFront(key, index)}
             />

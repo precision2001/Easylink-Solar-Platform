@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyBookingLinkButton } from "@/components/booking/CopyBookingLinkButton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Btn, Field, inputCls, Pill } from "@/components/jobs/ui";
@@ -182,10 +183,12 @@ export function WrapUp({ callId, onSaved, onNext }: { callId: string | null; onS
           }}
         />
       ) : (
-        <div>
+        <div className="flex flex-wrap items-start gap-2">
           <Btn small kind="ghost" onClick={() => setBooking(true)}>
             Book a callback, site visit or task
           </Btn>
+          {/* No time agreed on the call: give the customer their own link to pick one. */}
+          {call?.leadId ? <CopyBookingLinkButton portal="admin" leadId={call.leadId} /> : null}
         </div>
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">
