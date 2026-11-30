@@ -44,7 +44,7 @@ export const PREPARED_BY = {
 
 export const COMPANY = {
   name: "EasyLink Solar",
-  address: "1909 / 8 Uhrig Road, Lidcombe NSW 2141",
+  address: "Sydney NSW",
   phone: "+61 481 857 508",
   email: "sales@easylinksolar.com.au",
   web: "easylinksolar.com.au",
