@@ -348,7 +348,7 @@ export function InstallerMembershipLevels({ embedded = false }: { embedded?: boo
                     ))}
                   </div>
                 </div>
-                {t.plus ? <p className={s.plus}>{t.plus}</p> : null}
+                <p className={s.plus}>{t.plus ?? "What you get:"}</p>
                 <ul className={`${s.feat} ${cardsOpen ? "" : s.folded}`}>
                   {(cardsOpen ? t.features : t.features.slice(0, 3)).map((f) => (
                     <li key={f}>
