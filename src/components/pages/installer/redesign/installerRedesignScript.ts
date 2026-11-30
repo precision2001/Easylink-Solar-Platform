@@ -288,17 +288,18 @@ if(!RM&&matchMedia('(hover:hover)').matches){
   gal.addEventListener('pointerout',e=>{const b=e.target.closest('.fcard');if(b&&!b.contains(e.relatedTarget))b.style.transform=''});
 }
 /* ---------- theatre: still gold circuit board (no moving lights, owner's request) ---------- */
-const thBg=$('thBg');let thVis=false,traces=[],motes=[],thStatic=null;
-function buildCircuit(){const {w,h}=fit(thBg),d=Math.min(2,devicePixelRatio||1),W=w/d,H=h/d,r=rnd(2026);traces=[];
-  for(const side of[-1,1])for(let i=0;i<26;i++){const y0=H*(.04+.92*r()),x0=side<0?-10:W+10,reach=W*(.16+.22*r()),pts=[[x0,y0]];
-    let x=x0,y=y0;const a=reach*(.3+.4*r());x+=-side*a;pts.push([x,y]);const dv=(r()<.5?-1:1)*Math.min(H*.18,reach*(.15+.3*r()));x+=-side*Math.abs(dv);y+=dv;pts.push([x,y]);x+=-side*(reach-a);pts.push([x,y]);
-    let len=0;for(let k=1;k<pts.length;k++)len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);traces.push({pts,len,sp:.08+.12*r(),off:r()*3,w:r()<.25?2:1.1})}
-  thStatic=document.createElement('canvas');thStatic.width=w;thStatic.height=h;const c=thStatic.getContext('2d');c.setTransform(d,0,0,d,0,0);
-  traces.forEach(t=>{c.strokeStyle=`rgba(232,170,60,${t.w>1.5?.28:.16})`;c.lineWidth=t.w;c.beginPath();t.pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
-    const e=t.pts[t.pts.length-1];c.strokeStyle='rgba(255,200,90,.55)';c.lineWidth=1.2;c.beginPath();c.arc(e[0],e[1],3.2,0,7);c.stroke()});
-  for(let i=0;i<120;i++){const x=r()*W,y=r()*H;if(Math.abs(x-W/2)<W*.22)continue;c.fillStyle=`rgba(255,196,80,${.08+r()*.2})`;c.fillRect(Math.round(x/14)*14,Math.round(y/14)*14,2,2)}}
-function circuit(t){if(!thStatic)buildCircuit();const {w,h}=fit(thBg);if(thStatic.width!==w||thStatic.height!==h)buildCircuit();const c=thBg.getContext('2d'),d=Math.min(2,devicePixelRatio||1),W=w/d,H=h/d;
-  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.drawImage(thStatic,0,0)}
+/* ---------- gold circuit board backgrounds (still; theatre and hero) ---------- */
+function makeCircuit(cv,seed){let st=null;
+  function build(){const {w,h}=fit(cv),d=Math.min(2,devicePixelRatio||1),W=w/d,H=h/d,r=rnd(seed);const tr=[];
+    for(const side of[-1,1])for(let i=0;i<26;i++){const y0=H*(.04+.92*r()),x0=side<0?-10:W+10,reach=W*(.16+.22*r()),pts=[[x0,y0]];
+      let x=x0,y=y0;const a=reach*(.3+.4*r());x+=-side*a;pts.push([x,y]);const dv=(r()<.5?-1:1)*Math.min(H*.18,reach*(.15+.3*r()));x+=-side*Math.abs(dv);y+=dv;pts.push([x,y]);x+=-side*(reach-a);pts.push([x,y]);tr.push({pts,w:r()<.25?2:1.1})}
+    st=document.createElement('canvas');st.width=w;st.height=h;const c=st.getContext('2d');c.setTransform(d,0,0,d,0,0);
+    tr.forEach(t=>{c.strokeStyle=`rgba(232,170,60,${t.w>1.5?.28:.16})`;c.lineWidth=t.w;c.beginPath();t.pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
+      const e=t.pts[t.pts.length-1];c.strokeStyle='rgba(255,200,90,.55)';c.lineWidth=1.2;c.beginPath();c.arc(e[0],e[1],3.2,0,7);c.stroke()});
+    for(let i=0;i<120;i++){const x=r()*W,y=r()*H;if(Math.abs(x-W/2)<W*.22)continue;c.fillStyle=`rgba(255,196,80,${.08+r()*.2})`;c.fillRect(Math.round(x/14)*14,Math.round(y/14)*14,2,2)}}
+  return{draw(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(st&&st.width===Math.max(1,Math.round(r.width*d))&&st.height===Math.max(1,Math.round(r.height*d)))return;build();const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.drawImage(st,0,0)}}}
+const thBg=$('thBg'),thCirc=makeCircuit(thBg,2026),heroBg=$('heroBg'),heroCirc=heroBg?makeCircuit(heroBg,1999):null;let thVis=false;
+const circRO=new ResizeObserver(()=>{thCirc.draw();heroCirc&&heroCirc.draw()});circRO.observe(thBg);heroBg&&circRO.observe(heroBg);
 const heroCv=$('heroCv');let heroVis=true;
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.target===thBg)thVis=en.isIntersecting;if(en.target===stage)visible=en.isIntersecting;if(en.target===heroCv)heroVis=en.isIntersecting}),{threshold:.15});
 io.observe(stage);io.observe(heroCv);io.observe(thBg);
@@ -369,11 +370,11 @@ function hero(t){const {w,h}=fit(heroCv),c=heroCv.getContext('2d'),d=Math.min(2,
 /* ---------- loop ---------- */
 let prev=performance.now();
 function loop(n){if(!alive)return;const dt=Math.min(.05,(n-prev)/1000);prev=n;const t=n/1000;
-  if(heroVis)hero(t);if(thVis&&(!thStatic||thBg.width!==Math.round(thBg.getBoundingClientRect().width*Math.min(2,devicePixelRatio||1))))circuit(t);
+  if(heroVis)hero(t);
   if(visible){if(playing){ft+=dt;if(ft>=FILMS[cur].dur)select(cur+1,true)}render()}
   if(hover>=0)drawThumb(hover,(t*1.1)%FILMS[hover].dur);
   raf=requestAnimationFrame(loop)}
-if(RM){hero(4);circuit(3);select(0,false);ft=FILMS[0].dur*.7;setPlay(false);render();
+if(RM){hero(4);select(0,false);ft=FILMS[0].dur*.7;setPlay(false);render();
   playBtn.addEventListener('click',()=>{if(playing){prev=performance.now();const tick=n=>{if(!playing||!alive)return;const dt=Math.min(.05,(n-prev)/1000);prev=n;ft+=dt;if(ft>=FILMS[cur].dur)select(cur+1,true);render();requestAnimationFrame(tick)};requestAnimationFrame(tick)}})}
 else{select(0,true);setPlay(true);raf=requestAnimationFrame(loop)}
 const thumbRO=new ResizeObserver(()=>{thumbs.forEach((b,i)=>drawThumb(i));render()});thumbRO.observe(gal);
@@ -449,5 +450,5 @@ $('rDots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 drawCarousel();auto();
 
 
-return()=>{alive=false;cancelAnimationFrame(raf);try{io.disconnect();mio.disconnect();thumbRO.disconnect()}catch(e){}clearInterval(rTimer);document.body.classList.remove('lights-off')};
+return()=>{alive=false;cancelAnimationFrame(raf);try{circRO.disconnect();io.disconnect();mio.disconnect();thumbRO.disconnect()}catch(e){}clearInterval(rTimer);document.body.classList.remove('lights-off')};
 }

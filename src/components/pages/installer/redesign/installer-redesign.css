@@ -519,3 +519,6 @@ body.lights-off .elx .th2 .th-bg{opacity:.35}
 .elx .tabs button:hover{transform:translateY(-1px);box-shadow:0 0 18px -4px rgba(63,211,240,.7)}
 .elx .tabs button.on{background:linear-gradient(90deg,#FFE866,#F68A0A);color:#3d2a0a;box-shadow:0 0 22px -4px rgba(246,138,10,.8)}
 .elx .screenAI{background:radial-gradient(70% 60% at 50% 55%,#0a2a5c,#040f26 70%)}
+/* hero on the gold circuit background (owner, 30 Nov) */
+.elx .goldbg{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(80% 60% at 50% 38%,#0d2150 0%,#071330 45%,#030915 100%);color:#fff}
+.elx .goldbg>.th-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
