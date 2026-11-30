@@ -514,3 +514,8 @@ body.lights-off .elx .th2 .th-bg{opacity:.35}
 .elx .th2 .gal{max-width:1320px;margin-inline:auto}
 .elx .th2 .shelf{max-width:1320px;margin-inline:auto}
 }
+/* hero universe: entity buttons */
+.elx .tabs button{font:600 15px "Source Sans 3",var(--font-source-sans),sans-serif;min-height:38px;padding:0 14px;border-radius:9px;border:0;background:#fff;color:#1c6fd1;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.elx .tabs button:hover{transform:translateY(-1px);box-shadow:0 0 18px -4px rgba(63,211,240,.7)}
+.elx .tabs button.on{background:linear-gradient(90deg,#FFE866,#F68A0A);color:#3d2a0a;box-shadow:0 0 22px -4px rgba(246,138,10,.8)}
+.elx .screenAI{background:radial-gradient(70% 60% at 50% 55%,#0a2a5c,#040f26 70%)}
