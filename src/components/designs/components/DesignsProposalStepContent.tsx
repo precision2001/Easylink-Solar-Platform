@@ -1,5 +1,6 @@
 "use client";
 import { netSavings, paybackLabel } from "@/lib/proposal/savingsProjection";
+import { chosenPanels } from "@/lib/proposal/roofGeometry";
 
 import { describeShare } from "@/lib/designs/send-to-customer";
 import { chosenProductsOf, inverterMatchedToBattery, MATCHED_INVERTER_NOTE, pickOptionRequests } from "@/lib/proposal/proposalDocument";
@@ -695,10 +696,12 @@ export const DesignsProposalStepContent = forwardRef<
         // The lead's roof picture follows the latest design (it was only made once).
         // Made from this saved design: its roofs, faces and panels (owner, 10 Nov 2026).
         const sd = proposal.solarDesign;
-        const saved = sd?.savedRoofs?.length && sd.generatedPanels?.length
+        // Only the panels the customer chose (the first N of the packed roof).
+        const chosen = chosenPanels(sd);
+        const saved = sd?.savedRoofs?.length && chosen.length
           ? {
               roofs: sd.savedRoofs,
-              panels: sd.generatedPanels,
+              panels: chosen,
               faces: sd.roofFaces,
               orientation: sd.panelOrientation,
               dims: sd.panelDimensions,
