@@ -102,7 +102,7 @@ const TIERS: Tier[] = [
 ];
 
 const SHARED: [string, string][] = [
-  ["One Roof Designer", "Every portal, your website and your proposals use the same trained EasyLink AI roof pipeline."],
+  ["One Roof Designer", "Every portal, your website and your proposals use the same trained EasyLink AI roof pipeline. Final version signed by an SAA-approved designer or installer."],
   ["Compliant by default", "Equipment checked against the CEC approved-products list; STCs only where they apply."],
   ["Customer consent first", "Customers control which installers see their data across the platform."],
   ["Linked portals", "Customer, installer and EasyLink operations portals share one record per job."],
