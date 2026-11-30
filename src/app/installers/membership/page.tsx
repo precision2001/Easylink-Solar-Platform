@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Installer membership: Standard, Pro and Elite | EasyLink Solar",
   description:
-    "Compare EasyLink installer membership levels: AI roof designs, white-label design platform, proposals, Ready Deals, the EasyLink AI voice agent and the Signal & Influencer Engine. First month free on Standard.",
+    "Compare EasyLink installer membership levels: AI roof designs, white-label design platform, proposals, Ready Deals, the EasyLink AI voice agent and the Signal & Influencer Engine. First month free with code AILAUNCH.",
   alternates: { canonical: "/installers/membership" },
   openGraph: {
     type: "website",

@@ -8,7 +8,7 @@ import s from "./membership.module.css";
  * Public installer membership page (/installers/membership): Standard, Pro and
  * Elite, then a full comparison grouped by EasyLink AI entity.
  * Monthly billing only (owner decision, 17 Nov 2026).
- * Standard: first month free, then 30 designs a month; recharges of 30 designs up to 120.
+ * Standard: 30 designs a month; recharges of 30 designs up to 120. Code AILAUNCH gives the first month free on any level.
  */
 
 type TierKey = "std" | "pro" | "eli";
@@ -34,7 +34,7 @@ const TIERS: Tier[] = [
     key: "std",
     cls: s.std,
     name: "STANDARD",
-    badge: "FIRST MONTH FREE",
+    badge: "START HERE",
     tag: "Core EasyLink AI to design, quote and win jobs",
     cta: "Start your free month",
     steps: [["30", 150], ["60", 150], ["90", 150], ["120", 150]],
@@ -219,7 +219,7 @@ const GROUPS: { name: string; blurb: string; rows: Row[] }[] = [
     name: "Analytics & Support",
     blurb: "Seeing the numbers and getting help.",
     rows: [
-      ["Free trial", "First month free", "n", "n"],
+      ["First month free", "With AILAUNCH", "With AILAUNCH", "With AILAUNCH"],
       ["Sales Dashboard", "Core", "Advanced", "Advanced + team"],
       ["Integrations (CRMs, Zapier)", "n", "y", "y"],
       ["Support", "Email", "Priority chat", "Dedicated success manager"],
@@ -256,7 +256,14 @@ function Cell({ v }: { v: string }) {
   return <>{v}</>;
 }
 
-const SIGN_UP = "/installers/auth";
+const LEVEL: Record<TierKey, "standard" | "pro" | "elite"> = { std: "standard", pro: "pro", eli: "elite" };
+
+/** Checkout link for a card: its level, the chosen size and the launch code. */
+function checkoutHref(t: Tier, i: number) {
+  const label = t.steps[i][0];
+  const designs = t.recharge ? 30 : label.endsWith("K") ? Number(label.slice(0, -1)) * 1000 : Number(label);
+  return `/installers/checkout?level=${LEVEL[t.key]}&designs=${designs}&code=AILAUNCH`;
+}
 
 /**
  * `embedded`: shown as a section inside another page (the installer landing page),
@@ -283,7 +290,7 @@ export function InstallerMembershipLevels({ embedded = false }: { embedded?: boo
     let note = "Billed monthly";
     let vol = `AI roof designs per month: ${label}`;
     if (t.recharge) {
-      note = `Free for your first month, then billed monthly. Includes 30 designs; recharge 30 more for ${money(t.recharge)} each, up to 120 a month.`;
+      note = `Billed monthly. Includes 30 designs; recharge 30 more for ${money(t.recharge)} each, up to 120 a month.`;
       vol =
         i === 0
           ? "Designs this month: 30 included"
@@ -305,6 +312,9 @@ export function InstallerMembershipLevels({ embedded = false }: { embedded?: boo
           <p className={s.lede}>
             Every level designs roofs, prices jobs and takes payments with EasyLink AI. Higher levels put your brand on every
             customer touch point and add the AI that finds, calls and follows up your leads.
+          </p>
+          <p className={s.promo}>
+            Launch offer: enter <b>AILAUNCH</b> at checkout for your first month free on any level.
           </p>
         </header>
 
@@ -368,7 +378,7 @@ export function InstallerMembershipLevels({ embedded = false }: { embedded?: boo
                     <Chevron open={cardsOpen} />
                   </button>
                 ) : null}
-                <Link className={s.cta} href={SIGN_UP}>
+                <Link className={s.cta} href={checkoutHref(t, v.i)}>
                   {t.cta}
                 </Link>
               </section>
@@ -397,7 +407,7 @@ export function InstallerMembershipLevels({ embedded = false }: { embedded?: boo
                         {t.name}
                         <span className={s.hp}>
                           {money(v.price)}/month
-                          <small>{t.recharge ? "First month free" : `${v.label} designs/month`}</small>
+                          <small>{t.recharge ? "30 designs/month" : `${v.label} designs/month`}</small>
                         </span>
                       </th>
                     );

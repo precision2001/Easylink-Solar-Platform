@@ -214,6 +214,7 @@ const GROUPS: NavGroup[] = [
       { key: "aPartners", label: "Partners & suppliers", icon: "truck", href: "/master/admin/partners" },
       { key: "aApprovals", label: "Approvals", icon: "check", href: "/master/admin/approvals" },
       { key: "aPlans", label: "Memberships & plans", icon: "crown", href: "/master/admin/plans" },
+      { key: "aPromos", label: "Promotions", icon: "percent", href: "/master/admin/promotions" },
       { key: "aStaff", label: "Staff & roles", icon: "key", href: "/master/admin/staff" },
       { key: "aAudit", label: "Audit log", icon: "list", href: "/master/admin/audit" },
       { key: "aSettings", label: "Platform settings", icon: "gear", href: "/master/admin/settings" },

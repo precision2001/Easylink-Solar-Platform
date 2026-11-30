@@ -211,3 +211,8 @@
 .embedded .cards>.card{row-gap:clamp(10px,1.5vh,16px)}
 }
 @media (min-width:901px) and (min-height:961px){.embedded .cards{margin-top:clamp(24px,2.9vh,40px)}}
+
+/* Launch offer line under the heading (AILAUNCH, Dec 2026) */
+.promo{margin:14px 0 0;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:linear-gradient(90deg,#FFE866,#F68A0A);color:#3B1D00;font-size:16px;font-weight:600;line-height:1.3}
+.promo b{font-weight:900;letter-spacing:.06em}
+.embedded .promo{margin-top:10px;font-size:15px;padding:6px 14px}
