@@ -7,6 +7,7 @@ import {
   mergeProposalData,
   resetProposalData,
   selectDesignProposal,
+  isBatteryOnly,
 } from "@/lib/store/designProposalSlice";
 import { loadBuilderCatalogue } from "@/lib/store/builderCatalogueSlice";
 import Link from "next/link";
@@ -48,6 +49,7 @@ import {
   type DesignsSolarPanelStepHandle,
 } from "./components/DesignsSolarPanelStepContent";
 import { existingSystemProblem } from "./components/DesignsExistingSystemPanel";
+import { resolveSystemKw } from "@/lib/designs/energySimulation";
 import {
   DesignsEnergyStepContent,
   type DesignsEnergyStepHandle,
@@ -475,8 +477,16 @@ export function DesignsHeroSection({
         toast.error(existingProblem);
         return;
       }
-      solarStepRef.current?.persistDesignToStore();
       const m = solarStepRef.current?.getMetrics();
+      // No panels yet (the roof finder hasn't placed them, or the count is 0):
+      // moving on would show $0 everywhere on the Energy step (2 Dec 2026).
+      if (m && !isBatteryOnly(proposal.existingSystem) && !(resolveSystemKw(m.systemSize, m.totalPanels) > 0)) {
+        toast.error(
+          "No panels on the roof yet. Wait for the panels to appear on the map (or enter the number of panels), then press Next. Already have solar and only want a battery? Tick Existing system.",
+        );
+        return;
+      }
+      solarStepRef.current?.persistDesignToStore();
       if (m) {
         dispatch(
           mergeProposalData({
