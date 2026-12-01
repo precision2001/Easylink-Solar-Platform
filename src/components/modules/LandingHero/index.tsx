@@ -102,7 +102,10 @@ export function Header() {
   const pathname = usePathname();
   const session = useActivePortalSession();
   return (
-    <header className="fixed top-0 z-30 w-full bg-white/75 backdrop-blur-md">
+    // font-sans pins the header to the site font (Source Sans). Without it the
+    // header inherits whatever font its page's layout sets — /customers wraps
+    // everything in DM Sans, so the menu looked different there than on Home.
+    <header className="fixed top-0 z-30 w-full bg-white/75 font-sans backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
