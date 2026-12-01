@@ -276,6 +276,20 @@ export function autoInverter(
 
 /* --------------------------------------------------------------- quoting */
 
+/**
+ * Solar already on the roof, for a battery added to it (Designs roof step,
+ * "Existing system" tick, Dec 2026). Only read for `type: 'battery'`.
+ */
+export type ExistingSystem = {
+  /** Existing array, kW DC (panels × watts). */
+  pvKw: number;
+  /** Existing inverter, kW AC (0 when not known). */
+  inverterKw: number;
+  inverterType: 'string' | 'hybrid' | 'micro' | 'unsure';
+  /** Brand and model as the customer gave them, e.g. "Fronius Primo 5.0-1". */
+  inverterModel?: string;
+};
+
 export type QuoteInputs = {
   type: SystemType;
   panelId?: string;
@@ -284,6 +298,8 @@ export type QuoteInputs = {
   batteryId?: string;
   evId?: string;
   existing?: boolean;
+  /** The solar already on the roof (battery jobs only). */
+  existingSystem?: ExistingSystem;
   zone: number;
   phase: 1 | 3;
   date: string;
@@ -390,9 +406,18 @@ export function priceQuote(
     if (battery.phase === 3 && q.phase === 1) blocks.push(`${battery.model} is a three-phase package and the site is single phase.`);
   }
 
+  // A battery for solar already on the roof: DC-coupled onto the existing
+  // inverter when it is a hybrid the battery runs on (no new inverter), else
+  // AC-coupled (the existing inverter stays, the battery brings its own).
+  const ex = type === 'battery' ? q.existingSystem : undefined;
+  const exModel = ex?.inverterModel?.trim() || 'existing inverter';
+  const dcCoupled = !!(ex && battery && !builtIn && ex.inverterType === 'hybrid' && ex.inverterModel && compatTier(battery, { model: ex.inverterModel }));
+  if (ex) notes.push(`Keeps the existing ${+ex.pvKw.toFixed(2)} kW of solar: no new panels are quoted.`);
+  if (dcCoupled && battery) notes.push(`DC-coupled: the ${battery.model} connects to the existing ${exModel} hybrid inverter, so no new inverter is added.`);
+
   let inverter: Inverter | null = null;
   const kinds = inverterKinds(type);
-  if (kinds && !builtIn) {
+  if (kinds && !builtIn && !dcCoupled) {
     const picked = q.inverterId && q.inverterId !== 'auto'
       ? pb.inverters.find((i) => i.id === q.inverterId && kinds.includes(i.kind) && !i.builtin)
       : undefined;
@@ -420,6 +445,20 @@ export function priceQuote(
     }
   }
   if (type === 'expansion') warns.push('Check the existing inverter can take the extra panels.');
+  if (ex && !dcCoupled) {
+    const newKw = builtIn ? (battery?.invKw ?? 0) : (inverter?.kw ?? 0);
+    const newModel = builtIn ? battery?.model : inverter?.model;
+    if (newModel) notes.push(`AC-coupled: the ${exModel} stays and the battery runs on the ${newModel}${builtIn ? "'s built-in inverter" : ''}.`);
+    if (ex.inverterType === 'hybrid') warns.push(`The battery doesn't run on the ${exModel}, so it is quoted AC-coupled with its own inverter.`);
+    if (ex.inverterType === 'unsure') warns.push('Existing inverter not known: confirm how the battery connects at the site check.');
+    const limit = q.phase === 3 ? s.threeMax : s.singleMax;
+    const combined = (ex.inverterKw || 0) + newKw;
+    if (ex.inverterKw > 0 && newKw > 0 && combined > limit) {
+      warns.push(
+        `Existing ${+ex.inverterKw.toFixed(1)} kW + new ${+newKw.toFixed(1)} kW inverter = ${+combined.toFixed(1)} kW, over the ${limit} kW limit for this supply: the network may need an export limit, or swap to one hybrid inverter.`,
+      );
+    }
+  }
 
   if (battery) {
     const bi = batteryInstall(battery.kwh, s);

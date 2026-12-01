@@ -22,6 +22,7 @@ import {
 } from "@/lib/designs/product-specs";
 import {
   EQUIPMENT_CATEGORY_KEYS,
+  isBatteryOnly,
   legacyEquipmentToItems,
   mergeProposalData,
   type DesignProposalEquipment,
@@ -538,6 +539,8 @@ export const DesignsItemsStepContent = forwardRef<
    * battery models are the fallback when the size list can't load.
    */
   const supplyPhase = useAppSelector((s) => s.designProposal.customer.supplyPhase);
+  // Battery for existing solar: the panels on the roof stay, so no new panels are picked here.
+  const batteryOnly = useAppSelector((s) => isBatteryOnly(s.designProposal.existingSystem));
   const { options: batteryOptions } = useBatteryOptions();
   const bySize = Boolean(batteryOptions?.ranges.length);
   const [entriesByCategory, setEntriesByCategory] = useState<
@@ -680,8 +683,13 @@ export const DesignsItemsStepContent = forwardRef<
         className="pointer-events-none absolute inset-0 -z-10"
       />
       <div className="relative z-10 mx-auto flex w-full max-w-[1446px] flex-1 flex-col px-4 pt-8 sm:px-8 sm:pt-10 lg:px-[81px] lg:pt-[37px]">
-        <div className="grid w-full grid-cols-1 items-stretch gap-6 sm:grid-cols-2 xl:grid-cols-5 xl:gap-4">
-        {EQUIPMENT_CATEGORY_KEYS.map((key) => {
+        {batteryOnly ? (
+          <p className="mb-4 w-full rounded-[10px] bg-white/80 px-4 py-2 text-center font-inter text-[12px] font-medium text-ink">
+            Battery for your existing solar: your panels stay, so pick the battery (and an inverter only if you want to choose one).
+          </p>
+        ) : null}
+        <div className={`grid w-full grid-cols-1 items-stretch gap-6 sm:grid-cols-2 xl:gap-4 ${batteryOnly ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
+        {EQUIPMENT_CATEGORY_KEYS.filter((key) => !(batteryOnly && key === "solarPanel")).map((key) => {
           const { brandOptions, modelOptions } = optionsFor(key);
           return (
             <DesignsItemsGradientCard

@@ -57,7 +57,16 @@ import {
   roofPitchDegrees,
   type PanelOrientation,
 } from "@/lib/designer/designRules";
-import { mergeProposalData } from "@/lib/store/designProposalSlice";
+import { existingSystemKw, isBatteryOnly, mergeProposalData, type DesignExistingSystem } from "@/lib/store/designProposalSlice";
+import {
+  ExistingEnergyPreview,
+  ExistingSystemForm,
+  ExistingSystemTabs,
+  ExistingSystemTick,
+  existingSystemMetrics,
+  newExistingSystem,
+  type ExistingCardTab,
+} from "./DesignsExistingSystemPanel";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { compressCanvasSnapshot } from "@/lib/images/compress-browser";
 import { refreshRoofDesign, roofDesignFor, stillTracing, type RoofDesignResponse } from "@/lib/roof-design/client";
@@ -312,6 +321,16 @@ export const DesignsSolarPanelStepContent = forwardRef<
   );
 
   const proposalCustomer = useAppSelector((s) => s.designProposal.customer);
+  // Solar already on the roof (Dec 2026): a tick in the roof card opens the
+  // Existing system and Energy tabs; "battery only" keeps those panels and
+  // designs no new ones.
+  const existingSystem = useAppSelector((s) => s.designProposal.existingSystem);
+  const batteryOnly = isBatteryOnly(existingSystem);
+  const [cardTab, setCardTab] = useState<ExistingCardTab>(existingSystem ? "existing" : "roof");
+  const setExistingSystem = useCallback(
+    (next: DesignExistingSystem | null) => dispatch(mergeProposalData({ existingSystem: next })),
+    [dispatch],
+  );
   const selectedLocation = useMemo((): DesignsMapLocation | null => {
     if (proposalCustomer.mapLat != null && proposalCustomer.mapLng != null) {
       return {
@@ -1280,7 +1299,8 @@ export const DesignsSolarPanelStepContent = forwardRef<
     mapReady,
     visiblePanels,
     data?.panelDimensions,
-    showPanels,
+    // Battery only: the existing panels stay, so no new layout is drawn.
+    showPanels && !batteryOnly,
   );
   // Preview outline before editing: only the traced roof, once the zoom-in
   // analysis has finished. Google's building box is never drawn as a
@@ -1342,7 +1362,7 @@ export const DesignsSolarPanelStepContent = forwardRef<
   useImperativeHandle(
     ref,
     () => ({
-      getMetrics: () => proposalMetrics,
+      getMetrics: () => (batteryOnly && existingSystem ? existingSystemMetrics(existingSystem) : proposalMetrics),
       persistDesignToStore: () => {
         if (!selectedLocation) return;
         dispatch(
@@ -1363,7 +1383,7 @@ export const DesignsSolarPanelStepContent = forwardRef<
         );
       },
     }),
-    [dispatch, proposalMetrics, selectedLocation, data?.panelDimensions, facesForProposal],
+    [dispatch, proposalMetrics, selectedLocation, data?.panelDimensions, facesForProposal, batteryOnly, existingSystem],
   );
 
   return (
@@ -1388,11 +1408,39 @@ export const DesignsSolarPanelStepContent = forwardRef<
                 className="font-source-sans text-[clamp(18px,2.4vw,22px)] font-normal capitalize leading-[1.35] text-black"
                 style={{ letterSpacing: "0.248px" }}
               >
-                {DESIGNS_SOLAR_PANEL_STEP.descriptionLines.map((line) => (
+                {(existingSystem && cardTab === "existing"
+                  ? ["Tell us about the solar already on your roof."]
+                  : existingSystem && cardTab === "energy"
+                    ? ["Your existing solar carries into the energy and battery steps."]
+                    : DESIGNS_SOLAR_PANEL_STEP.descriptionLines
+                ).map((line) => (
                   <p key={line}>{line}</p>
                 ))}
               </div>
             </div>
+
+            <ExistingSystemTick
+              value={existingSystem}
+              onToggle={(on) => {
+                setExistingSystem(on ? (existingSystem ?? newExistingSystem()) : null);
+                setCardTab(on ? "existing" : "roof");
+              }}
+            />
+            {existingSystem ? (
+              <ExistingSystemTabs tab={cardTab} onChange={setCardTab} kw={existingSystemKw(existingSystem)} />
+            ) : null}
+            {existingSystem && cardTab === "existing" ? (
+              <ExistingSystemForm value={existingSystem} onChange={setExistingSystem} />
+            ) : null}
+            {existingSystem && cardTab === "energy" ? (
+              <ExistingEnergyPreview
+                value={existingSystem}
+                onChange={setExistingSystem}
+                exportLimitKwPerPhase={DESIGN_RULES.exportLimitKwPerPhase}
+              />
+            ) : null}
+            {!existingSystem || cardTab === "roof" ? (
+            <>
 
             {/* Metric rows */}
             <div className="flex w-full flex-col gap-[10px]">
@@ -1402,7 +1450,7 @@ export const DesignsSolarPanelStepContent = forwardRef<
                   className="flex h-[56px] items-center justify-between rounded-[12px] border-2 border-yellow-lemon bg-white px-[12px] pl-[14px]"
                 >
                   <span className="font-inter text-[14px] font-normal tracking-[-0.1504px] text-ink">
-                    {metric.label}
+                    {batteryOnly && metric.id === "panels-fit" ? "Room for more panels (not quoted)" : metric.label}
                   </span>
 
                   {metric.id === "panels-fit" ? (
@@ -1438,7 +1486,16 @@ export const DesignsSolarPanelStepContent = forwardRef<
               ))}
             </div>
 
-            {inverterSizing && !isEditing && (
+            {batteryOnly && existingSystem && !isEditing ? (
+              <div className="w-full rounded-[10px] bg-white/80 px-4 py-3 font-inter text-[12px] leading-[1.45] text-ink">
+                <p className="font-semibold">
+                  No new panels · battery for your existing {+existingSystemKw(existingSystem).toFixed(2)} kW system
+                </p>
+                <p>To add panels as well, choose Battery + more panels on the Existing system tab.</p>
+              </div>
+            ) : null}
+
+            {inverterSizing && !isEditing && !batteryOnly && (
               <div className="w-full rounded-[10px] bg-white/80 px-4 py-3 font-inter text-[12px] leading-[1.45] text-ink">
                 <p className="font-semibold">
                   {inverterSizing.arrayKw.toFixed(1)} kW of panels ·{" "}
@@ -1517,6 +1574,8 @@ export const DesignsSolarPanelStepContent = forwardRef<
                 saving.
               </p>
             )}
+            </>
+            ) : null}
 
             {(loading || layersLoading || roofSnapshot.loading || (readingRoof && !hasInitializedRoof) || isGeneratingPanels) && (
               <p className="animate-pulse font-inter text-[14px] font-medium text-white/80">
@@ -1795,12 +1854,14 @@ export const DesignsSolarPanelStepContent = forwardRef<
             <div className="pointer-events-auto absolute left-[14px] right-[14px] top-[14px] z-10 flex flex-wrap items-center justify-end gap-[8px]">
               {nswInfo?.available ? <ImageryToggle value={imagery} onChange={setImagery} nswDate={nswInfo.capturedOn} /> : null}
               <LayerToggle active={activeLayer} onChange={setActiveLayer} />
+              {batteryOnly ? null : (
               <OrientationToggle
                 value={panelOrientation}
                 counts={orientationCounts}
                 disabled={isGeneratingPanels || !data?.panelDimensions}
                 onChange={handleOrientationChange}
               />
+              )}
               {isEditing ? (
                 <>
                   <button
@@ -1846,6 +1907,12 @@ export const DesignsSolarPanelStepContent = forwardRef<
                 </>
               ) : (
                 <>
+                {batteryOnly ? (
+                  <span className="flex h-[33px] items-center rounded-[6px] bg-black/70 px-[14px] font-inter text-[12px] font-medium text-white shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)] backdrop-blur-sm">
+                    Battery only · no new panels
+                  </span>
+                ) : (
+                <>
                 <button
                   type="button"
                   onClick={handleRelook}
@@ -1885,6 +1952,8 @@ export const DesignsSolarPanelStepContent = forwardRef<
                 >
                   <span className="beautify-glitter">✦ Beautify</span>
                 </button>
+                </>
+                )}
                 <button
                   type="button"
                   onClick={handleEditClick}

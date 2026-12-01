@@ -47,6 +47,7 @@ import {
   DesignsSolarPanelStepContent,
   type DesignsSolarPanelStepHandle,
 } from "./components/DesignsSolarPanelStepContent";
+import { existingSystemProblem } from "./components/DesignsExistingSystemPanel";
 import {
   DesignsEnergyStepContent,
   type DesignsEnergyStepHandle,
@@ -468,6 +469,12 @@ export function DesignsHeroSection({
       }
     }
     if (activeScreen === "solarPanel") {
+      // Battery for existing solar: the existing array has to be known first.
+      const existingProblem = existingSystemProblem(proposal.existingSystem);
+      if (existingProblem) {
+        toast.error(existingProblem);
+        return;
+      }
       solarStepRef.current?.persistDesignToStore();
       const m = solarStepRef.current?.getMetrics();
       if (m) {

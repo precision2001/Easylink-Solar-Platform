@@ -6,6 +6,7 @@ import {
   fetchProposalPricing,
   priceBatteryPicks,
   type ChosenProducts,
+  type EngineExistingSystem,
   type ProposalPricingResponse,
 } from "@/lib/proposal/proposalPricing";
 
@@ -23,6 +24,8 @@ export function useProposalPricing(
   tiers: string[] = [],
   products?: ChosenProducts,
   phase?: 1 | 3,
+  /** Solar already on the roof: a battery-only design is priced with no panels. */
+  existingSystem?: EngineExistingSystem,
 ) {
   const [data, setData] = useState<ProposalPricingResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -30,8 +33,9 @@ export function useProposalPricing(
   const optionsKey = batteryOptionsKwh.join(",");
   const tiersKey = tiers.join(",");
   const productsKey = products ? JSON.stringify(products) : "";
+  const existingKey = existingSystem ? JSON.stringify(existingSystem) : "";
   useEffect(() => {
-    if (panelCount <= 0) return;
+    if (panelCount <= 0 && !existingKey) return;
     const ctrl = new AbortController();
     const t = setTimeout(() => {
       setLoading(true);
@@ -44,6 +48,7 @@ export function useProposalPricing(
           batteryOptionsKwh: optionsKey ? optionsKey.split(",").map(Number) : [],
           ...(productsKey ? { products: JSON.parse(productsKey) as ChosenProducts } : {}),
           ...(phase ? { phase } : {}),
+          ...(existingKey ? { existingSystem: JSON.parse(existingKey) as EngineExistingSystem } : {}),
         },
         ctrl.signal,
       )
@@ -63,7 +68,7 @@ export function useProposalPricing(
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [panelCount, panelTierId, batteryKwh, optionsKey, tiersKey, productsKey, phase]);
+  }, [panelCount, panelTierId, batteryKwh, optionsKey, tiersKey, productsKey, phase, existingKey]);
   return { data, loading, error };
 }
 
@@ -77,15 +82,26 @@ export function usePickPrices(
   panelTierId: string,
   picks: { id: string; kwh: number; products: ChosenProducts }[],
   phase?: 1 | 3,
+  existingSystem?: EngineExistingSystem,
 ) {
   const [prices, setPrices] = useState<Record<string, number | null>>({});
   const picksKey = JSON.stringify(picks);
+  const existingKey = existingSystem ? JSON.stringify(existingSystem) : "";
   useEffect(() => {
     const list = JSON.parse(picksKey) as typeof picks;
-    if (panelCount <= 0 || list.length === 0) return;
+    if ((panelCount <= 0 && !existingKey) || list.length === 0) return;
     const ctrl = new AbortController();
     const t = setTimeout(() => {
-      priceBatteryPicks({ panelCount, panelTierId, ...(phase ? { phase } : {}) }, list, ctrl.signal).then((p) => {
+      priceBatteryPicks(
+        {
+          panelCount,
+          panelTierId,
+          ...(phase ? { phase } : {}),
+          ...(existingKey ? { existingSystem: JSON.parse(existingKey) as EngineExistingSystem } : {}),
+        },
+        list,
+        ctrl.signal,
+      ).then((p) => {
         if (!ctrl.signal.aborted) setPrices(p);
       });
     }, 250);
@@ -93,7 +109,7 @@ export function usePickPrices(
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [panelCount, panelTierId, picksKey, phase]);
+  }, [panelCount, panelTierId, picksKey, phase, existingKey]);
   // Only the picks still on the design (a removed pick's old price is dropped).
   return useMemo(() => {
     const ids = new Set(picks.map((p) => p.id));

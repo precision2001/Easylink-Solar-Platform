@@ -20,6 +20,39 @@ export type DesignProposalSolarDesign = {
   roofFaces?: { ring: { lat: number; lng: number }[]; pitchDeg?: number; azimuthDeg?: number }[];
 };
 
+/**
+ * Solar already on the roof (roof step, "Existing system" tick, Dec 2026).
+ * `batteryOnly`: keep it and add a battery — no new panels are designed or
+ * quoted, and the energy steps run on the existing array.
+ */
+export type DesignExistingSystem = {
+  batteryOnly: boolean;
+  panelCount: number;
+  /** Watts per panel. */
+  panelW: number;
+  yearInstalled?: number;
+  panelBrand?: string;
+  inverterBrand: string;
+  inverterModel: string;
+  /** Inverter size, kW AC (0 when not known). */
+  inverterKwAc: number;
+  inverterType: "string" | "hybrid" | "micro" | "unsure";
+  phase?: 1 | 3;
+  exportLimitKw?: number;
+  /** Feed-in tariff the home is on (an old premium/gross tariff may end when the system changes). */
+  fitScheme: "standard" | "premium" | "unsure";
+  /** Share of daily use after sunset, 0–1 (battery sizing preview). */
+  eveningShare?: number;
+  source: "customer" | "label-photo";
+};
+
+/** The existing array, kW DC. */
+export const existingSystemKw = (x: Pick<DesignExistingSystem, "panelCount" | "panelW"> | null | undefined) =>
+  x ? Math.max(0, (x.panelCount * x.panelW) / 1000) : 0;
+
+/** A design that keeps the solar on the roof and only adds a battery. */
+export const isBatteryOnly = (x: DesignExistingSystem | null | undefined): x is DesignExistingSystem => Boolean(x?.batteryOnly);
+
 export type DesignProposalSummary = {
   systemSize: string;
   totalPanels: string;
@@ -223,6 +256,8 @@ export type DesignProposalState = {
   equipment: DesignProposalEquipment;
   pricing: DesignProposalPricing;
   solarDesign: DesignProposalSolarDesign | null;
+  /** Solar already on the roof; null when the home has none (or didn't say). */
+  existingSystem: DesignExistingSystem | null;
 };
 
 export type DesignProposalPayload = {
@@ -235,6 +270,7 @@ export type DesignProposalPayload = {
   };
   pricing?: Partial<DesignProposalPricing>;
   solarDesign?: DesignProposalSolarDesign | null;
+  existingSystem?: DesignExistingSystem | null;
 };
 
 export const DESIGN_PROPOSAL_DEFAULTS: DesignProposalState = {
@@ -277,6 +313,7 @@ export const DESIGN_PROPOSAL_DEFAULTS: DesignProposalState = {
     billPeriod: "quarter",
   },
   solarDesign: null,
+  existingSystem: null,
 };
 
 const designProposalSlice = createSlice({
@@ -307,6 +344,9 @@ const designProposalSlice = createSlice({
       }
       if (action.payload.solarDesign !== undefined) {
         state.solarDesign = action.payload.solarDesign;
+      }
+      if (action.payload.existingSystem !== undefined) {
+        state.existingSystem = action.payload.existingSystem;
       }
     },
     resetProposalData: () => DESIGN_PROPOSAL_DEFAULTS,
