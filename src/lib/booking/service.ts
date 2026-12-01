@@ -243,6 +243,22 @@ export async function getAppointment(id: string): Promise<Appointment | null> {
   }
 }
 
+export type UpcomingBooking = { id: string; kind: BookingKind; startAt: string; endAt: string };
+
+/** The lead's next scheduled booking made through the AI/booking-link path, if any. */
+export async function upcomingBookingForLead(leadId: string): Promise<UpcomingBooking | null> {
+  const now = new Date();
+  const list = rows<{ id: string; kind?: string; startAt: string; endAt: string; status?: string; lead?: { id?: string } | null }>(
+    await api("GET", `/ai-bookings?${qs({ from: now.toISOString(), to: new Date(now.getTime() + 120 * 86_400_000).toISOString() })}`),
+  );
+  const mine = list
+    .filter((b) => b.lead?.id === leadId && (b.status ?? "SCHEDULED") === "SCHEDULED" && Date.parse(b.startAt) > now.getTime())
+    .sort((a, b) => a.startAt.localeCompare(b.startAt))[0];
+  if (!mine) return null;
+  const kind = mine.kind === "CALLBACK" || mine.kind === "SERVICE" ? mine.kind : "SITE_VISIT";
+  return { id: mine.id, kind, startAt: mine.startAt, endAt: mine.endAt };
+}
+
 export async function cancelAppointment(id: string): Promise<void> {
   await api("PATCH", `/appointments/${encodeURIComponent(id)}`, { status: "CANCELLED" });
 }

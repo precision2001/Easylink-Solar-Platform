@@ -31,6 +31,8 @@ type Props = {
   move?: { token: string; kind: Kind; when: string } | null;
   /** Inside a portal: no page header. */
   embedded?: boolean;
+  /** Open on this kind when it is offered (e.g. a "Book a call back" link). */
+  initialKind?: Kind | null;
 };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -60,7 +62,7 @@ const field =
   "h-[46px] w-full rounded-[10px] border border-[#C8D3DF] bg-white px-3 text-[16px] text-[#111C27] outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/25";
 const labelCls = "flex flex-col gap-1.5 text-[14px] font-semibold text-[#304050]";
 
-export function BookingFlow({ leadToken, installerToken, move, embedded = false }: Props) {
+export function BookingFlow({ leadToken, installerToken, move, embedded = false, initialKind = null }: Props) {
   const [config, setConfig] = useState<Config | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [kind, setKind] = useState<Kind | null>(move?.kind ?? null);
@@ -88,10 +90,10 @@ export function BookingFlow({ leadToken, installerToken, move, embedded = false 
       const r = await getJson<Config>(`/api/public/booking/config?${q}`);
       if (r.ok && r.data) {
         setConfig(r.data);
-        setKind((k) => k ?? r.data!.kinds[0]?.kind ?? null);
+        setKind((k) => k ?? (initialKind && r.data!.kinds.some((x) => x.kind === initialKind) ? initialKind : (r.data!.kinds[0]?.kind ?? null)));
       } else setLoadError(r.message || "Booking is unavailable right now.");
     })();
-  }, [q]);
+  }, [q, initialKind]);
 
   // Load the visible month's free times.
   const loadTimes = useCallback(async () => {

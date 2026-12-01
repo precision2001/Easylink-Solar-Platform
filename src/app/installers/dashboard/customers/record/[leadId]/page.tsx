@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { use } from "react";
+import { CopyBookingLinkButton } from "@/components/booking/CopyBookingLinkButton";
 import { CustomerRecordView } from "@/components/contact-centre/CustomerRecord";
 
 /**
@@ -32,6 +33,7 @@ export default function InstallerCustomerRecordPage({
           <span aria-hidden="true">/</span>{" "}
           <span className="font-semibold text-[#0F172A]">Customer record</span>
         </nav>
+        <CopyBookingLinkButton portal="installer" leadId={leadId} />
       </header>
       <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-6 pb-14 sm:px-8">
         <CustomerRecordView portal="installers" leadId={leadId} />

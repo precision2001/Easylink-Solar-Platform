@@ -1,6 +1,8 @@
 "use client";
 
 import { QuoteOptionsChip } from "./QuoteOptionsChip";
+import { toast } from "react-toastify";
+import { copyLeadBookingLink } from "@/lib/booking/copy-link-client";
 import { SignalsChip, SignalsPanel } from "./LeadSignals";
 import { TechnicalChip, useTechnicalStatus } from "@/components/technical/TechnicalChip";
 import Image from "next/image";
@@ -711,6 +713,13 @@ export function LeadsWorkspace({
                 const chip = TONE_CHIP[due?.tone ?? "late"];
                 const del = { label: "Delete lead…", danger: true, onSelect: () => setPanel({ leadId: l.id, kind: "delete" }) };
                 const proposal = { label: "Proposal", onSelect: () => setViewing(l.id, "proposal") };
+                const bookingLink = {
+                  label: "Copy booking link",
+                  onSelect: () =>
+                    void copyLeadBookingLink("admin", l.id)
+                      .then(() => toast.success(`Booking link for ${l.customerName ?? "this customer"} copied.`))
+                      .catch((err: unknown) => toast.error(err instanceof Error ? err.message : "Couldn't copy the booking link.")),
+                };
                 const menu =
                   view === "lost"
                     ? [proposal, { label: "Reopen lead", onSelect: () => void act(l, () => updateLeadPipeline(l.id, { reopen: true })) }, del]
@@ -718,6 +727,7 @@ export function LeadsWorkspace({
                       ? [{ label: "Not spam", onSelect: () => void setSpam(l, false) }, del]
                       : [
                           proposal,
+                          bookingLink,
                           { label: "New quote", onSelect: () => setQuotesFor({ lead: l, startWith: "create" }) },
                           {
                             label: "Quotes",

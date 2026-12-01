@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "react-toastify";
+import { copyLeadBookingLink } from "@/lib/booking/copy-link-client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -93,6 +95,19 @@ function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
             }}
           >
             ✦ Let AI place it
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={`${item} text-[#0F172A]`}
+            onClick={() => {
+              setOpen(false);
+              void copyLeadBookingLink("admin", lead.id)
+                .then(() => toast.success(`Booking link for ${lead.customerName ?? "this customer"} copied.`))
+                .catch((err: unknown) => toast.error(err instanceof Error ? err.message : "Couldn't copy the booking link."));
+            }}
+          >
+            Copy booking link
           </button>
           <div className="my-1 border-t border-[#EEF2F6]" />
           <span className="block px-2.5 pb-0.5 pt-1 text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">

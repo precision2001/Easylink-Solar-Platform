@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FooterSection } from "@/components/modules/LandingFooter";
 import { Header } from "@/components/modules/LandingHero";
+import { BookVisitCallout } from "@/components/booking/BookVisitCallout";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://easylinksolar.com.au";
 
@@ -55,6 +56,15 @@ export default function HowItWorksPage() {
             </li>
           ))}
         </ol>
+        <div className="mx-auto max-w-[1080px] px-4 pb-8 md:px-6">
+          <BookVisitCallout
+            title="Prefer someone to look at your home first?"
+            body="Most homes only need the photos in step 3. If you'd rather we check your roof and switchboard in person, or talk it through, pick a time."
+            label="Book a Visit"
+            secondaryLabel="Book a call back"
+            secondaryHref="/book?kind=CALLBACK"
+          />
+        </div>
         <section className="mx-auto max-w-[1080px] px-4 pb-20 md:px-6">
           <div className="rounded-[16px] bg-[#0B2540] p-6 text-white md:p-8">
             <h2 className="m-0 font-source-sans text-[22px] font-bold">About STCs</h2>

@@ -46,8 +46,21 @@ export default async function DesignSavedPage({
               </>
             )}
             <Link
+              href="/book"
+              className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#FFDE0B] px-6 font-inter text-sm font-bold text-warm-ink hover:bg-[#F5D200]"
+            >
+              Book my free site visit
+            </Link>
+            <p className="-mt-1 font-dm-sans text-xs text-warm-gray">
+              A site visit makes your quote exact. Or book a{" "}
+              <Link href="/book?kind=CALLBACK" className="font-semibold text-warm-ink underline">
+                call back
+              </Link>
+              .
+            </p>
+            <Link
               href="/portal-link"
-              className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-xl border-2 border-warm-ink/20 px-6 font-inter text-sm font-bold text-warm-ink hover:bg-cream-50"
+              className="inline-flex h-11 w-full items-center justify-center rounded-xl border-2 border-warm-ink/20 px-6 font-inter text-sm font-bold text-warm-ink hover:bg-cream-50"
             >
               Email me a sign-in link
             </Link>
