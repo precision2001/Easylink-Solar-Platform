@@ -12,8 +12,11 @@ import { selectBuilderCatalogue } from "@/lib/store/builderCatalogueSlice";
 import { productImage } from "@/lib/designs/product-specs";
 import {
   EQUIPMENT_CATEGORY_KEYS,
+  existingSystemKw,
+  isBatteryOnly,
   selectDesignProposal,
   mergeProposalData,
+  type DesignExistingSystem,
   type EquipmentCategoryKey,
 } from "@/lib/store/designProposalSlice";
 import { setUser } from "@/lib/store/customerAuthSlice";
@@ -46,7 +49,7 @@ import {
   findBatteryCapacity,
   findPanelTier,
 } from "@/lib/designs/proposalOptions";
-import { estimateSavings } from "@/lib/proposal/proposalPricing";
+import { engineExistingSystem, estimateSavings } from "@/lib/proposal/proposalPricing";
 import {
   batteryOptionRows,
   batteryTiles,
@@ -255,6 +258,37 @@ function ProposalSubMetric({
       <p className="font-source-sans text-[clamp(14px,2.1vh,18px)] font-semibold leading-tight">
         <span className={valueClassName ?? "text-white"}>{value}</span>
       </p>
+    </div>
+  );
+}
+
+/** In place of the panel tiers when the design keeps the solar on the roof (battery only). */
+function ExistingSolarCard({ existing, notes }: { existing: DesignExistingSystem; notes: string[] }) {
+  const inverter = [existing.inverterBrand, existing.inverterModel].map((t) => t.trim()).filter(Boolean).join(" ") || "Not sure";
+  const type = { string: "string", hybrid: "hybrid", micro: "microinverters", unsure: "type not sure" }[existing.inverterType];
+  return (
+    <div className={`${GLASS} ${TINT.slate} flex h-full w-full flex-col p-[clamp(8px,1.4vh,14px)] lg:min-h-0`}>
+      <Sheen />
+      <CardTitle>Your existing solar</CardTitle>
+      <div className="relative mt-2 flex flex-1 flex-col gap-1.5 lg:min-h-0 lg:overflow-y-auto">
+        <div className="flex items-center justify-between gap-2 rounded-[10px] border border-yellow-lemon/70 bg-[#0B2A4A]/90 px-2.5 py-2">
+          <span className="font-source-sans text-[13px] font-semibold text-white">
+            {existing.panelCount} × {existing.panelW} W{existing.yearInstalled ? ` · ${existing.yearInstalled}` : ""}
+          </span>
+          <span className="font-source-sans text-[13px] font-semibold text-yellow-lemon">{+existingSystemKw(existing).toFixed(2)} kW</span>
+        </div>
+        <div className="rounded-[10px] border border-white/15 bg-white/[0.07] px-2.5 py-2 font-inter text-[11.5px] text-white/85">
+          Inverter: {inverter} ({type}{existing.inverterKwAc ? `, ${existing.inverterKwAc} kW` : ""})
+        </div>
+        <p className="font-inter text-[11px] leading-[1.4] text-white/75">
+          Battery only: your panels stay as they are, so no new panels are quoted and only battery STCs apply.
+        </p>
+        {notes.map((n) => (
+          <p key={n} className="font-inter text-[11px] leading-[1.4] text-white/75">
+            {n}
+          </p>
+        ))}
+      </div>
     </div>
   );
 }
@@ -881,8 +915,14 @@ export const DesignsProposalStepContent = forwardRef<
    * the design's generation against the customer's bill. Replaces the fixed
    * $11,200 and the fixed 26% saving the page used to show.
    */
-  const panelCount =
-    Number.parseInt(proposal.equipment.numberOfPanels || proposal.summary.totalPanels || "0", 10) || 0;
+  // Battery for existing solar: no new panels; the engine prices the battery
+  // with the existing array, and savings use the existing array.
+  const existing = proposal.existingSystem;
+  const batteryOnly = isBatteryOnly(existing);
+  const engineExisting = useMemo(() => engineExistingSystem(existing), [existing]);
+  const panelCount = batteryOnly
+    ? 0
+    : Number.parseInt(proposal.equipment.numberOfPanels || proposal.summary.totalPanels || "0", 10) || 0;
   const monthlyBill = parseMoneyToNumber(proposal.pricing.currentBill);
   // Priced at the design's exact size (the Energy step can set e.g. 13 kWh).
   const batteryKwh = designBatteryKwh;
@@ -899,13 +939,14 @@ export const DesignsProposalStepContent = forwardRef<
     tierIds,
     chosenProducts,
     proposal.customer.supplyPhase,
+    engineExisting,
   );
   // Each picked battery option priced as that battery, so option B and C
   // quote what the customer picked (owner, 26 Nov 2026).
   const pickRequests = useMemo(() => pickOptionRequests(proposal), [proposal]);
-  const pickPrices = usePickPrices(panelCount, panelTierId, pickRequests, proposal.customer.supplyPhase);
+  const pickPrices = usePickPrices(panelCount, panelTierId, pickRequests, proposal.customer.supplyPhase, engineExisting);
   const selectedQuote = priced?.selected ?? null;
-  const arrayKw = selectedQuote?.arrayKw ?? 0;
+  const arrayKw = batteryOnly ? existingSystemKw(existing) : (selectedQuote?.arrayKw ?? 0);
   // The system size follows the panel actually chosen (tier or the customer's
   // own pick): the roof step sized it with the design's 400 W panel, so 11
   // panels showed 4.4 kW after a 510 W panel was picked (owner, 10 Nov 2026).
@@ -1099,6 +1140,12 @@ export const DesignsProposalStepContent = forwardRef<
 
         {/* Row 1: panel tier and battery side by side (the placement the owner chose). */}
         <div className="grid grid-cols-1 gap-[clamp(6px,1vw,12px)] lg:min-h-0 lg:flex-[1.5] lg:grid-cols-[1fr_1.33fr]">
+          {batteryOnly ? (
+            <ExistingSolarCard
+              existing={existing}
+              notes={(selectedQuote?.notes ?? []).filter((n) => /coupled/i.test(n))}
+            />
+          ) : (
           <PanelTierSelector
             selectedId={chosenPanel ? "" : panelTierId}
             chosen={
@@ -1114,6 +1161,7 @@ export const DesignsProposalStepContent = forwardRef<
             deltas={tierDeltas}
             info={priced?.tierInfo}
           />
+          )}
           <BatterySelector
             tiles={tiles}
             optionIds={batteryOptionIds}
@@ -1161,8 +1209,14 @@ export const DesignsProposalStepContent = forwardRef<
                   })()}
                 />
               ) : null}
-              <ProposalDetailRow label="Number of Panels" value={proposal.summary.totalPanels} />
-              <ProposalDetailRow label="Panel Tier" value={chosenPanel ? "Your pick" : findPanelTier(panelTierId).label} />
+              {batteryOnly ? (
+                <ProposalDetailRow label="Existing Solar" value={`${existing.panelCount} panels, ${+existingSystemKw(existing).toFixed(2)} kW (kept)`} />
+              ) : (
+                <>
+                  <ProposalDetailRow label="Number of Panels" value={proposal.summary.totalPanels} />
+                  <ProposalDetailRow label="Panel Tier" value={chosenPanel ? "Your pick" : findPanelTier(panelTierId).label} />
+                </>
+              )}
               <ProposalDetailRow label="CO2 Offset" value={proposal.equipment.co2Offset} />
             </div>
           </div>

@@ -38,6 +38,7 @@ export function designToProposalState(
     pricing: { ...DESIGN_PROPOSAL_DEFAULTS.pricing, ...payload.pricing },
     solarDesign:
       payload.solarDesign ?? DESIGN_PROPOSAL_DEFAULTS.solarDesign ?? null,
+    existingSystem: payload.existingSystem ?? null,
   };
 }
 

@@ -16,6 +16,7 @@
  *  - IPART all-day solar feed-in benchmark: 3.4–6.5 c/kWh (5 c used).
  */
 import { ZONE_RATINGS } from "@/lib/pricing/quote-engine";
+import { existingSystemKw, isBatteryOnly, type DesignExistingSystem } from "@/lib/store/designProposalSlice";
 
 export const TARIFF_DEFAULTS = {
   /** Usage price, $/kWh. */
@@ -44,8 +45,32 @@ export type ChosenProducts = {
   batteries?: { id: string; qty: number }[];
 };
 
+/** Solar already on the roof as the pricing engine takes it (battery-only designs). */
+export type EngineExistingSystem = {
+  batteryOnly: true;
+  pvKw: number;
+  inverterKw: number;
+  inverterType: DesignExistingSystem["inverterType"];
+  inverterModel?: string;
+};
+
+/** The design's existing solar for the engine, when it keeps it and only adds a battery. */
+export function engineExistingSystem(x: DesignExistingSystem | null | undefined): EngineExistingSystem | undefined {
+  if (!isBatteryOnly(x)) return undefined;
+  const model = [x.inverterBrand, x.inverterModel].map((t) => (t ?? "").trim()).filter(Boolean).join(" ");
+  return {
+    batteryOnly: true,
+    pvKw: +existingSystemKw(x).toFixed(3),
+    inverterKw: Math.max(0, x.inverterKwAc || 0),
+    inverterType: x.inverterType,
+    ...(model ? { inverterModel: model } : {}),
+  };
+}
+
 export type ProposalPricingRequest = {
   panelCount: number;
+  /** Solar already on the roof; the engine then prices a battery only (no panels). */
+  existingSystem?: EngineExistingSystem;
   /** The customer's own products; the engine picks only what isn't here. */
   products?: ChosenProducts;
   /** The home's supply when the customer said (Energy step). */

@@ -317,6 +317,10 @@ export function designToProposalPayload(
     ...(stored.solarDesign !== undefined
       ? { solarDesign: stored.solarDesign }
       : {}),
+    // Snapshot-only too: the existing system has no columns to derive from.
+    ...(stored.existingSystem !== undefined
+      ? { existingSystem: stored.existingSystem }
+      : {}),
   };
 }
 
