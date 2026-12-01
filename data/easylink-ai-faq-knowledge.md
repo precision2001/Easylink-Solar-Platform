@@ -384,7 +384,7 @@ At easylinksolar.com.au/privacy, also linked in the website footer.
 ### How can I contact Easylink Solar?
 | Channel | Details |
 |---|---|
-| Phone | 02 9070 1201 (business hours; AI assistant after hours) |
+| Phone | 02 9070 1201. Jay, our AI assistant, answers every call, 24/7, and transfers you to our team during business hours |
 | Email | info@easylinksolar.com.au (general), sales@easylinksolar.com.au (sales and warranty) |
 | Website chat | AI assistant on easylinksolar.com.au, 24/7 |
 | Customer Portal | Messages, documents and project updates |
@@ -392,7 +392,7 @@ At easylinksolar.com.au/privacy, also linked in the website footer.
 | Social | facebook.com/easylinksolar |
 
 ### What is EasyLink Voice AI?
-[Live] Jay, our AI phone assistant, answers calls to our main number at any hour, helps with common questions (quotes, bookings, rebates, order status) and transfers you to a team member when needed. It may also call you to follow up on a design or confirm an appointment. You can ask to speak to a person at any time.
+[Live] Jay, our AI phone assistant, answers every call to our main number first, 24/7. Jay helps with common questions (quotes, bookings, rebates, order status), transfers you to a team member during business hours when needed, and books a call back from our team outside business hours. It may also call you to follow up on a design or confirm an appointment. You can ask to speak to a person at any time.
 
 ### Can I book a call or site meeting?
 Yes. Book through the website, ask the AI assistant, or call us.
