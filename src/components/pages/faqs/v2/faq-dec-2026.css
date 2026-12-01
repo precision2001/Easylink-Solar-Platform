@@ -1,0 +1,128 @@
+/* EasyLink FAQ page (December 2026 design). Generated from the approved standalone page; every rule is scoped under .elfaq. */
+.elfaq{--navy:#0a1330;--cyan:#05afd1;--gold1:#ffef62;--gold2:#f78d00;--b1:#5474eb;--b2:#ed8080;--b3:#00bcff;--ink:#14181f;--light:#eef6fb}
+.elfaq,.elfaq *{box-sizing:border-box;min-width:0}
+.elfaq{margin:0;font:16px/1.6 var(--font-inter),Arial,Helvetica,sans-serif;color:#fff;background:var(--navy);overflow-x:clip}
+.elfaq .wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.elfaq .hero{position:relative;background:#0d1730 url(/images/faq/faqs-hero.webp) center/cover no-repeat;min-height:500px;display:grid;place-items:center;text-align:center;overflow:hidden}
+.elfaq .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#05091a55 0%,#05091a8c 55%,#050a1f 100%)}
+.elfaq .hcon{position:relative;padding:64px 16px 80px;max-width:860px;width:100%}
+.elfaq .pill{display:inline-block;background:#0b5566cc;color:#ffd84d;border:1.5px solid #19c3e6;border-radius:999px;padding:5px 16px;font:800 13px var(--font-source-sans),sans-serif;letter-spacing:.08em;box-shadow:0 0 18px #19c3e655}
+.elfaq h1{font:900 clamp(40px,6.4vw,72px)/1.02 var(--font-source-sans),Arial,sans-serif;margin:16px 0 12px;letter-spacing:-.01em;text-shadow:0 4px 24px #0009}
+.elfaq .sub{font-size:clamp(16px,1.6vw,19px);color:#e8eef8;margin:0 auto 26px;max-width:40em;text-shadow:0 2px 10px #000a}
+.elfaq .search{position:relative;display:flex;align-items:center;max-width:760px;margin:0 auto;background:#0f1a30d9;border:1px solid #ffffff2e;border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 12px 32px #0007}
+.elfaq .search:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px #05afd155,0 12px 32px #0007}
+.elfaq .search svg{position:absolute;left:18px;width:20px;height:20px;color:#9fb0c8}
+.elfaq .search input{flex:1;border:0;background:transparent;color:#fff;font:400 17px var(--font-inter),sans-serif;padding:17px 14px 17px 50px;outline:none}
+.elfaq .search input::placeholder{color:#93a3bb}
+.elfaq .clear{display:none;border:0;background:#ffffff1a;color:#fff;border-radius:8px;width:34px;height:34px;margin-right:10px;cursor:pointer}
+.elfaq .pops{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.elfaq .pop{border:1px solid #ffffff38;background:#0a12288c;color:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;min-height:36px;backdrop-filter:blur(4px)}
+.elfaq .pop:hover,.elfaq .pop:focus-visible{background:linear-gradient(90deg,var(--gold1),var(--gold2));color:var(--ink);border-color:transparent;outline:none}
+.elfaq .field{position:relative;isolation:isolate;background:#050a1f;padding:56px 0 110px}
+.elfaq .field>.wrap{position:relative;z-index:1}
+.elfaq .fx{position:absolute;inset:0;z-index:0;clip-path:inset(0);pointer-events:none}
+.elfaq .fxin{position:fixed;inset:0;overflow:hidden}
+.elfaq #spark{position:absolute;inset:0;width:100%;height:100%}
+.elfaq .sky{position:absolute;inset:0;background:radial-gradient(70% 45% at 85% 18%,#2a2f7a 0,transparent 70%),radial-gradient(90% 40% at 50% 100%,#f78d0040 0,transparent 70%),linear-gradient(180deg,#040818 0%,#071233 45%,#0b1b4a 72%,#1a2257 100%)}
+.elfaq .hex{position:absolute;inset:-10%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98'%3E%3Cpath d='M28 66 0 50V16L28 0l28 16v34zm0-2 26-15V17L28 2 2 17v32z' fill='%2300d2ff' fill-opacity='.22'/%3E%3Cpath d='M28 98 0 82V66l2 1v14l26 15 26-15V67l2-1v16z' fill='%2300d2ff' fill-opacity='.22'/%3E%3C/svg%3E");-webkit-mask-image:radial-gradient(60% 55% at 22% 30%,#000 0,transparent 75%),radial-gradient(40% 40% at 90% 70%,#0009 0,transparent 75%);mask-image:radial-gradient(60% 55% at 22% 30%,#000 0,transparent 75%),radial-gradient(40% 40% at 90% 70%,#0009 0,transparent 75%);animation:elf-drift 40s linear infinite}
+.elfaq .glow{position:absolute;border-radius:50%;pointer-events:none}
+.elfaq .g1{width:70vmax;height:70vmax;left:-30vmax;top:-20vmax;background:radial-gradient(circle,#0066ff40 0,transparent 62%)}
+.elfaq .g2{width:60vmax;height:60vmax;right:-25vmax;top:-18vmax;background:radial-gradient(circle,#ffb21f59 0,#f78d0026 35%,transparent 64%)}
+@property --elf-chg{syntax:"<percentage>";initial-value:0%;inherits:false}
+.elfaq .solar{position:absolute;left:-30%;right:-30%;bottom:-4vh;height:44vh;perspective:420px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 40%);mask-image:linear-gradient(180deg,transparent 0,#000 40%)}
+.elfaq .field3d{position:absolute;inset:0;transform:rotateX(63deg);transform-origin:50% 100%;overflow:hidden;background-color:#0c2a6b;background-image:linear-gradient(90deg,#040818 0 4px,transparent 4px),linear-gradient(#040818 0 4px,transparent 4px),linear-gradient(90deg,#8fc1ff33 0 1px,transparent 1px),linear-gradient(#8fc1ff33 0 1px,transparent 1px),linear-gradient(135deg,#2563c7,#0c2a6b 55%,#173f96);background-size:132px 84px,132px 84px,22px 21px,22px 21px,100% 100%;animation:elf-roll 6s linear infinite}
+.elfaq .sheen{position:absolute;inset:0 -60%;background:linear-gradient(100deg,transparent 42%,#ffe9a04d 49%,#fff6d066 50%,#ffe9a04d 51%,transparent 58%);animation:elf-sheen 7s ease-in-out infinite}
+.elfaq .flow{position:absolute;inset:0;width:100%;height:100%}
+.elfaq .flow .base{fill:none;stroke:#3d7bd6;stroke-opacity:.32;stroke-width:1.6}
+.elfaq .flow .pulse{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:70 1100;animation:elf-flow linear infinite}
+.elfaq .flow .halo{fill:none;stroke-width:9;stroke-linecap:round;stroke-opacity:.18;stroke-dasharray:70 1100;animation:elf-flow linear infinite}
+.elfaq .flow .node{fill:#071233;stroke:#5fb4ff;stroke-width:1.6}
+@keyframes elf-charge{0%{--elf-chg:6%}70%{--elf-chg:100%}100%{--elf-chg:100%}}
+@keyframes elf-pulse{50%{transform:scale(1.05)}}
+@keyframes elf-spin{to{transform:rotate(360deg)}}
+@keyframes elf-roll{to{background-position:0 84px,0 84px,0 84px,0 84px,0 0}}
+@keyframes elf-sheen{0%{transform:translateX(-28%)}100%{transform:translateX(28%)}}
+@keyframes elf-flow{from{stroke-dashoffset:1170}to{stroke-dashoffset:0}}
+@keyframes elf-drift{to{transform:translate(56px,98px)}}
+.elfaq .grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px;align-items:start}
+.elfaq .rail{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:thin;padding:16px 10px 12px;background:#06102bcc;border:1px solid #5fb4ff26;border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 18px 40px #0007}
+.elfaq .rail h2{padding-left:12px}
+.elfaq .rail h2{font:800 14px var(--font-source-sans),sans-serif;letter-spacing:.08em;margin:0 0 12px}
+.elfaq .cats{display:flex;flex-direction:column;gap:4px}
+.elfaq .cat{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:transparent;border-radius:9px;padding:8px 12px;cursor:pointer;font-size:14px;line-height:1.3;color:#fff;min-height:40px}
+.elfaq .cat svg{width:18px;height:18px;flex:none;opacity:.9}
+.elfaq .cat em{font-style:normal;margin-left:auto;font-size:12.5px;color:#a9b8d0}
+.elfaq .cat:hover{background:#ffffff12}
+.elfaq .cat:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+.elfaq .cat[aria-pressed=true]{background:var(--cyan);box-shadow:0 0 18px #05afd199;font-weight:600}
+.elfaq .cat[aria-pressed=true] em{color:#e8fbff}
+@property --elf-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.elfaq .banner{position:relative;border-radius:26px;padding:2.5px;background:conic-gradient(from var(--elf-ang),#ff4fa3,#ffb347,#00c2ff,#7a5cff,#ff4fa3);box-shadow:0 18px 50px #0009,0 0 40px #ffb34740;animation:elf-ang 6s linear infinite}
+@keyframes elf-ang{to{--elf-ang:360deg}}
+.elfaq .banner>div{border-radius:24px;background:linear-gradient(90deg,var(--gold1),var(--gold2));color:var(--ink);text-align:center;padding:38px 24px 30px;min-height:190px;display:grid;place-content:center}
+.elfaq .banner h2{font:800 clamp(28px,3.4vw,40px)/1.1 var(--font-source-sans),sans-serif;margin:0}
+.elfaq .banner p{margin:10px 0 0;font-weight:600;font-size:15px;color:#3a2a00}
+.elfaq .tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.elfaq .seg{display:flex;flex-wrap:wrap;background:#ffffff59;border-radius:12px;padding:3px}
+.elfaq .seg button{border:0;background:transparent;border-radius:9px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer;min-height:36px;color:#3a2a00}
+.elfaq .seg button[aria-pressed=true]{background:#14181f;color:#ffe066}
+.elfaq .ghost{border:1.5px solid #14181f40;background:#ffffff4d;border-radius:10px;padding:6px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px;color:#14181f}
+.elfaq .list{display:flex;flex-direction:column;gap:18px;margin-top:40px}
+.elfaq .item{border-radius:16px;position:relative;transition:transform .2s,box-shadow .2s}
+.elfaq .item:hover{transform:translateY(-2px)}
+.elfaq .g{background:linear-gradient(90deg,var(--gold1),var(--gold2));color:var(--ink);box-shadow:0 10px 26px #f78d0030}
+.elfaq .b{background:linear-gradient(90deg,var(--b1) 0%,var(--b2) 48%,var(--b3) 100%);color:#fff;box-shadow:0 10px 26px #00bcff26}
+.elfaq .item.open{background:linear-gradient(180deg,#1b3366e6,#12234acc);color:#fff;border:1px solid #7fa6ff55;box-shadow:0 14px 40px #0009,inset 0 1px 0 #ffffff1f;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.elfaq .qbtn{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;border:0;background:transparent;text-align:left;padding:14px 18px 14px 26px;min-height:72px;cursor:pointer;border-radius:16px}
+.elfaq .qbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.elfaq .qt{font:500 clamp(16px,1.6vw,19px)/1.35 var(--font-inter),sans-serif}
+.elfaq .qm{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.elfaq .qm:empty{display:none}
+.elfaq .tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px 2px 7px;background:#ffffffd9;color:#14181f;white-space:nowrap;line-height:1.55}
+.elfaq .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--d)}
+.elfaq .live{--d:#14a35a}
+.elfaq .soon{--d:#f07800}
+.elfaq .dev{--d:#1a7fe0}
+.elfaq .plan{--d:#7b5cd6}
+.elfaq .in{font-size:12.5px;font-weight:600;opacity:.8;align-self:center}
+.elfaq mark{background:#ffffffb3;color:#14181f;border-radius:3px;padding:0 2px}
+.elfaq .open mark{background:#ffe066}
+.elfaq .stamp{width:74px;height:74px;flex:none;transition:transform .6s;filter:drop-shadow(0 4px 10px #0a133066)}
+.elfaq .st{font-family:var(--font-inter),Arial,sans-serif;font-weight:500;fill:#f2cd1e;letter-spacing:0}
+.elfaq .item:hover .stamp{transform:rotate(-12deg)}
+.elfaq .open .stamp{opacity:.9;transform:rotate(-360deg)}
+.elfaq .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.elfaq .open .ans{grid-template-rows:1fr}
+.elfaq .ans>div{overflow:hidden}
+.elfaq .body{padding:0 26px 20px;color:#d6e0f0;font-size:17px}
+.elfaq .body p{margin:0 0 12px;max-width:72ch}
+.elfaq .body ul{margin:0 0 12px;padding-left:20px;max-width:72ch}
+.elfaq .body li{margin-bottom:5px}
+.elfaq .body b{color:#fff}
+.elfaq .body h4{margin:14px 0 2px;font-size:16px;color:#ffe066}
+.elfaq .body .tag{vertical-align:1px}
+.elfaq .scroll{overflow-x:auto}
+.elfaq .body table{border-collapse:collapse;width:100%;font-size:15px;margin:4px 0 14px}
+.elfaq .body th{text-align:left;font-weight:600;color:#9fd8ff;border-bottom:1px solid #ffffff2e;padding:8px 10px;font-size:13.5px}
+.elfaq .body td{border-bottom:1px solid #ffffff1a;padding:8px 10px;vertical-align:top}
+.elfaq .foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border-top:1px solid #ffffff1f;padding-top:12px;margin-top:4px;font-size:14px;color:#a9b8d0}
+.elfaq .foot button{border:1px solid #ffffff38;background:#ffffff0f;border-radius:999px;padding:5px 13px;cursor:pointer;min-height:34px;font-size:14px;color:#fff}
+.elfaq .foot button:hover{border-color:var(--cyan)}
+.elfaq .foot button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan)}
+.elfaq .foot .sp{flex:1}
+.elfaq .empty{border:1px dashed #ffffff40;border-radius:16px;padding:36px 20px;text-align:center;color:#c9d5e8;background:#0a133099}
+.elfaq .empty b{display:block;color:#fff;font-size:20px;margin-bottom:6px}
+.elfaq .dl{position:sticky;bottom:22px;z-index:10;display:flex;justify-content:center;margin-top:-58px;pointer-events:none}
+.elfaq .dl a{pointer-events:auto;display:inline-flex;align-items:center;gap:9px;background:linear-gradient(90deg,#16b9e0,#1fd0d0);color:#fff;font-weight:600;text-decoration:none;border-radius:10px;padding:13px 24px;box-shadow:0 0 0 1px #ffffff33,0 10px 30px #05afd180;font-size:16px}
+.elfaq .dl a:hover{filter:brightness(1.08)}
+.elfaq .dl svg{width:18px;height:18px}
+.elfaq .toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,20px);opacity:0;background:#14181f;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;transition:.25s;pointer-events:none;z-index:30}
+.elfaq .toast.on{opacity:1;transform:translate(-50%,0)}
+.elfaq .chips{display:none}
+@media(max-width:900px){.elfaq .grid{grid-template-columns:minmax(0,1fr);gap:18px}.elfaq .rail{display:none}.elfaq .chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 8px}.elfaq .chips .cat{flex:none;width:auto;scroll-snap-align:start;border:1px solid #ffffff33;border-radius:999px;background:#0a1330b3}.elfaq .list{margin-top:36px;gap:16px}}
+@media(max-width:600px){.elfaq .hero{min-height:420px}.elfaq .hcon{padding:48px 4px 64px}.elfaq .banner>div{padding:28px 16px 22px;min-height:0}.elfaq .qbtn{padding:12px 12px 12px 16px;min-height:64px;gap:10px}.elfaq .stamp{width:52px;height:52px}.elfaq .body{padding:0 16px 16px;font-size:16px}.elfaq .stack thead{display:none}.elfaq .stack tr{display:grid;padding-block:8px;border-bottom:1px solid #ffffff1a}.elfaq .stack td{border:0;padding:3px 0;display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px}.elfaq .stack td::before{content:attr(data-l);color:#9fd8ff;font-size:13px}.elfaq .stack td[data-l=""]{grid-template-columns:minmax(0,1fr)}.elfaq .stack td[data-l=""]::before{display:none}.elfaq .dl a{padding:11px 18px;font-size:15px}}
+@media(max-width:600px){.elfaq .stamp{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){.elfaq,.elfaq *{transition:none!important;animation:none!important}}
+.elfaq .hcon{padding-top:140px}
+@media(max-width:600px){.elfaq .hcon{padding-top:112px}}
+.elfaq .hero h1{color:#fff}

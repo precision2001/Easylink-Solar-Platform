@@ -1,0 +1,969 @@
+{
+ "edition": "December 2026",
+ "cats": [
+  {
+   "id": "company-overview-mission",
+   "t": "Company Overview & Mission",
+   "n": 10
+  },
+  {
+   "id": "how-the-platform-works",
+   "t": "How the Platform Works",
+   "n": 8
+  },
+  {
+   "id": "technology-ai",
+   "t": "Technology & AI",
+   "n": 7
+  },
+  {
+   "id": "products-services",
+   "t": "Products & Services",
+   "n": 9
+  },
+  {
+   "id": "pricing-payments-finance",
+   "t": "Pricing, Payments & Finance",
+   "n": 5
+  },
+  {
+   "id": "rebates-incentives",
+   "t": "Rebates & Incentives (updated December 2026)",
+   "n": 8
+  },
+  {
+   "id": "installation-process",
+   "t": "Installation Process",
+   "n": 6
+  },
+  {
+   "id": "for-residential-customers",
+   "t": "For Residential Customers",
+   "n": 8
+  },
+  {
+   "id": "for-commercial-clients",
+   "t": "For Commercial Clients",
+   "n": 6
+  },
+  {
+   "id": "installer-partnership-program",
+   "t": "Installer Partnership Program",
+   "n": 7
+  },
+  {
+   "id": "warranty-maintenance-aftercare",
+   "t": "Warranty, Maintenance & Aftercare",
+   "n": 5
+  },
+  {
+   "id": "privacy-data",
+   "t": "Privacy & Data",
+   "n": 7
+  },
+  {
+   "id": "contact-support",
+   "t": "Contact & Support",
+   "n": 4
+  },
+  {
+   "id": "roadmap-future-developments",
+   "t": "Roadmap & Future Developments",
+   "n": 6
+  },
+  {
+   "id": "how-the-easylink-ai-assistant-works",
+   "t": "How the EasyLink AI Assistant Works",
+   "n": 6
+  }
+ ],
+ "items": [
+  {
+   "id": "q-what-is-easylink-solar-in-one-sentence",
+   "c": "company-overview-mission",
+   "q": "What is Easylink Solar in one sentence?",
+   "a": "<p>Easylink Solar is an Australian, AI-powered solar and battery platform that links homeowners, businesses, accredited installers and equipment suppliers so that going solar is simple, transparent and fast.</p>",
+   "x": "Easylink Solar is an Australian, AI-powered solar and battery platform that links homeowners, businesses, accredited installers and equipment suppliers so that going solar is simple, transparent and fast.",
+   "s": []
+  },
+  {
+   "id": "q-what-problem-does-easylink-solar-solve-for-customers-and-ins",
+   "c": "company-overview-mission",
+   "q": "What problem does Easylink Solar solve for customers and installers?",
+   "a": "<ul><li><b>For customers:</b> it removes opaque pricing, pushy sales and confusing choices. You design your own system online, see clear prices with current rebates already applied, and are matched with an accredited installer.</li><li><b>For installers:</b> it removes the cost and uncertainty of finding customers. Installers receive pre-qualified jobs with an AI-prepared design, and manage quotes, customers and payments in the EasyLink Installer Portal.</li></ul>",
+   "x": "- For customers: it removes opaque pricing, pushy sales and confusing choices. You design your own system online, see clear prices with current rebates already applied, and are matched with an accredited installer. - For installers: it removes the cost and uncertainty of finding customers. Installers receive pre-qualified jobs with an AI-prepared design, and manage quotes, customers and payments in the EasyLink Installer Portal.",
+   "s": []
+  },
+  {
+   "id": "q-when-was-easylink-solar-founded-and-by-whom",
+   "c": "company-overview-mission",
+   "q": "When was Easylink Solar founded, and by whom?",
+   "a": "<p>Easylink was founded in 2016 by brothers Sujay and Sumit Salvi, who bring complementary strengths to the business. The company operates as Easylink Plus and trades as Easylink Solar (easylinksolar.com.au).</p>",
+   "x": "Easylink was founded in 2016 by brothers Sujay and Sumit Salvi, who bring complementary strengths to the business. The company operates as Easylink Plus and trades as Easylink Solar (easylinksolar.com.au).",
+   "s": []
+  },
+  {
+   "id": "q-where-are-you-based-and-which-areas-do-you-serve",
+   "c": "company-overview-mission",
+   "q": "Where are you based and which areas do you serve?",
+   "a": "<p>We are based in Sydney and install Australia-wide, with solar site hubs in Darwin, Cairns, Noosa, Brisbane, Gold Coast, Tweed Heads, Byron Bay, Newcastle, Sydney, Wollongong, Melbourne, Geelong, Adelaide and Perth, plus installer partners in between. New Zealand is part of our longer-term expansion plans.</p>",
+   "x": "We are based in Sydney and install Australia-wide, with solar site hubs in Darwin, Cairns, Noosa, Brisbane, Gold Coast, Tweed Heads, Byron Bay, Newcastle, Sydney, Wollongong, Melbourne, Geelong, Adelaide and Perth, plus installer partners in between. New Zealand is part of our longer-term expansion plans.",
+   "s": []
+  },
+  {
+   "id": "q-what-is-the-company-s-mission-and-long-term-vision",
+   "c": "company-overview-mission",
+   "q": "What is the company's mission and long-term vision?",
+   "a": "<p><b>Mission:</b> to deliver premium solar, battery and home-electrification solutions using Clean Energy Council (CEC) approved equipment and accredited installers, with honest pricing and excellent service.</p><p><b>Vision:</b> to be the cornerstone of a connected energy ecosystem in Australia, where customers, installers and suppliers transact seamlessly on one AI-native platform.</p>",
+   "x": "Mission: to deliver premium solar, battery and home-electrification solutions using Clean Energy Council (CEC) approved equipment and accredited installers, with honest pricing and excellent service. Vision: to be the cornerstone of a connected energy ecosystem in Australia, where customers, installers and suppliers transact seamlessly on one AI-native platform.",
+   "s": []
+  },
+  {
+   "id": "q-what-are-easylink-solar-s-core-values",
+   "c": "company-overview-mission",
+   "q": "What are Easylink Solar's core values?",
+   "a": "<div class=\"scroll\"><table class=\"stack\"><thead><tr><th>Value</th><th>What it means in practice</th></tr></thead><tbody><tr><td data-l=\"Value\"><b>Transparency</b></td><td data-l=\"What it means in practice\">Clear, itemised pricing with rebates shown. No hidden fees.</td></tr><tr><td data-l=\"Value\"><b>Customer-first</b></td><td data-l=\"What it means in practice\">No-pressure selling, fast answers and consistent 5-star service.</td></tr><tr><td data-l=\"Value\"><b>Sustainability</b></td><td data-l=\"What it means in practice\">Helping households and businesses cut bills and emissions through solar, storage and electrification.</td></tr><tr><td data-l=\"Value\"><b>Innovation</b></td><td data-l=\"What it means in practice\">AI across design, pricing, calls and operations, plus our own R&amp;D in areas like drone maintenance.</td></tr><tr><td data-l=\"Value\"><b>Collaboration</b></td><td data-l=\"What it means in practice\">One ecosystem where customers, installers and suppliers all benefit.</td></tr><tr><td data-l=\"Value\"><b>Operational efficiency</b></td><td data-l=\"What it means in practice\">Portals and automation that remove admin for installers and our team.</td></tr><tr><td data-l=\"Value\"><b>Value creation</b></td><td data-l=\"What it means in practice\">Maximum savings through right-sized systems, rebates, VPP programs and Express Install.</td></tr></tbody></table></div>",
+   "x": "Transparency Clear, itemised pricing with rebates shown. No hidden fees. Customer-first No-pressure selling, fast answers and consistent 5-star service. Sustainability Helping households and businesses cut bills and emissions through solar, storage and electrification. Innovation AI across design, pricing, calls and operations, plus our own R&D in areas like drone maintenance. Collaboration One ecosystem where customers, installers and suppliers all benefit. Operational efficiency Portals and automation that remove admin for installers and our team. Value creation Maximum savings through right-sized systems, rebates, VPP programs and Express Install.",
+   "s": []
+  },
+  {
+   "id": "q-what-makes-easylink-solar-different-from-installers-brokers-",
+   "c": "company-overview-mission",
+   "q": "What makes Easylink Solar different from installers, brokers and other marketplaces?",
+   "a": "<div class=\"scroll\"><table class=\"stack\"><thead><tr><th></th><th>Easylink Solar</th><th>Traditional installers / brokers</th><th>Other marketplaces</th></tr></thead><tbody><tr><td data-l=\"\"><b>Pricing</b></td><td data-l=\"Easylink Solar\">Instant, itemised prices with current rebates applied</td><td data-l=\"Traditional installers / brokers\">Often opaque; upselling common</td><td data-l=\"Other marketplaces\">Varies; rebates often not shown</td></tr><tr><td data-l=\"\"><b>Design</b></td><td data-l=\"Easylink Solar\">Self-serve Design Platform using satellite roof data; three options to choose from</td><td data-l=\"Traditional installers / brokers\">Manual designs after a sales visit</td><td data-l=\"Other marketplaces\">Form-based; quotes arrive days later</td></tr><tr><td data-l=\"\"><b>Equipment</b></td><td data-l=\"Easylink Solar\">Curated CEC-approved products from leading brands</td><td data-l=\"Traditional installers / brokers\">Varies by installer</td><td data-l=\"Other marketplaces\">Generic listings</td></tr><tr><td data-l=\"\"><b>Sales approach</b></td><td data-l=\"Easylink Solar\">No-pressure; you decide online</td><td data-l=\"Traditional installers / brokers\">Phone and door-to-door sales</td><td data-l=\"Other marketplaces\">Multiple installers calling you</td></tr><tr><td data-l=\"\"><b>Speed</b></td><td data-l=\"Easylink Solar\">Express Install within 7 days where feasible</td><td data-l=\"Traditional installers / brokers\">Weeks to months</td><td data-l=\"Other marketplaces\">Depends on installer</td></tr><tr><td data-l=\"\"><b>After sale</b></td><td data-l=\"Easylink Solar\">Customer portal, AI assistant, maintenance services</td><td data-l=\"Traditional installers / brokers\">Limited</td><td data-l=\"Other marketplaces\">Limited</td></tr></tbody></table></div>",
+   "x": "Pricing Instant, itemised prices with current rebates applied Often opaque; upselling common Varies; rebates often not shown Design Self-serve Design Platform using satellite roof data; three options to choose from Manual designs after a sales visit Form-based; quotes arrive days later Equipment Curated CEC-approved products from leading brands Varies by installer Generic listings Sales approach No-pressure; you decide online Phone and door-to-door sales Multiple installers calling you Speed Express Install within 7 days where feasible Weeks to months Depends on installer After sale Customer portal, AI assistant, maintenance services Limited Limited",
+   "s": []
+  },
+  {
+   "id": "q-what-milestones-has-the-company-achieved",
+   "c": "company-overview-mission",
+   "q": "What milestones has the company achieved?",
+   "a": "<div class=\"scroll\"><table class=\"stack\"><thead><tr><th>When</th><th>Milestone</th></tr></thead><tbody><tr><td data-l=\"When\"><b>2016</b></td><td data-l=\"Milestone\">Easylink founded in Sydney by Sujay and Sumit Salvi.</td></tr><tr><td data-l=\"When\"><b>2025</b></td><td data-l=\"Milestone\">AI quoting launched: satellite roof analysis, automated system configuration and rebate-inclusive pricing. Express Install and Ready Deals introduced.</td></tr><tr><td data-l=\"When\"><b>2026</b></td><td data-l=\"Milestone\">EasyLink Design Platform and the Customer, Installer and Operations portals launched on EasyLink's own AWS platform. EasyLink Voice AI (Jay) went live; Afterpay / Zip payments being rolled out. Drone maintenance service and R&amp;D program started.</td></tr><tr><td data-l=\"When\"><b>Ongoing</b></td><td data-l=\"Milestone\">Consistent 5-star customer reviews.</td></tr></tbody></table></div>",
+   "x": "2016 Easylink founded in Sydney by Sujay and Sumit Salvi. 2025 AI quoting launched: satellite roof analysis, automated system configuration and rebate-inclusive pricing. Express Install and Ready Deals introduced. 2026 EasyLink Design Platform and the Customer, Installer and Operations portals launched on EasyLink's own AWS platform. EasyLink Voice AI (Jay) went live; Afterpay / Zip payments being rolled out. Drone maintenance service and R&D program started. Ongoing Consistent 5-star customer reviews.",
+   "s": []
+  },
+  {
+   "id": "q-are-you-accredited-by-or-affiliated-with-the-clean-energy-co",
+   "c": "company-overview-mission",
+   "q": "Are you accredited by or affiliated with the Clean Energy Council?",
+   "a": "<p>All equipment we sell is on the Clean Energy Council approved products lists, and every installation is carried out by Solar Accreditation Australia (SAA) accredited installers, which is what makes systems eligible for STCs and battery rebates. Electrical and building work is performed by appropriately licensed partners.</p>",
+   "x": "All equipment we sell is on the Clean Energy Council approved products lists, and every installation is carried out by Solar Accreditation Australia (SAA) accredited installers, which is what makes systems eligible for STCs and battery rebates. Electrical and building work is performed by appropriately licensed partners.",
+   "s": []
+  },
+  {
+   "id": "q-what-is-the-story-behind-the-name-easylink-solar",
+   "c": "company-overview-mission",
+   "q": "What is the story behind the name Easylink Solar?",
+   "a": "<p>\"Easy Link\" describes what we do: make the link between customers, accredited installers and equipment suppliers easy, so that people can access clean energy without the usual complexity.</p>",
+   "x": "\"Easy Link\" describes what we do: make the link between customers, accredited installers and equipment suppliers easy, so that people can access clean energy without the usual complexity.",
+   "s": []
+  },
+  {
+   "id": "q-what-happens-from-the-moment-i-request-a-quote-until-my-syst",
+   "c": "how-the-platform-works",
+   "q": "What happens from the moment I request a quote until my system is switched on?",
+   "a": "<p>Most residential projects take around 25 days from order to activation, and the physical installation usually takes 1-2 days. Express Install can shorten this to about a week.</p><h4>1. Design your system online <span class=\"tag live\">Available now</span></h4><p>Enter your address on the EasyLink Design Platform. Our AI reads satellite and aerial data to measure your roof's usable area, pitch and orientation and works out how many panels fit.</p><h4>2. Choose from three options <span class=\"tag live\">Available now</span></h4><p>You see three ready-made system options with prices that already include current rebates. A fourth Maximum option can be unlocked if your property is upgraded from single-phase to three-phase power. As you design, the platform explains which batteries and inverters are compatible with each other.</p><h4>3. Get your proposal and portal login <span class=\"tag live\">Available now</span></h4><p>Every design receives an EasyLink reference number (ELS-...), a proposal in the EasyLink format, and access to your own Customer Portal. We send email and SMS reminders so you never lose your design.</p><h4>4. Confirm and pay a deposit</h4><p>Accept online and pay by card. Afterpay and Zip are being added as payment options <span class=\"tag soon\">Coming soon</span>.</p><h4>5. Installer allocation</h4><p>EasyLink allocates an accredited installer who checks the design and confirms any site details.</p><h4>6. Approvals and paperwork</h4><p>We manage grid connection applications, rebate paperwork and equipment ordering.</p><h4>7. Installation</h4><p>Your installer fits the panels, inverter and any battery, usually in 1-2 days.</p><h4>8. Activation and handover</h4><p>The system is tested, commissioned and connected. You receive your compliance certificate (e.g. the CCEW in NSW), warranties and monitoring app set-up, all stored in your Customer Portal.</p>",
+   "x": "Most residential projects take around 25 days from order to activation, and the physical installation usually takes 1-2 days. Express Install can shorten this to about a week. 1. Design your system online Enter your address on the EasyLink Design Platform. Our AI reads satellite and aerial data to measure your roof's usable area, pitch and orientation and works out how many panels fit. 2. Choose from three options You see three ready-made system options with prices that already include current rebates. A fourth Maximum option can be unlocked if your property is upgraded from single-phase to three-phase power. As you design, the platform explains which batteries and inverters are compatible with each other. 3. Get your proposal and portal login Every design receives an EasyLink reference number (ELS-...), a proposal in the EasyLink format, and access to your own Customer Portal. We send email and SMS reminders so you never lose your design. 4. Confirm and pay a deposit Accept online and pay by card. Afterpay and Zip are being added as payment options . 5. Installer allocation EasyLink allocates an accredited installer who checks the design and confirms any site details. 6. Approvals and paperwork We manage grid connection applications, rebate paperwork and equipment ordering. 7. Installation Your installer fits the panels, inverter and any battery, usually in 1-2 days. 8. Activation and handover The system is tested, commissioned and connected. You receive your compliance certificate (e.g. the CCEW in NSW), warranties and monitoring app set-up, all stored in your Customer Portal.",
+   "s": [
+    "LIVE",
+    "ROLLOUT"
+   ]
+  },
+  {
+   "id": "q-what-is-express-install",
+   "c": "how-the-platform-works",
+   "q": "What is Express Install?",
+   "a": "<p><span class=\"tag live\">Available now</span> If you buy one of our four standard system sizes, an accredited installer from our high-availability pool is nominated and committed to your job immediately. Site check, design sign-off, approvals and equipment ordering happen within a week, and we aim to install within 7 days of purchase where feasible.</p>",
+   "x": "If you buy one of our four standard system sizes, an accredited installer from our high-availability pool is nominated and committed to your job immediately. Site check, design sign-off, approvals and equipment ordering happen within a week, and we aim to install within 7 days of purchase where feasible.",
+   "s": [
+    "LIVE"
+   ]
+  },
+  {
+   "id": "q-how-can-a-customer-get-started",
+   "c": "how-the-platform-works",
+   "q": "How can a customer get started?",
+   "a": "<p>Visit easylinksolar.com.au and open the Design Platform, call us on 02 9070 1201, or chat with the AI assistant on the website. Have a recent electricity bill handy; it helps us size your system accurately.</p>",
+   "x": "Visit easylinksolar.com.au and open the Design Platform, call us on 02 9070 1201, or chat with the AI assistant on the website. Have a recent electricity bill handy; it helps us size your system accurately.",
+   "s": []
+  },
+  {
+   "id": "q-what-is-my-els-reference-number",
+   "c": "how-the-platform-works",
+   "q": "What is my ELS reference number?",
+   "a": "<p><span class=\"tag live\">Available now</span> Every enquiry or design receives a unique EasyLink reference starting with ELS-. Quote it whenever you contact us so we can find your design and history instantly. One property can have more than one reference if you create several designs.</p>",
+   "x": "Every enquiry or design receives a unique EasyLink reference starting with ELS-. Quote it whenever you contact us so we can find your design and history instantly. One property can have more than one reference if you create several designs.",
+   "s": [
+    "LIVE"
+   ]
+  },
+  {
+   "id": "q-how-are-customers-matched-with-installers",
+   "c": "how-the-platform-works",
+   "q": "How are customers matched with installers?",
+   "a": "<p>EasyLink controls installer allocation to protect quality. Installers are selected on location, accreditation, experience with your type of system, workload and performance. Depending on the installer's membership level, jobs are offered by AI auto-assignment, open bid, or first right in their service area. For Express Install jobs, the installer is committed at the moment you purchase.</p>",
+   "x": "EasyLink controls installer allocation to protect quality. Installers are selected on location, accreditation, experience with your type of system, workload and performance. Depending on the installer's membership level, jobs are offered by AI auto-assignment, open bid, or first right in their service area. For Express Install jobs, the installer is committed at the moment you purchase.",
+   "s": []
+  },
+  {
+   "id": "q-does-easylink-solar-install-the-systems-itself",
+   "c": "how-the-platform-works",
+   "q": "Does Easylink Solar install the systems itself?",
+   "a": "<p>No. EasyLink manages the whole customer journey (design, pricing, approvals, scheduling and aftercare), while the physical work is performed by SAA-accredited, licensed installation partners. EasyLink remains your single point of contact throughout.</p>",
+   "x": "No. EasyLink manages the whole customer journey (design, pricing, approvals, scheduling and aftercare), while the physical work is performed by SAA-accredited, licensed installation partners. EasyLink remains your single point of contact throughout.",
+   "s": []
+  },
+  {
+   "id": "q-can-customers-track-the-progress-of-their-installation",
+   "c": "how-the-platform-works",
+   "q": "Can customers track the progress of their installation?",
+   "a": "<p><span class=\"tag live\">Available now</span> Yes. Your Customer Portal shows your design, proposal, documents and project status, and we send email and SMS updates at key milestones such as approval, scheduling, installation and activation.</p>",
+   "x": "Yes. Your Customer Portal shows your design, proposal, documents and project status, and we send email and SMS updates at key milestones such as approval, scheduling, installation and activation.",
+   "s": [
+    "LIVE"
+   ]
+  },
+  {
+   "id": "q-how-is-pricing-determined",
+   "c": "how-the-platform-works",
+   "q": "How is pricing determined?",
+   "a": "<p>Prices come from the EasyLink Price Engine, which combines current supplier pricing for each product, installation costs for your roof and site, and all rebates you are eligible for. Your proposal itemises equipment, installation and rebates, so there are no hidden fees.</p>",
+   "x": "Prices come from the EasyLink Price Engine, which combines current supplier pricing for each product, installation costs for your roof and site, and all rebates you are eligible for. Your proposal itemises equipment, installation and rebates, so there are no hidden fees.",
+   "s": []
+  },
+  {
+   "id": "q-what-technologies-power-the-platform",
+   "c": "technology-ai",
+   "q": "What technologies power the platform?",
+   "a": "<div class=\"scroll\"><table class=\"stack\"><thead><tr><th>Technology</th><th>What it does</th></tr></thead><tbody><tr><td data-l=\"Technology\"><b>EasyLink portals</b></td><td data-l=\"What it does\">Customer, Installer and Operations portals built in React and hosted on Amazon Web Services (AWS).</td></tr><tr><td data-l=\"Technology\"><b>Design Platform</b></td><td data-l=\"What it does\">Uses satellite mapping and solar data to detect roof size and calculate panel layouts.</td></tr><tr><td data-l=\"Technology\"><b>Price Engine</b></td><td data-l=\"What it does\">EasyLink's pricing tool built on our product and price database.</td></tr><tr><td data-l=\"Technology\"><b>Product database</b></td><td data-l=\"What it does\">Specifications and datasheets for CEC-approved panels, inverters and batteries, plus EV chargers and heat pumps.</td></tr><tr><td data-l=\"Technology\"><b>EasyLink Voice AI</b></td><td data-l=\"What it does\">Jay answers and makes calls, prepares proposals, transcribes conversations and connects callers to our team.</td></tr><tr><td data-l=\"Technology\"><b>AI-native operations</b></td><td data-l=\"What it does\">Photos, documents and events are tagged and routed automatically, instead of through manual checklists.</td></tr><tr><td data-l=\"Technology\"><b>Security</b></td><td data-l=\"What it does\">Encryption in transit and at rest; payments handled by a secure payment processor and approved BNPL providers.</td></tr></tbody></table></div>",
+   "x": "EasyLink portals Customer, Installer and Operations portals built in React and hosted on Amazon Web Services (AWS). Design Platform Uses satellite mapping and solar data to detect roof size and calculate panel layouts. Price Engine EasyLink's pricing tool built on our product and price database. Product database Specifications and datasheets for CEC-approved panels, inverters and batteries, plus EV chargers and heat pumps. EasyLink Voice AI Jay answers and makes calls, prepares proposals, transcribes conversations and connects callers to our team. AI-native operations Photos, documents and events are tagged and routed automatically, instead of through manual checklists. Security Encryption in transit and at rest; payments handled by a secure payment processor and approved BNPL providers.",
+   "s": []
+  },
+  {
+   "id": "q-where-exactly-does-ai-help",
+   "c": "technology-ai",
+   "q": "Where exactly does AI help?",
+   "a": "<ul><li><b>Design:</b> roof measurement, panel layout and choosing the best-value configurations.</li><li><b>Advice:</b> explaining battery and inverter compatibility and rebate eligibility while you design.</li><li><b>Calls and chat:</b> the website assistant and EasyLink Voice AI answer common questions 24/7 and pass complex matters to a person.</li><li><b>Operations:</b> tagging photos and documents, preparing proposals, and keeping customers and installers updated.</li><li><b>Installer allocation:</b> matching jobs to installers (AI auto-assignment in development).</li></ul><p>Final designs are checked by an accredited designer or installer, and safety-critical work is always done by licensed people.</p>",
+   "x": "- Design: roof measurement, panel layout and choosing the best-value configurations. - Advice: explaining battery and inverter compatibility and rebate eligibility while you design. - Calls and chat: the website assistant and EasyLink Voice AI answer common questions 24/7 and pass complex matters to a person. - Operations: tagging photos and documents, preparing proposals, and keeping customers and installers updated. - Installer allocation: matching jobs to installers (AI auto-assignment in development). Final designs are checked by an accredited designer or installer, and safety-critical work is always done by licensed people.",
+   "s": []
+  },
+  {
+   "id": "q-how-does-the-ai-calculate-a-roof-s-solar-potential",
+   "c": "technology-ai",
+   "q": "How does the AI calculate a roof's solar potential?",
+   "a": "<ul><li><b>Imagery:</b> we retrieve satellite and aerial imagery of your address.</li><li><b>Roof geometry:</b> the roof is split into faces with their area, pitch and direction (north-facing is best in Australia).</li><li><b>Sunlight:</b> local solar irradiance and shading from nearby structures and trees are estimated.</li><li><b>Layout:</b> panels are packed onto each usable face using EasyLink layout rules (edge setbacks, obstructions, string sizes).</li><li><b>Output:</b> the expected annual generation, bill savings and payback are calculated for each option.</li></ul>",
+   "x": "- Imagery: we retrieve satellite and aerial imagery of your address. - Roof geometry: the roof is split into faces with their area, pitch and direction (north-facing is best in Australia). - Sunlight: local solar irradiance and shading from nearby structures and trees are estimated. - Layout: panels are packed onto each usable face using EasyLink layout rules (edge setbacks, obstructions, string sizes). - Output: the expected annual generation, bill savings and payback are calculated for each option.",
+   "s": []
+  },
+  {
+   "id": "q-how-accurate-are-the-ai-designs-and-what-can-affect-accuracy",
+   "c": "technology-ai",
+   "q": "How accurate are the AI designs, and what can affect accuracy?",
+   "a": "<p>For typical homes, roof measurements are generally within about 5% of on-site measurements. Accuracy can be lower where imagery is out of date, roofs are complex or heavily shaded, or there are features not visible from above (such as roof condition or switchboard capacity). Your installer confirms these details before installation, and any change to price is shown to you before you commit.</p>",
+   "x": "For typical homes, roof measurements are generally within about 5% of on-site measurements. Accuracy can be lower where imagery is out of date, roofs are complex or heavily shaded, or there are features not visible from above (such as roof condition or switchboard capacity). Your installer confirms these details before installation, and any change to price is shown to you before you commit.",
+   "s": []
+  },
+  {
+   "id": "q-will-design-accuracy-keep-improving",
+   "c": "technology-ai",
+   "q": "Will design accuracy keep improving?",
+   "a": "<p>Yes. We compare each design with the as-installed result and real generation data to refine our models, and we are integrating higher-resolution aerial imagery into the design tool <span class=\"tag dev\">In development</span>.</p>",
+   "x": "Yes. We compare each design with the as-installed result and real generation data to refine our models, and we are integrating higher-resolution aerial imagery into the design tool .",
+   "s": [
+    "DEV"
+   ]
+  },
+  {
+   "id": "q-how-is-customer-data-used-to-improve-predictions",
+   "c": "technology-ai",
+   "q": "How is customer data used to improve predictions?",
+   "a": "<p>We use aggregated, de-identified data (for example, predicted versus actual generation) to improve our designs and estimates. We do not sell personal information. See the Privacy &amp; Data section for details.</p>",
+   "x": "We use aggregated, de-identified data (for example, predicted versus actual generation) to improve our designs and estimates. We do not sell personal information. See the Privacy & Data section for details.",
+   "s": []
+  },
+  {
+   "id": "q-will-the-platform-include-battery-and-vpp-recommendations",
+   "c": "technology-ai",
+   "q": "Will the platform include battery and VPP recommendations?",
+   "a": "<p><span class=\"tag live\">Available now</span> Battery recommendations are built into the Design Platform, including compatibility guidance. <span class=\"tag plan\">Planned</span> Virtual Power Plant (VPP) recommendations will be added through our VPP Connect service.</p>",
+   "x": "Battery recommendations are built into the Design Platform, including compatibility guidance. Virtual Power Plant (VPP) recommendations will be added through our VPP Connect service.",
+   "s": [
+    "LIVE",
+    "PLANNED"
+   ]
+  },
+  {
+   "id": "q-what-system-types-are-available",
+   "c": "products-services",
+   "q": "What system types are available?",
+   "a": "<ul><li>Grid-connected solar.</li><li>Hybrid solar with battery storage (including adding a battery to existing solar).</li><li>Portable and backup power from BLUETTI and EcoFlow.</li></ul><p>Fully off-grid systems are assessed case by case.</p>",
+   "x": "- Grid-connected solar. - Hybrid solar with battery storage (including adding a battery to existing solar). - Portable and backup power from BLUETTI and EcoFlow. Fully off-grid systems are assessed case by case.",
+   "s": []
+  },
+  {
+   "id": "q-which-brands-and-products-do-you-offer",
+   "c": "products-services",
+   "q": "Which brands and products do you offer?",
+   "a": "<p>We carry CEC-approved panels, inverters and batteries from leading manufacturers available in Australia, sourced through established distributors. Our catalogue is expanding to include EV chargers and heat pump hot water systems <span class=\"tag soon\">Coming soon</span>. The products available for your address are shown in the Design Platform.</p>",
+   "x": "We carry CEC-approved panels, inverters and batteries from leading manufacturers available in Australia, sourced through established distributors. Our catalogue is expanding to include EV chargers and heat pump hot water systems . The products available for your address are shown in the Design Platform.",
+   "s": [
+    "ROLLOUT"
+   ]
+  },
+  {
+   "id": "q-are-all-products-approved-by-the-clean-energy-council",
+   "c": "products-services",
+   "q": "Are all products approved by the Clean Energy Council?",
+   "a": "<p>Yes. Every panel, inverter and battery we install is on the CEC approved products lists, which is required for STCs and battery rebates.</p>",
+   "x": "Yes. Every panel, inverter and battery we install is on the CEC approved products lists, which is required for STCs and battery rebates.",
+   "s": []
+  },
+  {
+   "id": "q-how-do-you-make-sure-my-battery-and-inverter-work-together",
+   "c": "products-services",
+   "q": "How do you make sure my battery and inverter work together?",
+   "a": "<p><span class=\"tag live\">Available now</span> The Design Platform checks compatibility as you choose and explains why some combinations are not suitable. If you need a specific inverter that is not compatible with your preferred battery, we will show you the alternatives, such as an AC-coupled battery or a different model.</p>",
+   "x": "The Design Platform checks compatibility as you choose and explains why some combinations are not suitable. If you need a specific inverter that is not compatible with your preferred battery, we will show you the alternatives, such as an AC-coupled battery or a different model.",
+   "s": [
+    "LIVE"
+   ]
+  },
+  {
+   "id": "q-what-warranties-come-with-each-component",
+   "c": "products-services",
+   "q": "What warranties come with each component?",
+   "a": "<div class=\"scroll\"><table class=\"stack\"><thead><tr><th>Component</th><th>Typical warranty</th></tr></thead><tbody><tr><td data-l=\"Component\"><b>Solar panels</b></td><td data-l=\"Typical warranty\">25-30 years performance; 12-25 years product</td></tr><tr><td data-l=\"Component\"><b>Inverters</b></td><td data-l=\"Typical warranty\">5-12 years (extensions often available)</td></tr><tr><td data-l=\"Component\"><b>Batteries</b></td><td data-l=\"Typical warranty\">10 years, usually with a minimum retained capacity</td></tr><tr><td data-l=\"Component\"><b>Installation workmanship</b></td><td data-l=\"Typical warranty\">Provided by the installer; ask for the term in your proposal</td></tr></tbody></table></div><p>Exact terms depend on the brand and model and are listed in your proposal and Customer Portal.</p>",
+   "x": "Solar panels 25-30 years performance; 12-25 years product Inverters 5-12 years (extensions often available) Batteries 10 years, usually with a minimum retained capacity Installation workmanship Provided by the installer; ask for the term in your proposal Exact terms depend on the brand and model and are listed in your proposal and Customer Portal.",
+   "s": []
+  },
+  {
+   "id": "q-what-monitoring-is-provided",
+   "c": "products-services",
+   "q": "What monitoring is provided?",
+   "a": "<p>We set up the manufacturer's monitoring app at handover so you can see generation, consumption and battery status in real time.</p>",
+   "x": "We set up the manufacturer's monitoring app at handover so you can see generation, consumption and battery status in real time.",
+   "s": []
+  },
+  {
+   "id": "q-do-you-offer-maintenance-or-panel-cleaning",
+   "c": "products-services",
+   "q": "Do you offer maintenance or panel cleaning?",
+   "a": "<p><span class=\"tag soon\">Coming soon</span> Yes. We are launching a solar panel cleaning and inspection service that uses drones, so most homes can be serviced without anyone walking on the roof. <span class=\"tag dev\">In development</span> EasyLink is also developing its own rooftop cleaning drone, with multiple cameras, LiDAR and a tethered power and water supply, along with a range of cleaning accessories.</p>",
+   "x": "Yes. We are launching a solar panel cleaning and inspection service that uses drones, so most homes can be serviced without anyone walking on the roof. EasyLink is also developing its own rooftop cleaning drone, with multiple cameras, LiDAR and a tethered power and water supply, along with a range of cleaning accessories.",
+   "s": [
+    "DEV",
+    "ROLLOUT"
+   ]
+  },
+  {
+   "id": "q-can-i-upgrade-my-system-or-replace-my-inverter-later",
+   "c": "products-services",
+   "q": "Can I upgrade my system or replace my inverter later?",
+   "a": "<p>Yes. You can add a battery, add panels or replace an inverter through the Design Platform or by contacting us. We check compatibility and rebate eligibility for the upgrade.</p>",
+   "x": "Yes. You can add a battery, add panels or replace an inverter through the Design Platform or by contacting us. We check compatibility and rebate eligibility for the upgrade.",
+   "s": []
+  },
+  {
+   "id": "q-what-roof-types-are-compatible",
+   "c": "products-services",
+   "q": "What roof types are compatible?",
+   "a": "<p>Most tiled, metal (Colorbond / Kliplok) and flat roofs are suitable. Damaged, asbestos or very complex roofs may need repairs or special mounting, which the installer will confirm during the site check.</p>",
+   "x": "Most tiled, metal (Colorbond / Kliplok) and flat roofs are suitable. Damaged, asbestos or very complex roofs may need repairs or special mounting, which the installer will confirm during the site check.",
+   "s": []
+  },
+  {
+   "id": "q-how-do-i-pay",
+   "c": "pricing-payments-finance",
+   "q": "How do I pay?",
+   "a": "<ul><li><span class=\"tag live\">Available now</span> Card payments through our secure payment processor, in your Customer Portal or by payment link.</li><li><span class=\"tag soon\">Coming soon</span> Afterpay and Zip buy now, pay later options at checkout (subject to provider limits and approval).</li><li>A deposit (usually 25%) is paid when you accept your quote; the balance is due before or at installation as set out in your proposal. Ready Deals are paid 50% on acceptance and 50% before installation starts.</li></ul>",
+   "x": "- Card payments through our secure payment processor, in your Customer Portal or by payment link. - Afterpay and Zip buy now, pay later options at checkout (subject to provider limits and approval). - A deposit (usually 25%) is paid when you accept your quote; the balance is due before or at installation as set out in your proposal. Ready Deals are paid 50% on acceptance and 50% before installation starts.",
+   "s": [
+    "LIVE",
+    "ROLLOUT"
+   ]
+  },
+  {
+   "id": "q-are-your-prices-fixed",
+   "c": "pricing-payments-finance",
+   "q": "Are your prices fixed?",
+   "a": "<p>Your online price is based on the information we have about your roof and switchboard. If the site check finds something that changes the work (for example a switchboard upgrade), we show you the revised price before you go ahead. There is no obligation until you accept.</p>",
+   "x": "Your online price is based on the information we have about your roof and switchboard. If the site check finds something that changes the work (for example a switchboard upgrade), we show you the revised price before you go ahead. There is no obligation until you accept.",
+   "s": []
+  },
+  {
+   "id": "q-is-there-a-cooling-off-period",
+   "c": "pricing-payments-finance",
+   "q": "Is there a cooling-off period?",
+   "a": "<p>If EasyLink called you and you agreed to buy during that call, you have a 10 business day cooling-off period under Australian Consumer Law. You can cancel within that time, and nothing is paid and nothing is installed until it ends. Purchases you start yourself (on our website or by calling us) do not have this statutory cooling-off period.</p>",
+   "x": "If EasyLink called you and you agreed to buy during that call, you have a 10 business day cooling-off period under Australian Consumer Law. You can cancel within that time, and nothing is paid and nothing is installed until it ends. Purchases you start yourself (on our website or by calling us) do not have this statutory cooling-off period.",
+   "s": []
+  },
+  {
+   "id": "q-do-prices-include-rebates",
+   "c": "pricing-payments-finance",
+   "q": "Do prices include rebates?",
+   "a": "<p>Yes. STCs and the federal battery rebate are deducted in your quote. State incentives are shown where they apply.</p>",
+   "x": "Yes. STCs and the federal battery rebate are deducted in your quote. State incentives are shown where they apply.",
+   "s": []
+  },
+  {
+   "id": "q-what-finance-options-exist-for-businesses",
+   "c": "pricing-payments-finance",
+   "q": "What finance options exist for businesses?",
+   "a": "<p>EasyLink does not arrange finance. Businesses can pay outright or use their own bank or equipment lender; please get your own financial advice.</p>",
+   "x": "EasyLink does not arrange finance. Businesses can pay outright or use their own bank or equipment lender; please get your own financial advice.",
+   "s": []
+  },
+  {
+   "id": "q-what-is-the-stc-rebate-and-how-does-it-work",
+   "c": "rebates-incentives",
+   "q": "What is the STC rebate and how does it work?",
+   "a": "<p>Small-scale Technology Certificates (STCs) are the federal solar incentive for systems up to 100 kW. The number of certificates depends on system size, your postcode zone and the \"deeming period\" (years left until the scheme ends in 2030). The certificates are sold and the value is taken off your price upfront.</p><p>Systems installed in 2026 receive a 5-year deeming period. From 1 January 2027 it drops to 4 years, so a typical 6.6 kW system will receive roughly $1,200-$1,600 depending on location and the STC price.</p>",
+   "x": "Small-scale Technology Certificates (STCs) are the federal solar incentive for systems up to 100 kW. The number of certificates depends on system size, your postcode zone and the \"deeming period\" (years left until the scheme ends in 2030). The certificates are sold and the value is taken off your price upfront. Systems installed in 2026 receive a 5-year deeming period. From 1 January 2027 it drops to 4 years, so a typical 6.6 kW system will receive roughly $1,200-$1,600 depending on location and the STC price.",
+   "s": []
+  },
+  {
+   "id": "q-what-battery-rebates-are-available",
+   "c": "rebates-incentives",
+   "q": "What battery rebates are available?",
+   "a": "<p>The federal <b>Cheaper Home Batteries Program</b> gives a discount of around 30% on eligible batteries, delivered through STCs. Since 1 May 2026 the rebate tapers for larger batteries, and the rate steps down every January and July. For example, a 10 kWh battery attracted about $2,580 from May 2026 (versus about $3,190 before).</p><p>In NSW, the <b>Peak Demand Reduction Scheme</b> pays an additional incentive when you connect a battery to an approved Virtual Power Plant.</p><p>Other states run their own programs, which change frequently. The Design Platform applies the incentives you are eligible for automatically.</p>",
+   "x": "The federal Cheaper Home Batteries Program gives a discount of around 30% on eligible batteries, delivered through STCs. Since 1 May 2026 the rebate tapers for larger batteries, and the rate steps down every January and July. For example, a 10 kWh battery attracted about $2,580 from May 2026 (versus about $3,190 before). In NSW, the Peak Demand Reduction Scheme pays an additional incentive when you connect a battery to an approved Virtual Power Plant. Other states run their own programs, which change frequently. The Design Platform applies the incentives you are eligible for automatically.",
+   "s": []
+  },
+  {
+   "id": "q-what-is-the-solar-sharer-offer",
+   "c": "rebates-incentives",
+   "q": "What is the Solar Sharer Offer?",
+   "a": "<p>From 1 July 2026, retailers in NSW, South East Queensland and South Australia must offer a plan with three hours of free electricity in the middle of the day (capped at 24 kWh a day). Victoria's equivalent, the Midday Power Saver, started on 1 October 2026. A battery can store some of this free power for use in the evening; ask us whether it suits your household.</p>",
+   "x": "From 1 July 2026, retailers in NSW, South East Queensland and South Australia must offer a plan with three hours of free electricity in the middle of the day (capped at 24 kWh a day). Victoria's equivalent, the Midday Power Saver, started on 1 October 2026. A battery can store some of this free power for use in the evening; ask us whether it suits your household.",
+   "s": []
+  },
+  {
+   "id": "q-what-state-rebates-are-available-such-as-victoria-s-solar-ho",
+   "c": "rebates-incentives",
+   "q": "What state rebates are available, such as Victoria's Solar Homes Program?",
+   "a": "<ul><li><b>Victoria:</b> solar panel rebate of up to $1,400 plus an optional interest-free loan. From 1 July 2026 the household income cap is $150,000.</li><li><b>NSW:</b> VPP incentive under the Peak Demand Reduction Scheme (see above).</li><li><b>Other states:</b> programs open and close during the year; we check eligibility for your address when you design.</li></ul>",
+   "x": "- Victoria: solar panel rebate of up to $1,400 plus an optional interest-free loan. From 1 July 2026 the household income cap is $150,000. - NSW: VPP incentive under the Peak Demand Reduction Scheme (see above). - Other states: programs open and close during the year; we check eligibility for your address when you design.",
+   "s": []
+  },
+  {
+   "id": "q-what-is-a-feed-in-tariff",
+   "c": "rebates-incentives",
+   "q": "What is a feed-in tariff?",
+   "a": "<p>A feed-in tariff is the credit your retailer pays for solar power you export to the grid. Rates vary by retailer and state and have been falling, which is why using your own solar (or storing it in a battery) usually saves more than exporting it. Compare plans at energymadeeasy.gov.au, or at compare.energy.vic.gov.au in Victoria.</p>",
+   "x": "A feed-in tariff is the credit your retailer pays for solar power you export to the grid. Rates vary by retailer and state and have been falling, which is why using your own solar (or storing it in a battery) usually saves more than exporting it. Compare plans at energymadeeasy.gov.au, or at compare.energy.vic.gov.au in Victoria.",
+   "s": []
+  },
+  {
+   "id": "q-does-easylink-solar-handle-the-rebate-paperwork",
+   "c": "rebates-incentives",
+   "q": "Does Easylink Solar handle the rebate paperwork?",
+   "a": "<p>Yes. We prepare and lodge STC, battery rebate and state incentive paperwork as part of your installation.</p>",
+   "x": "Yes. We prepare and lodge STC, battery rebate and state incentive paperwork as part of your installation.",
+   "s": []
+  },
+  {
+   "id": "q-how-much-can-i-save-through-rebates",
+   "c": "rebates-incentives",
+   "q": "How much can I save through rebates?",
+   "a": "<p>In 2026, a typical 6.6 kW solar system receives roughly $1,600-$2,400 in STCs, and a 10 kWh battery around $2,500. Your exact amounts are shown in your proposal.</p>",
+   "x": "In 2026, a typical 6.6 kW solar system receives roughly $1,600-$2,400 in STCs, and a 10 kWh battery around $2,500. Your exact amounts are shown in your proposal.",
+   "s": []
+  },
+  {
+   "id": "q-are-there-eligibility-criteria-or-deadlines",
+   "c": "rebates-incentives",
+   "q": "Are there eligibility criteria or deadlines?",
+   "a": "<p>Systems must use CEC-approved products and be installed by an SAA-accredited installer. Rebate values reduce every year (STCs) or every six months (batteries), and state programs may have income caps or limited places, so it pays not to delay.</p>",
+   "x": "Systems must use CEC-approved products and be installed by an SAA-accredited installer. Rebate values reduce every year (STCs) or every six months (batteries), and state programs may have income caps or limited places, so it pays not to delay.",
+   "s": []
+  },
+  {
+   "id": "q-who-manages-permits-and-grid-connection-approvals",
+   "c": "installation-process",
+   "q": "Who manages permits and grid connection approvals?",
+   "a": "<p>EasyLink manages network connection applications and any other approvals needed for your installation.</p>",
+   "x": "EasyLink manages network connection applications and any other approvals needed for your installation.",
+   "s": []
+  },
+  {
+   "id": "q-how-long-does-installation-take-after-booking",
+   "c": "installation-process",
+   "q": "How long does installation take after booking?",
+   "a": "<p>Standard projects average around 25 days from order to activation. Installation itself usually takes 1-2 days. Express Install aims for installation within 7 days of purchase where feasible.</p>",
+   "x": "Standard projects average around 25 days from order to activation. Installation itself usually takes 1-2 days. Express Install aims for installation within 7 days of purchase where feasible.",
+   "s": []
+  },
+  {
+   "id": "q-what-happens-on-installation-day",
+   "c": "installation-process",
+   "q": "What happens on installation day?",
+   "a": "<p>The installer mounts the panels, installs the inverter and any battery, completes the wiring and tests the system. Someone should be home to give access to the roof space and switchboard; we will confirm arrangements with you beforehand.</p>",
+   "x": "The installer mounts the panels, installs the inverter and any battery, completes the wiring and tests the system. Someone should be home to give access to the roof space and switchboard; we will confirm arrangements with you beforehand.",
+   "s": []
+  },
+  {
+   "id": "q-what-happens-after-installation",
+   "c": "installation-process",
+   "q": "What happens after installation?",
+   "a": "<p>The system is commissioned and you receive your compliance certificate, warranty documents and monitoring app set-up. Your retailer may need to reconfigure your meter before export credits begin. All documents are stored in your Customer Portal.</p>",
+   "x": "The system is commissioned and you receive your compliance certificate, warranty documents and monitoring app set-up. Your retailer may need to reconfigure your meter before export credits begin. All documents are stored in your Customer Portal.",
+   "s": []
+  },
+  {
+   "id": "q-how-do-you-ensure-quality-and-compliance",
+   "c": "installation-process",
+   "q": "How do you ensure quality and compliance?",
+   "a": "<p>We work only with SAA-accredited, licensed installers; designs are checked before installation; and installers upload photos at each stage, which our system reviews automatically against our checklists.</p>",
+   "x": "We work only with SAA-accredited, licensed installers; designs are checked before installation; and installers upload photos at each stage, which our system reviews automatically against our checklists.",
+   "s": []
+  },
+  {
+   "id": "q-who-do-i-contact-if-there-is-a-problem-after-installation",
+   "c": "installation-process",
+   "q": "Who do I contact if there is a problem after installation?",
+   "a": "<p>Contact EasyLink first on 02 9070 1201, by email at info@easylinksolar.com.au, or through your Customer Portal. We coordinate with your installer or the manufacturer as needed.</p>",
+   "x": "Contact EasyLink first on 02 9070 1201, by email at info@easylinksolar.com.au, or through your Customer Portal. We coordinate with your installer or the manufacturer as needed.",
+   "s": []
+  },
+  {
+   "id": "q-why-should-homeowners-choose-solar",
+   "c": "for-residential-customers",
+   "q": "Why should homeowners choose solar?",
+   "a": "<p>Solar cuts your electricity bills, protects you from rising prices, reduces emissions and, with a battery, lets you use your own power at night and during outages (with backup-capable systems).</p>",
+   "x": "Solar cuts your electricity bills, protects you from rising prices, reduces emissions and, with a battery, lets you use your own power at night and during outages (with backup-capable systems).",
+   "s": []
+  },
+  {
+   "id": "q-how-much-can-an-average-household-save",
+   "c": "for-residential-customers",
+   "q": "How much can an average household save?",
+   "a": "<p>Savings depend on your usage, location, tariff and how much solar you use yourself. Many households save $1,000-$2,500 a year with solar, and more with a battery. The Design Platform estimates savings using your own bill.</p>",
+   "x": "Savings depend on your usage, location, tariff and how much solar you use yourself. Many households save $1,000-$2,500 a year with solar, and more with a battery. The Design Platform estimates savings using your own bill.",
+   "s": []
+  },
+  {
+   "id": "q-how-is-the-right-system-size-determined",
+   "c": "for-residential-customers",
+   "q": "How is the right system size determined?",
+   "a": "<p>We combine your energy use (from your bill), your usable roof area and orientation, local sunlight, your phase supply and network export limits. The Design Platform then presents three options, from best-value to larger systems.</p>",
+   "x": "We combine your energy use (from your bill), your usable roof area and orientation, local sunlight, your phase supply and network export limits. The Design Platform then presents three options, from best-value to larger systems.",
+   "s": []
+  },
+  {
+   "id": "q-what-is-the-typical-payback-period",
+   "c": "for-residential-customers",
+   "q": "What is the typical payback period?",
+   "a": "<p>For many homes in 2026, solar pays for itself in roughly 3-6 years; adding a battery typically lengthens the payback. Your proposal includes a payback estimate for your home.</p>",
+   "x": "For many homes in 2026, solar pays for itself in roughly 3-6 years; adding a battery typically lengthens the payback. Your proposal includes a payback estimate for your home.",
+   "s": []
+  },
+  {
+   "id": "q-does-solar-increase-property-value",
+   "c": "for-residential-customers",
+   "q": "Does solar increase property value?",
+   "a": "<p>Buyers generally value lower running costs, and homes with solar can be more attractive to them, but the effect varies by market.</p>",
+   "x": "Buyers generally value lower running costs, and homes with solar can be more attractive to them, but the effect varies by market.",
+   "s": []
+  },
+  {
+   "id": "q-do-i-need-council-or-strata-approval",
+   "c": "for-residential-customers",
+   "q": "Do I need council or strata approval?",
+   "a": "<p>Most standard rooftop systems on houses do not need council approval, though heritage areas may. Apartments and shared roofs need owners corporation (strata) approval. Your network operator must approve the grid connection, which we arrange.</p>",
+   "x": "Most standard rooftop systems on houses do not need council approval, though heritage areas may. Apartments and shared roofs need owners corporation (strata) approval. Your network operator must approve the grid connection, which we arrange.",
+   "s": []
+  },
+  {
+   "id": "q-can-renters-use-easylink-solar",
+   "c": "for-residential-customers",
+   "q": "Can renters use Easylink Solar?",
+   "a": "<p>Renters can create designs and quotes, but installation needs the owner's consent. Portable power stations (BLUETTI, EcoFlow) and free-power retail plans such as the Solar Sharer Offer are options that don't need a rooftop system.</p>",
+   "x": "Renters can create designs and quotes, but installation needs the owner's consent. Portable power stations (BLUETTI, EcoFlow) and free-power retail plans such as the Solar Sharer Offer are options that don't need a rooftop system.",
+   "s": []
+  },
+  {
+   "id": "q-what-happens-if-i-move-house",
+   "c": "for-residential-customers",
+   "q": "What happens if I move house?",
+   "a": "<p>Rooftop systems normally stay with the property. Let us know and we will help transfer warranties and monitoring to the new owner, and design a system for your new home.</p>",
+   "x": "Rooftop systems normally stay with the property. Let us know and we will help transfer warranties and monitoring to the new owner, and design a system for your new home.",
+   "s": []
+  },
+  {
+   "id": "q-do-you-provide-solar-for-businesses",
+   "c": "for-commercial-clients",
+   "q": "Do you provide solar for businesses?",
+   "a": "<p>Yes. We design and deliver commercial solar and battery systems for offices, warehouses, retail and industrial sites, through installers experienced in commercial work.</p>",
+   "x": "Yes. We design and deliver commercial solar and battery systems for offices, warehouses, retail and industrial sites, through installers experienced in commercial work.",
+   "s": []
+  },
+  {
+   "id": "q-what-has-changed-for-commercial-systems-in-2026",
+   "c": "for-commercial-clients",
+   "q": "What has changed for commercial systems in 2026?",
+   "a": "<p>From 1 October 2026, systems between 100 kW and 1 MW can earn STCs with a fixed 5-year deeming period, which significantly reduces upfront costs for mid-sized commercial systems. The $20,000 instant asset write-off for small businesses (turnover under $10 million) is now permanent from 1 July 2026; larger systems are depreciated under the normal rules. Please confirm tax treatment with your accountant.</p>",
+   "x": "From 1 October 2026, systems between 100 kW and 1 MW can earn STCs with a fixed 5-year deeming period, which significantly reduces upfront costs for mid-sized commercial systems. The $20,000 instant asset write-off for small businesses (turnover under $10 million) is now permanent from 1 July 2026; larger systems are depreciated under the normal rules. Please confirm tax treatment with your accountant.",
+   "s": []
+  },
+  {
+   "id": "q-how-are-commercial-quotes-different",
+   "c": "for-commercial-clients",
+   "q": "How are commercial quotes different?",
+   "a": "<p>Commercial proposals use interval (load) data where available, consider three-phase supply and network export limits, and show return on investment, payback and cash-flow over the life of the system.</p>",
+   "x": "Commercial proposals use interval (load) data where available, consider three-phase supply and network export limits, and show return on investment, payback and cash-flow over the life of the system.",
+   "s": []
+  },
+  {
+   "id": "q-do-you-offer-energy-audits-or-load-analysis",
+   "c": "for-commercial-clients",
+   "q": "Do you offer energy audits or load analysis?",
+   "a": "<p>Yes. We analyse your bills or meter data to size the system and model savings, including battery and demand-reduction options.</p>",
+   "x": "Yes. We analyse your bills or meter data to size the system and model savings, including battery and demand-reduction options.",
+   "s": []
+  },
+  {
+   "id": "q-can-you-manage-large-or-multi-site-projects",
+   "c": "for-commercial-clients",
+   "q": "Can you manage large or multi-site projects?",
+   "a": "<p>Yes. Multi-site portfolios are coordinated through our Operations Portal, with one point of contact and consolidated reporting.</p>",
+   "x": "Yes. Multi-site portfolios are coordinated through our Operations Portal, with one point of contact and consolidated reporting.",
+   "s": []
+  },
+  {
+   "id": "q-what-monitoring-and-maintenance-is-available-for-business-sy",
+   "c": "for-commercial-clients",
+   "q": "What monitoring and maintenance is available for business systems?",
+   "a": "<p>Manufacturer monitoring with fault alerts, scheduled inspections, and our drone cleaning and inspection service <span class=\"tag soon\">Coming soon</span>.</p>",
+   "x": "Manufacturer monitoring with fault alerts, scheduled inspections, and our drone cleaning and inspection service .",
+   "s": [
+    "ROLLOUT"
+   ]
+  },
+  {
+   "id": "q-what-tools-does-easylink-solar-provide-to-installers",
+   "c": "installer-partnership-program",
+   "q": "What tools does Easylink Solar provide to installers?",
+   "a": "<p><span class=\"tag live\">Available now</span> The <b>EasyLink Installer Portal</b> includes:</p><ul><li>jobs with AI-prepared designs and customer details;</li><li>custom quotes, packages and regional pricing;</li><li>Ready Deals, which publish your offers to customers in your area;</li><li>pipeline, job and payment tracking;</li><li>photo upload with automatic tagging and compliance checks;</li><li>marketing support and training.</li></ul>",
+   "x": "The EasyLink Installer Portal includes: - jobs with AI-prepared designs and customer details; - custom quotes, packages and regional pricing; - Ready Deals, which publish your offers to customers in your area; - pipeline, job and payment tracking; - photo upload with automatic tagging and compliance checks; - marketing support and training.",
+   "s": [
+    "LIVE"
+   ]
+  },
+  {
+   "id": "q-how-can-installers-join",
+   "c": "installer-partnership-program",
+   "q": "How can installers join?",
+   "a": "<p>Apply at easylinksolar.com.au/installers. We verify SAA accreditation, electrical licences, insurance and track record before approval.</p>",
+   "x": "Apply at easylinksolar.com.au/installers. We verify SAA accreditation, electrical licences, insurance and track record before approval.",
+   "s": []
+  },
+  {
+   "id": "q-what-are-the-eligibility-requirements",
+   "c": "installer-partnership-program",
+   "q": "What are the eligibility requirements?",
+   "a": "<p>Current SAA accreditation for the work you perform (grid-connect PV and, for batteries, battery installation), a valid electrical contractor licence in your state, public liability insurance, and a good record of quality and customer satisfaction.</p>",
+   "x": "Current SAA accreditation for the work you perform (grid-connect PV and, for batteries, battery installation), a valid electrical contractor licence in your state, public liability insurance, and a good record of quality and customer satisfaction.",
+   "s": []
+  },
+  {
+   "id": "q-how-are-leads-distributed-and-is-it-fair",
+   "c": "installer-partnership-program",
+   "q": "How are leads distributed and is it fair?",
+   "a": "<p>Leads generated by EasyLink sit in the EasyLink container and are nominated to installers by membership level: <b>Standard</b> members bid on open jobs, <b>Pro</b> members receive jobs by AI auto-assignment, and <b>Elite</b> members get first right to jobs in their service areas. Installers can also buy Ready Sites (pre-qualified, ready-to-install jobs). Installers' own leads stay with them, and leads are never sold to several installers at once.</p>",
+   "x": "Leads generated by EasyLink sit in the EasyLink container and are nominated to installers by membership level: Standard members bid on open jobs, Pro members receive jobs by AI auto-assignment, and Elite members get first right to jobs in their service areas. Installers can also buy Ready Sites (pre-qualified, ready-to-install jobs). Installers' own leads stay with them, and leads are never sold to several installers at once.",
+   "s": []
+  },
+  {
+   "id": "q-are-there-fees-or-commissions",
+   "c": "installer-partnership-program",
+   "q": "Are there fees or commissions?",
+   "a": "<p>Installer membership has three levels: Standard, Pro and Elite. Standard is free for the first month, then $150 a month for 30 designs, with top-ups of 30 designs (up to 120). Billing is monthly. Ready Sites are bought separately. Pro and Elite pricing is provided on the membership page or during onboarding.</p>",
+   "x": "Installer membership has three levels: Standard, Pro and Elite. Standard is free for the first month, then $150 a month for 30 designs, with top-ups of 30 designs (up to 120). Billing is monthly. Ready Sites are bought separately. Pro and Elite pricing is provided on the membership page or during onboarding.",
+   "s": []
+  },
+  {
+   "id": "q-can-installers-white-label-easylink-tools",
+   "c": "installer-partnership-program",
+   "q": "Can installers white-label EasyLink tools?",
+   "a": "<p>Installers can brand their quotes and proposals with their logo and colours, and embed EasyLink's quoting tool on their own website.</p>",
+   "x": "Installers can brand their quotes and proposals with their logo and colours, and embed EasyLink's quoting tool on their own website.",
+   "s": []
+  },
+  {
+   "id": "q-are-there-exclusive-territories",
+   "c": "installer-partnership-program",
+   "q": "Are there exclusive territories?",
+   "a": "<p>Elite members get first right to EasyLink jobs in their nominated service areas. Other levels receive jobs by open bid (Standard) or AI auto-assignment (Pro).</p>",
+   "x": "Elite members get first right to EasyLink jobs in their nominated service areas. Other levels receive jobs by open bid (Standard) or AI auto-assignment (Pro).",
+   "s": []
+  },
+  {
+   "id": "q-who-handles-warranty-claims",
+   "c": "warranty-maintenance-aftercare",
+   "q": "Who handles warranty claims?",
+   "a": "<p>Product warranties are provided by the manufacturer and workmanship warranties by the installer. EasyLink is your single contact: lodge the claim with us and we manage it with the right party.</p>",
+   "x": "Product warranties are provided by the manufacturer and workmanship warranties by the installer. EasyLink is your single contact: lodge the claim with us and we manage it with the right party.",
+   "s": []
+  },
+  {
+   "id": "q-how-do-i-make-a-warranty-claim",
+   "c": "warranty-maintenance-aftercare",
+   "q": "How do I make a warranty claim?",
+   "a": "<p>Use your Customer Portal, email sales@easylinksolar.com.au or call 02 9070 1201, quoting your ELS reference and including photos or monitoring screenshots of the issue.</p>",
+   "x": "Use your Customer Portal, email sales@easylinksolar.com.au or call 02 9070 1201, quoting your ELS reference and including photos or monitoring screenshots of the issue.",
+   "s": []
+  },
+  {
+   "id": "q-are-warranties-transferable-when-i-sell-my-home",
+   "c": "warranty-maintenance-aftercare",
+   "q": "Are warranties transferable when I sell my home?",
+   "a": "<p>Most manufacturer warranties transfer with the property. Check each manufacturer's conditions; we can help with the paperwork.</p>",
+   "x": "Most manufacturer warranties transfer with the property. Check each manufacturer's conditions; we can help with the paperwork.",
+   "s": []
+  },
+  {
+   "id": "q-are-maintenance-packages-available",
+   "c": "warranty-maintenance-aftercare",
+   "q": "Are maintenance packages available?",
+   "a": "<p><span class=\"tag soon\">Coming soon</span> Yes. Our drone-based cleaning and inspection service can be booked as a one-off or on a schedule. Regular cleaning and inspection keeps output high and helps you meet warranty maintenance conditions.</p>",
+   "x": "Yes. Our drone-based cleaning and inspection service can be booked as a one-off or on a schedule. Regular cleaning and inspection keeps output high and helps you meet warranty maintenance conditions.",
+   "s": [
+    "ROLLOUT"
+   ]
+  },
+  {
+   "id": "q-how-quickly-does-after-sales-support-respond",
+   "c": "warranty-maintenance-aftercare",
+   "q": "How quickly does after-sales support respond?",
+   "a": "<p>We respond to emails and portal messages within one business day. The AI assistant answers common questions immediately, day or night.</p>",
+   "x": "We respond to emails and portal messages within one business day. The AI assistant answers common questions immediately, day or night.",
+   "s": []
+  },
+  {
+   "id": "q-what-personal-information-do-you-collect-and-why",
+   "c": "privacy-data",
+   "q": "What personal information do you collect and why?",
+   "a": "<p>We collect your contact details, property address, energy usage information, design choices, and the details needed to quote, install, support you and take payment. We also collect website usage data to improve our services.</p>",
+   "x": "We collect your contact details, property address, energy usage information, design choices, and the details needed to quote, install, support you and take payment. We also collect website usage data to improve our services.",
+   "s": []
+  },
+  {
+   "id": "q-are-phone-calls-recorded",
+   "c": "privacy-data",
+   "q": "Are phone calls recorded?",
+   "a": "<p><span class=\"tag live\">Available now</span> Yes. Calls with EasyLink, including calls handled by Jay, our AI assistant, may be recorded and transcribed for quality, training and record keeping. We tell you at the start of each call. Sales call recordings are kept for 12 months, and recordings connected to a contract are kept for 7 years.</p>",
+   "x": "Yes. Calls with EasyLink, including calls handled by Jay, our AI assistant, may be recorded and transcribed for quality, training and record keeping. We tell you at the start of each call. Sales call recordings are kept for 12 months, and recordings connected to a contract are kept for 7 years.",
+   "s": [
+    "LIVE"
+   ]
+  },
+  {
+   "id": "q-how-is-data-stored-and-protected",
+   "c": "privacy-data",
+   "q": "How is data stored and protected?",
+   "a": "<p>Our platform is hosted on Amazon Web Services, with data encrypted in transit and at rest and access restricted to authorised staff and partners. Some service providers may process data outside Australia under appropriate safeguards.</p>",
+   "x": "Our platform is hosted on Amazon Web Services, with data encrypted in transit and at rest and access restricted to authorised staff and partners. Some service providers may process data outside Australia under appropriate safeguards.",
+   "s": []
+  },
+  {
+   "id": "q-do-you-share-data-with-third-parties",
+   "c": "privacy-data",
+   "q": "Do you share data with third parties?",
+   "a": "<p>We share only what is needed to deliver our services, for example with your installer, equipment suppliers, network operators and rebate bodies, payment providers (including Afterpay and Zip), and cloud and AI service providers. We do not sell personal information.</p>",
+   "x": "We share only what is needed to deliver our services, for example with your installer, equipment suppliers, network operators and rebate bodies, payment providers (including Afterpay and Zip), and cloud and AI service providers. We do not sell personal information.",
+   "s": []
+  },
+  {
+   "id": "q-does-your-ai-use-my-data",
+   "c": "privacy-data",
+   "q": "Does your AI use my data?",
+   "a": "<p>Our AI processes your information to produce designs, answer questions and run our operations. Where we use data to improve our models, it is aggregated or de-identified.</p>",
+   "x": "Our AI processes your information to produce designs, answer questions and run our operations. Where we use data to improve our models, it is aggregated or de-identified.",
+   "s": []
+  },
+  {
+   "id": "q-do-you-comply-with-australian-privacy-law",
+   "c": "privacy-data",
+   "q": "Do you comply with Australian privacy law?",
+   "a": "<p>Yes. We comply with the Privacy Act 1988 and the Australian Privacy Principles. You can request access to, correction of or deletion of your information by emailing sujay@easylinksolar.com.au. Unresolved complaints can be referred to the Office of the Australian Information Commissioner (OAIC).</p>",
+   "x": "Yes. We comply with the Privacy Act 1988 and the Australian Privacy Principles. You can request access to, correction of or deletion of your information by emailing sujay@easylinksolar.com.au. Unresolved complaints can be referred to the Office of the Australian Information Commissioner (OAIC).",
+   "s": []
+  },
+  {
+   "id": "q-where-can-i-read-the-privacy-policy",
+   "c": "privacy-data",
+   "q": "Where can I read the Privacy Policy?",
+   "a": "<p>At easylinksolar.com.au/privacy, also linked in the website footer.</p>",
+   "x": "At easylinksolar.com.au/privacy, also linked in the website footer.",
+   "s": []
+  },
+  {
+   "id": "q-how-can-i-contact-easylink-solar",
+   "c": "contact-support",
+   "q": "How can I contact Easylink Solar?",
+   "a": "<div class=\"scroll\"><table class=\"stack\"><thead><tr><th>Channel</th><th>Details</th></tr></thead><tbody><tr><td data-l=\"Channel\"><b>Phone</b></td><td data-l=\"Details\">02 9070 1201. Jay, our AI assistant, answers every call, 24/7, and transfers you to our team during business hours</td></tr><tr><td data-l=\"Channel\"><b>Email</b></td><td data-l=\"Details\">info@easylinksolar.com.au (general), sales@easylinksolar.com.au (sales and warranty)</td></tr><tr><td data-l=\"Channel\"><b>Website chat</b></td><td data-l=\"Details\">AI assistant on easylinksolar.com.au, 24/7</td></tr><tr><td data-l=\"Channel\"><b>Customer Portal</b></td><td data-l=\"Details\">Messages, documents and project updates</td></tr><tr><td data-l=\"Channel\"><b>Location</b></td><td data-l=\"Details\">Sydney NSW (installing Australia-wide)</td></tr><tr><td data-l=\"Channel\"><b>Social</b></td><td data-l=\"Details\">facebook.com/easylinksolar</td></tr></tbody></table></div>",
+   "x": "Phone 02 9070 1201. Jay, our AI assistant, answers every call, 24/7, and transfers you to our team during business hours Email info@easylinksolar.com.au (general), sales@easylinksolar.com.au (sales and warranty) Website chat AI assistant on easylinksolar.com.au, 24/7 Customer Portal Messages, documents and project updates Location Sydney NSW (installing Australia-wide) Social facebook.com/easylinksolar",
+   "s": []
+  },
+  {
+   "id": "q-what-is-easylink-voice-ai",
+   "c": "contact-support",
+   "q": "What is EasyLink Voice AI?",
+   "a": "<p><span class=\"tag live\">Available now</span> Jay, our AI phone assistant, answers every call to our main number first, 24/7. Jay helps with common questions (quotes, bookings, rebates, order status), transfers you to a team member during business hours when needed, and books a call back from our team outside business hours. It may also call you to follow up on a design or confirm an appointment. You can ask to speak to a person at any time.</p>",
+   "x": "Jay, our AI phone assistant, answers every call to our main number first, 24/7. Jay helps with common questions (quotes, bookings, rebates, order status), transfers you to a team member during business hours when needed, and books a call back from our team outside business hours. It may also call you to follow up on a design or confirm an appointment. You can ask to speak to a person at any time.",
+   "s": [
+    "LIVE"
+   ]
+  },
+  {
+   "id": "q-can-i-book-a-call-or-site-meeting",
+   "c": "contact-support",
+   "q": "Can I book a call or site meeting?",
+   "a": "<p>Yes. Book through the website, ask the AI assistant, or call us.</p>",
+   "x": "Yes. Book through the website, ask the AI assistant, or call us.",
+   "s": []
+  },
+  {
+   "id": "q-what-is-the-complaints-process",
+   "c": "contact-support",
+   "q": "What is the complaints process?",
+   "a": "<p>Contact us with your ELS reference and we will acknowledge your complaint within one business day and aim to resolve it promptly. If you are not satisfied, you can contact your state's fair trading or consumer affairs agency, or the OAIC for privacy matters.</p>",
+   "x": "Contact us with your ELS reference and we will acknowledge your complaint within one business day and aim to resolve it promptly. If you are not satisfied, you can contact your state's fair trading or consumer affairs agency, or the OAIC for privacy matters.",
+   "s": []
+  },
+  {
+   "id": "q-what-is-on-the-easylink-solar-roadmap",
+   "c": "roadmap-future-developments",
+   "q": "What is on the Easylink Solar roadmap?",
+   "a": "<div class=\"scroll\"><table class=\"stack\"><thead><tr><th>Development</th><th>Status</th><th>What it means for you</th></tr></thead><tbody><tr><td data-l=\"Development\"><b>Design Platform (three options plus Maximum unlock)</b></td><td data-l=\"Status\"><span class=\"tag live\">Available now</span></td><td data-l=\"What it means for you\">Design and price your system online in minutes.</td></tr><tr><td data-l=\"Development\"><b>Customer, Installer and Operations portals</b></td><td data-l=\"Status\"><span class=\"tag live\">Available now</span></td><td data-l=\"What it means for you\">One place for designs, documents, jobs and payments.</td></tr><tr><td data-l=\"Development\"><b>EasyLink Voice AI (Jay)</b></td><td data-l=\"Status\"><span class=\"tag live\">Available now</span></td><td data-l=\"What it means for you\">24/7 phone answering, follow-ups and call transcription.</td></tr><tr><td data-l=\"Development\"><b>Afterpay and Zip at checkout</b></td><td data-l=\"Status\"><span class=\"tag soon\">Coming soon</span></td><td data-l=\"What it means for you\">Spread the cost of your purchase.</td></tr><tr><td data-l=\"Development\"><b>Drone cleaning and inspection service</b></td><td data-l=\"Status\"><span class=\"tag soon\">Coming soon</span></td><td data-l=\"What it means for you\">Safer, faster panel maintenance.</td></tr><tr><td data-l=\"Development\"><b>EV chargers and heat pumps in the Design Platform</b></td><td data-l=\"Status\"><span class=\"tag soon\">Coming soon</span></td><td data-l=\"What it means for you\">Plan full home electrification in one design.</td></tr><tr><td data-l=\"Development\"><b>Installer membership levels (Standard, Pro, Elite)</b></td><td data-l=\"Status\"><span class=\"tag live\">Available now</span></td><td data-l=\"What it means for you\">Fair, faster installer allocation by AI auto-assign, open bid or service area.</td></tr><tr><td data-l=\"Development\"><b>Higher-resolution aerial imagery in the design tool</b></td><td data-l=\"Status\"><span class=\"tag dev\">In development</span></td><td data-l=\"What it means for you\">More precise roof designs.</td></tr><tr><td data-l=\"Development\"><b>EasyLink cleaning drone and accessory range</b></td><td data-l=\"Status\"><span class=\"tag dev\">In development</span></td><td data-l=\"What it means for you\">Purpose-built Australian rooftop cleaning technology.</td></tr><tr><td data-l=\"Development\"><b>Marketing portal and referral rewards</b></td><td data-l=\"Status\"><span class=\"tag plan\">Planned</span></td><td data-l=\"What it means for you\">Rewards for referring friends and family.</td></tr><tr><td data-l=\"Development\"><b>VPP Connect</b></td><td data-l=\"Status\"><span class=\"tag plan\">Planned</span></td><td data-l=\"What it means for you\">Earn more from your battery by joining a Virtual Power Plant.</td></tr><tr><td data-l=\"Development\"><b>New Zealand</b></td><td data-l=\"Status\"><span class=\"tag plan\">Planned</span></td><td data-l=\"What it means for you\">Expansion beyond Australia.</td></tr></tbody></table></div>",
+   "x": "Design Platform (three options plus Maximum unlock) LIVE Design and price your system online in minutes. Customer, Installer and Operations portals LIVE One place for designs, documents, jobs and payments. EasyLink Voice AI (Jay) LIVE 24/7 phone answering, follow-ups and call transcription. Afterpay and Zip at checkout ROLLOUT Spread the cost of your purchase. Drone cleaning and inspection service ROLLOUT Safer, faster panel maintenance. EV chargers and heat pumps in the Design Platform ROLLOUT Plan full home electrification in one design. Installer membership levels (Standard, Pro, Elite) LIVE Fair, faster installer allocation by AI auto-assign, open bid or service area. Higher-resolution aerial imagery in the design tool DEV More precise roof designs. EasyLink cleaning drone and accessory range DEV Purpose-built Australian rooftop cleaning technology. Marketing portal and referral rewards PLANNED Rewards for referring friends and family. VPP Connect PLANNED Earn more from your battery by joining a Virtual Power Plant. New Zealand PLANNED Expansion beyond Australia.",
+   "s": [
+    "DEV",
+    "LIVE",
+    "PLANNED",
+    "ROLLOUT"
+   ]
+  },
+  {
+   "id": "q-what-is-the-vpp-connect-service",
+   "c": "roadmap-future-developments",
+   "q": "What is the VPP Connect service?",
+   "a": "<p><span class=\"tag plan\">Planned</span> VPP Connect will let customers enrol compatible batteries in a Virtual Power Plant, which uses many home batteries together to support the grid at peak times. Members earn credits or payments, and in NSW may also receive the state VPP incentive.</p>",
+   "x": "VPP Connect will let customers enrol compatible batteries in a Virtual Power Plant, which uses many home batteries together to support the grid at peak times. Members earn credits or payments, and in NSW may also receive the state VPP incentive.",
+   "s": [
+    "PLANNED"
+   ]
+  },
+  {
+   "id": "q-will-customers-be-able-to-track-real-time-savings",
+   "c": "roadmap-future-developments",
+   "q": "Will customers be able to track real-time savings?",
+   "a": "<p>Real-time generation and usage are available today through manufacturer monitoring apps. We plan to bring savings and VPP earnings into the Customer Portal.</p>",
+   "x": "Real-time generation and usage are available today through manufacturer monitoring apps. We plan to bring savings and VPP earnings into the Customer Portal.",
+   "s": []
+  },
+  {
+   "id": "q-is-there-a-mobile-app",
+   "c": "roadmap-future-developments",
+   "q": "Is there a mobile app?",
+   "a": "<p>The Customer and Installer Portals are mobile-friendly web apps that work on any phone. A dedicated app will be considered as the portals grow.</p>",
+   "x": "The Customer and Installer Portals are mobile-friendly web apps that work on any phone. A dedicated app will be considered as the portals grow.",
+   "s": []
+  },
+  {
+   "id": "q-will-easylink-solar-expand-to-new-regions",
+   "c": "roadmap-future-developments",
+   "q": "Will Easylink Solar expand to new regions?",
+   "a": "<p>We already serve customers across Australia through our installer network, and New Zealand is part of our longer-term plans.</p>",
+   "x": "We already serve customers across Australia through our installer network, and New Zealand is part of our longer-term plans.",
+   "s": []
+  },
+  {
+   "id": "q-what-research-and-development-is-easylink-solar-doing",
+   "c": "roadmap-future-developments",
+   "q": "What research and development is Easylink Solar doing?",
+   "a": "<p>We are growing an in-house R&amp;D team focused on AI-native operations (voice, design and automation), drone-based panel maintenance, and next-generation solar technologies.</p>",
+   "x": "We are growing an in-house R&D team focused on AI-native operations (voice, design and automation), drone-based panel maintenance, and next-generation solar technologies.",
+   "s": []
+  },
+  {
+   "id": "q-does-the-ai-treat-homeowners-businesses-and-installers-diffe",
+   "c": "how-the-easylink-ai-assistant-works",
+   "q": "Does the AI treat homeowners, businesses and installers differently?",
+   "a": "<p>Yes. It identifies who it is talking to and adjusts: homeowners get help with design, savings and rebates; businesses get ROI, load analysis and multi-site information; installers get help with portal tools, jobs and payments.</p>",
+   "x": "Yes. It identifies who it is talking to and adjusts: homeowners get help with design, savings and rebates; businesses get ROI, load analysis and multi-site information; installers get help with portal tools, jobs and payments.",
+   "s": []
+  },
+  {
+   "id": "q-what-information-does-the-ai-ask-for-before-booking",
+   "c": "how-the-easylink-ai-assistant-works",
+   "q": "What information does the AI ask for before booking?",
+   "a": "<p>Address and postcode, a recent electricity bill or typical bill amount, whether you own the property, roof type, single- or three-phase supply, and your budget or preferred payment method. This lets us give an accurate design and price.</p>",
+   "x": "Address and postcode, a recent electricity bill or typical bill amount, whether you own the property, roof type, single- or three-phase supply, and your budget or preferred payment method. This lets us give an accurate design and price.",
+   "s": []
+  },
+  {
+   "id": "q-can-the-ai-calculate-savings-in-real-time",
+   "c": "how-the-easylink-ai-assistant-works",
+   "q": "Can the AI calculate savings in real time?",
+   "a": "<p>Yes. The Design Platform recalculates savings, rebates and payback instantly as you change options.</p>",
+   "x": "Yes. The Design Platform recalculates savings, rebates and payback instantly as you change options.",
+   "s": []
+  },
+  {
+   "id": "q-what-documents-does-the-ai-send-automatically",
+   "c": "how-the-easylink-ai-assistant-works",
+   "q": "What documents does the AI send automatically?",
+   "a": "<p>Your design and proposal, ELS reference and portal login, rebate eligibility information, and terms and conditions. After you accept, it sends booking confirmations and installation updates, and the relevant forms (for example rebate and network forms) for your signature.</p>",
+   "x": "Your design and proposal, ELS reference and portal login, rebate eligibility information, and terms and conditions. After you accept, it sends booking confirmations and installation updates, and the relevant forms (for example rebate and network forms) for your signature.",
+   "s": []
+  },
+  {
+   "id": "q-does-the-ai-handle-warranty-and-service-questions",
+   "c": "how-the-easylink-ai-assistant-works",
+   "q": "Does the AI handle warranty and service questions?",
+   "a": "<p>It answers general warranty questions and helps with basic troubleshooting, and escalates faults, safety concerns and claims to our team or your installer straight away.</p>",
+   "x": "It answers general warranty questions and helps with basic troubleshooting, and escalates faults, safety concerns and claims to our team or your installer straight away.",
+   "s": []
+  },
+  {
+   "id": "q-what-won-t-the-ai-discuss",
+   "c": "how-the-easylink-ai-assistant-works",
+   "q": "What won't the AI discuss?",
+   "a": "<p>It will not give personal financial, tax or legal advice, make health claims, take political positions or make promises about future prices or rebates. It will refer you to a person or an appropriate professional instead.</p>",
+   "x": "It will not give personal financial, tax or legal advice, make health claims, take political positions or make promises about future prices or rebates. It will refer you to a person or an appropriate professional instead.",
+   "s": []
+  }
+ ],
+ "news": [
+  {
+   "t": "EasyLink Design Platform",
+   "d": "Customers now design their own system online and see three ready-to-buy options, plus a Maximum option unlocked by a three-phase upgrade."
+  },
+  {
+   "t": "Customer, Installer and Operations portals",
+   "d": "EasyLink's own portals (built on AWS) replace the third-party CRM. Every design gets a customer portal login, an ELS reference number and email/SMS updates."
+  },
+  {
+   "t": "EasyLink Voice AI (Jay)",
+   "d": "Jay, our AI phone assistant, now answers and makes calls, prepares proposals during the call, and hands over to our team when needed."
+  },
+  {
+   "t": "Buy now, pay later",
+   "d": "Afterpay and Zip are being added at checkout alongside card payments."
+  },
+  {
+   "t": "Drone cleaning and inspection",
+   "d": "A new panel maintenance service using drones, with EasyLink's own rooftop cleaning drone in research and development."
+  },
+  {
+   "t": "Wider product range",
+   "d": "A growing catalogue of CEC-approved panels, inverters and batteries, plus EV chargers, heat pump hot water and BLUETTI / EcoFlow portable power."
+  },
+  {
+   "t": "Rebates updated for 2026-27",
+   "d": "New battery rebate rules from 1 May 2026, the Solar Sharer free-power offer, NSW VPP incentives and the 2027 STC step-down."
+  }
+ ]
+}
