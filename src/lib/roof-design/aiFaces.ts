@@ -187,7 +187,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * back in time). Never throws.
  */
 /** Models the AI platform may trace with for a side-by-side test (see the roof-design API's aiModel). */
-export const ROOF_TEST_MODELS = ["opus-5-5", "fable-5-2"] as const;
+export const ROOF_TEST_MODELS = ["opus-5-5", "fable-5-2", "opus-5-5-x3"] as const;
 export type RoofTestModel = (typeof ROOF_TEST_MODELS)[number];
 
 export async function fetchAiRoofTrace(
