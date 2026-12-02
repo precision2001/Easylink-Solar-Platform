@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { RoofObstruction } from "@/lib/roof-design";
 import { ringAreaM2 } from "@/lib/roof-design/geometry";
 import { EXISTING_PANEL_W_ESTIMATE, detectExistingArray } from "./existingSystemDetect";
-import { fromRoofImage, newExistingSystem } from "@/components/designs/components/DesignsExistingSystemPanel";
+import { existingSystemProblem, fromRoofImage, newExistingSystem } from "@/components/designs/components/DesignsExistingSystemPanel";
 
 /** A rectangle w × h metres at Gledswood Hills (lat −34). */
 function rect(w: number, h: number, dx = 0): { lat: number; lng: number }[] {
@@ -64,5 +64,15 @@ describe("existing panels from the roof scan", () => {
     // Without a scan the tab starts empty, for the customer to fill in.
     expect(newExistingSystem().panelCount).toBe(0);
     expect(newExistingSystem(null).source).toBe("customer");
+  });
+
+  it("asks the customer to confirm the estimated watts before Next", () => {
+    const d = detectExistingArray([{ kind: "spot", ring: rect(10, 4), sizePx: 900, panels: true, areaM2: 35 }])!;
+    const x = newExistingSystem(d);
+    expect(x.panelWConfirmed).toBe(false);
+    expect(existingSystemProblem(x)).toMatch(/Confirm the panel watts.*330 W is an estimate/);
+    expect(existingSystemProblem({ ...x, panelWConfirmed: true })).toBeNull();
+    // Entered by the customer from the start: nothing to confirm.
+    expect(existingSystemProblem({ ...newExistingSystem(), panelCount: 20, panelW: 400 })).toBeNull();
   });
 });

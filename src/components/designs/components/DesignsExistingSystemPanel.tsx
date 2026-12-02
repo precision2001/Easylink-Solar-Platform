@@ -17,10 +17,12 @@ import { existingSystemKw, type DesignExistingSystem } from "@/lib/store/designP
 export type ExistingCardTab = "roof" | "existing" | "energy";
 
 /** The panel figures the roof image gives (count from the arrays' area, watts a typical estimate). */
-export function fromRoofImage(d: DetectedExistingArray): Pick<DesignExistingSystem, "panelCount" | "panelW" | "source" | "detected"> {
+export function fromRoofImage(d: DetectedExistingArray): Pick<DesignExistingSystem, "panelCount" | "panelW" | "panelWConfirmed" | "source" | "detected"> {
   return {
     panelCount: d.panelCount,
     panelW: EXISTING_PANEL_W_ESTIMATE,
+    // The watts are a typical figure, not read from the image: the customer confirms them.
+    panelWConfirmed: false,
     source: "roof-image",
     detected: { panelCount: d.panelCount, areaM2: d.areaM2, arrays: d.arrays, panelW: EXISTING_PANEL_W_ESTIMATE },
   };
@@ -47,7 +49,10 @@ export function newExistingSystem(detected?: DetectedExistingArray | null): Desi
 export function existingSystemProblem(x: DesignExistingSystem | null | undefined): string | null {
   if (!x) return null;
   if (!(x.panelCount > 0) || !(x.panelW > 0)) {
-    return "Enter how many panels you already have and their size in watts (Existing system tab).";
+    return "Enter how many panels you already have and their size in watts (Existing System tab).";
+  }
+  if (x.panelWConfirmed === false) {
+    return `Confirm the panel watts on the Existing System tab: ${x.panelW} W is an estimate. Check the label on a panel, your installer's paperwork or the inverter app.`;
   }
   return null;
 }
@@ -184,7 +189,13 @@ export function ExistingSystemForm({
   const set = (patch: Partial<DesignExistingSystem>) => onChange({ ...value, ...patch });
   // Typing over a figure from the roof image makes it the customer's own.
   const setPanels = (patch: Pick<Partial<DesignExistingSystem>, "panelCount" | "panelW">) =>
-    set({ ...patch, ...(value.source === "roof-image" ? { source: "customer" as const } : {}) });
+    set({
+      ...patch,
+      ...(value.source === "roof-image" ? { source: "customer" as const } : {}),
+      // Typing the watts is confirming them.
+      ...(patch.panelW !== undefined && value.panelWConfirmed === false ? { panelWConfirmed: true } : {}),
+    });
+  const wattsToConfirm = value.panelWConfirmed === false && value.panelW > 0;
   const fromImage = value.source === "roof-image";
   const scan = detected ?? null;
   const differs = Boolean(scan && value.panelCount !== scan.panelCount);
@@ -231,7 +242,16 @@ export function ExistingSystemForm({
             {differs ? (
               <button
                 type="button"
-                onClick={() => set({ panelCount: scan.panelCount, panelW: value.panelW || EXISTING_PANEL_W_ESTIMATE, source: "roof-image", detected: fromRoofImage(scan).detected })}
+                onClick={() =>
+                  set({
+                    panelCount: scan.panelCount,
+                    panelW: value.panelW || EXISTING_PANEL_W_ESTIMATE,
+                    // Watts the customer already confirmed stay confirmed.
+                    panelWConfirmed: value.panelW ? value.panelWConfirmed : false,
+                    source: "roof-image",
+                    detected: fromRoofImage(scan).detected,
+                  })
+                }
                 className="h-[28px] rounded-[6px] bg-[#2094F3] px-[10px] font-semibold text-white"
               >
                 Use {scan.panelCount} from the scan
@@ -247,8 +267,18 @@ export function ExistingSystemForm({
             <input className={FIELD} inputMode="numeric" value={show(value.panelCount)} placeholder="e.g. 20" onChange={(e) => setPanels({ panelCount: Math.round(num(e.target.value)) })} />
           </label>
           <label className={LABEL}>
-            Watts each
-            <input className={FIELD} inputMode="numeric" value={show(value.panelW)} placeholder="e.g. 330" onChange={(e) => setPanels({ panelW: Math.round(num(e.target.value)) })} />
+            <span className="flex items-center justify-between gap-1">
+              Watts each
+              {wattsToConfirm ? <span className="rounded-full bg-[#F59E0B] px-[6px] text-[10.5px] font-semibold text-white">Estimate</span> : null}
+            </span>
+            <input
+              className={`${FIELD} ${wattsToConfirm ? "ring-2 ring-[#F59E0B]" : ""}`}
+              inputMode="numeric"
+              value={show(value.panelW)}
+              placeholder="e.g. 330"
+              aria-describedby={wattsToConfirm ? "existing-watts-confirm" : undefined}
+              onChange={(e) => setPanels({ panelW: Math.round(num(e.target.value)) })}
+            />
           </label>
           <div className={LABEL}>
             System size
@@ -272,6 +302,21 @@ export function ExistingSystemForm({
             <input className={FIELD} value={value.panelBrand ?? ""} placeholder="Optional" onChange={(e) => set({ panelBrand: e.target.value })} />
           </label>
         </div>
+        {wattsToConfirm ? (
+          <div id="existing-watts-confirm" role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#F59E0B] bg-[#FFFBEB] px-[10px] py-[6px] font-inter text-[12px] text-[#78350F]">
+            <span>
+              <b>Please confirm the panel watts.</b> {value.panelW} W is a typical estimate, not read from the image. Check the label on a panel,
+              your installer&apos;s paperwork or the inverter app, then type the right figure.
+            </span>
+            <button
+              type="button"
+              onClick={() => set({ panelWConfirmed: true })}
+              className="h-[28px] rounded-[6px] bg-[#F59E0B] px-[10px] font-semibold text-white"
+            >
+              {value.panelW} W is right
+            </button>
+          </div>
+        ) : null}
       </div>
 
       <div className={BOX}>
