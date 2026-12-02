@@ -171,9 +171,19 @@ describe("POST /v1/roof/faces", () => {
     const app = createApp(c);
     await app.request("/v1/roof/faces", { method: "POST", headers: KEY, body: JSON.stringify(body) });
     const calls = (c.model as unknown as { calls: { tier: string; messages: { image?: unknown }[] }[] }).calls;
-    expect(calls).toHaveLength(1);
-    expect(calls[0]?.tier).toBe("smart");
-    expect(calls[0]?.messages[0]?.image).toBeTruthy();
+    // Three tracers read the roof at once (owner, 2 Dec 2026).
+    expect(calls).toHaveLength(3);
+    expect(calls.every((x) => x.tier === "smart" && !!x.messages[0]?.image)).toBe(true);
+  });
+
+  it("reads with three tracers by default, one with ROOF_TRACERS=1 or a single-model test", async () => {
+    const { roofTracers } = await import("../src/roof/readings.js");
+    expect(roofTracers(undefined, {})).toBe(3);
+    expect(roofTracers(undefined, { ROOF_TRACERS: "1" })).toBe(1);
+    expect(roofTracers(undefined, { ROOF_TRACERS: "nonsense" })).toBe(3);
+    expect(roofTracers("opus-5-5", {})).toBe(1);
+    expect(roofTracers("fable-5-2", {})).toBe(1);
+    expect(roofTracers("opus-5-5-x3", { ROOF_TRACERS: "1" })).toBe(3);
   });
 
   it("sends the boosted-contrast view as a second image, with the lot and the scope", async () => {
