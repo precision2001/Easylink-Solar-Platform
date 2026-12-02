@@ -85,7 +85,7 @@ export const RoofFacesRequest = z.object({
    */
   refine: z.boolean().optional(),
   /** Model test only (owner, 29 Nov 2026): read with this model instead of the usual smart model. */
-  smartModel: z.enum(["opus-5-5", "fable-5-2"]).optional(),
+  smartModel: z.enum(["opus-5-5", "fable-5-2", "opus-5-5-x3"]).optional(),
 });
 export type RoofFacesRequest = z.infer<typeof RoofFacesRequest>;
 
@@ -113,6 +113,10 @@ export type RoofBuilding = {
 
 /** What the steps after the self-check did. */
 export type RefineReport = { sections: number; calculated: number; marked: number; closeupFlags: number; notConfirmed: number };
+/** Seconds each step of a reading took (owner, 2 Dec 2026: see where the time goes). */
+export type ReadingTimings = { trace: number; selfCheck?: number; sections?: number; checks?: number; total: number };
+/** Three tracers at once (test, owner 2 Dec 2026): how far they agreed. */
+export type EnsembleReport = { tracers: number; usable: number; points: number; agreed: number; disputed: number; facesAgree: boolean };
 
 export type RoofFacesResult = {
   /** Every face of every building (kept for readers that only use faces). */
@@ -289,16 +293,8 @@ export function traceShift(a: Omit<RoofFacesResult, "usage">, b: Omit<RoofFacesR
   return d.reduce((s, v) => s + v, 0) / d.length + Math.abs(A.length - B.length) * 5;
 }
 
-/** Ask the smart model for the faces of the roof in the image, then have it check its trace against the photo. */
-/**
- * Self-check rounds, at most. One round (owner, 11 Nov 2026): further rounds had
- * Opus move lines by eye, and the intersection step recalculates every corner
- * from the measured edges anyway, so they cost 60-120 s for nothing.
- */
-export const REVIEW_MAX = 1;
-
-export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, budgetMs = 360_000): Promise<RoofFacesResult & { reviews: number; refined?: RefineReport }> {
-  const t0 = Date.now();
+/** The first message of every trace: the photo(s) and what to trace. */
+export function firstTraceMessages(req: RoofFacesRequest): { photo: Buffer; messages: ChatMessage[]; maxTokens: number } {
   const scale = req.metresPerPixel ? `, about ${(req.metresPerPixel * 100).toFixed(1)} cm per pixel` : "";
   const scope =
     req.scope === "site"
@@ -322,6 +318,20 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
     },
   ];
   const maxTokens = req.scope === "site" ? 24000 : 12000;
+  return { photo, messages, maxTokens };
+}
+
+/** Ask the smart model for the faces of the roof in the image, then have it check its trace against the photo. */
+/**
+ * Self-check rounds, at most. One round (owner, 11 Nov 2026): further rounds had
+ * Opus move lines by eye, and the intersection step recalculates every corner
+ * from the measured edges anyway, so they cost 60-120 s for nothing.
+ */
+export const REVIEW_MAX = 1;
+
+export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, budgetMs = 360_000): Promise<RoofFacesResult & { reviews: number; refined?: RefineReport; timings?: ReadingTimings }> {
+  const t0 = Date.now();
+  const { photo, messages, maxTokens } = firstTraceMessages(req);
   let turn = await model.converse({ tier: "smart", effort: "high", maxTokens, system: ROOF_FACES_SYSTEM, messages });
   let result = cleanFaces(jsonIn(turn.text), req);
   const usage = { ...turn.usage };
@@ -338,6 +348,8 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
     const why = `Unreadable reply (stop: ${turn.stopReason}, ${turn.text.length} characters, ${turn.usage.outputTokens} output tokens).`;
     return { ...result, notes: [why, turn.text.slice(0, 300)].filter(Boolean).join(" "), usage, reviews: 0 };
   }
+  const secs = (from: number) => Math.round((Date.now() - from) / 100) / 10;
+  const timings: ReadingTimings = { trace: secs(t0), total: 0 };
   let reviews = 0;
   // STEP 1, HARD-CODED (owner, 10 Nov 2026: "identifying precise intersection
   // points" is the first step of every roof). Before anything else looks at
@@ -365,6 +377,7 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
   const unseenOf = (r: typeof result) => (lineEvidence(photo, r.buildings) ?? []).filter((l) => !l.seen);
   let unseen = unseenOf(result);
   const maxRounds = Math.min(req.review, REVIEW_MAX);
+  const tCheck = Date.now();
   while (reviews < maxRounds && req.format === "png" && result.buildings.length && Date.now() - t0 < budgetMs * 0.75) {
     const drawn = traceOverlay(photo, result.buildings);
     if (!drawn) break;
@@ -388,7 +401,9 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
     // Past the usual rounds, carry on only while some line is still off the photo's edges.
     if (reviews >= req.review && !unseen.length) break;
   }
+  if (reviews) timings.selfCheck = secs(tCheck);
   // A missed section (its corners calculated too), then close-ups, then the points on their own.
+  const tSections = Date.now();
   if (req.refine && req.format === "png" && result.buildings.length && Date.now() - t0 < budgetMs * 0.85) {
     try {
       const r = await findMissingSections(model, photo, result, req, maxTokens);
@@ -402,6 +417,8 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
       /* keep the self-checked trace */
     }
   }
+  if (req.refine) timings.sections = secs(tSections);
+  const tChecks = Date.now();
   // The intersection rule, continued: the calculated points checked on close-ups (3) and confirmed on their own (5).
   if (req.refine && req.format === "png" && result.buildings.length) {
     // The close-up check is optional (owner, 11 Nov 2026): only when it's needed —
@@ -428,8 +445,107 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
       if (cp.missing) result = { ...result, notes: [result.notes, `Points check: a corner may be missing (${cp.missing}).`].filter(Boolean).join(" ") };
     }
     result = { ...result, faces: result.buildings.flatMap((b) => b.faces) };
+    timings.checks = secs(tChecks);
   }
-  return { ...result, usage, reviews, refined };
+  timings.total = secs(t0);
+  return { ...result, usage, reviews, refined, timings };
+}
+
+/**
+ * Three tracers at once (test only, owner 2 Dec 2026: "can three bots do the
+ * tracing simultaneously and quicken the process"). Three independent first
+ * traces run side by side, each with its corners calculated (the intersection
+ * rule). The trace closest to the other two is kept; each of its points that
+ * the other tracers also placed within 100 mm counts as confirmed, and only
+ * the disputed points go to the close-up check. A section one tracer found and
+ * the kept trace missed is looked for, as usual. No self-check round.
+ */
+export async function readRoofFacesEnsemble(model: ModelClient, req: RoofFacesRequest, tracers = 3, budgetMs = 360_000): Promise<RoofFacesResult & { reviews: number; refined?: RefineReport; timings?: ReadingTimings; ensemble?: EnsembleReport }> {
+  const t0 = Date.now();
+  const secs = (from: number) => Math.round((Date.now() - from) / 100) / 10;
+  const { photo, messages, maxTokens } = firstTraceMessages(req);
+  const turns = await Promise.all(
+    Array.from({ length: tracers }, () => model.converse({ tier: "smart", effort: "high", maxTokens, system: ROOF_FACES_SYSTEM, messages }).catch(() => null)),
+  );
+  const usage = { inputTokens: 0, outputTokens: 0 };
+  for (const t of turns) if (t) { usage.inputTokens += t.usage.inputTokens; usage.outputTokens += t.usage.outputTokens; }
+  const timings: ReadingTimings = { trace: secs(t0), total: 0 };
+  const mpp = req.metresPerPixel ?? 0;
+  const refined: RefineReport = { sections: 0, calculated: 0, marked: 0, closeupFlags: 0, notConfirmed: 0 };
+  const corners = (r: Omit<RoofFacesResult, "usage">) => {
+    if (req.format !== "png" || !(mpp > 0) || !r.buildings.length) return { r, calculated: 0, marked: 0 };
+    const rep = placeIntersections(photo, r.buildings, mpp);
+    return { r: { ...r, faces: r.buildings.flatMap((b) => b.faces) }, calculated: rep.placed, marked: rep.marked };
+  };
+  const read = turns.map((t) => (t ? cleanFaces(jsonIn(t.text), req) : null)).filter((r): r is Omit<RoofFacesResult, "usage"> => !!r && (r.buildings.length > 0 || r.noRoof));
+  const ensemble: EnsembleReport = { tracers, usable: read.length, points: 0, agreed: 0, disputed: 0, facesAgree: false };
+  if (!read.length) {
+    timings.total = secs(t0);
+    return { buildings: [], faces: [], noRoof: false, notes: `None of the ${tracers} tracers gave a readable reply.`, usage, reviews: 0, timings, ensemble } as unknown as RoofFacesResult & { reviews: number; timings: ReadingTimings; ensemble: EnsembleReport };
+  }
+  // Most say no roof: no roof.
+  const noRoofVotes = read.filter((r) => r.noRoof && !r.buildings.length).length;
+  if (noRoofVotes * 2 > read.length) {
+    const r = read.find((x) => x.noRoof)!;
+    timings.total = secs(t0);
+    return { ...r, usage, reviews: 0, timings, ensemble: { ...ensemble, facesAgree: true } };
+  }
+  const traced = read.filter((r) => r.buildings.length).map((r) => corners(r));
+  // Keep the trace closest to the others.
+  const score = (i: number) => traced.reduce((s, o, j) => (j === i ? s : s + traceShift(o.r, traced[i]!.r)), 0);
+  let bi = 0;
+  for (let i = 1; i < traced.length; i++) if (score(i) < score(bi)) bi = i;
+  let result = traced[bi]!.r;
+  refined.calculated = traced[bi]!.calculated;
+  refined.marked = traced[bi]!.marked;
+  const others = traced.filter((_, i) => i !== bi).map((o) => o.r.buildings.flatMap((b) => b.points));
+  const tol = mpp > 0 ? Math.max(2, 0.1 / mpp) : 3;
+  const disputed: { b: number; id: string }[] = [];
+  result.buildings.forEach((b, bIdx) =>
+    b.points.forEach((p) => {
+      ensemble.points += 1;
+      const ok = others.length > 0 && others.every((pts) => pts.some((q) => Math.hypot(q.x - p.x, q.y - p.y) <= tol));
+      if (ok) ensemble.agreed += 1;
+      else disputed.push({ b: bIdx, id: p.id });
+    }),
+  );
+  ensemble.disputed = disputed.length;
+  const faceCounts = traced.map((t) => t.r.faces.length);
+  ensemble.facesAgree = faceCounts.every((n) => n === faceCounts[0]);
+  // Another tracer found more faces than the kept one: look for a missed section.
+  const tSections = Date.now();
+  if (req.refine && req.format === "png" && Math.max(...faceCounts) > result.faces.length && Date.now() - t0 < budgetMs * 0.8) {
+    try {
+      const r = await findMissingSections(model, photo, result, req, maxTokens);
+      usage.inputTokens += r.usage.inputTokens;
+      usage.outputTokens += r.usage.outputTokens;
+      if (r.result) {
+        refined.sections = r.added;
+        result = corners(r.result).r;
+      }
+    } catch {
+      /* keep the kept trace */
+    }
+    timings.sections = secs(tSections);
+  }
+  // Only the disputed points go to the close-ups.
+  const tChecks = Date.now();
+  if (req.refine && req.format === "png" && disputed.length && Date.now() - t0 < budgetMs * 0.9) {
+    const known = new Set(result.buildings.flatMap((b, i) => b.points.map((p) => `${i}|${p.id}`)));
+    const only = disputed.filter((d) => known.has(`${d.b}|${d.id}`));
+    const cu = only.length ? await checkByCloseups(model, photo, result.buildings, { jsonIn, maxSheets: 3, only }).catch(() => null) : null;
+    if (cu) {
+      usage.inputTokens += cu.usage.inputTokens;
+      usage.outputTokens += cu.usage.outputTokens;
+      refined.closeupFlags = cu.flagged;
+    }
+    timings.checks = secs(tChecks);
+  }
+  refined.notConfirmed = disputed.length;
+  const summary = `${traced.length} tracers: ${ensemble.agreed} of ${ensemble.points} points placed within 100 mm by all; ${ensemble.disputed} checked on close-ups.`;
+  result = { ...result, faces: result.buildings.flatMap((b) => b.faces), notes: [result.notes, summary].filter(Boolean).join(" ") };
+  timings.total = secs(t0);
+  return { ...result, usage, reviews: 0, refined, timings, ensemble };
 }
 
 export const MISSING_SECTION_TEXT = (list: string) => `This is an enlarged view of the roof with your trace drawn on it (border magenta, lines yellow/orange, points numbered). Check ONE thing: is any part of this roof NOT traced? Look along the whole building for a wing, a lower roof, a porch, garage or entry roof, a step in the ridge, or a hip or valley you haven't drawn (a section with its own hips or ridge needs its own faces, ridge, hips and corners on its own eaves).
@@ -444,7 +560,7 @@ Points by number: ${list}`;
  * drawn, and is asked only that. A new trace is kept when it adds faces and
  * keeps the old border's area; otherwise the old one stays.
  */
-async function findMissingSections(
+export async function findMissingSections(
   model: ModelClient,
   photoPng: Buffer,
   result: Omit<RoofFacesResult, "usage">,

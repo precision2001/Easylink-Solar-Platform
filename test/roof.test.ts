@@ -238,3 +238,29 @@ describe("POST /v1/roof/faces", () => {
     expect(got.data.faces).toEqual([]);
   });
 });
+
+describe("three tracers at once (owner, 2 Dec 2026)", () => {
+  const moved = traced.replace('{"id":"R2","x":350,"y":250}', '{"id":"R2","x":380,"y":270}');
+  it("keeps the trace the others agree with and confirms points placed within 100 mm by all", async () => {
+    const { readRoofFacesEnsemble } = await import("../src/roof/faces.js");
+    const { FakeModel } = await import("../src/ai/model.js");
+    const m = new FakeModel([{ text: traced }, { text: traced }, { text: moved }]);
+    const r = await readRoofFacesEnsemble(m, { ...body, format: "jpeg", review: 0, refine: true } as never);
+    expect(m.calls.length).toBe(3);
+    expect(r.ensemble).toMatchObject({ tracers: 3, usable: 3 });
+    expect(r.ensemble!.disputed).toBeGreaterThan(0); // R2 moved in one trace
+    expect(r.ensemble!.agreed).toBe(r.ensemble!.points - r.ensemble!.disputed);
+    expect(r.notes).toContain("3 tracers");
+    expect(r.timings?.total).toBeGreaterThanOrEqual(0);
+  });
+  it("says no roof when most tracers say so, and explains unreadable replies", async () => {
+    const { readRoofFacesEnsemble } = await import("../src/roof/faces.js");
+    const { FakeModel } = await import("../src/ai/model.js");
+    const none = JSON.stringify({ no_roof: true, notes: "Building site." });
+    const a = await readRoofFacesEnsemble(new FakeModel([{ text: none }, { text: none }, { text: traced }]), { ...body, review: 0 } as never);
+    expect(a.noRoof).toBe(true);
+    const b = await readRoofFacesEnsemble(new FakeModel([{ text: "x" }, { text: "y" }, { text: "z" }]), { ...body, review: 0 } as never);
+    expect(b.buildings).toEqual([]);
+    expect(b.notes).toContain("None of the 3 tracers");
+  });
+});

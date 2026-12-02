@@ -1,7 +1,7 @@
 import { newId } from "../core/envelope.js";
 import { turnCostAud } from "../ai/model.js";
 import type { Container } from "../container.js";
-import { readRoofFaces, type RoofBuilding, type RoofFaceReading, type RoofFacesRequest } from "./faces.js";
+import { readRoofFaces, readRoofFacesEnsemble, type RoofBuilding, type RoofFaceReading, type RoofFacesRequest } from "./faces.js";
 
 /**
  * One reading's time budget (11 Nov 2026). The function is stopped at 300 s;
@@ -50,6 +50,8 @@ export type RoofReading = {
   refined?: import("./faces.js").RefineReport;
   /** Model test only: which model read this roof instead of the usual smart model (see ROOF_TEST_MODELS). */
   smartModel?: RoofTestModel;
+  timings?: import("./faces.js").ReadingTimings;
+  ensemble?: import("./faces.js").EnsembleReport;
   /** Model test only: the reading whose image this one re-read. */
   rerunOf?: string;
   faces?: RoofFaceReading[];
@@ -72,6 +74,8 @@ export type RoofReading = {
 export const ROOF_TEST_MODELS = {
   "opus-5-5": "au.anthropic.claude-opus-5-5",
   "fable-5-2": "global.anthropic.claude-fable-5-2",
+  /** Three Opus tracers at once, compared (owner, 2 Dec 2026). */
+  "opus-5-5-x3": "au.anthropic.claude-opus-5-5",
 } as const;
 export type RoofTestModel = keyof typeof ROOF_TEST_MODELS;
 
@@ -158,7 +162,7 @@ export async function processRoofReading(c: Container, id: string, now = () => n
     const contrast = row.contrastKey ? await c.roofImages.get(row.contrastKey) : null;
     const second = row.secondKey ? await c.roofImages.get(row.secondKey) : null;
     const model = row.smartModel ? c.modelFor(ROOF_TEST_MODELS[row.smartModel]) : c.model;
-    const r = await readRoofFaces(model, {
+    const faceReq = {
       imageBase64: Buffer.from(img).toString("base64"),
       contrastBase64: contrast ? Buffer.from(contrast).toString("base64") : undefined,
       secondImageBase64: second ? Buffer.from(second).toString("base64") : undefined,
@@ -172,7 +176,8 @@ export async function processRoofReading(c: Container, id: string, now = () => n
       scope: row.scope ?? "house",
       review: row.review ?? 2,
       refine: row.refine ?? false,
-    }, READING_BUDGET_MS);
+    };
+    const r = row.smartModel === "opus-5-5-x3" ? await readRoofFacesEnsemble(model, faceReq, 3, READING_BUDGET_MS) : await readRoofFaces(model, faceReq, READING_BUDGET_MS);
     const decisionId = newId("dec_");
     await c.store.putDecision({
       id: decisionId,
@@ -188,7 +193,7 @@ export async function processRoofReading(c: Container, id: string, now = () => n
       contextHash: null,
       createdAt: now().toISOString(),
     });
-    return finish({ status: "done", faces: r.faces, buildings: r.buildings, noRoof: r.noRoof, wallsDeg: r.wallsDeg, notes: r.notes, reviews: r.reviews, refined: r.refined, decisionId });
+    return finish({ status: "done", faces: r.faces, buildings: r.buildings, noRoof: r.noRoof, wallsDeg: r.wallsDeg, notes: r.notes, reviews: r.reviews, refined: r.refined, timings: r.timings, ensemble: (r as { ensemble?: import("./faces.js").EnsembleReport }).ensemble, decisionId });
   } catch (err) {
     console.error("roof reading", id, err);
     return finish({ status: "error", message: "The roof could not be read." });
