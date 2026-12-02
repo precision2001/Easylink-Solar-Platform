@@ -24,6 +24,10 @@ export type RoofObstruction = {
   ring: LatLng[];
   /** Size in pixels of the zoomed image. */
   sizePx: number;
+  /** Existing solar panels (an array found in the photo, or outlined by the AI). */
+  panels?: true;
+  /** The array's dark area in m² (photo-found arrays; the outline is padded). */
+  areaM2?: number;
 };
 
 export type ObstructionOptions = {
@@ -428,7 +432,13 @@ export function findExistingArrays(
       const edge = x === 0 || y === 0 || x === W - 1 || y === H - 1 || !dark[i - 1] || !dark[i + 1] || !dark[i - W] || !dark[i + W];
       if (edge) pts.push([x - 1, y - 1], [x + 2, y - 1], [x + 2, y + 2], [x - 1, y + 2]);
     }
-    out.push({ kind: "spot", sizePx: px.length, ring: convexHull(pts).map(([x, y]) => rasterLatLngOf(luma, x, y)) });
+    out.push({
+      kind: "spot",
+      sizePx: px.length,
+      ring: convexHull(pts).map(([x, y]) => rasterLatLngOf(luma, x, y)),
+      panels: true,
+      areaM2: +areaM2.toFixed(2),
+    });
   }
   return out;
 }
