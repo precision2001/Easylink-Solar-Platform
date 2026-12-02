@@ -79,6 +79,14 @@ export const ROOF_TEST_MODELS = {
 } as const;
 export type RoofTestModel = keyof typeof ROOF_TEST_MODELS;
 
+/** How many tracers read a roof at once: 3 normally (ROOF_TRACERS overrides); 1 for a single-model test. */
+export function roofTracers(smartModel?: RoofTestModel, env: NodeJS.ProcessEnv = process.env): number {
+  if (smartModel === "opus-5-5-x3") return 3;
+  if (smartModel) return 1;
+  const n = Number(env.ROOF_TRACERS ?? 3);
+  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : 3;
+}
+
 /** Re-read a stored roof's image with another model, as a new reading (nothing else changes). */
 export async function rerunRoofReading(c: Container, sourceId: string, smartModel: RoofTestModel, now = new Date()): Promise<RoofReading | undefined> {
   const src = await getRoofReading(c, sourceId);
@@ -177,7 +185,11 @@ export async function processRoofReading(c: Container, id: string, now = () => n
       review: row.review ?? 2,
       refine: row.refine ?? false,
     };
-    const r = row.smartModel === "opus-5-5-x3" ? await readRoofFacesEnsemble(model, faceReq, 3, READING_BUDGET_MS) : await readRoofFaces(model, faceReq, READING_BUDGET_MS);
+    // Three tracers at once is the normal way to read a roof (owner, 2 Dec 2026:
+    // about a third faster, at least as accurate, about 26% more per roof).
+    // ROOF_TRACERS=1 or a single-model test ("opus-5-5", "fable-5-2") reads with one tracer and a self-check.
+    const tracers = roofTracers(row.smartModel);
+    const r = tracers > 1 ? await readRoofFacesEnsemble(model, faceReq, tracers, READING_BUDGET_MS) : await readRoofFaces(model, faceReq, READING_BUDGET_MS);
     const decisionId = newId("dec_");
     await c.store.putDecision({
       id: decisionId,
