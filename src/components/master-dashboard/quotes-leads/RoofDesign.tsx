@@ -201,7 +201,9 @@ export function RoofDesignCell({
     );
   }
 
-  if (working || roofDesignNeeded(lead)) {
+  // A failed try this visit (no address on it) shows "Design failed" with Try
+  // again, not a spinner that never ends (Binnaway and Wentworth, 1 Dec 2026).
+  if (working || (roofDesignNeeded(lead) && !(d?.status === "FAILED" && !d.address))) {
     return (
       <div className={`${BOX} flex-col items-center justify-center gap-1.5 border border-[#FCD9A8] bg-[#FFF8EC]`} role="status" aria-label={`Designing the roof for ${lead.customerName}`}>
         <SunSpinner />
