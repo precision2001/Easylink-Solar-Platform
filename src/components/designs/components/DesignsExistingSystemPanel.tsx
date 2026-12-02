@@ -267,9 +267,9 @@ export function ExistingSystemForm({
             <input className={FIELD} inputMode="numeric" value={show(value.panelCount)} placeholder="e.g. 20" onChange={(e) => setPanels({ panelCount: Math.round(num(e.target.value)) })} />
           </label>
           <label className={LABEL}>
-            <span className="flex items-center justify-between gap-1">
-              Watts each
-              {wattsToConfirm ? <span className="rounded-full bg-[#F59E0B] px-[6px] text-[10.5px] font-semibold text-white">Estimate</span> : null}
+            <span className="flex flex-wrap items-center justify-between gap-x-1 gap-y-0.5">
+              Panel Watts (Size)
+              {wattsToConfirm ? <span className="whitespace-nowrap rounded-full bg-[#F59E0B] px-[6px] text-[10.5px] font-semibold text-white">Kindly Confirm</span> : null}
             </span>
             <input
               className={`${FIELD} ${wattsToConfirm ? "ring-2 ring-[#F59E0B]" : ""}`}
