@@ -5,7 +5,7 @@ import { netSavings, paybackYears, PRICE_RISE_A_YEAR } from "./savingsProjection
  * each option is quoted on its own (one quote version per option, and
  * accepting one supersedes the others).
  */
-import { estimateSavings, type ProposalPricingResponse } from "./proposalPricing";
+import { estimateSavings, type ProposalPricingResponse, type ProposalQuote } from "./proposalPricing";
 
 export const MAX_BATTERY_OPTIONS = 3;
 export const OPTION_LETTERS = ["A", "B", "C", "D"] as const;
@@ -167,6 +167,13 @@ export function batteryOptionRows(
   picks: PickedItem[] = [],
   /** Picked batteries priced as themselves (see `PickPrices`). */
   pickPrices: PickPrices = {},
+  /**
+   * The option on screen and the design's own quote. That option is the
+   * design, so it shows the design's price and battery, not the size's
+   * generic price: the comparison showed $3,781 for the option marked
+   * "Showing" while the proposal said $4,002 (owner, 3 Dec 2026).
+   */
+  shown?: { id: string; quote: Pick<ProposalQuote, "net" | "blocks" | "battery"> | null } | null,
 ): BatteryOptionRow[] {
   const kwhOf = (id: string) => choiceKwh(id, picks);
   const rows = sortOptions(ids, kwhOf).map((id, i): BatteryOptionRow => {
@@ -174,7 +181,8 @@ export function batteryOptionRows(
     const pick = isPickId(id) ? picks[pickIndex(id)] : undefined;
     const key = String(kwh);
     const ownPrice = pick && Object.prototype.hasOwnProperty.call(pickPrices, id);
-    const total = ownPrice ? pickPrices[id] : priced?.batteryTotals?.[key] ?? null;
+    const design = shown && shown.id === id && shown.quote && !shown.quote.blocks?.length ? shown.quote : null;
+    const total = design ? design.net : ownPrice ? pickPrices[id] : priced?.batteryTotals?.[key] ?? null;
     const info = priced?.batteryInfo?.[key];
     const s = estimateSavings(monthlyBill, arrayKw, kwh);
     const payback = paybackYears(total, s.yearlySavings);
@@ -182,9 +190,15 @@ export function batteryOptionRows(
       id,
       letter: OPTION_LETTERS[i] ?? String(i + 1),
       kwh,
-      quotedKwh: pick ? kwh : kwh > 0 && info?.kwh ? +info.kwh.toFixed(1) : kwh,
-      model: pick ? [pick.quantity > 1 ? `${pick.quantity}×` : "", pick.brand, pick.name].filter(Boolean).join(" ") : kwh > 0 ? info?.model ?? null : null,
-      estimated: Boolean(kwh > 0 && !ownPrice && info?.estimated),
+      quotedKwh: pick ? kwh : design?.battery ? +design.battery.kwh.toFixed(1) : kwh > 0 && info?.kwh ? +info.kwh.toFixed(1) : kwh,
+      model: pick
+        ? [pick.quantity > 1 ? `${pick.quantity}×` : "", pick.brand, pick.name].filter(Boolean).join(" ")
+        : design?.battery
+          ? design.battery.model
+          : kwh > 0
+            ? info?.model ?? null
+            : null,
+      estimated: Boolean(kwh > 0 && !ownPrice && (design ? false : info?.estimated)),
       total,
       monthlySavings: s.monthlySavings,
       newBill: s.newBill,

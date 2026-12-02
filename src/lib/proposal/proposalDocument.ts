@@ -359,7 +359,7 @@ function buildOptions(
   // The battery options the customer compared (owner, 9 Nov 2026): exactly
   // those, as options A, B and C, the quickest payback recommended.
   if (chosenIds.length > 1 && pricing) {
-    const rows = batteryOptionRows(chosenIds, pricing, monthly, arrayKw, pickedBatteries, pickPrices);
+    const rows = batteryOptionRows(chosenIds, pricing, monthly, arrayKw, pickedBatteries, pickPrices, shownId ? { id: shownId, quote: pricing.selected } : null);
     return rows.map((r) => {
       const isDesign = r.id === shownId;
       const s = estimateSavings(monthly, arrayKw, r.kwh);

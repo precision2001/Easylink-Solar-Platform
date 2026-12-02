@@ -1048,8 +1048,12 @@ export const DesignsProposalStepContent = forwardRef<
   }, [priced, tiles, batteryCatalogue]);
   const [comparing, setComparing] = useState(false);
   const optionRows = useMemo(
-    () => batteryOptionRows(batteryOptionIds, priced ?? null, monthlyBill, arrayKw, batteryPicks, pickPrices),
-    [batteryOptionIds, priced, monthlyBill, arrayKw, batteryPicks, pickPrices],
+    () =>
+      batteryOptionRows(batteryOptionIds, priced ?? null, monthlyBill, arrayKw, batteryPicks, pickPrices, {
+        id: batteryCapacityId,
+        quote: selectedQuote,
+      }),
+    [batteryOptionIds, priced, monthlyBill, arrayKw, batteryPicks, pickPrices, batteryCapacityId, selectedQuote],
   );
 
   function setBatteryOptions(ids: string[], shown: string) {
