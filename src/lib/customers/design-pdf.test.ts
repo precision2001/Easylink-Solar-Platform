@@ -49,7 +49,7 @@ describe("designToProposalState", () => {
 
     // Every section present, so the generator never reads undefined.
     expect(Object.keys(state).sort()).toEqual(
-      ["customer", "equipment", "pricing", "solarDesign", "summary"].sort(),
+      ["customer", "equipment", "existingSystem", "pricing", "solarDesign", "summary"].sort(),
     );
   });
 

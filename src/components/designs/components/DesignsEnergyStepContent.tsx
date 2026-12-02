@@ -14,6 +14,8 @@ import { SingleScrollBar } from "@/components/ui/SingleScrolllBar";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import {
   type DesignBillPeriod,
+  existingSystemKw,
+  isBatteryOnly,
   mergeProposalData,
   selectDesignProposal,
 } from "@/lib/store/designProposalSlice";
@@ -745,10 +747,19 @@ export const DesignsEnergyStepContent = forwardRef<
 
   const gridRatePerKwh = proposal.pricing.gridRatePerKwh ?? GRID_RATE_PER_KWH;
 
+  // Battery for existing solar: the existing array is the solar, read straight
+  // from the design so it can't be lost between steps (2 Dec 2026).
+  const existing = proposal.existingSystem;
+  const batteryOnly = isBatteryOnly(existing);
   const systemKw = useMemo(
-    () => resolveSystemKw(proposal.summary.systemSize, proposal.summary.totalPanels),
-    [proposal.summary.systemSize, proposal.summary.totalPanels],
+    () =>
+      batteryOnly && existingSystemKw(existing) > 0
+        ? existingSystemKw(existing)
+        : resolveSystemKw(proposal.summary.systemSize, proposal.summary.totalPanels),
+    [batteryOnly, existing, proposal.summary.systemSize, proposal.summary.totalPanels],
   );
+  /** No solar size reached this step: show why instead of $0 figures. */
+  const noSolar = !(systemKw > 0);
   const inverterCount = Math.max(1, Math.ceil(systemKw / 50));
 
   const annualConsumptionKwh = useMemo(() => {
@@ -762,7 +773,10 @@ export const DesignsEnergyStepContent = forwardRef<
   const annualGenerationKwh = systemKw * SOLAR_YIELD_KWH_PER_KW_YEAR;
 
   const batteryMode: BatteryMode = proposal.equipment.batteryMode ?? "self-consumption";
-  const systemAgeYears = proposal.equipment.systemAgeYears ?? 0;
+  // Existing panels start at their real age (year installed) until the slider is moved.
+  const existingAge =
+    batteryOnly && existing?.yearInstalled ? Math.max(0, new Date().getFullYear() - existing.yearInstalled) : 0;
+  const systemAgeYears = proposal.equipment.systemAgeYears ?? existingAge;
   const batteryKwh = proposal.equipment.batteryCapacityKwh;
 
   // Seed the battery slider with the recommended size once, the first time
@@ -1049,7 +1063,7 @@ export const DesignsEnergyStepContent = forwardRef<
                 ) : null}
               </div>
 
-              {independencePct < 99 ? (
+              {!noSolar && annualConsumptionKwh > 0 && independencePct < 99 ? (
                 <div className="mt-1.5 rounded-[7px] bg-white/60 px-2 py-1.5 font-inter text-[9px] leading-[1.3] text-[#5a3a24]">
                   {genuineFloorPct < 1
                     ? `${(100 - independencePct).toFixed(0)}% still draws from the grid at this battery size — but generation covers usage every month, so $0 grid is reachable with more storage.`
@@ -1072,11 +1086,18 @@ export const DesignsEnergyStepContent = forwardRef<
                   title="System performance"
                   subtitle="At the battery size and mode set on the left"
                 />
+                {noSolar ? (
+                  <p role="alert" className="mt-2 rounded-[8px] border border-amber-300/60 bg-amber-50/95 px-2.5 py-2 font-inter text-[11.5px] leading-[1.4] text-amber-900">
+                    {batteryOnly
+                      ? "No size for your existing solar yet. Go Back to the roof step and enter how many panels you have and their watts (Existing system tab)."
+                      : "No solar size came through from the roof step. Go Back, wait for the panels to appear on the roof (or enter the number of panels), then press Next."}
+                  </p>
+                ) : null}
                 <div className="mt-auto pt-2">
                   <div className="flex items-center gap-1.5">
-                    <StatTile value={`${independencePct.toFixed(0)}%`} label="Grid-free" />
-                    <StatTile value={formatAud(sim.exportIncomeAud)} label="Export income/yr" />
-                    <StatTile value={formatAud(sim.avoidedCostAud)} label="Avoided cost/yr" />
+                    <StatTile value={noSolar ? "—" : `${independencePct.toFixed(0)}%`} label="Grid-free" />
+                    <StatTile value={noSolar ? "—" : formatAud(sim.exportIncomeAud)} label="Export income/yr" />
+                    <StatTile value={noSolar ? "—" : formatAud(sim.avoidedCostAud)} label="Avoided cost/yr" />
                   </div>
                 </div>
               </div>
