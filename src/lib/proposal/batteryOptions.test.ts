@@ -46,6 +46,20 @@ describe("battery options", () => {
     for (const r of rows) if (r.paybackYears != null && !r.estimated) expect(best.paybackYears!).toBeLessThanOrEqual(r.paybackYears);
   });
 
+  it("the option on screen shows the design's own price and battery (3 Dec 2026: $3,781 vs $4,002)", () => {
+    const priced = {
+      batteryTotals: { "0": 20000, "12.8": 3781, "14.4": 4613 },
+      batteryInfo: { "12.8": { model: "SAJ B2S 12.8", kwh: 12.8 }, "14.4": { model: "SAJ B2 15", kwh: 15 } },
+    };
+    const design = { net: 4002, blocks: [], battery: { model: "SAJ B2S (6.4 kWh modules) · 2 modules", kwh: 12.8, inverterBuiltIn: false } };
+    const rows = batteryOptionRows(["12.8kwh", "14.4kwh"], priced, 300, 6.6, [], {}, { id: "12.8kwh", quote: design });
+    expect(rows[0]).toMatchObject({ total: 4002, model: design.battery.model, quotedKwh: 12.8 });
+    expect(rows[1].total).toBe(4613); // the others keep their size's price
+    // A blocked design quote isn't a price: the size's price stays.
+    const blocked = batteryOptionRows(["12.8kwh", "14.4kwh"], priced, 300, 6.6, [], {}, { id: "12.8kwh", quote: { ...design, blocks: ["No battery"] } });
+    expect(blocked[0].total).toBe(3781);
+  });
+
   it("leaves an option unpriced when the price list has nothing for it", () => {
     const rows = batteryOptionRows(["none", "100kwh"], { batteryTotals: { "0": 20000 } }, 300, 8);
     expect(rows[1]).toMatchObject({ total: null, paybackYears: null, net25: null });
