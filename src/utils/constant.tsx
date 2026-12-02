@@ -2373,6 +2373,22 @@ export const LANDING_FOOTER_COLUMNS: LandingFooterColumn[] = [
   },
 ];
 
+/** Footer "Product categories" column (customer page). The products page has no category filter in the URL yet, so these open /products. */
+export const LANDING_FOOTER_PRODUCT_CATEGORIES: LandingFooterColumn = {
+  title: "Product categories",
+  items: [
+    { label: "Solar Panels", href: "/products" },
+    { label: "Batteries", href: "/products" },
+    { label: "Inverters", href: "/products" },
+    { label: "EV Chargers", href: "/products" },
+    { label: "Heat Pumps", href: "/products" },
+    { label: "Emergency Backup", href: "/products" },
+    { label: "Outdoor Power", href: "/products" },
+    { label: "Portables", href: "/products" },
+    { label: "BLUETTI Power", href: "/bluetti" },
+  ],
+};
+
 /** Shared hero-style CTA block (footer + firmware page) */
 export const LANDING_ENERGY_CTA = {
   title: "Ready to Take Control of Your Energy?",

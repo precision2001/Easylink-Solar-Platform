@@ -4,7 +4,7 @@ import Link from "next/link";
 import Icon, { type IconType } from "@/components/ui/Icons";
 import { ProudlyAustralianFooterBadge } from "@/components/modules/ProudlyAustralian";
 import { RainbowButton } from "@/components/ui/RainbowButton";
-import { LANDING_ENERGY_CTA, LANDING_FOOTER_COLUMNS } from "@/utils/constant";
+import { LANDING_ENERGY_CTA, LANDING_FOOTER_COLUMNS, LANDING_FOOTER_PRODUCT_CATEGORIES } from "@/utils/constant";
 
 export type FooterCustomCta = {
   title: string;
@@ -29,6 +29,8 @@ export type FooterSectionProps = {
   showBookVisit?: boolean;
   /** Bottom-right footer badge: "emblem" (Home, shop and service pages) or "seal" (all others). */
   proudlyAustralianBadge?: "seal" | "emblem";
+  /** Add the "Product categories" column after Products (customer page). */
+  showProductCategories?: boolean;
 };
 
 export function FooterSection({
@@ -36,8 +38,12 @@ export function FooterSection({
   customCta,
   showBookVisit = false,
   proudlyAustralianBadge = "seal",
+  showProductCategories = false,
 }: FooterSectionProps) {
   const showCta = showReadyToControlCta || Boolean(customCta);
+  const columns = showProductCategories
+    ? [LANDING_FOOTER_COLUMNS[0], LANDING_FOOTER_PRODUCT_CATEGORIES, ...LANDING_FOOTER_COLUMNS.slice(1)]
+    : LANDING_FOOTER_COLUMNS;
 
   return (
     <footer className="border-t border-gray-7 bg-gray-8 pb-6">
@@ -146,8 +152,8 @@ export function FooterSection({
           </div>
 
           <div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-8 lg:grid-cols-4 lg:gap-y-8 lg:gap-x-10">
-            {LANDING_FOOTER_COLUMNS.map((column) => (
+          <div className={`grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-8 lg:gap-y-8 lg:gap-x-10 ${showProductCategories ? "sm:grid-cols-3 lg:grid-cols-5" : "lg:grid-cols-4"}`}>
+            {columns.map((column) => (
               <div key={column.title}>
                 <h4 className="font-semibold text-slate-900">{column.title}</h4>
                 <ul className="mt-3 grid gap-2 text-sm text-slate-600">
