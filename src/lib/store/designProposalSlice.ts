@@ -45,6 +45,12 @@ export type DesignExistingSystem = {
   eveningShare?: number;
   /** Where the panel figures came from: the roof image (prefilled), the customer, or a label photo. */
   source: "customer" | "label-photo" | "roof-image";
+  /**
+   * false while the watts are the roof scan's estimate and the customer hasn't
+   * confirmed them (Next waits); true once typed or confirmed; unset when the
+   * customer entered everything themselves.
+   */
+  panelWConfirmed?: boolean;
   /** What the roof image showed, kept so the customer can go back to it after editing. */
   detected?: { panelCount: number; areaM2: number; arrays: number; panelW: number };
 };
