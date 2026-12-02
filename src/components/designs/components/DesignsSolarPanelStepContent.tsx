@@ -64,9 +64,11 @@ import {
   ExistingSystemTabs,
   ExistingSystemTick,
   existingSystemMetrics,
+  fromRoofImage,
   newExistingSystem,
   type ExistingCardTab,
 } from "./DesignsExistingSystemPanel";
+import { detectExistingArray } from "@/lib/designs/existingSystemDetect";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { compressCanvasSnapshot } from "@/lib/images/compress-browser";
 import { refreshRoofDesign, roofDesignFor, stillTracing, type RoofDesignResponse } from "@/lib/roof-design/client";
@@ -897,6 +899,15 @@ export const DesignsSolarPanelStepContent = forwardRef<
   );
 
   const savedFaceSet = useMemo(() => facesFor(savedRoofs), [facesFor, savedRoofs]);
+  // Existing solar seen on the roof (the engine's `panels` obstructions): the
+  // Existing System tab is prefilled from it, and the customer can edit it.
+  const existingScan = useMemo(() => detectExistingArray(savedFaceSet.obstructions), [savedFaceSet.obstructions]);
+  // The scan can finish after the tick: fill in a still-empty count then, once.
+  useEffect(() => {
+    if (!existingScan || !existingSystem) return;
+    if (existingSystem.panelCount > 0 || existingSystem.panelW > 0 || existingSystem.detected) return;
+    setExistingSystem({ ...existingSystem, ...fromRoofImage(existingScan) });
+  }, [existingScan, existingSystem, setExistingSystem]);
 
   /** The faces the panels sit on, in a plain serialisable shape, saved with the design for the proposal drawing. */
   const facesForProposal = useCallback(
@@ -1421,8 +1432,9 @@ export const DesignsSolarPanelStepContent = forwardRef<
 
             <ExistingSystemTick
               value={existingSystem}
+              detected={existingScan}
               onToggle={(on) => {
-                setExistingSystem(on ? (existingSystem ?? newExistingSystem()) : null);
+                setExistingSystem(on ? (existingSystem ?? newExistingSystem(existingScan)) : null);
                 setCardTab(on ? "existing" : "roof");
               }}
             />
@@ -1430,7 +1442,7 @@ export const DesignsSolarPanelStepContent = forwardRef<
               <ExistingSystemTabs tab={cardTab} onChange={setCardTab} kw={existingSystemKw(existingSystem)} />
             ) : null}
             {existingSystem && cardTab === "existing" ? (
-              <ExistingSystemForm value={existingSystem} onChange={setExistingSystem} />
+              <ExistingSystemForm value={existingSystem} onChange={setExistingSystem} detected={existingScan} />
             ) : null}
             {existingSystem && cardTab === "energy" ? (
               <ExistingEnergyPreview
@@ -1775,7 +1787,9 @@ export const DesignsSolarPanelStepContent = forwardRef<
                     {/* Obstructions and steps found on the zoomed image (view mode) */}
                     {!!mapReady &&
                       !isEditing &&
-                      savedFaceSet.obstructions.map((o, idx) => (
+                      savedFaceSet.obstructions
+                        .filter((o) => !(existingSystem && o.panels))
+                        .map((o, idx) => (
                         <Polygon
                           key={`obs-${idx}`}
                           paths={o.ring}
@@ -1787,6 +1801,25 @@ export const DesignsSolarPanelStepContent = forwardRef<
                             strokeWeight: 1.5,
                             clickable: false,
                             zIndex: 8,
+                          }}
+                        />
+                      ))}
+
+                    {/* Existing System ticked: the existing arrays from the roof scan, in blue. */}
+                    {!!mapReady &&
+                      existingSystem &&
+                      existingScan?.rings.map((ring, idx) => (
+                        <Polygon
+                          key={`existing-${idx}`}
+                          paths={ring}
+                          options={{
+                            fillColor: "#38BDF8",
+                            fillOpacity: 0.22,
+                            strokeColor: "#38BDF8",
+                            strokeOpacity: 1,
+                            strokeWeight: 2.5,
+                            clickable: false,
+                            zIndex: 12,
                           }}
                         />
                       ))}

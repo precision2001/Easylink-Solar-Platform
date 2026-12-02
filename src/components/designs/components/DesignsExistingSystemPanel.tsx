@@ -11,13 +11,24 @@
  */
 import { useMemo, useState } from "react";
 import { SOLAR_YIELD_KWH_PER_KW_YEAR } from "@/lib/designs/energySimulation";
+import { EXISTING_PANEL_W_ESTIMATE, type DetectedExistingArray } from "@/lib/designs/existingSystemDetect";
 import { existingSystemKw, type DesignExistingSystem } from "@/lib/store/designProposalSlice";
 
 export type ExistingCardTab = "roof" | "existing" | "energy";
 
-/** A new existing system as the tick starts it: battery only, details to fill in. */
-export function newExistingSystem(): DesignExistingSystem {
+/** The panel figures the roof image gives (count from the arrays' area, watts a typical estimate). */
+export function fromRoofImage(d: DetectedExistingArray): Pick<DesignExistingSystem, "panelCount" | "panelW" | "source" | "detected"> {
   return {
+    panelCount: d.panelCount,
+    panelW: EXISTING_PANEL_W_ESTIMATE,
+    source: "roof-image",
+    detected: { panelCount: d.panelCount, areaM2: d.areaM2, arrays: d.arrays, panelW: EXISTING_PANEL_W_ESTIMATE },
+  };
+}
+
+/** A new existing system as the tick starts it: battery only, prefilled from the roof image when panels were seen. */
+export function newExistingSystem(detected?: DetectedExistingArray | null): DesignExistingSystem {
+  const base: DesignExistingSystem = {
     batteryOnly: true,
     panelCount: 0,
     panelW: 0,
@@ -29,6 +40,7 @@ export function newExistingSystem(): DesignExistingSystem {
     eveningShare: 0.6,
     source: "customer",
   };
+  return detected ? { ...base, ...fromRoofImage(detected) } : base;
 }
 
 /** What is still missing before Next (battery only needs the array size). */
@@ -80,11 +92,18 @@ const show = (n: number) => (n > 0 ? String(n) : "");
 export function ExistingSystemTick({
   value,
   onToggle,
+  detected,
 }: {
   value: DesignExistingSystem | null;
   onToggle: (on: boolean) => void;
+  /** Existing panels seen on the roof image, if any. */
+  detected?: DetectedExistingArray | null;
 }) {
   const on = Boolean(value);
+  const hint =
+    !on && detected
+      ? `We can see about ${detected.panelCount} panels on this roof: tick to use them`
+      : "I already have solar panels on this roof";
   return (
     <label className="flex h-[56px] w-full cursor-pointer items-center justify-between gap-[10px] rounded-[12px] border-2 border-yellow-lemon bg-white px-[12px] pl-[14px]">
       <span className="flex min-w-0 items-center gap-[12px]">
@@ -96,8 +115,8 @@ export function ExistingSystemTick({
           style={{ colorScheme: "light" }}
         />
         <span className="min-w-0">
-          <span className="block font-inter text-[14px] font-semibold tracking-[-0.1504px] text-ink">Existing system</span>
-          <span className="block truncate font-inter text-[12px] text-ink/65">I already have solar panels on this roof</span>
+          <span className="block font-source-sans text-[20px] font-bold leading-[1.1] text-ink">Existing System</span>
+          <span className={`block truncate font-inter text-[12px] ${!on && detected ? "font-semibold text-[#1976D2]" : "text-ink/65"}`}>{hint}</span>
         </span>
       </span>
       <span className="shrink-0 rounded-[6px] bg-[#FDE047] px-[14px] py-[8px] font-inter text-[14px] font-semibold tracking-[-0.1504px] text-ink shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)]">
@@ -118,7 +137,7 @@ export function ExistingSystemTabs({
 }) {
   const tabs: { id: ExistingCardTab; label: string }[] = [
     { id: "roof", label: "Roof" },
-    { id: "existing", label: "Existing system" },
+    { id: "existing", label: "Existing System" },
     { id: "energy", label: "Energy" },
   ];
   return (
@@ -155,11 +174,20 @@ export function ExistingSystemTabs({
 export function ExistingSystemForm({
   value,
   onChange,
+  detected,
 }: {
   value: DesignExistingSystem;
   onChange: (next: DesignExistingSystem) => void;
+  /** Existing panels seen on the roof image now (the scan can finish after the tick). */
+  detected?: DetectedExistingArray | null;
 }) {
   const set = (patch: Partial<DesignExistingSystem>) => onChange({ ...value, ...patch });
+  // Typing over a figure from the roof image makes it the customer's own.
+  const setPanels = (patch: Pick<Partial<DesignExistingSystem>, "panelCount" | "panelW">) =>
+    set({ ...patch, ...(value.source === "roof-image" ? { source: "customer" as const } : {}) });
+  const fromImage = value.source === "roof-image";
+  const scan = detected ?? null;
+  const differs = Boolean(scan && value.panelCount !== scan.panelCount);
   const kw = existingSystemKw(value);
   const [photoName, setPhotoName] = useState("");
   return (
@@ -186,16 +214,41 @@ export function ExistingSystemForm({
       <div className={BOX}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="m-0 font-inter text-[14px] font-semibold tracking-[-0.1504px]">Existing panels</h3>
-          <span className="font-inter text-[12px] text-ink/65">Check your system paperwork or the inverter screen</span>
+          {fromImage ? (
+            <span className="rounded-full border border-[#2094F3] bg-white px-[10px] py-[2px] font-inter text-[12px] font-semibold text-[#2094F3]">
+              Found in the roof image: please check
+            </span>
+          ) : (
+            <span className="font-inter text-[12px] text-ink/65">Check your system paperwork or the inverter screen</span>
+          )}
         </div>
+        {scan ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] bg-[#E0F2FE] px-[10px] py-[6px] font-inter text-[12px] text-[#0B2540]">
+            <span>
+              Roof scan: {scan.arrays > 1 ? `${scan.arrays} arrays, ` : ""}about {scan.areaM2} m² of panels ≈ {scan.panelCount} panels
+              {fromImage ? ` (watts are a typical ${EXISTING_PANEL_W_ESTIMATE} W estimate)` : ""}.
+            </span>
+            {differs ? (
+              <button
+                type="button"
+                onClick={() => set({ panelCount: scan.panelCount, panelW: value.panelW || EXISTING_PANEL_W_ESTIMATE, source: "roof-image", detected: fromRoofImage(scan).detected })}
+                className="h-[28px] rounded-[6px] bg-[#2094F3] px-[10px] font-semibold text-white"
+              >
+                Use {scan.panelCount} from the scan
+              </button>
+            ) : null}
+          </div>
+        ) : (
+          <p className="m-0 font-inter text-[12px] text-ink/65">No existing panels seen in the roof image: enter them from your paperwork.</p>
+        )}
         <div className="grid grid-cols-2 gap-x-[10px] gap-y-[8px] sm:grid-cols-3">
           <label className={LABEL}>
             Panels
-            <input className={FIELD} inputMode="numeric" value={show(value.panelCount)} placeholder="e.g. 20" onChange={(e) => set({ panelCount: Math.round(num(e.target.value)) })} />
+            <input className={FIELD} inputMode="numeric" value={show(value.panelCount)} placeholder="e.g. 20" onChange={(e) => setPanels({ panelCount: Math.round(num(e.target.value)) })} />
           </label>
           <label className={LABEL}>
             Watts each
-            <input className={FIELD} inputMode="numeric" value={show(value.panelW)} placeholder="e.g. 330" onChange={(e) => set({ panelW: Math.round(num(e.target.value)) })} />
+            <input className={FIELD} inputMode="numeric" value={show(value.panelW)} placeholder="e.g. 330" onChange={(e) => setPanels({ panelW: Math.round(num(e.target.value)) })} />
           </label>
           <div className={LABEL}>
             System size

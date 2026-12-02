@@ -43,7 +43,10 @@ export type DesignExistingSystem = {
   fitScheme: "standard" | "premium" | "unsure";
   /** Share of daily use after sunset, 0–1 (battery sizing preview). */
   eveningShare?: number;
-  source: "customer" | "label-photo";
+  /** Where the panel figures came from: the roof image (prefilled), the customer, or a label photo. */
+  source: "customer" | "label-photo" | "roof-image";
+  /** What the roof image showed, kept so the customer can go back to it after editing. */
+  detected?: { panelCount: number; areaM2: number; arrays: number; panelW: number };
 };
 
 /** The existing array, kW DC. */

@@ -913,7 +913,9 @@ function tracedFaces(paths: LatLngRing[], ctx: RoofDesignContext): RoofFaceSet |
     return edges.some(([a, b]) => distanceToSegmentM(c, a, b) < 0.35);
   };
   const spots = snap ? findRoofObstructions(snap.luma, faces.map((f) => f.ring)).filter((o) => o.kind === "spot" && !nearLine(o.ring)) : [];
-  const traced: RoofObstruction[] = t.obstructions.filter((o) => o.ring.length >= 3).map((o) => ({ kind: o.kind === "shading" ? "step" : "spot", ring: o.ring, sizePx: 0 }));
+  const traced: RoofObstruction[] = t.obstructions
+    .filter((o) => o.ring.length >= 3)
+    .map((o) => ({ kind: o.kind === "shading" ? "step" : "spot", ring: o.ring, sizePx: 0, ...(o.kind === "panels" ? { panels: true as const } : {}) }));
   // Existing solar panels, from the photo as well as Opus's outlines: Opus
   // doesn't always mark them, or falls short of their edges (26 Bridgeview Cct,
   // 10 Nov 2026: new panels laid over the existing array).
