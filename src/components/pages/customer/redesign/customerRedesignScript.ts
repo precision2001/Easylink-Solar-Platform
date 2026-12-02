@@ -780,7 +780,7 @@ new IO((es) => { if (es[0].isIntersecting) { if (!mtv.src) mtv.src = mtv.dataset
   $("#bdays").innerHTML = days.map((x, i) => `<button type="button" class="ch" aria-pressed="${i === 1}">${x.toLocaleDateString("en-AU", { weekday: "short" })}<small>${x.getDate()} ${x.toLocaleDateString("en-AU", { month: "short" })}</small></button>`).join("");
   const pick = (box) => box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); sum(); });
   ["#bopts", "#bdays", "#btimes"].forEach((s) => pick($(s)));
-  const sum = () => { const g = (s) => $(s + " [aria-pressed=true]"); const o = g("#bopts").firstChild.textContent, dd = g("#bdays").innerText.replace("\n", " "), tt = g("#btimes").textContent; $("#bfine").textContent = `${o}, ${dd}, ${tt}. You'll confirm in your customer portal.`; };
+  const sum = () => { const g = (s) => $(s + " [aria-pressed=true]"); const o = g("#bopts").firstChild.textContent, dd = g("#bdays").innerText.replace("\n", " "), tt = g("#btimes").textContent; $("#bfine").textContent = `${o}, ${dd}, ${tt}. Next, pick a free time and confirm on our booking page.`; $("#bgo").href = "/book?kind=SERVICE&note=" + encodeURIComponent(`Drone panel cleaning: ${o.toLowerCase()}. Preferred ${dd}, ${tt}.`); };
   sum(); $("#bookf").addEventListener("submit", (e) => e.preventDefault());
 }
 revIO.observe($(".ep2"));

@@ -33,6 +33,8 @@ type Props = {
   embedded?: boolean;
   /** Open on this kind when it is offered (e.g. a "Book a call back" link). */
   initialKind?: Kind | null;
+  /** Pre-fills the notes box (e.g. "Drone panel cleaning: one-off clean, prefers Thu 8 am"). */
+  initialNotes?: string;
 };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -62,7 +64,7 @@ const field =
   "h-[46px] w-full rounded-[10px] border border-[#C8D3DF] bg-white px-3 text-[16px] text-[#111C27] outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/25";
 const labelCls = "flex flex-col gap-1.5 text-[14px] font-semibold text-[#304050]";
 
-export function BookingFlow({ leadToken, installerToken, move, embedded = false, initialKind = null }: Props) {
+export function BookingFlow({ leadToken, installerToken, move, embedded = false, initialKind = null, initialNotes = "" }: Props) {
   const [config, setConfig] = useState<Config | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [kind, setKind] = useState<Kind | null>(move?.kind ?? null);
@@ -73,7 +75,7 @@ export function BookingFlow({ leadToken, installerToken, move, embedded = false,
   const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<FreeDay["times"][number] | null>(null);
   const [step, setStep] = useState<"pick" | "details" | "done">("pick");
-  const [details, setDetails] = useState({ name: "", phone: "", email: "", address: "", notes: "", smsOk: true, website: "" });
+  const [details, setDetails] = useState({ name: "", phone: "", email: "", address: "", notes: initialNotes, smsOk: true, website: "" });
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [booked, setBooked] = useState<Booked | null>(null);

@@ -7,11 +7,16 @@ export const metadata: Metadata = {
   alternates: { canonical: "/book" },
 };
 
-type Props = { searchParams: Promise<{ i?: string | string[]; kind?: string | string[] }> };
+type Props = { searchParams: Promise<{ i?: string | string[]; kind?: string | string[]; note?: string | string[] }> };
 
-/** easylinksolar.com.au/book (public), or /book?i=<token> (an installer's own link). */
+/**
+ * easylinksolar.com.au/book (public), or /book?i=<token> (an installer's own link).
+ * ?kind= opens on that kind when it is offered; ?note= pre-fills the notes box
+ * (e.g. the customer page's drone-cleaning card), capped at 300 characters.
+ */
 export default async function BookPage({ searchParams }: Props) {
-  const { i, kind } = await searchParams;
+  const { i, kind, note } = await searchParams;
   const k = kind === "CALLBACK" || kind === "SITE_VISIT" || kind === "SERVICE" ? kind : null;
-  return <BookingFlow installerToken={typeof i === "string" ? i : null} initialKind={k} />;
+  const n = typeof note === "string" ? note.replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, 300) : "";
+  return <BookingFlow installerToken={typeof i === "string" ? i : null} initialKind={k} initialNotes={n} />;
 }
