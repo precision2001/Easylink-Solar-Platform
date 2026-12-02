@@ -8,15 +8,16 @@ import {
   designBatteryKwh,
   buildProposalDocument,
   pickOptionRequests,
+  proposalRoofDrawing,
   type ProposalDocument,
   type ProposalLinks,
 } from "@/lib/proposal/proposalDocument";
 import { itemKwh, type PickPrices } from "@/lib/proposal/batteryOptions";
-import { fetchProposalPricing, priceBatteryPicks, type ProposalPricingResponse } from "@/lib/proposal/proposalPricing";
+import { engineExistingSystem, fetchProposalPricing, priceBatteryPicks, type ProposalPricingResponse } from "@/lib/proposal/proposalPricing";
 import { BATTERY_CAPACITY_OPTIONS, DEFAULT_PANEL_TIER_ID, PANEL_TIER_OPTIONS } from "@/lib/designs/proposalOptions";
 import type { DesignProposalState } from "@/lib/store/designProposalSlice";
 import { snapshotMetresPerPixel } from "@/lib/roof-design";
-import { buildRoofDrawing, placeDriveway, toXY, type RoofDrawing, type XY } from "@/lib/proposal/roofGeometry";
+import { placeDriveway, toXY, type RoofDrawing, type XY } from "@/lib/proposal/roofGeometry";
 
 const LOGO_PATH = "/images/solarDesignLogo.png";
 
@@ -229,11 +230,15 @@ async function roofImage(proposal: DesignProposalState, roof: RoofDrawing | null
 async function pricingFor(
   proposal: DesignProposalState,
 ): Promise<{ pricing: ProposalPricingResponse | null; pickPrices: PickPrices }> {
-  const panelCount =
-    Number.parseInt((proposal.equipment.numberOfPanels || proposal.summary.totalPanels || "0").replace(/\D/g, ""), 10) || 0;
-  if (panelCount <= 0) return { pricing: null, pickPrices: {} };
+  // Battery for existing solar: no new panels; the engine prices the battery with the existing array.
+  const existingSystem = engineExistingSystem(proposal.existingSystem);
+  const panelCount = existingSystem
+    ? 0
+    : Number.parseInt((proposal.equipment.numberOfPanels || proposal.summary.totalPanels || "0").replace(/\D/g, ""), 10) || 0;
+  if (panelCount <= 0 && !existingSystem) return { pricing: null, pickPrices: {} };
   const base = {
     panelCount,
+    ...(existingSystem ? { existingSystem } : {}),
     panelTierId: proposal.equipment.panelTierId ?? DEFAULT_PANEL_TIER_ID,
     ...(proposal.customer.supplyPhase ? { phase: proposal.customer.supplyPhase } : {}),
   };
@@ -267,7 +272,7 @@ export async function loadProposalDocument(
   links: ProposalPdfLinks = {},
 ): Promise<LoadedProposal> {
   const resolved = resolveLinks(links);
-  const drawing = buildRoofDrawing(proposal.solarDesign);
+  const drawing = proposalRoofDrawing(proposal);
   const [sat, street] = drawing
     ? await Promise.all([loadSatellite(drawing).catch(() => null), streetPoint(drawing.center.lat, drawing.center.lng)])
     : [null, null];

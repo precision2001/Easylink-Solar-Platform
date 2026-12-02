@@ -19,6 +19,7 @@ import {
   formatAud,
   formatBill,
   formatKwh,
+  type ExistingSolar,
   type ProposalDocument,
 } from "@/lib/proposal/proposalDocument";
 
@@ -274,10 +275,18 @@ function Cover({ doc, images }: PageProps) {
             textTransform: "uppercase",
           }}
         >
-          {doc.batteryKwh > 0 ? "Your solar + battery design" : "Your solar design"}
+          {doc.existing?.batteryOnly ? "A battery for your existing solar" : doc.batteryKwh > 0 ? "Your solar + battery design" : "Your solar design"}
         </div>
         <h1 style={{ margin: "20px 0 0 0", fontFamily: DISPLAY, fontWeight: 900, fontSize: 56, lineHeight: 1.03, letterSpacing: -1 }}>
-          {doc.firstName}, run your home on <span style={{ color: C.sun }}>free sunshine</span>. Get paid for the rest.
+          {doc.existing?.batteryOnly ? (
+            <>
+              {doc.firstName}, keep your <span style={{ color: C.sun }}>daytime sunshine</span> for the night.
+            </>
+          ) : (
+            <>
+              {doc.firstName}, run your home on <span style={{ color: C.sun }}>free sunshine</span>. Get paid for the rest.
+            </>
+          )}
         </h1>
         <p style={{ margin: "16px 0 0 0", fontSize: 18, lineHeight: 1.5, color: C.mutedOnDark, maxWidth: 600 }}>
           Your bill drops from {formatAud(doc.billBefore)} {doc.billAfter < 0 ? `to a ${formatBill(doc.billAfter)}` : `to about ${formatAud(doc.billAfter)}`} a {doc.billPeriodLabel}
@@ -296,18 +305,22 @@ function Cover({ doc, images }: PageProps) {
           <RoofImage src={images.roof} height={400} label="Your roof with the panels placed" />
         )}
         <div style={{ position: "absolute", left: 16, top: 16, background: "rgba(11,20,38,0.86)", borderRadius: 999, padding: "6px 12px", fontSize: 12, color: C.mutedOnDark }}>
-          Your roof, from your design
+          {doc.existing?.batteryOnly ? "Your roof today, with the panels you already have" : "Your roof, from your design"}
         </div>
         <div style={{ position: "absolute", left: 18, bottom: 18, display: "flex", gap: 10 }}>
           <div style={{ background: "rgba(11,20,38,0.86)", borderRadius: 12, padding: "10px 14px", fontSize: 13, lineHeight: 1.35 }}>
             <b style={{ fontSize: 16, color: C.sun }}>{doc.panelCount} panels</b>
             <br />
-            placed on your roof
+            {doc.existing?.batteryOnly
+              ? "already on your roof"
+              : doc.existing
+                ? `new, plus ${doc.existing.panelCount} existing`
+                : "placed on your roof"}
           </div>
           <div style={{ background: "rgba(11,20,38,0.86)", borderRadius: 12, padding: "10px 14px", fontSize: 13, lineHeight: 1.35 }}>
             <b style={{ fontSize: 16, color: C.sun }}>{doc.systemKw} kW</b>
             <br />
-            of solar
+            {doc.existing?.batteryOnly ? "existing solar" : doc.existing ? `new, plus ${doc.existing.kw} kW existing` : "of solar"}
           </div>
           <div style={{ background: "rgba(11,20,38,0.86)", borderRadius: 12, padding: "10px 14px", fontSize: 13, lineHeight: 1.35 }}>
             <b style={{ fontSize: 16, color: C.sun }}>{doc.batteryKwh > 0 ? `${+doc.batteryKwh.toFixed(1)} kWh` : "No battery"}</b>
@@ -445,10 +458,11 @@ function AtAGlance({ doc, images }: PageProps) {
     { l: "Free power used in your home", v: `${doc.selfPoweredPct}%`, s: "of everything your home uses" },
   ];
   const included = [
-    doc.panelLine + ` · ${doc.systemKw} kW`,
+    ...(doc.existing?.batteryOnly ? [] : [doc.panelLine + ` · ${doc.systemKw} kW`]),
     ...(doc.inverterLine ? [doc.inverterLine] : []),
     ...(doc.batteryLine ? [doc.batteryLine] : []),
     ...doc.equipment.filter((e) => e.category === "evCharger" || e.category === "heatPump").map((e) => `${e.title} (${e.detail})`),
+    ...(doc.existing ? [`Connected to your existing ${doc.existing.kw} kW solar, which stays as it is`] : []),
     "Installation, network approval and switch-on",
     "App to watch your system live",
   ];
@@ -495,9 +509,16 @@ function AtAGlance({ doc, images }: PageProps) {
                 <b style={{ color: C.ink }}>Battery-ready.</b> Add a battery later to use your solar after dark.
               </p>
             )}
-            <p style={{ margin: 0 }}>
-              <b style={{ color: C.ink }}>Placed on your real roof.</b> Every panel is set out on your roof faces, clear of edges and vents.
-            </p>
+            {doc.existing?.batteryOnly ? (
+              <p style={{ margin: 0 }}>
+                <b style={{ color: C.ink }}>Built around the solar you have.</b> Your {doc.existing.line} system stays. The battery stores what it makes in the day.
+              </p>
+            ) : (
+              <p style={{ margin: 0 }}>
+                <b style={{ color: C.ink }}>Placed on your real roof.</b> Every panel is set out on your roof faces, clear of edges and vents.
+                {doc.existing ? ` Your existing ${doc.existing.kw} kW stays as it is.` : ""}
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -509,25 +530,37 @@ function AtAGlance({ doc, images }: PageProps) {
 
 /* 4 · Your roof design */
 function RoofDesign({ doc, images }: PageProps) {
-  const rows: [string, string][] = [
-    ["Panels", `${doc.panelCount}`],
-    ["System size", `${doc.systemKw} kW`],
-    ["Layout", doc.panelOrientation === "landscape" ? "Landscape" : "Portrait"],
+  const ex = doc.existing;
+  const rows: [string, string][] = ex?.batteryOnly
+    ? [
+        ["Existing panels", `${ex.panelCount} × ${ex.panelW} W`],
+        ["Existing system size", `${ex.kw} kW`],
+        ...(ex.yearInstalled ? ([["Installed", `${ex.yearInstalled}`]] as [string, string][]) : []),
+      ]
+    : [
+        [ex ? "New panels" : "Panels", `${doc.panelCount}`],
+        [ex ? "New system size" : "System size", `${doc.systemKw} kW`],
+        ...(ex ? ([["Existing solar (stays)", ex.line]] as [string, string][]) : []),
+        ["Layout", doc.panelOrientation === "landscape" ? "Landscape" : "Portrait"],
+      ];
+  rows.push(
     ...(doc.roofAreaM2 ? ([["Roof area traced", `${doc.roofAreaM2} m²`]] as [string, string][]) : []),
     ["Makes each year", formatKwh(doc.generationKwh)],
-  ];
+  );
   return (
     <section style={page(false)}>
       <Header doc={doc} images={images} />
       <div style={{ ...eyebrow(), marginTop: 36 }}>Your roof design</div>
-      <h2 style={h2()}>Every panel placed on your actual roof.</h2>
+      <h2 style={h2()}>{ex?.batteryOnly ? "Your roof and the solar already on it." : "Every panel placed on your actual roof."}</h2>
       <p style={{ margin: "12px 0 0 0", fontSize: 15, lineHeight: 1.55, color: C.body, maxWidth: 600 }}>
-        Your roof from above, with each panel where we&apos;ll put it. We traced every face from close-up aerial images and checked it against Google&apos;s 3D roof data.
+        {ex?.batteryOnly
+          ? `Your roof from above. Your ${ex.panelCount} panels stay exactly where they are; we add no new panels. Panel figures ${ex.sourceLabel}.`
+          : "Your roof from above, with each panel where we'll put it. We traced every face from close-up aerial images and checked it against Google's 3D roof data."}
       </p>
 
       <div style={{ marginTop: 24 }}>
         {images.roof || !doc.roof ? (
-          <RoofImage src={images.roof} height={470} label="Your roof from above with every panel placed" />
+          <RoofImage src={images.roof} height={470} label={ex?.batteryOnly ? "Your roof from above with your existing panels" : "Your roof from above with every panel placed"} />
         ) : (
           <div style={{ borderRadius: 20, overflow: "hidden", height: 470 }}>
             <RoofIllustration roof={doc.roof} width={682} height={470} />
@@ -547,7 +580,10 @@ function RoofDesign({ doc, images }: PageProps) {
       </table>
 
       <div style={{ marginTop: 16, display: "flex", gap: 10, flexWrap: "wrap" }}>
-        {["100 mm clear of every roof line", "Panels kept inside one face", "Clear of vents and whirlybirds", "Rows aligned"].map((t) => (
+        {(ex?.batteryOnly
+          ? ["Existing panels kept", "No new roof work", "Panels and wiring checked at site visit"]
+          : ["100 mm clear of every roof line", "Panels kept inside one face", "Clear of vents and whirlybirds", "Rows aligned"]
+        ).map((t) => (
           <span key={t} style={chip}>
             {t}
           </span>
@@ -559,21 +595,63 @@ function RoofDesign({ doc, images }: PageProps) {
   );
 }
 
+/** The solar already on the roof: stays as it is. */
+function ExistingCard({ ex, generationKwh }: { ex: ExistingSolar; generationKwh: number | null }) {
+  const facts: [string, string][] = [
+    ["Panels", `${ex.panelCount} × ${ex.panelW} W${ex.panelBrand ? ` · ${ex.panelBrand}` : ""}`],
+    ["Inverter", ex.inverterLine],
+    ...(ex.yearInstalled ? ([["Installed", `${ex.yearInstalled}`]] as [string, string][]) : []),
+    ...(ex.phase ? ([["Supply", ex.phase === 3 ? "Three phase" : "Single phase"]] as [string, string][]) : []),
+    ...(ex.exportLimitKw != null ? ([["Export limit", `${ex.exportLimitKw} kW`]] as [string, string][]) : []),
+    ["Feed-in tariff", ex.fitLabel],
+  ];
+  return (
+    <div style={{ background: C.soft, border: `1px solid ${C.line}`, borderRadius: 20, padding: "18px 22px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
+        <div style={{ ...eyebrow(), fontSize: 12 }}>Your existing solar · stays as it is</div>
+        <span style={{ background: C.navy, color: "#FFFFFF", borderRadius: 999, padding: "4px 10px", fontSize: 11, fontWeight: 600 }}>Existing</span>
+      </div>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 24, marginTop: 2 }}>{ex.line}</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", columnGap: 18, rowGap: 4, marginTop: 8, fontSize: 13, lineHeight: 1.45 }}>
+        {facts.map(([k, v]) => (
+          <div key={k}>
+            <span style={{ color: C.muted }}>{k}: </span>
+            <span style={{ color: C.ink, fontWeight: 600 }}>{v}</span>
+          </div>
+        ))}
+      </div>
+      <p style={{ margin: "8px 0 0 0", fontSize: 13, lineHeight: 1.5, color: C.body }}>
+        {generationKwh ? `Makes about ${formatKwh(generationKwh)} a year. ` : ""}
+        {ex.notes.join(" ")} <span style={{ color: C.muted }}>Panel figures {ex.sourceLabel}.</span>
+      </p>
+    </div>
+  );
+}
+
 /* 5 · Your system */
 function YourSystem({ doc, images }: PageProps) {
+  const ex = doc.existing;
   const parts = [
-    {
-      label: "Solar panels",
-      title: doc.panelLine,
-      text: `Makes about ${formatKwh(doc.generationKwh)} a year${doc.batteryKwh > 0 ? ", enough to run your home and charge the battery" : ""}.`,
-      tags: ["25-year performance", `${doc.systemKw} kW`],
-    },
+    ...(ex?.batteryOnly
+      ? []
+      : [
+          {
+            label: ex ? "New solar panels" : "Solar panels",
+            title: doc.panelLine,
+            text: `Makes about ${formatKwh(doc.generationKwh)} a year${doc.batteryKwh > 0 ? ", enough to run your home and charge the battery" : ""}.`,
+            tags: ["25-year performance", `${doc.systemKw} kW`],
+          },
+        ]),
     ...(doc.inverterLine
       ? [
           {
-            label: doc.batteryKwh > 0 ? "Hybrid inverter" : "Inverter",
+            label: ex?.batteryOnly ? "Battery inverter (new)" : doc.batteryKwh > 0 ? "Hybrid inverter" : "Inverter",
             title: doc.inverterLine,
-            text: doc.batteryKwh > 0 ? "Runs the panels and the battery together." : "Turns your panels' power into power your home uses. Battery-ready.",
+            text: ex?.batteryOnly
+              ? "Charges and runs the battery alongside your existing inverter."
+              : doc.batteryKwh > 0
+                ? "Runs the panels and the battery together."
+                : "Turns your panels' power into power your home uses. Battery-ready.",
             tags: [doc.phase === 3 ? "Three phase" : doc.phase === 1 ? "Single phase" : "Sized to your roof"],
           },
         ]
@@ -596,10 +674,15 @@ function YourSystem({ doc, images }: PageProps) {
     <section style={page(false)}>
       <Header doc={doc} images={images} />
       <div style={{ ...eyebrow(), marginTop: 36 }}>Your system</div>
-      <h2 style={h2()}>{parts.length === 2 ? "Two parts" : parts.length === 3 ? "Three parts" : "Every part"}, one smart system.</h2>
+      <h2 style={h2()}>
+        {ex?.batteryOnly
+          ? "Your solar, now with a battery."
+          : `${parts.length === 2 ? "Two parts" : parts.length === 3 ? "Three parts" : "Every part"}, one smart system.`}
+      </h2>
 
       <div style={{ marginTop: 26, display: "flex", flexDirection: "column", gap: 14 }}>
-        {parts.slice(0, 4).map((p) => (
+        {ex ? <ExistingCard ex={ex} generationKwh={ex.batteryOnly ? doc.generationKwh : null} /> : null}
+        {parts.slice(0, ex ? 3 : 4).map((p) => (
           <div key={p.label + p.title} style={{ background: C.softer, border: `1px solid ${C.line}`, borderRadius: 20, padding: "20px 22px" }}>
             <div style={{ ...eyebrow(), fontSize: 12 }}>{p.label}</div>
             <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 26, marginTop: 2 }}>{p.title}</div>
@@ -617,8 +700,8 @@ function YourSystem({ doc, images }: PageProps) {
 
       <div style={{ marginTop: 22, background: C.navy, color: "#FFFFFF", borderRadius: 20, padding: "20px 24px", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
         {[
-          ["25 yrs", "panel performance"],
-          ["10 yrs", "inverter"],
+          ex?.batteryOnly ? ["Kept", "your panels and inverter"] : ["25 yrs", "panel performance"],
+          ex?.batteryOnly ? [doc.inverterLine ? "10 yrs" : "—", doc.inverterLine ? "battery inverter" : "no new inverter"] : ["10 yrs", "inverter"],
           [doc.batteryKwh > 0 ? "10 yrs" : "—", doc.batteryKwh > 0 ? "battery" : "add a battery any time"],
         ].map(([v, l]) => (
           <div key={l}>
@@ -652,7 +735,7 @@ function Savings({ doc, images }: PageProps) {
           <div style={{ display: "flex", alignItems: "flex-end", gap: 22, height: 170, marginTop: 14 }}>
             {[
               { v: doc.annualBillBefore, l: "Today", c: "#94A3B8" },
-              { v: doc.annualBillAfter, l: doc.batteryKwh > 0 ? "With solar + battery" : "With solar", c: C.sun },
+              { v: doc.annualBillAfter, l: doc.existing?.batteryOnly ? "With your battery" : doc.batteryKwh > 0 ? "With solar + battery" : "With solar", c: C.sun },
             ].map((b) => (
               <div key={b.l} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
                 <div style={{ fontWeight: 700, fontSize: 15 }}>{formatBill(b.v)}</div>
@@ -892,7 +975,7 @@ function Options({ doc, images }: PageProps) {
                   <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 24, lineHeight: 1.2, color: dark ? C.sun : C.ink }}>Price on request</div>
                 )}
                 <div style={{ fontSize: 13, lineHeight: 1.55, color: mut }}>
-                  {doc.systemKw} kW solar
+                  {doc.existing?.batteryOnly ? `${doc.systemKw} kW existing solar` : `${doc.systemKw} kW solar`}
                   <br />
                   {o.batteryKwh > 0 ? `${o.batteryKwh} kWh battery` : "Battery-ready"}
                 </div>
@@ -943,7 +1026,12 @@ function Options({ doc, images }: PageProps) {
 function Investment({ doc, images }: PageProps) {
   const lines: { label: string; value: string; green?: boolean }[] = [];
   if (doc.priceBeforeRebates != null) {
-    lines.push({ label: "Panels, inverter" + (doc.batteryKwh > 0 ? ", battery" : "") + " and installation", value: formatAud(doc.priceBeforeRebates) });
+    lines.push({
+      label: doc.existing?.batteryOnly
+        ? `Battery${doc.inverterLine ? ", battery inverter" : ""} and installation (your existing panels stay)`
+        : "Panels, inverter" + (doc.batteryKwh > 0 ? ", battery" : "") + " and installation",
+      value: formatAud(doc.priceBeforeRebates),
+    });
     for (const r of doc.rebateLines) lines.push({ label: r.label, value: `−${formatAud(r.value)}`, green: true });
   }
   return (

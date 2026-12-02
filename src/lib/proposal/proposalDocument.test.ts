@@ -213,3 +213,48 @@ describe("rebate lines", () => {
     expect(doc.rebateLines.map((l) => l.label)).toEqual(["Federal solar rebate (127 STCs)", "Federal battery rebate (119 STCs)"]);
   });
 });
+
+describe("existing solar", () => {
+  const existingSystem = {
+    batteryOnly: true,
+    panelCount: 20,
+    panelW: 330,
+    yearInstalled: 2014,
+    panelBrand: "Trina",
+    inverterBrand: "Fronius",
+    inverterModel: "Primo 5.0",
+    inverterKwAc: 5,
+    inverterType: "string" as const,
+    fitScheme: "premium" as const,
+    source: "roof-image" as const,
+  };
+
+  it("battery only: prints the existing array and runs savings on it, no new panels", () => {
+    const p = { ...design({ batteryCapacityKwh: 13.5 }), existingSystem };
+    const doc = buildProposalDocument({ proposal: p, pricing: null, links, today });
+    expect(doc.existing?.batteryOnly).toBe(true);
+    expect(doc.existing?.line).toBe("20 × 330 W · 6.6 kW");
+    expect(doc.panelCount).toBe(20);
+    expect(doc.systemKw).toBe(6.6);
+    expect(doc.panelLine).toContain("(existing)");
+    expect(doc.generationKwh).toBe(estimateSavings(270, 6.6, 13.5).generationKwh);
+    expect(doc.existing?.inverterLine).toBe("Fronius Primo 5.0 · string inverter · 5 kW");
+    // AC-coupled note, premium tariff warning and age check.
+    expect(doc.existing?.notes.join(" ")).toMatch(/AC coupled/);
+    expect(doc.existing?.notes.join(" ")).toMatch(/premium feed-in/);
+    expect(doc.existing?.notes.join(" ")).toMatch(/12 years old/);
+  });
+
+  it("adding panels: new panels stay the headline, the existing system is listed too", () => {
+    const p = { ...design({ batteryCapacityKwh: 20 }), existingSystem: { ...existingSystem, batteryOnly: false } };
+    const doc = buildProposalDocument({ proposal: p, pricing, links, today });
+    expect(doc.existing?.batteryOnly).toBe(false);
+    expect(doc.panelCount).toBe(24);
+    expect(doc.systemKw).toBe(10.56);
+    expect(doc.existing?.kw).toBe(6.6);
+  });
+
+  it("no existing system: nothing extra", () => {
+    expect(buildProposalDocument({ proposal: design(), pricing, links, today }).existing).toBeNull();
+  });
+});

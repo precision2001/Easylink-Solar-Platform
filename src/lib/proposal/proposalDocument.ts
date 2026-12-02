@@ -31,7 +31,10 @@ import {
 import { buildRoofDrawing, type RoofDrawing } from "@/lib/proposal/roofGeometry";
 import {
   EQUIPMENT_CATEGORY_KEYS,
+  existingSystemKw,
+  isBatteryOnly,
   type DesignBillPeriod,
+  type DesignExistingSystem,
   type DesignProposalState,
   type EquipmentCategoryKey,
 } from "@/lib/store/designProposalSlice";
@@ -94,6 +97,29 @@ export type EquipmentLine = {
   detail: string;
 };
 
+/** Solar already on the roof, as the proposal prints it. */
+export type ExistingSolar = {
+  /** Keeps the panels and adds a battery only (no new panels quoted). */
+  batteryOnly: boolean;
+  panelCount: number;
+  panelW: number;
+  kw: number;
+  /** e.g. "20 × 330 W · 6.6 kW" */
+  line: string;
+  yearInstalled: number | null;
+  panelBrand: string | null;
+  /** e.g. "Fronius Primo 5.0 · string · 5 kW", or "Not sure". */
+  inverterLine: string;
+  inverterType: "string" | "hybrid" | "micro" | "unsure";
+  phase: 1 | 3 | null;
+  exportLimitKw: number | null;
+  fitLabel: string;
+  /** Where the panel figures came from. */
+  sourceLabel: string;
+  /** What the existing system means for this quote (battery coupling, feed-in tariff, age). */
+  notes: string[];
+};
+
 export type ProposalDocument = {
   firstName: string;
   fullName: string;
@@ -148,6 +174,9 @@ export type ProposalDocument = {
   panelOrientation: "portrait" | "landscape";
   /** The design's roof faces and panels, for drawing; null for designs without a saved roof. */
   roof: RoofDrawing | null;
+
+  /** Solar already on the roof; null when there isn't any. */
+  existing: ExistingSolar | null;
 
   links: ProposalLinks;
 };
@@ -400,13 +429,78 @@ export function inverterMatchedToBattery(
   return Boolean(quote?.inverter && quote.battery && !quote.battery.inverterBuiltIn && !proposal.equipment.items?.inverter?.length);
 }
 
+const INVERTER_TYPE_LABEL: Record<ExistingSolar["inverterType"], string> = {
+  string: "string inverter",
+  hybrid: "hybrid inverter",
+  micro: "microinverters",
+  unsure: "type to confirm",
+};
+
+const SOURCE_LABEL: Record<DesignExistingSystem["source"], string> = {
+  customer: "as you told us",
+  "label-photo": "from your panel label photo",
+  "roof-image": "counted from the aerial image of your roof",
+};
+
+/** The design's existing solar for the proposal, with what it means for this quote. */
+export function existingSolarOf(x: DesignExistingSystem | null | undefined, quote: ProposalQuote | null, today: Date = new Date()): ExistingSolar | null {
+  if (!x || !(x.panelCount > 0)) return null;
+  const kw = Math.round(existingSystemKw(x) * 100) / 100;
+  const model = [x.inverterBrand, x.inverterModel].map((t) => (t ?? "").trim()).filter(Boolean).join(" ");
+  const inverterLine = [model || "Inverter to confirm", INVERTER_TYPE_LABEL[x.inverterType], x.inverterKwAc > 0 ? `${x.inverterKwAc} kW` : ""]
+    .filter(Boolean)
+    .join(" · ");
+  const notes: string[] = [];
+  if (x.batteryOnly) {
+    const coupled = (quote?.notes ?? []).find((n) => /coupled/i.test(n));
+    if (coupled) notes.push(coupled);
+    else if (x.inverterType === "hybrid") notes.push("Your hybrid inverter may take the battery directly; we confirm the battery is compatible with it at the site check.");
+    else if (x.inverterType === "string" || x.inverterType === "micro")
+      notes.push("The battery comes with its own inverter and connects alongside your current one (AC coupled), so your panels and inverter keep working as they are.");
+    else notes.push("We check your inverter at the site check and connect the battery the way that suits it.");
+  }
+  if (x.fitScheme === "premium")
+    notes.push("You're on an older premium feed-in tariff. Changing the system can end it, so we confirm with your retailer before anything changes.");
+  const age = x.yearInstalled ? today.getFullYear() - x.yearInstalled : null;
+  if (age != null && age >= 10) notes.push(`Your panels are about ${age} years old. We check their condition and wiring at the site check.`);
+  return {
+    batteryOnly: Boolean(x.batteryOnly),
+    panelCount: x.panelCount,
+    panelW: x.panelW,
+    kw,
+    line: `${x.panelCount} × ${x.panelW} W · ${kw} kW`,
+    yearInstalled: x.yearInstalled ?? null,
+    panelBrand: x.panelBrand?.trim() || null,
+    inverterLine,
+    inverterType: x.inverterType,
+    phase: x.phase ?? null,
+    exportLimitKw: x.exportLimitKw ?? null,
+    fitLabel: { standard: "Standard feed-in tariff", premium: "Premium (older) feed-in tariff", unsure: "Feed-in tariff to confirm" }[x.fitScheme],
+    sourceLabel: SOURCE_LABEL[x.source] ?? "as you told us",
+    notes,
+  };
+}
+
+/**
+ * The roof drawing for the proposal: a battery-only design adds no panels,
+ * so none are drawn (the roof photo shows the panels already there).
+ */
+export function proposalRoofDrawing(proposal: DesignProposalState): RoofDrawing | null {
+  const sd = proposal.solarDesign;
+  if (sd && isBatteryOnly(proposal.existingSystem)) return buildRoofDrawing({ ...sd, generatedPanels: [] });
+  return buildRoofDrawing(sd);
+}
+
 export function buildProposalDocument(input: ProposalDocumentInput): ProposalDocument {
   const { proposal, pricing, links } = input;
   const today = input.today ?? new Date();
   const quote = pricing?.selected ?? null;
 
-  const panelCount = panelCountOf(proposal);
-  const systemKw = Math.round(systemKwOf(proposal, quote, panelCount) * 100) / 100;
+  const existing = existingSolarOf(proposal.existingSystem, quote, today);
+  const batteryOnly = Boolean(existing?.batteryOnly);
+  // Battery only: no new panels; savings run on the existing array (as the proposal step does).
+  const panelCount = batteryOnly ? existing!.panelCount : panelCountOf(proposal);
+  const systemKw = batteryOnly ? existing!.kw : Math.round(systemKwOf(proposal, quote, panelCount) * 100) / 100;
   const batteryKwh = designBatteryKwh(proposal);
   const monthly = money(proposal.pricing.currentBill) ?? 0;
   const s = estimateSavings(monthly, systemKw, batteryKwh);
@@ -454,7 +548,9 @@ export function buildProposalDocument(input: ProposalDocumentInput): ProposalDoc
 
     systemKw,
     panelCount,
-    panelLine: `${panelCount} × ${panelModel ?? "solar panels"}${panelW && !/\d\s*W\b/i.test(panelModel ?? "") ? ` ${panelW} W` : ""}`,
+    panelLine: batteryOnly
+      ? `${existing!.panelCount} × ${existing!.panelBrand ? `${existing!.panelBrand} ` : ""}${existing!.panelW} W panels (existing)`
+      : `${panelCount} × ${panelModel ?? "solar panels"}${panelW && !/\d\s*W\b/i.test(panelModel ?? "") ? ` ${panelW} W` : ""}`,
     inverterLine: quote?.inverter
       ? `${quote.inverter.model} · ${quote.inverter.kw} kW${inverterMatchedToBattery(proposal, quote) ? ` (${MATCHED_INVERTER_NOTE})` : ""}`
       : firstInverter
@@ -517,7 +613,9 @@ export function buildProposalDocument(input: ProposalDocumentInput): ProposalDoc
       ? Math.round(proposal.solarDesign.polygonTotalAreaM2)
       : null,
     panelOrientation: proposal.solarDesign?.panelOrientation === "LANDSCAPE" ? "landscape" : "portrait",
-    roof: buildRoofDrawing(proposal.solarDesign),
+    roof: proposalRoofDrawing(proposal),
+
+    existing,
 
     links,
   };
