@@ -567,6 +567,8 @@ function publicReading(r: RoofReading) {
     message: r.message,
     smartModel: r.smartModel,
     rerunOf: r.rerunOf,
+    timings: r.timings,
+    ensemble: r.ensemble,
     createdAt: r.createdAt,
     finishedAt: r.finishedAt,
   };
