@@ -521,11 +521,14 @@ export function MasterQuoteTester({ role = "operations" }: { role?: QuoteRole } 
                       value={q.batteryId}
                       onChange={(e) => patch({ batteryId: e.target.value })}
                     >
-                      {pb.batteries.map((b) => (
-                        <option key={b.id} value={b.id}>
-                          {b.model} · {b.sup ?? ""} {money(b.supply)}
-                        </option>
-                      ))}
+                      {[...pb.batteries]
+                        // Brand, then size: supplier kits and the sizes built from module prices together.
+                        .sort((a, c) => a.model.split(" ")[0].localeCompare(c.model.split(" ")[0]) || a.kwh - c.kwh)
+                        .map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.model} · {b.id.startsWith("built:") ? "built" : (b.sup ?? "")} {money(b.supply)}
+                          </option>
+                        ))}
                     </select>
                   </Field>
                 ) : null}

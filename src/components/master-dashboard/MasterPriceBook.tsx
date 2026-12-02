@@ -113,6 +113,8 @@ const INSTALL_FIELDS: [NumericSetting, string, string][] = [
 
 type SectionKey = "panels" | "inverters" | "batteries" | "evChargers" | "extras";
 type Row = Panel | Inverter | Battery | EvCharger | Extra;
+/** A battery size the engine builds from module prices (backend withBuiltSizes): read only. */
+const isBuilt = (r: Row) => String(r.id).startsWith("built:");
 
 function Card({ label, children, bare }: { label: string; children: React.ReactNode; bare?: boolean }) {
   return (
@@ -464,8 +466,11 @@ export function MasterPriceBook({ role = "operations" }: { role?: BookRole } = {
 
         {/* ------------------------------------------------- the book */}
         {sections.map((sec) => {
-          const all = pb[sec.key] as Row[];
+          // Sizes the engine builds from module prices are worked out from the battery
+          // ranges on every load and never saved, so they aren't edited here.
+          const all = (pb[sec.key] as Row[]).filter((r) => !isBuilt(r));
           const rows = all.filter(matches);
+          const built = sec.key === "batteries" ? (pb.batteries as Row[]).filter(isBuilt).filter(matches) : [];
           const nameKey = sec.key === "extras" ? "label" : "model";
           return (
             <Card bare key={sec.key} label={sec.title}>
@@ -585,6 +590,32 @@ export function MasterPriceBook({ role = "operations" }: { role?: BookRole } = {
                   </tbody>
                 </table>
               </div>
+              {built.length ? (
+                <details className="border-t border-[#E3E8EF] px-[18px] py-3">
+                  <summary className="cursor-pointer text-[13.5px] font-semibold text-[#0F172A]">
+                    {built.length} more sizes built from module prices
+                    <span className={`ml-2 font-normal ${SUB}`}>
+                      every size from the fewest modules to the most parallel stacks with no supplier kit · worked out from each
+                      range&apos;s module and stack prices, not edited here
+                    </span>
+                  </summary>
+                  <ul className="m-0 mt-2 grid list-none gap-x-6 gap-y-1 p-0 text-[13px] sm:grid-cols-2">
+                    {built.map((r) => {
+                      const b = r as Battery;
+                      return (
+                        <li key={b.id} className="flex justify-between gap-3 border-b border-[#EEF2F6] py-1">
+                          <span className="min-w-0 truncate" title={b.sku}>
+                            {b.model.replace(", built from modules", "")}
+                          </span>
+                          <span className="shrink-0 tabular-nums text-[#334155]">
+                            ${Math.round(unitCost(b)).toLocaleString("en-AU")} {ops ? "cost" : "trade"}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              ) : null}
             </Card>
           );
         })}
