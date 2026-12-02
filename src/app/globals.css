@@ -5413,3 +5413,17 @@ html:has(.svc-page) {
   .el-scroll::-webkit-scrollbar-thumb { background: #B8C4D4; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
   .el-scroll::-webkit-scrollbar-thumb:hover { background-color: #94A3B8; }
 }
+
+/*
+ * Auth fields (AuthField): keep Chrome/Safari autofill from painting its blue
+ * box inside the rounded field. The long transition holds the input's own
+ * transparent background, so the field's cream fill shows through.
+ */
+.auth-field-input:-webkit-autofill,
+.auth-field-input:-webkit-autofill:hover,
+.auth-field-input:-webkit-autofill:focus,
+.auth-field-input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--color-auth-title, currentColor);
+  caret-color: var(--color-auth-title, currentColor);
+  transition: background-color 600000s 0s, color 600000s 0s;
+}

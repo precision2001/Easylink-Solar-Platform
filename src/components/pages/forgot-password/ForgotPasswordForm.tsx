@@ -101,6 +101,7 @@ export function ForgotPasswordForm() {
             <AuthField
               icon={<Icon name="Mail" />}
               placeholder="Email"
+              autoComplete="email"
               type="email"
               inputClassName="text-[16px] tracking-[-0.3125px]"
               containerClassName="border border-gray-300"

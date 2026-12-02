@@ -6,6 +6,11 @@ export type AuthFieldProps = {
   icon: React.ReactNode;
   placeholder: string;
   type?: "text" | "email" | "password" | "tel";
+  /**
+   * Browser autofill hint. Sign-up forms must use "new-password" (and "email"),
+   * or Chrome treats them as a login form and fills in a saved login.
+   */
+  autoComplete?: string;
   right?: React.ReactNode;
   inputClassName?: string;
   /** Extra classes on the input's outer box — e.g. a border, for one-off callers. */
@@ -49,7 +54,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
             aria-invalid={hasError}
             aria-describedby={hasError ? `${id}-error` : undefined}
             data-clarity-mask="true"
-            className={`h-full w-full bg-transparent font-source-sans text-[14px] tracking-[-0.1504px] text-auth-title placeholder:text-auth-placeholder outline-none ${inputClassName ?? ""}`}
+            className={`auth-field-input h-full w-full bg-transparent font-source-sans text-[14px] tracking-[-0.1504px] text-auth-title placeholder:text-auth-placeholder outline-none ${inputClassName ?? ""}`}
             {...rest}
           />
           {right ? (
