@@ -100,6 +100,8 @@ export type PipelineLead = {
   roofDesign?: RoofDesignSummary | null;
   /** Quotes still open on the lead (draft, sent, viewed): one per battery option, and the lowest total. */
   openQuotes?: { count: number; fromCents: number | null } | null;
+  /** Every quote made for the lead, whatever its status, and the accepted total. */
+  quotes?: { total: number; acceptedCents: number | null } | null;
   /** The lead's design and when it last went to the customer. */
   design?: LeadDesignShare | null;
   /** What is new on this lead for the person looking, and its Intent. Absent until the server sends it. */

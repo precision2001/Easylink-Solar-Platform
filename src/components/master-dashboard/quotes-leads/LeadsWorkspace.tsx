@@ -842,8 +842,16 @@ export function LeadsWorkspace({
                         ) : (
                           <RowValue caption="Sales owner">{personName(l.owner) || "—"}</RowValue>
                         )}
-                        {l.openQuotes && l.openQuotes.count > 0 ? (
-                          <QuoteOptionsChip asRow leadId={l.id} customerName={l.customerName} open={l.openQuotes} />
+                        {(l.openQuotes?.count ?? 0) > 0 || (l.quotes?.total ?? 0) > 0 ? (
+                          <QuoteOptionsChip
+                            asRow
+                            leadId={l.id}
+                            customerName={l.customerName}
+                            open={l.openQuotes}
+                            all={l.quotes}
+                            onOpenQuote={(id) => setQuotesFor({ lead: l, startWith: "list", openId: id })}
+                            onNewQuote={view === "spam" ? undefined : () => setQuotesFor({ lead: l, startWith: "create" })}
+                          />
                         ) : view === "spam" ? null : (
                           <button
                             type="button"
