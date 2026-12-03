@@ -24,6 +24,14 @@ function world() {
     { id: "usr_inst_1", role: "INSTALLER", firstName: "Sam", lastName: "Rivers", companyName: "Rivers Electrical", email: "sam@example.test", phone: "+61400000101", saaExpiry: "2099-01-01", batteryEndorsed: true, servicePostcodes: "2145-2160", membership: "elite" },
     { id: "usr_inst_2", role: "INSTALLER", firstName: "Kim", lastName: "Lee", companyName: "Lee Solar Co", email: "kim@example.test", saaExpiry: "2099-01-01", batteryEndorsed: true, membership: "starter" },
   ]);
+  const vet = (installerId: string, businessName: string, extra: Record<string, unknown> = {}) =>
+    s.c.store.putRecord("installer_vetting", {
+      id: installerId, rev: 1, installerId, businessName, abn: "53004085616",
+      licence: { number: "123456C", state: "NSW", expiry: "2099-01-01" }, accreditation: { number: "S1234567", expiry: "2099-01-01", battery: true },
+      insurance: { insurer: "QBE", expiry: "2099-01-01", coverMillions: 20 }, status: "approved", submittedAt: "2026-11-01T00:00:00Z", updatedAt: "2026-11-01T00:00:00Z", ...extra,
+    });
+  void vet("usr_inst_1", "Rivers Electrical");
+  void vet("usr_inst_2", "Lee Solar Co");
   const app = createApp(s.c);
   const call = async (method: string, path: string, token: string | null, b?: unknown, headers: Record<string, string> = {}) => {
     const r = await app.request(path, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), "Content-Type": "application/json", ...headers }, body: b ? JSON.stringify(b) : undefined });
@@ -45,7 +53,17 @@ function world() {
     owner: true, consent: true, terms: true, building: "house", ...extra,
   });
   const web = { "x-ingest-key": "ingest" };
-  return { ...s, app, call, site, deal, buyer, web };
+  /** EasyLink records how a direct customer agreed (Route 1), then publishes. */
+  const recordAndPublish = async (id: string) => {
+    await call("POST", `/v1/ai/market/sites/${id}/record_consent`, "admin", { note: "Signed quote Q-22817 with the partner-installer clause, 21 Oct" });
+    return call("POST", `/v1/ai/market/sites/${id}/publish`, "admin");
+  };
+  /** The token from the last consent link sent to this phone. */
+  const linkToken = (phone: string) => {
+    const m = [...s.messaging.sent].reverse().find((x) => x.to === phone && /ready-sites\/consent\//.test(x.body));
+    return m ? decodeURIComponent(/[?&]t=([\w-]+)/.exec(m.body)![1]!) : "";
+  };
+  return { ...s, app, call, site, deal, buyer, web, vet, recordAndPublish, linkToken };
 }
 
 describe("Ready Sites", () => {
@@ -58,13 +76,14 @@ describe("Ready Sites", () => {
     expect(pub.status).toBe(400);
     expect(pub.body.message).toContain("Confirm payment, installation, or both");
     await w.call("PATCH", `/v1/ai/market/sites/${made.body.data.id}`, "admin", { confirmed: { installation: true } });
-    expect((await w.call("POST", `/v1/ai/market/sites/${made.body.data.id}/publish`, "admin")).body.data.status).toBe("live");
+    expect((await w.call("POST", `/v1/ai/market/sites/${made.body.data.id}/publish`, "admin")).body.message).toContain("hasn't approved");
+    expect((await w.recordAndPublish(made.body.data.id)).body.data.status).toBe("live");
   });
 
   it("show the public suburb, system and money, never the customer", async () => {
     const w = world();
     const s = (await w.call("POST", "/v1/ai/market/sites", "admin", w.site())).body.data;
-    await w.call("POST", `/v1/ai/market/sites/${s.id}/publish`, "admin");
+    await w.recordAndPublish(s.id);
     const pub = await w.call("GET", "/public/market/sites", null);
     expect(pub.body.data).toHaveLength(1);
     expect(JSON.stringify(pub.body.data)).not.toMatch(/Priya|Wattle|0400000201|priya@/);
@@ -74,7 +93,7 @@ describe("Ready Sites", () => {
   it("go to whoever buys first, and become an assigned job for them", async () => {
     const w = world();
     const s = (await w.call("POST", "/v1/ai/market/sites", "admin", w.site())).body.data;
-    await w.call("POST", `/v1/ai/market/sites/${s.id}/publish`, "admin");
+    await w.recordAndPublish(s.id);
     const forSam = (await w.call("GET", "/v1/ai/market/sites", "inst")).body.data;
     expect(forSam.forSale[0]).toMatchObject({ ref: s.ref, inArea: true });
     expect(forSam.forSale[0].estimate.margin).toBeTypeOf("number");
@@ -96,16 +115,78 @@ describe("Ready Sites", () => {
     const s = (await w.call("POST", "/v1/ai/market/sites", "inst", w.site())).body.data;
     expect(s.createdBy).toMatchObject({ kind: "installer", id: "usr_inst_1" });
     expect((await w.call("POST", `/v1/ai/market/sites/${s.id}/publish`, "inst")).status).toBe(403);
-    expect((await w.call("POST", `/v1/ai/market/sites/${s.id}/submit`, "inst", {})).body.message).toContain("customer agreed");
-    expect((await w.call("POST", `/v1/ai/market/sites/${s.id}/submit`, "inst", { customerAgreed: true })).body.data.status).toBe("review");
+    // The installer's own tick box no longer counts: the customer must approve on the link.
+    expect((await w.call("POST", `/v1/ai/market/sites/${s.id}/submit`, "inst", { customerAgreed: true })).body.message).toContain("Ask the customer first");
+    expect((await w.call("POST", `/v1/ai/market/sites/${s.id}/record_consent`, "admin", { note: "Customer said yes on the phone" })).status).toBe(409);
+    const asked = await w.call("POST", `/v1/ai/market/sites/${s.id}/request_consent`, "inst", {});
+    expect(asked.body.data).toMatchObject({ status: "consent", consent: { status: "requested", sentTo: ["sms", "email"] } });
+    expect(JSON.stringify(asked.body.data)).not.toContain("tokenHash");
+    expect((await w.call("POST", `/v1/ai/market/sites/${s.id}/approve`, "admin", {})).status).toBe(409);
+    const sms = w.messaging.sent.find((m) => m.to === "+61400000201" && /ready-sites\/consent/.test(m.body))!;
+    expect(sms.body).toContain("Rivers Electrical can't fit your solar and battery install");
+    expect(sms.body).toContain("$21,990");
+    const token = w.linkToken("+61400000201");
+
+    // The customer's page: what's shared, and nothing until they decide.
+    expect((await w.call("GET", `/public/market/consent/${s.id}?t=wrong`, null)).status).toBe(404);
+    const view = (await w.call("GET", `/public/market/consent/${s.id}?t=${token}`, null)).body.data;
+    expect(view).toMatchObject({ from: "Rivers Electrical", route: "installer", firstName: "Priya", contractValue: 21990, status: "requested" });
+    expect(view.shares.join(" ")).toContain("energy bill");
+    expect((await w.call("GET", "/public/market/sites", null)).body.data).toHaveLength(0);
+
+    expect((await w.call("POST", `/public/market/consent/${s.id}`, null, { token, decision: "approve" })).status).toBe(401);
+    const ok = await w.call("POST", `/public/market/consent/${s.id}`, null, { token, decision: "approve" }, w.web);
+    expect(ok.body.data.status).toBe("approved");
+    expect((await w.call("POST", `/public/market/consent/${s.id}`, null, { token, decision: "decline" }, w.web)).status).toBe(409);
+    expect((await w.call("GET", `/public/market/consent/${s.id}?t=${token}`, null)).body.data.status).toBe("approved");
+    expect(w.messaging.sent.some((m) => m.to === "sam@example.test" && /customer approved/.test(m.subject ?? ""))).toBe(true);
+
     expect((await w.call("POST", `/v1/ai/market/sites/${s.id}/approve`, "admin", {})).body.data.status).toBe("live");
     expect((await w.call("POST", `/v1/ai/market/sites/${s.id}/buy`, "inst", { agree: true })).body.message).toContain("your own");
+    const sold = await w.call("POST", `/v1/ai/market/sites/${s.id}/buy`, "inst2", { agree: true });
+    expect(sold.status).toBe(200);
+    // The referrer isn't told who bought it.
+    const toSeller = w.messaging.sent.find((m) => m.to === "sam@example.test" && /sold/.test(m.subject ?? ""))!;
+    expect(toSeller.body).not.toContain("Lee Solar");
+  });
+
+  it("stay with the installer when the customer declines, and nothing is shared", async () => {
+    const w = world();
+    const s = (await w.call("POST", "/v1/ai/market/sites", "inst", w.site())).body.data;
+    await w.call("POST", `/v1/ai/market/sites/${s.id}/request_consent`, "inst", {});
+    const token = w.linkToken("+61400000201");
+    const no = await w.call("POST", `/public/market/consent/${s.id}`, null, { token, decision: "decline" }, w.web);
+    expect(no.body.data.status).toBe("declined");
+    const after = (await w.call("GET", "/v1/ai/market/sites", "admin")).body.data.find((x: any) => x.id === s.id);
+    expect(after).toMatchObject({ status: "draft", consent: { status: "declined" } });
+    expect((await w.call("POST", `/v1/ai/market/sites/${s.id}/approve`, "admin", {})).status).toBe(400);
+    expect((await w.call("POST", `/v1/ai/market/sites/${s.id}/request_consent`, "inst", {})).body.message).toContain("declined");
+    expect(w.messaging.sent.some((m) => m.to === "+61400000201" && /stays with Rivers Electrical/.test(m.body))).toBe(true);
+  });
+
+  it("need the customer's approval again when the price changes, and expire unanswered", async () => {
+    const w = world();
+    const s = (await w.call("POST", "/v1/ai/market/sites", "inst", w.site())).body.data;
+    await w.call("POST", `/v1/ai/market/sites/${s.id}/request_consent`, "inst", {});
+    await w.call("POST", `/public/market/consent/${s.id}`, null, { token: w.linkToken("+61400000201"), decision: "approve" }, w.web);
+    // Sent back by EasyLink, then the installer raises the price: the old approval no longer counts.
+    await w.call("POST", `/v1/ai/market/sites/${s.id}/reject`, "admin", { reason: "Check the price" });
+    const edited = (await w.call("PATCH", `/v1/ai/market/sites/${s.id}`, "inst", { contractValue: 23990 })).body.data;
+    expect(edited.consent).toBeUndefined();
+    expect((await w.call("POST", `/v1/ai/market/sites/${s.id}/submit`, "inst", {})).body.message).toContain("Ask the customer first");
+
+    await w.call("POST", `/v1/ai/market/sites/${s.id}/request_consent`, "inst", {});
+    const row = (await w.c.store.getRecord("ready_site", s.id)) as any;
+    await w.c.store.putRecord("ready_site", { ...row, consent: { ...row.consent, expiresAt: "2020-01-01T00:00:00Z" } });
+    const lapsed = (await w.call("GET", "/v1/ai/market/sites", "inst")).body.data.mine.find((x: any) => x.id === s.id);
+    expect(lapsed).toMatchObject({ status: "draft", consent: { status: "expired" } });
+    expect((await w.call("POST", `/public/market/consent/${s.id}`, null, { token: w.linkToken("+61400000201"), decision: "approve" }, w.web)).status).toBe(409);
   });
 
   it("give Elite installers a head start", async () => {
     const w = world();
     const s = (await w.call("POST", "/v1/ai/market/sites", "admin", w.site({ visibility: { area: "everyone", eliteHeadStartHours: 24 } }))).body.data;
-    await w.call("POST", `/v1/ai/market/sites/${s.id}/publish`, "admin");
+    await w.recordAndPublish(s.id);
     expect((await w.call("GET", "/v1/ai/market/sites", "inst")).body.data.forSale).toHaveLength(1);
     expect((await w.call("GET", "/v1/ai/market/sites", "inst2")).body.data.forSale).toHaveLength(0);
     expect((await w.call("POST", `/v1/ai/market/sites/${s.id}/buy`, "inst2", { agree: true })).status).toBe(403);
@@ -221,5 +302,63 @@ describe("Ready Deals", () => {
       if (i < 2) expect(r.status).toBe(200);
       else expect(r.body.message).toContain("starter membership allows");
     }
+  });
+});
+
+describe("Marketplace installer approval", () => {
+  const details = {
+    businessName: "Harbour Electrical", abn: "53 004 085 616",
+    licence: { number: "987654C", state: "NSW", expiry: "2099-06-30" },
+    accreditation: { number: "S7654321", expiry: "2099-06-30", battery: false },
+    insurance: { insurer: "Allianz", expiry: "2099-06-30", coverMillions: 10 },
+  };
+
+  it("blocks an installer EasyLink hasn't approved, until staff check the registers", async () => {
+    const w = world();
+    w.backend.users.set("inst3", { id: "usr_inst_3", role: "INSTALLER" });
+    w.backend.seed("user", [{ id: "usr_inst_3", role: "INSTALLER", companyName: "Harbour Electrical", email: "h@example.test" }]);
+    expect((await w.call("POST", "/v1/ai/market/deals", "inst3", w.deal())).status).toBe(403);
+    expect((await w.call("POST", "/v1/ai/market/sites", "inst3", w.site())).status).toBe(403);
+    expect((await w.call("GET", "/v1/ai/market/vetting", "inst3")).body.data).toMatchObject({ vetting: null });
+
+    expect((await w.call("POST", "/v1/ai/market/vetting", "inst3", { ...details, abn: "12 345 678 901" })).body.message).toContain("valid 11-digit ABN");
+    expect((await w.call("POST", "/v1/ai/market/vetting", "inst3", { ...details, insurance: { ...details.insurance, coverMillions: 2 } })).body.message).toContain("$5 million");
+    const sent = await w.call("POST", "/v1/ai/market/vetting", "inst3", details);
+    expect(sent.body.data).toMatchObject({ status: "submitted", abn: "53004085616" });
+    expect((await w.call("POST", "/v1/ai/market/deals", "inst3", w.deal())).body.message).toContain("still checking");
+    expect((await w.call("POST", "/v1/ai/market/vetting/usr_inst_3/review", "inst3", { decision: "approve" })).status).toBe(403);
+    expect((await w.call("POST", "/v1/ai/market/vetting/usr_inst_3/review", "admin", { decision: "approve" })).body.message).toContain("public registers");
+    expect((await w.call("POST", "/v1/ai/market/vetting/usr_inst_3/review", "admin", { decision: "approve", checkedRegisters: true })).body.data.status).toBe("approved");
+
+    // Approved, but no battery endorsement: solar-only deals are fine, battery deals are not.
+    const solar = (await w.call("POST", "/v1/ai/market/deals", "inst3", w.deal({ items: w.deal().items.slice(0, 2), title: "6.6 kW solar" }))).body.data;
+    expect((await w.call("POST", `/v1/ai/market/deals/${solar.id}/submit`, "inst3")).body.data.status).toBe("review");
+    const batt = (await w.call("POST", "/v1/ai/market/deals", "inst3", w.deal())).body.data;
+    expect((await w.call("POST", `/v1/ai/market/deals/${batt.id}/submit`, "inst3")).body.message).toContain("battery endorsement");
+  });
+
+  it("takes a live deal off the website when the installer's insurance lapses", async () => {
+    const w = world();
+    const d = (await w.call("POST", "/v1/ai/market/deals", "inst", w.deal())).body.data;
+    await w.call("POST", `/v1/ai/market/deals/${d.id}/submit`, "inst");
+    await w.call("POST", `/v1/ai/market/deals/${d.id}/approve`, "admin");
+    const pub = (await w.call("GET", "/public/market/deals", null)).body.data;
+    expect(pub[0].installer).toMatchObject({ abn: "53 004 085 616", accreditation: "S1234567" });
+    await w.vet("usr_inst_1", "Rivers Electrical", { insurance: { insurer: "QBE", expiry: "2020-01-01", coverMillions: 20 } });
+    expect((await w.call("GET", "/public/market/deals", null)).body.data).toHaveLength(0);
+    expect((await w.call("POST", `/public/market/deals/${d.id}/buy`, null, w.buyer(), w.web)).body.message).toContain("isn't available");
+  });
+
+  it("records marketing opt-ins separately and off unless ticked", async () => {
+    const w = world();
+    const d = (await w.call("POST", "/v1/ai/market/deals", "inst", w.deal())).body.data;
+    await w.call("POST", `/v1/ai/market/deals/${d.id}/submit`, "inst");
+    await w.call("POST", `/v1/ai/market/deals/${d.id}/approve`, "admin");
+    await w.call("POST", `/public/market/deals/${d.id}/buy`, null, w.buyer(), w.web);
+    await w.call("POST", `/public/market/deals/${d.id}/buy`, null, w.buyer({ customer: { ...w.buyer().customer, email: "b@example.test" }, marketingInstaller: true }), w.web);
+    const orders = (await w.call("GET", "/v1/ai/market/orders", "inst")).body.data;
+    const by = (e: string) => orders.find((o: any) => o.customer.email === e).marketing;
+    expect(by("mei@example.test")).toMatchObject({ installer: false, easylink: false });
+    expect(by("b@example.test")).toMatchObject({ installer: true, easylink: false });
   });
 });

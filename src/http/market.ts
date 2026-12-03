@@ -11,7 +11,9 @@ import type { Env } from "./app.js";
  *   Portals (signed in):
  *     GET/POST       /v1/ai/market/sites               list (staff: all; installer: for sale + mine) / create
  *     PATCH          /v1/ai/market/sites/:id            edit
- *     POST           /v1/ai/market/sites/:id/:action    submit | approve | publish | reject | withdraw | view | buy
+ *     POST           /v1/ai/market/sites/:id/:action    request_consent | record_consent | submit | approve | publish | reject | withdraw | view | buy
+ *     GET/POST       /v1/ai/market/vetting             installer: my approval / send details; staff: all
+ *     POST           /v1/ai/market/vetting/:id/review   staff: approve | changes | suspend
  *     GET/POST       /v1/ai/market/deals               list (staff: all; installer: mine) / create
  *     POST           /v1/ai/market/deals/check          price, STCs and rule checks while editing
  *     PATCH          /v1/ai/market/deals/:id            edit
@@ -23,6 +25,8 @@ import type { Env } from "./app.js";
  *     GET  /public/market/deals?postcode&type&building&maxPrice&minKw
  *     GET  /public/market/deals/:id
  *     GET  /public/market/sites
+ *     GET  /public/market/consent/:id?t=TOKEN     the customer's approval page data
+ *     POST /public/market/consent/:id              { token, decision: approve | decline }
  *     POST /public/market/deals/:id/buy
  *     POST /public/market/orders/:id/pay
  */
@@ -56,6 +60,10 @@ export function registerMarketRoutes(app: Hono<Env>, c: Container, jobs: JobServ
   app.post("/v1/ai/market/deals", run(async (ctx) => m.createDeal(p(ctx), await body(ctx))));
   app.patch("/v1/ai/market/deals/:id", run(async (ctx) => m.updateDeal(p(ctx), id(ctx), await body(ctx))));
   app.post("/v1/ai/market/deals/:id/:action", run(async (ctx) => m.dealAction(p(ctx), id(ctx), ctx.req.param("action") ?? "", await body(ctx))));
+
+  app.get("/v1/ai/market/vetting", run(async (ctx) => m.vettingList(p(ctx))));
+  app.post("/v1/ai/market/vetting", run(async (ctx) => m.submitVetting(p(ctx), await body(ctx))));
+  app.post("/v1/ai/market/vetting/:id/review", run(async (ctx) => m.reviewVetting(p(ctx), id(ctx), await body(ctx))));
 
   app.get("/v1/ai/market/orders", run(async (ctx) => m.orders(p(ctx))));
   app.post("/v1/ai/market/orders/:id/cancel", run(async (ctx) => m.cancelOrder(p(ctx), id(ctx), await body(ctx))));
@@ -91,6 +99,16 @@ export function registerMarketRoutes(app: Hono<Env>, c: Container, jobs: JobServ
     }),
   );
   app.get("/public/market/sites", run(async () => m.publicSites()));
+  // The customer's approve/decline link for being passed to a partner installer (the token is the key).
+  app.get("/public/market/consent/:id", run(async (ctx) => m.consentView(id(ctx), q(ctx, "t") ?? "")));
+  app.post(
+    "/public/market/consent/:id",
+    run(async (ctx) => {
+      fromWebsite(ctx);
+      const b = await body(ctx);
+      return m.consentDecide(id(ctx), String(b.token ?? ""), String(b.decision ?? ""));
+    }),
+  );
   app.post(
     "/public/market/deals/:id/buy",
     run(async (ctx) => {

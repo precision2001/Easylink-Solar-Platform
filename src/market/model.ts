@@ -15,7 +15,89 @@
 import { batteryStcs, solarStcs } from "../jobs/stc.js";
 import { STC_PRICE } from "../jobs/docs.js";
 
-export type SiteStatus = "draft" | "review" | "live" | "sold" | "withdrawn";
+/** "consent": waiting for the customer to approve being passed to another installer. */
+export type SiteStatus = "draft" | "consent" | "review" | "live" | "sold" | "withdrawn";
+
+/**
+ * The customer's say on being passed to a partner installer. Nothing about the
+ * customer is offered to installers until this is "approved" (the customer
+ * tapped Approve on the link) or "recorded" (EasyLink recorded consent given
+ * another way, e.g. a signed quote with the partner-installer clause, with a note).
+ */
+export type SiteConsent = {
+  status: "requested" | "approved" | "declined" | "expired" | "recorded";
+  requestedAt?: string;
+  expiresAt?: string;
+  /** SHA-256 of the one-time link token; the token itself is only in the SMS and email. */
+  tokenHash?: string;
+  /** Kept after the customer answers so the same link still shows what they chose. */
+  decidedTokenHash?: string;
+  /** How many times the customer has been asked (at most 2 without talking to them). */
+  attempts?: number;
+  sentTo?: ("sms" | "email")[];
+  decidedAt?: string;
+  /** Who recorded it (staff) and how, when not by the customer's own tap. */
+  recordedBy?: string;
+  note?: string;
+  /** What the customer approved: changing these after approval needs a new approval. */
+  approvedTerms?: { contractValue: number; kw: number; batteryKwh: number };
+};
+
+/**
+ * What EasyLink checked before an installer can sell Ready Deals or buy and
+ * pass on Ready Sites. Installers submit it; EasyLink staff check and approve.
+ */
+export type InstallerVetting = {
+  id: string; // = installerId
+  rev: number;
+  installerId: string;
+  businessName: string;
+  abn: string;
+  licence: { number: string; state: string; expiry: string };
+  accreditation: { number: string; expiry: string; battery: boolean };
+  insurance: { insurer: string; expiry: string; coverMillions: number };
+  status: "submitted" | "approved" | "changes_needed" | "suspended";
+  review?: { by: string; at: string; note?: string };
+  submittedAt: string;
+  updatedAt: string;
+};
+
+/** ABN check digits (ATO algorithm): 11 digits, weighted sum mod 89 = 0 after subtracting 1 from the first digit. */
+export function validAbn(abn: string): boolean {
+  const d = abn.replace(/\s/g, "");
+  if (!/^\d{11}$/.test(d)) return false;
+  const w = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+  const sum = d.split("").reduce((t, c, i) => t + (Number(c) - (i === 0 ? 1 : 0)) * w[i]!, 0);
+  return sum % 89 === 0;
+}
+
+export const formatAbn = (abn: string) => abn.replace(/\D/g, "").replace(/^(\d{2})(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4");
+
+/** Why an installer can't trade on the marketplace today (empty = they can). */
+export function vettingProblems(v: InstallerVetting | undefined | null, opts: { battery?: boolean; today?: string } = {}): string[] {
+  const today = opts.today ?? new Date().toISOString().slice(0, 10);
+  if (!v) return ["EasyLink hasn't checked your business details yet. Send them from Marketplace → Get approved."];
+  if (v.status === "suspended") return ["Your marketplace access is suspended. Contact EasyLink."];
+  if (v.status !== "approved") return ["EasyLink is still checking your business details."];
+  const out: string[] = [];
+  if (!v.licence.expiry || v.licence.expiry < today) out.push("Your electrical contractor licence has expired.");
+  if (!v.accreditation.expiry || v.accreditation.expiry < today) out.push("Your SAA accreditation has expired.");
+  if (!v.insurance.expiry || v.insurance.expiry < today) out.push("Your public liability insurance has expired.");
+  if (opts.battery && !v.accreditation.battery) out.push("Battery work needs a battery endorsement on your accreditation.");
+  return out;
+}
+
+/** Business days after a date (weekends skipped; public holidays not counted). */
+export function addBusinessDays(fromIso: string, days: number): string {
+  const d = new Date(fromIso);
+  let left = days;
+  while (left > 0) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    const wd = d.getUTCDay();
+    if (wd !== 0 && wd !== 6) left--;
+  }
+  return d.toISOString();
+}
 export type DealStatus = "draft" | "review" | "live" | "paused" | "ended" | "rejected";
 
 export type MarketSystem = {
@@ -53,6 +135,7 @@ export type ReadySite = {
   notes?: string;
   visibility: { area: "service_area" | "everyone"; eliteHeadStartHours: number; endsAt?: string };
   review?: { by: string; at: string; note?: string };
+  consent?: SiteConsent;
   publishedAt?: string;
   buyer?: { id: string; name: string; at: string; jobId: string };
   views: number;
@@ -102,8 +185,11 @@ export type DealOrder = {
   customer: { name: string; phone: string; email: string; street: string; suburb: string; state: string; postcode: string; customerId: string };
   building: string;
   owner: true;
+  /** Contact about this order (service), from this installer and EasyLink only. */
   consentAt: string;
   termsAt: string;
+  /** Optional marketing, asked separately for each business; both off unless ticked. */
+  marketing?: { installer: boolean; easylink: boolean; at: string };
   price: number;
   depositInvoiceId: string;
   /** Lets the website pay the deposit for a buyer who has no portal login yet. */
