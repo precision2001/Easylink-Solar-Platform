@@ -19,6 +19,8 @@ import {
   sendPaymentLink,
   staffActionsFor,
   staffQuoteAction,
+  deleteStaffQuote,
+  deleteBlockedReason,
   updateStaffQuote,
   type PaymentLinkChannel,
   type Quote,
@@ -106,6 +108,7 @@ export function StaffQuotesPanel({
   const sms = useSmsStatus(portal);
   const [linkUrl, setLinkUrl] = useState<{ id: string; url: string } | null>(null);
   const [confirmWithdraw, setConfirmWithdraw] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const firstOpen = useRef(true);
   const mainRef = useRef<HTMLDivElement>(null);
 
@@ -262,6 +265,9 @@ export function StaffQuotesPanel({
     );
   } else if (open) {
     const can = staffActionsFor(open);
+    // Deleting is for the Operations portal (admins) only; the backend refuses anyone else.
+    const canDelete = portal === "admin";
+    const deleteBlocked = deleteBlockedReason(open);
     const any = true;
     const handEdited = isHandEdited(open);
     main = (
@@ -337,7 +343,52 @@ export function StaffQuotesPanel({
                   Withdraw
                 </button>
               ) : null}
+              {canDelete ? (
+                <button
+                  type="button"
+                  disabled={!!deleteBlocked || busy !== null}
+                  title={deleteBlocked ?? "Removes this version for good"}
+                  onClick={() => {
+                    setConfirmDelete(open.id);
+                    setConfirmWithdraw(null);
+                  }}
+                  className={QUOTE_BUTTON.danger}
+                >
+                  Delete
+                </button>
+              ) : null}
             </div>
+            {canDelete && deleteBlocked ? <p className="m-0 text-[12.5px] text-[#5B6B80]">{deleteBlocked}</p> : null}
+
+            {confirmDelete === open.id && canDelete && !deleteBlocked ? (
+              <div role="alertdialog" aria-labelledby={`${uid}-del`} className="flex flex-col gap-2.5 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] p-3.5">
+                <p id={`${uid}-del`} className="m-0 text-[13.5px] font-semibold text-[#7F1D1D]">
+                  Delete {quoteVersionLabel(open)} for good?{" "}
+                  {open.status === "DRAFT" ? "It has not been sent." : `${customerName} will no longer see it in their portal.`} This can&rsquo;t be undone.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() =>
+                      void run("delete", async () => {
+                        await deleteStaffQuote(portal, open.id);
+                        setConfirmDelete(null);
+                        setCompareIds((ids) => ids.filter((i) => i !== open.id));
+                        setOpenId((quotes ?? []).find((q) => q.id !== open.id)?.id ?? null);
+                        return `${quoteVersionLabel(open)} deleted.`;
+                      })
+                    }
+                    className={`${QUOTE_BUTTON.danger} border-[#B91C1C] bg-[#B91C1C] text-white hover:bg-[#991B1B]`}
+                  >
+                    {busy === "delete" ? "Deleting…" : "Delete quote"}
+                  </button>
+                  <button type="button" onClick={() => setConfirmDelete(null)} className={QUOTE_BUTTON.quiet}>
+                    Keep it
+                  </button>
+                </div>
+              </div>
+            ) : null}
 
             {sendOpen === open.id && can.send ? (
               <fieldset id={`${uid}-send`} className="m-0 flex flex-col gap-2.5 rounded-[12px] border border-[#F6C77F] bg-[#FFF8EB] p-3.5">

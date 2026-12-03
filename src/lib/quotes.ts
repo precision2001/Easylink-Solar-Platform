@@ -84,6 +84,18 @@ export type CreateQuoteInput = {
   validDays?: number;
   notes?: string;
   internalNotes?: string;
+  /** Products picked on New quote; anything left out keeps the design's choice. */
+  products?: QuoteProductPicks;
+};
+
+/** Catalogue product ids picked for a new version (backend `products` on POST /quotes). */
+export type QuoteProductPicks = {
+  panelId?: string;
+  panelCount?: number;
+  inverterId?: string;
+  batteryId?: string;
+  batteryQty?: number;
+  noBattery?: boolean;
 };
 
 export type UpdateQuoteInput = {
@@ -510,6 +522,17 @@ export async function createStaffQuote(portal: StaffPortal, input: CreateQuoteIn
 
 export async function updateStaffQuote(portal: StaffPortal, id: string, patch: UpdateQuoteInput): Promise<Quote> {
   return read(await staffFetch(portal, `${STAFF_BASE[portal]}/${encodeURIComponent(id)}`, json("PATCH", patch)), "Could not save the quote.");
+}
+
+/** Deletes a version for good (Operations portal only). */
+export async function deleteStaffQuote(portal: StaffPortal, id: string): Promise<void> {
+  await read(await staffFetch(portal, `${STAFF_BASE[portal]}/${encodeURIComponent(id)}`, { method: "DELETE" }), "Could not delete the quote.");
+}
+
+/** Why a version can't be deleted, or null (mirrors the backend rule). */
+export function deleteBlockedReason(q: Pick<Quote, "status" | "depositPaidAt">): string | null {
+  if (q.status === "ACCEPTED") return "An accepted quote is a record of the sale and can't be deleted.";
+  return q.depositPaidAt ? "This quote has a paid deposit, so it can't be deleted." : null;
 }
 
 const STAFF_ACTION_ERROR: Record<StaffQuoteAction, string> = {

@@ -3,6 +3,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { QUOTE_BUTTON, QUOTE_FIELD, QUOTE_FOCUS, QUOTE_LABEL, QuoteNotice } from "@/components/quotes/QuoteParts";
 import { QuoteExtrasPicker } from "@/components/quotes/QuoteExtrasPicker";
+import { KEEP_DESIGN_PRODUCTS, QuoteProductsPicker, productPicks, type ProductsState } from "@/components/quotes/QuoteProductsPicker";
 import { useQuoteExtras, type ExtraOption } from "@/lib/quote-extras";
 import {
   DEFAULT_DEPOSIT_PERCENT,
@@ -47,6 +48,7 @@ export function QuoteForm(props: Props) {
   const [notes, setNotes] = useState(quote?.notes ?? "");
   const [internalNotes, setInternalNotes] = useState(quote?.internalNotes ?? "");
   const [picked, setPicked] = useState<ExtraOption[]>([]);
+  const [products, setProducts] = useState<ProductsState>(KEEP_DESIGN_PRODUCTS);
   const extrasBook = useQuoteExtras();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +80,13 @@ export function QuoteForm(props: Props) {
           setBusy(false);
           return setError("Valid for must be between 1 and 365 days.");
         }
+        const picks = productPicks(products);
+        if (typeof picks === "string") {
+          setBusy(false);
+          return setError(picks);
+        }
         await props.onSubmit({
+          ...(Object.keys(picks).length ? { products: picks } : {}),
           ...dep,
           validDays: days,
           ...(notes.trim() ? { notes: notes.trim() } : {}),
@@ -121,7 +129,7 @@ export function QuoteForm(props: Props) {
         <h3 className="m-0 font-source-sans text-[18px] font-bold text-[#0F172A]">{mode === "create" ? "New quote version" : `Edit quote ${quote.version}`}</h3>
         <p className="m-0 text-[13.5px] leading-[1.5] text-[#5B6B80]">
           {mode === "create"
-            ? "Copies the latest design for this customer and prices it with the EasyLink pricing engine. Earlier versions and the design stay as they are."
+            ? "Copies the latest design for this customer and prices it with the EasyLink pricing engine. Pick other products below to quote them instead. Earlier versions and the design stay as they are."
             : quote.status === "SENT"
               ? "This quote has been sent. The customer sees your changes the next time they open it."
               : "Changes the deposit, dates and notes. To add or remove extras or change items, use Edit items. To pick up new prices, use Reprice."}
@@ -177,6 +185,8 @@ export function QuoteForm(props: Props) {
             : "Default is 25% of the quote total. The amount shows once the quote is priced."}
         </p>
       </fieldset>
+
+      {mode === "create" ? <QuoteProductsPicker value={products} onChange={setProducts} /> : null}
 
       {mode === "create" ? (
         <QuoteExtrasPicker
