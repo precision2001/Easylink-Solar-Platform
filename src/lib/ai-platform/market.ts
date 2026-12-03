@@ -9,7 +9,51 @@ export type MarketSystem = {
 };
 export type Stcs = { solar: number; battery: number; total: number; value: number; price: number };
 
-export type SiteStatus = "draft" | "review" | "live" | "sold" | "withdrawn";
+/** "consent": waiting for the customer to approve being passed to another installer. */
+export type SiteStatus = "draft" | "consent" | "review" | "live" | "sold" | "withdrawn";
+export type SiteConsent = {
+  status: "requested" | "approved" | "declined" | "expired" | "recorded";
+  requestedAt?: string;
+  expiresAt?: string;
+  sentTo?: ("sms" | "email")[];
+  decidedAt?: string;
+  recordedBy?: string;
+  note?: string;
+  attempts?: number;
+};
+
+/** EasyLink's check of an installer before they can trade on the marketplace. */
+export type InstallerVetting = {
+  id: string;
+  installerId: string;
+  businessName: string;
+  abn: string;
+  licence: { number: string; state: string; expiry: string };
+  accreditation: { number: string; expiry: string; battery: boolean };
+  insurance: { insurer: string; expiry: string; coverMillions: number };
+  status: "submitted" | "approved" | "changes_needed" | "suspended";
+  review?: { by: string; at: string; note?: string };
+  submittedAt: string;
+  updatedAt: string;
+  problems: string[];
+};
+export type VettingInput = Pick<InstallerVetting, "businessName" | "abn" | "licence" | "accreditation" | "insurance">;
+
+/** What the customer sees on their approval link. */
+export type ConsentView = {
+  ref: string;
+  from: string;
+  route: "easylink" | "installer";
+  firstName: string;
+  suburb: string;
+  system: { kw: number; panels: number; batteryKwh: number; inverter: string };
+  contractValue: number;
+  depositPaid: number;
+  expiresAt?: string;
+  status: SiteConsent["status"];
+  decidedAt?: string;
+  shares: string[];
+};
 export type ReadySite = {
   id: string;
   ref: string;
@@ -31,6 +75,7 @@ export type ReadySite = {
   notes?: string;
   visibility: { area: "service_area" | "everyone"; eliteHeadStartHours: number; endsAt?: string };
   review?: { by: string; at: string; note?: string };
+  consent?: SiteConsent;
   publishedAt?: string;
   buyer?: { id: string; name: string; at: string; jobId: string };
   views: number;
@@ -104,6 +149,8 @@ export type PublicDeal = {
   title: string;
   description?: string;
   installerName: string;
+  /** Who the customer is buying from (EasyLink-checked), shown before they pay. */
+  installer?: { abn: string; licence: string; accreditation: string } | null;
   items: DealItem[];
   system: MarketSystem;
   kw: number;
@@ -130,6 +177,8 @@ export type DealOrder = {
   customer: { name: string; phone: string; email: string; street: string; suburb: string; state: string; postcode: string; customerId: string };
   building: string;
   price: number;
+  /** Optional marketing consent, asked separately for each business. */
+  marketing?: { installer: boolean; easylink: boolean; at: string };
   depositInvoiceId: string;
   status: "deposit_due" | "active" | "cancelled" | "refunded";
   cancel?: { at: string; by: string; reason: string; refund: number };
@@ -145,7 +194,12 @@ const j = (b: unknown) => ({ body: JSON.stringify(b ?? {}) });
 
 /** Signed-in portals (installer, distributor/admin). */
 export const market = {
-  sites: <T = ReadySite[] | { forSale: PublicSite[]; mine: ReadySite[] }>(portal: AiPortal) => aiRequest<T>(portal, "/market/sites"),
+  sites: <T = ReadySite[] | { forSale: PublicSite[]; mine: ReadySite[]; vetting: string[] }>(portal: AiPortal) => aiRequest<T>(portal, "/market/sites"),
+  /** Installer: { vetting, problems }; staff: every installer's record. */
+  vetting: <T = { vetting: InstallerVetting | null; problems: string[] } | InstallerVetting[]>(portal: AiPortal) => aiRequest<T>(portal, "/market/vetting"),
+  submitVetting: (portal: AiPortal, input: VettingInput & { installerId?: string }) => aiRequest<InstallerVetting>(portal, "/market/vetting", { method: "POST", ...j(input) }),
+  reviewVetting: (portal: AiPortal, installerId: string, input: { decision: "approve" | "changes" | "suspend"; note?: string; checkedRegisters?: boolean }) =>
+    aiRequest<InstallerVetting>(portal, `/market/vetting/${encodeURIComponent(installerId)}/review`, { method: "POST", ...j(input) }),
   createSite: (portal: AiPortal, input: Partial<ReadySite>) => aiRequest<ReadySite>(portal, "/market/sites", { method: "POST", ...j(input) }),
   updateSite: (portal: AiPortal, id: string, input: Partial<ReadySite>) => aiRequest<ReadySite>(portal, `/market/sites/${encodeURIComponent(id)}`, { method: "PATCH", ...j(input) }),
   siteAction: <T = ReadySite>(portal: AiPortal, id: string, action: string, input: Record<string, unknown> = {}) => aiRequest<T>(portal, `/market/sites/${encodeURIComponent(id)}/${action}`, { method: "POST", ...j(input) }),
@@ -181,7 +235,22 @@ export const publicMarket = {
   sites: () => pub<PublicSite[]>("/sites"),
   buy: (id: string, input: Record<string, unknown>) => pub<BuyResult>(`/deals/${encodeURIComponent(id)}/buy`, { method: "POST", body: JSON.stringify(input) }),
   pay: (orderId: string, token: string) => pub<{ payUrl: string | null; paid: boolean }>(`/orders/${encodeURIComponent(orderId)}/pay`, { method: "POST", body: JSON.stringify({ token }) }),
+  consent: (siteId: string, token: string) => pub<ConsentView>(`/consent/${encodeURIComponent(siteId)}?t=${encodeURIComponent(token)}`),
+  decide: (siteId: string, token: string, decision: "approve" | "decline") => pub<ConsentView>(`/consent/${encodeURIComponent(siteId)}`, { method: "POST", body: JSON.stringify({ token, decision }) }),
 };
+
+/** Status label for a Ready Site's customer approval. */
+export function consentLabel(c?: SiteConsent): string {
+  if (!c) return "Customer not asked yet";
+  const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "");
+  return {
+    requested: `Waiting for the customer (until ${d(c.expiresAt)})`,
+    approved: `Customer approved ${d(c.decidedAt)}`,
+    declined: `Customer declined ${d(c.decidedAt)}`,
+    expired: "Customer didn't answer in time",
+    recorded: `Consent recorded by EasyLink ${d(c.decidedAt)}`,
+  }[c.status];
+}
 
 export type AiPortalForDeals = AiPortal;
 export const aud = (n: number) => "$" + Math.round(Number(n) || 0).toLocaleString("en-AU");

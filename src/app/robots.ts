@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       // Portals, admin and API routes. "/customers/" (trailing slash) keeps the
       // public /customers marketing page crawlable.
-      disallow: ["/master", "/admin", "/installers/dashboard", "/customers/", "/api"],
+      disallow: ["/master", "/admin", "/installers/dashboard", "/customers/", "/api", "/ready-sites/consent/"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

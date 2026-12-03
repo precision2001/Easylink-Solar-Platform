@@ -15,6 +15,8 @@ export function DealCheckout({ id }: { id: string }) {
   const [owner, setOwner] = useState(false);
   const [consent, setConsent] = useState(false);
   const [terms, setTerms] = useState(false);
+  const [marketingInstaller, setMarketingInstaller] = useState(false);
+  const [marketingEasylink, setMarketingEasylink] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<BuyResult | null>(null);
@@ -43,7 +45,7 @@ export function DealCheckout({ id }: { id: string }) {
     setBusy(true);
     setError(null);
     try {
-      const r = await publicMarket.buy(deal.id, { customer: { name: f.name, phone: f.phone, email: f.email, street: f.street, suburb: f.suburb, state: f.state, postcode: f.postcode }, building: f.building, owner, consent, terms });
+      const r = await publicMarket.buy(deal.id, { customer: { name: f.name, phone: f.phone, email: f.email, street: f.street, suburb: f.suburb, state: f.state, postcode: f.postcode }, building: f.building, owner, consent, terms, marketingInstaller, marketingEasylink });
       setOrder(r);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -79,6 +81,15 @@ export function DealCheckout({ id }: { id: string }) {
         ))}
         <li className="text-[#475569]">Installation and commissioning by {deal.installerName}</li>
       </ul>
+      {deal.installer && (
+        <p className="m-0 rounded-[10px] bg-[#F8FAFC] p-2.5 text-[12.5px] leading-relaxed text-[#334155]">
+          <span className="font-semibold text-[#0F172A]">Installed by {deal.installerName}</span>
+          <br />
+          ABN {deal.installer.abn} · Licence {deal.installer.licence} · SAA accreditation {deal.installer.accreditation}
+          <br />
+          Checked by EasyLink. Sold through EasyLink Solar, which holds your payments until your system is installed.
+        </p>
+      )}
       <dl className="m-0 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-t border-[#EEF2F6] pt-3 text-[14px]">
         {deal.stcs > 0 && (
           <>
@@ -195,7 +206,9 @@ export function DealCheckout({ id }: { id: string }) {
           <label className="flex items-start gap-2.5">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 accent-[#0B4A7A]" />
             <span>
-              {deal.installerName} and EasyLink Solar can contact me by phone, SMS and email about this order. My details go only to this installer.
+              EasyLink Solar may share my name, contact details, address and the answers above with {deal.installerName} so they can check my site, install
+              the system and provide warranty and after-sales service, and both can contact me by phone, SMS and email about this order. My details go to no
+              other installer without asking me.
             </span>
           </label>
           <label className="flex items-start gap-2.5">
@@ -205,6 +218,18 @@ export function DealCheckout({ id }: { id: string }) {
             </span>
           </label>
         </div>
+        <fieldset className="m-0 flex flex-col gap-2 rounded-[12px] border border-[#E3E8EF] p-3 text-[14px] text-[#334155]">
+          <legend className="px-1 text-[13px] font-semibold text-[#475569]">Optional: news and offers</legend>
+          <label className="flex items-start gap-2.5">
+            <input type="checkbox" checked={marketingInstaller} onChange={(e) => setMarketingInstaller(e.target.checked)} className="mt-1 h-4 w-4 accent-[#0B4A7A]" />
+            <span>Send me news and offers from {deal.installerName}.</span>
+          </label>
+          <label className="flex items-start gap-2.5">
+            <input type="checkbox" checked={marketingEasylink} onChange={(e) => setMarketingEasylink(e.target.checked)} className="mt-1 h-4 w-4 accent-[#0B4A7A]" />
+            <span>Send me news and offers from EasyLink Solar.</span>
+          </label>
+          <span className="text-[12.5px] text-[#475569]">You can buy without ticking these, and unsubscribe from any message.</span>
+        </fieldset>
         <Refunds policy={deal.refundPolicy} />
         {error && <p className="m-0 rounded-[10px] bg-[#FEF2F2] p-3 text-[14px] text-[#991B1B]">{error}</p>}
         <button type="submit" disabled={busy || deal.remaining <= 0} className="rounded-[10px] bg-[#0B4A7A] px-6 py-3 text-[16px] font-semibold text-white hover:bg-[#093d65] disabled:opacity-60">

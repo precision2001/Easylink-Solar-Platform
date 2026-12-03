@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Btn, Card, Field, inputCls, Modal, Pill } from "@/components/jobs/ui";
 import { AiNotConnectedError } from "@/lib/ai-platform/client";
-import { aud, market, systemLine, type PublicSite, type ReadySite } from "@/lib/ai-platform/market";
-import { SiteForm, type SiteInput } from "./SiteForm";
+import { aud, consentLabel, market, systemLine, type PublicSite, type ReadySite } from "@/lib/ai-platform/market";
+import { SiteForm, type SiteInput, type SiteSaveThen } from "./SiteForm";
+import { VettingPanel } from "./VettingPanel";
 
-type Data = { forSale: PublicSite[]; mine: ReadySite[] };
+type Data = { forSale: PublicSite[]; mine: ReadySite[]; vetting?: string[] };
 const STATUS: Record<string, ["neutral" | "good" | "warn" | "bad" | "info", string]> = {
   draft: ["neutral", "Draft"],
+  consent: ["warn", "Waiting for the customer"],
   review: ["warn", "With EasyLink"],
   live: ["info", "For sale"],
   sold: ["good", "Sold"],
@@ -40,20 +42,31 @@ export function InstallerReadySites({ meId }: { meId?: string }) {
   }, [load]);
 
   const inArea = data?.forSale.filter((s) => s.inArea).length ?? 0;
-  const save = async (input: SiteInput, then: "save" | "publish" | "submit", extra?: { customerAgreed?: boolean }) => {
+  const approved = !data?.vetting?.length;
+  const save = async (input: SiteInput, then: SiteSaveThen) => {
     setBusy(true);
     setError(null);
     try {
       const s = editing && editing !== "new" ? await market.updateSite("installer", editing.id, input) : await market.createSite("installer", input);
-      if (then === "submit") await market.siteAction("installer", s.id, "submit", extra ?? {});
+      if (then === "consent") await market.siteAction("installer", s.id, "request_consent");
       setEditing(null);
       setTab("mine");
       await load();
     } catch (e) {
       setError((e as Error).message);
+      await load();
     } finally {
       setBusy(false);
     }
+  };
+  const act = async (s: ReadySite, action: string) => {
+    setError(null);
+    try {
+      await market.siteAction("installer", s.id, action);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    await load();
   };
 
   if (state === "offline") return <Card title="Ready Sites">The marketplace isn&apos;t connected yet.</Card>;
@@ -67,8 +80,13 @@ export function InstallerReadySites({ meId }: { meId?: string }) {
           <h1 className="m-0 font-source-sans text-[26px] font-bold text-[#0F172A]">Ready Sites</h1>
           <p className="m-0 text-[14px] text-[#475569]">Customers ready to install. The first installer to buy gets the customer, deposit and documents as a job.</p>
         </div>
-        <Btn onClick={() => (setError(null), setEditing("new"))}>Pass on a customer</Btn>
+        <Btn disabled={!approved} onClick={() => (setError(null), setEditing("new"))}>
+          Pass on a customer
+        </Btn>
       </div>
+
+      <VettingPanel onChange={(ok) => ok !== approved && load()} />
+      {error && !editing && <p className="m-0 rounded-[10px] bg-[#FEF2F2] p-3 text-[13.5px] text-[#991B1B]">{error}</p>}
 
       {inArea > 0 && tab === "forSale" && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#A7E3BD] bg-[#F0FDF4] p-4">
@@ -162,6 +180,7 @@ export function InstallerReadySites({ meId }: { meId?: string }) {
                     {systemLine(s.system)} · contract {aud(s.contractValue)} · fee {aud(s.siteFee)}
                     {s.review?.note && s.status === "draft" ? ` · EasyLink: ${s.review.note}` : ""}
                   </span>
+                  {mineToSell && !s.buyer && <span className="text-[12.5px] font-semibold text-[#334155]">{consentLabel(s.consent)}</span>}
                 </div>
                 <span className="flex flex-wrap items-center gap-2">
                   <Pill tone={iBought ? "good" : tone}>{iBought ? "Bought" : label}</Pill>
@@ -170,12 +189,22 @@ export function InstallerReadySites({ meId }: { meId?: string }) {
                       Open job
                     </Link>
                   )}
-                  {["draft", "review"].includes(s.status) && mineToSell && (
+                  {["draft", "consent", "review"].includes(s.status) && mineToSell && (
                     <Btn small kind="secondary" onClick={() => (setError(null), setEditing(s))}>
                       Edit
                     </Btn>
                   )}
-                  {["draft", "review", "live"].includes(s.status) && mineToSell && (
+                  {["draft", "withdrawn"].includes(s.status) && mineToSell && (!s.consent || s.consent.status === "expired") && (
+                    <Btn small onClick={() => act(s, "request_consent")}>
+                      {s.consent?.status === "expired" ? "Ask the customer again" : "Ask the customer"}
+                    </Btn>
+                  )}
+                  {s.status === "draft" && mineToSell && s.consent?.status === "approved" && (
+                    <Btn small onClick={() => act(s, "submit")}>
+                      Send to EasyLink
+                    </Btn>
+                  )}
+                  {["draft", "consent", "review", "live"].includes(s.status) && mineToSell && (
                     <Btn small kind="danger" onClick={() => market.siteAction("installer", s.id, "withdraw").then(load)}>
                       Withdraw
                     </Btn>
@@ -187,7 +216,7 @@ export function InstallerReadySites({ meId }: { meId?: string }) {
         </div>
       )}
 
-      {open && <BuySite s={open} onClose={() => setOpen(null)} onBought={(jobId) => (setBought({ ref: open.ref, jobId }), setOpen(null), load())} />}
+      {open && <BuySite s={open} approved={approved} onClose={() => setOpen(null)} onBought={(jobId) => (setBought({ ref: open.ref, jobId }), setOpen(null), load())} />}
       {bought && (
         <Modal title="Ready Site bought" onClose={() => setBought(null)}>
           <div className="flex flex-col gap-3 text-[14.5px] text-[#0F172A]">
@@ -200,7 +229,11 @@ export function InstallerReadySites({ meId }: { meId?: string }) {
       )}
       {editing && (
         <Modal wide title={editing === "new" ? "Pass on a customer as a Ready Site" : `Edit ${editing.ref}`} onClose={() => setEditing(null)}>
-          <p className="mb-3 mt-0 text-[13.5px] text-[#475569]">For customers you can&apos;t install yourself. EasyLink checks the spec and price, then offers it to other installers; you&apos;re paid the site fee less EasyLink&apos;s commission when it sells.</p>
+          <p className="mb-3 mt-0 text-[13.5px] text-[#475569]">
+            For customers you can&apos;t install yourself. We ask the customer to approve first; then EasyLink checks the spec and price and offers it to other
+            installers (suburb and system only until it&apos;s bought). You&apos;re paid the site fee less EasyLink&apos;s commission when it sells. Referrals only go
+            through EasyLink, never offline.
+          </p>
           <SiteForm initial={editing === "new" ? undefined : editing} staff={false} busy={busy} error={error} onSave={save} />
         </Modal>
       )}
@@ -208,7 +241,7 @@ export function InstallerReadySites({ meId }: { meId?: string }) {
   );
 }
 
-function BuySite({ s, onClose, onBought }: { s: PublicSite; onClose: () => void; onBought: (jobId: string) => void }) {
+function BuySite({ s, approved, onClose, onBought }: { s: PublicSite; approved: boolean; onClose: () => void; onBought: (jobId: string) => void }) {
   const e = s.estimate;
   const [kit, setKit] = useState(e?.kit ?? 0);
   const [labour, setLabour] = useState(e?.labour ?? 0);
@@ -266,8 +299,8 @@ function BuySite({ s, onClose, onBought }: { s: PublicSite; onClose: () => void;
         <Btn kind="secondary" onClick={onClose}>
           Not now
         </Btn>
-        <Btn disabled={!agree || busy} onClick={buy}>
-          {busy ? "Buying…" : `Buy for ${aud(s.siteFee)}`}
+        <Btn disabled={!agree || busy || !approved} onClick={buy}>
+          {!approved ? "Get approved to buy" : busy ? "Buying…" : `Buy for ${aud(s.siteFee)}`}
         </Btn>
       </div>
     </Modal>
