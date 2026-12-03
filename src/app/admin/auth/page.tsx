@@ -157,6 +157,7 @@ export default function AdminAuthPage() {
                 <AuthField
                   icon={<Icon name="User" />}
                   placeholder="Email"
+                  autoComplete="username"
                   inputClassName="text-[16px] tracking-[-0.3125px]"
                   error={errors.email?.message}
                   {...register("email")}
@@ -164,6 +165,7 @@ export default function AdminAuthPage() {
                 <AuthField
                   icon={<Icon name="Lock" />}
                   placeholder="Password"
+                  autoComplete="current-password"
                   type={showPassword ? "text" : "password"}
                   inputClassName="text-[16px] tracking-[-0.3125px]"
                   error={errors.password?.message}

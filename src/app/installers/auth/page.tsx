@@ -164,6 +164,7 @@ function SignInForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           <AuthField
             icon={<Icon name="User" />}
             placeholder="Email"
+            autoComplete="username"
             inputClassName="text-[16px] tracking-[-0.3125px]"
             error={errors.email?.message}
             {...register("email")}
@@ -171,6 +172,7 @@ function SignInForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           <AuthField
             icon={<Icon name="Lock" />}
             placeholder="Password"
+            autoComplete="current-password"
             type={showPassword ? "text" : "password"}
             inputClassName="text-[16px] tracking-[-0.3125px]"
             error={errors.password?.message}
@@ -313,18 +315,21 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           <AuthField
             icon={<Icon name="User" />}
             placeholder="John"
+            autoComplete="given-name"
             error={errors.firstName?.message}
             {...register("firstName")}
           />
           <AuthField
             icon={<Icon name="User" />}
             placeholder="Doe"
+            autoComplete="family-name"
             error={errors.lastName?.message}
             {...register("lastName")}
           />
           <AuthField
             icon={<Icon name="Phone" />}
             placeholder="0412 345 678"
+            autoComplete="tel"
             type="tel"
             error={errors.phone?.message}
             {...register("phone")}
@@ -335,6 +340,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           <AuthField
             icon={<Icon name="Mail" />}
             placeholder="john@example.com"
+            autoComplete="email"
             type="email"
             error={errors.email?.message}
             {...register("email")}
@@ -342,6 +348,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           <AuthField
             icon={<Icon name="Lock" />}
             placeholder="Min 6 characters"
+            autoComplete="new-password"
             type={showPassword ? "text" : "password"}
             error={errors.password?.message}
             right={
@@ -359,6 +366,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           <AuthField
             icon={<Icon name="Pin" />}
             placeholder="123 Main St"
+            autoComplete="street-address"
             error={errors.address?.message}
             {...register("address")}
           />

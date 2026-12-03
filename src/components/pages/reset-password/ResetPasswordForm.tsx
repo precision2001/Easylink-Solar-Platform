@@ -125,6 +125,7 @@ export function ResetPasswordForm() {
             <AuthField
               icon={<Icon name="Lock" />}
               placeholder="New password"
+              autoComplete="new-password"
               type={showPassword ? "text" : "password"}
               inputClassName="text-[16px] tracking-[-0.3125px]"
               containerClassName="border border-gray-300"
@@ -144,6 +145,7 @@ export function ResetPasswordForm() {
             <AuthField
               icon={<Icon name="Lock" />}
               placeholder="Confirm new password"
+              autoComplete="new-password"
               type={showPassword ? "text" : "password"}
               inputClassName="text-[16px] tracking-[-0.3125px]"
               containerClassName="border border-gray-300"
