@@ -25,12 +25,13 @@ const blank = (): SiteInput => ({
 
 /**
  * Create or edit a Ready Site. EasyLink staff also set who sees it (service
- * area, Elite head start, end date); installers passing on a lead send it to
- * EasyLink to check.
+ * area, Elite head start, end date). Either way the customer approves being
+ * passed on (a link we text and email them) before it can be listed.
  */
-export function SiteForm({ initial, staff, busy, error, onSave }: { initial?: ReadySite; staff: boolean; busy: boolean; error: string | null; onSave: (input: SiteInput, then: "save" | "publish" | "submit", extra?: { customerAgreed?: boolean }) => void }) {
+export type SiteSaveThen = "save" | "publish" | "consent";
+
+export function SiteForm({ initial, staff, busy, error, onSave }: { initial?: ReadySite; staff: boolean; busy: boolean; error: string | null; onSave: (input: SiteInput, then: SiteSaveThen) => void }) {
   const [s, setS] = useState<SiteInput>(() => (initial ? structuredClone(initial) : blank()));
-  const [agreed, setAgreed] = useState(false);
   const [docs, setDocs] = useState((initial?.documents ?? []).map((d) => d.name).join(", "));
   const sys = s.system!;
   const kw = sys.panels ? Math.round((sys.panels.watts * sys.panels.count) / 10) / 100 : 0;
@@ -192,12 +193,11 @@ export function SiteForm({ initial, staff, busy, error, onSave }: { initial?: Re
         <textarea className={`${inputCls} min-h-[64px]`} value={s.notes ?? ""} onChange={(e) => up({ notes: e.target.value })} />
       </Field>
 
-      {!staff && (
-        <label className="flex items-start gap-2 rounded-[10px] bg-[#F8FAFC] p-3 text-[13.5px] text-[#0F172A]">
-          <input type="checkbox" className="mt-0.5" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-          The customer has agreed to another accredited installer doing the work at this price.
-        </label>
-      )}
+      <div className="rounded-[10px] border border-[#BFDBFE] bg-[#EFF6FF] p-3 text-[13.5px] text-[#0B2540]">
+        <strong>The customer approves first.</strong> We text and email them a link to approve or decline being passed to another accredited installer at this
+        price. Nothing is shown to other installers until they approve; if they decline or don&apos;t answer within 5 business days, nothing is shared
+        {staff ? "" : " and the job stays with you"}. Changing the price or system later needs their approval again.
+      </div>
       {error && <p className="m-0 rounded-[10px] bg-[#FEF2F2] p-3 text-[13.5px] text-[#991B1B]">{error}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[13px] text-[#475569]">
@@ -207,13 +207,12 @@ export function SiteForm({ initial, staff, busy, error, onSave }: { initial?: Re
           <Btn kind="secondary" disabled={busy} onClick={() => onSave(out, "save")}>
             Save draft
           </Btn>
-          {staff ? (
+          <Btn kind={staff ? "secondary" : undefined} disabled={busy || (!out.customer?.phone && !out.customer?.email)} onClick={() => onSave(out, "consent")}>
+            Save and ask the customer
+          </Btn>
+          {staff && (
             <Btn disabled={busy} onClick={() => onSave(out, "publish")}>
               Publish to installers
-            </Btn>
-          ) : (
-            <Btn disabled={busy || !agreed} onClick={() => onSave(out, "submit", { customerAgreed: true })}>
-              Send to EasyLink
             </Btn>
           )}
         </div>

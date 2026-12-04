@@ -11,7 +11,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalDocument
       title="Privacy policy"
-      updated="16 November 2026"
+      updated="4 December 2026"
       intro={
         <P>
           {LEGAL_CONTACT.business} (&ldquo;EasyLink&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) designs and supplies solar, battery and related energy systems, and connects customers with licensed installers. This policy explains how we handle your personal information under the Privacy Act 1988 (Cth) and the Australian Privacy Principles.
@@ -130,10 +130,14 @@ export default function PrivacyPolicyPage() {
           title: "Who we share it with",
           body: (
             <>
-              <P>We never sell your personal information. We share it only as needed to provide our service:</P>
+              <P>
+                We never sell lists of customers, and we never pass your details to an installer you haven&apos;t chosen or approved. We share your personal information only as
+                needed to provide our service:
+              </P>
               <List
                 items={[
                   "the installer and licensed electricians assigned to your job, to quote, install and service your system;",
+                  "the installer whose Ready Deal you buy, or the partner installer you approve under Ready Sites (see below);",
                   "your electricity network, for connection and export approval;",
                   "rebate agents and government bodies, to claim rebates and certificates you are eligible for;",
                   "payment and buy now, pay later providers, to process payments;",
@@ -142,6 +146,32 @@ export default function PrivacyPolicyPage() {
                 ]}
               />
               <P>Our service providers may only use your information to provide their services to us.</P>
+            </>
+          ),
+        },
+        {
+          id: "marketplace",
+          title: "Ready Deals and Ready Sites",
+          body: (
+            <>
+              <P>
+                <strong>Ready Deals.</strong> When you buy an installer&apos;s Ready Deal, we share your name, contact details, address, the answers you gave at checkout and
+                any energy bill you upload with that installer only, so they can check your site, install your system and provide warranty and after-sales service. We
+                show you the installer&apos;s business name, ABN and accreditation number before you pay. News and offers from the installer, and from us, are each
+                optional and asked for separately; you can buy without agreeing to either.
+              </P>
+              <P>
+                <strong>Ready Sites.</strong> Sometimes the installer handling your job can&apos;t complete it in time, or EasyLink arranges your installation through a
+                partner installer. Before anything about you is offered to another installer, we text and email you a link to approve or decline, showing what stays
+                the same (your system and price) and what would be shared. Until you approve, installers see only your suburb and system size. When you approve, your
+                details go to one accredited installer, who takes the job and pays EasyLink a fee for it. If you decline or don&apos;t answer within 5 business days,
+                nothing is shared. Where you agreed in writing when accepting an EasyLink quote, we keep a record of that agreement instead.
+              </P>
+              <P>
+                Every installer on our marketplace is checked by EasyLink first: their ABN, electrical contractor licence, SAA accreditation and public liability
+                insurance. An installer who receives your details may use them only for your job, and keeps the records the law requires (such as your contract,
+                compliance certificate and STC paperwork). The installer who passed your job on no longer has access to it and isn&apos;t told who took it.
+              </P>
             </>
           ),
         },

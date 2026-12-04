@@ -6,6 +6,7 @@ import { Btn, Card, Modal, Pill } from "@/components/jobs/ui";
 import { AiNotConnectedError } from "@/lib/ai-platform/client";
 import { aud, dealTypeLabel, market, systemLine, type DealOrder, type ReadyDeal } from "@/lib/ai-platform/market";
 import { DealForm, type DealInput } from "./DealForm";
+import { VettingPanel } from "./VettingPanel";
 
 export const DEAL_STATUS: Record<string, ["neutral" | "good" | "warn" | "bad" | "info", string]> = {
   draft: ["neutral", "Draft"],
@@ -27,6 +28,7 @@ export function InstallerReadyDeals() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [actError, setActError] = useState<string | null>(null);
+  const [approved, setApproved] = useState(true);
 
   const load = useCallback(
     () =>
@@ -78,8 +80,11 @@ export function InstallerReadyDeals() {
             Your fixed-price deals on easylinksolar.com.au/ready-deals. {live} live{newOrders ? ` · ${newOrders} new order${newOrders === 1 ? "" : "s"} to call` : ""}.
           </p>
         </div>
-        <Btn onClick={() => (setError(null), setEditing("new"))}>Create a deal</Btn>
+        <Btn disabled={!approved} onClick={() => (setError(null), setEditing("new"))}>
+          Create a deal
+        </Btn>
       </div>
+      <VettingPanel onChange={setApproved} />
       <div role="tablist" className="flex gap-1 border-b border-[#E3E8EF]">
         {(
           [
@@ -165,6 +170,13 @@ export function InstallerReadyDeals() {
               <span className="text-[12.5px] text-[#475569]">
                 {o.dealRef} · {aud(o.price)} · {o.customer.phone} · {o.customer.email}
                 {o.installDates ? ` · installing ${new Date(`${o.installDates.day1.slice(0, 10)}T00:00:00`).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}` : ""}
+              </span>
+              <span className="text-[12.5px] text-[#334155]">
+                {o.marketing?.installer ? (
+                  <Pill tone="good">Happy to get your news and offers</Pill>
+                ) : (
+                  <Pill>Contact about this order only, no marketing</Pill>
+                )}
               </span>
               <ol className="m-0 flex list-none flex-wrap gap-1 p-0">
                 {ORDER_STEPS.map((s, i) => {

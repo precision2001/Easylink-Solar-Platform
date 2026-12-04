@@ -180,6 +180,8 @@ export function FooterSection({
         <div className="mt-12 flex flex-col items-center gap-4 border-t border-slate-200 pt-6 text-center text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:text-left lg:px-6">
           <p className="leading-relaxed">
             © {new Date().getFullYear()} EasyLink Solar. All rights reserved.
+            <br className="sm:hidden" />
+            <span className="sm:ml-1">EasyLink Solar is operated by Easylink Plus Pty Ltd, ABN 14 699 805 000.</span>
           </p>
           <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-5 gap-y-1">
             <Link href="/privacy-policy" className="transition hover:text-slate-800">Privacy</Link>

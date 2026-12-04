@@ -10,11 +10,13 @@ import { aiPlatformConfigured } from "@/lib/server/ai-platform";
  *   GET  /api/public/market/sites
  *   POST /api/public/market/deals/:id/buy
  *   POST /api/public/market/orders/:id/pay
+ *   GET  /api/public/market/consent/:siteId?t=TOKEN   (customer's Ready Site approval link)
+ *   POST /api/public/market/consent/:siteId           { token, decision }
  */
 type Ctx = { params: Promise<{ path: string[] }> };
 
-const READS = [/^deals$/, /^deals\/[\w-]+$/, /^sites$/];
-const WRITES = [/^deals\/[\w-]+\/buy$/, /^orders\/[\w-]+\/pay$/];
+const READS = [/^deals$/, /^deals\/[\w-]+$/, /^sites$/, /^consent\/[\w-]+$/];
+const WRITES = [/^deals\/[\w-]+\/buy$/, /^orders\/[\w-]+\/pay$/, /^consent\/[\w-]+$/];
 
 async function forward(request: Request, ctx: Ctx, allowed: RegExp[]) {
   const { path } = await ctx.params;

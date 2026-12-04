@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Btn, Card, Field, inputCls, Modal, Pill } from "@/components/jobs/ui";
 import { AiNotConnectedError } from "@/lib/ai-platform/client";
-import { aud, dealTypeLabel, market, systemLine, type DealOrder, type ReadyDeal, type ReadySite } from "@/lib/ai-platform/market";
+import { aud, consentLabel, dealTypeLabel, market, systemLine, type DealOrder, type InstallerVetting, type ReadyDeal, type ReadySite } from "@/lib/ai-platform/market";
 import { DealForm } from "./DealForm";
 import { DEAL_STATUS, ORDER_STEPS } from "./InstallerReadyDeals";
-import { SiteForm, type SiteInput } from "./SiteForm";
+import { SiteForm, type SiteInput, type SiteSaveThen } from "./SiteForm";
 
 const SITE_STATUS: Record<string, ["neutral" | "good" | "warn" | "bad" | "info", string]> = {
   draft: ["neutral", "Draft"],
+  consent: ["warn", "Waiting for the customer"],
   review: ["warn", "To review"],
   live: ["info", "Live"],
   sold: ["good", "Sold"],
@@ -49,6 +50,7 @@ export function MasterReadySitesLive() {
   const [tab, setTab] = useState<"review" | "live" | "draft" | "sold" | "all">("review");
   const [editing, setEditing] = useState<ReadySite | "new" | null>(null);
   const [rejecting, setRejecting] = useState<ReadySite | null>(null);
+  const [recording, setRecording] = useState<ReadySite | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(
@@ -68,19 +70,21 @@ export function MasterReadySitesLive() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sites === null]);
 
-  const shown = useMemo(() => (sites ?? []).filter((s) => tab === "all" || s.status === tab || (tab === "draft" && s.status === "withdrawn")), [sites, tab]);
+  const shown = useMemo(() => (sites ?? []).filter((s) => tab === "all" || s.status === tab || (tab === "draft" && (s.status === "withdrawn" || s.status === "consent"))), [sites, tab]);
   const count = (st: string) => (sites ?? []).filter((s) => s.status === st).length;
-  const save = async (input: SiteInput, then: "save" | "publish" | "submit") => {
+  const save = async (input: SiteInput, then: SiteSaveThen) => {
     setBusy(true);
     setError(null);
     try {
       const s = editing && editing !== "new" ? await market.updateSite("admin", editing.id, input) : await market.createSite("admin", input);
       if (then === "publish") await market.siteAction("admin", s.id, "publish");
+      if (then === "consent") await market.siteAction("admin", s.id, "request_consent");
       setEditing(null);
       setTab(then === "publish" ? "live" : "draft");
       await load();
     } catch (e) {
       setError((e as Error).message);
+      await load();
     } finally {
       setBusy(false);
     }
@@ -90,6 +94,7 @@ export function MasterReadySitesLive() {
     try {
       await market.siteAction("admin", s.id, action, input);
       setRejecting(null);
+      setRecording(null);
       await load();
     } catch (e) {
       setError((e as Error).message);
@@ -102,7 +107,7 @@ export function MasterReadySitesLive() {
     <div className="flex flex-col gap-4">
       <Header
         title="Ready Sites"
-        intro="Customers ready to install, offered to installers for a fixed site fee. Create them from customers with no installer, check the ones installers pass on, and publish. The first installer to buy gets the job."
+        intro="Customers ready to install, offered to installers for a fixed site fee. Every customer approves being passed on (a link we text and email them) before a site can be listed. Create them from customers with no installer, check the ones installers pass on, and publish. The first installer to buy gets the job."
         action={<Btn onClick={() => (setError(null), setEditing("new"))}>New Ready Site</Btn>}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -124,7 +129,7 @@ export function MasterReadySitesLive() {
         tabs={[
           ["review", `To review (${count("review")})`],
           ["live", `Live (${count("live")})`],
-          ["draft", `Drafts (${count("draft") + count("withdrawn")})`],
+          ["draft", `Drafts and waiting (${count("draft") + count("withdrawn") + count("consent")})`],
           ["sold", `Sold (${count("sold")})`],
           ["all", "All"],
         ]}
@@ -158,6 +163,12 @@ export function MasterReadySitesLive() {
                   </Link>
                 </span>
               )}
+              {!s.buyer && (
+                <span className={`text-[12.5px] font-semibold ${s.consent?.status === "approved" || s.consent?.status === "recorded" ? "text-[#166534]" : "text-[#92400E]"}`}>
+                  {consentLabel(s.consent)}
+                  {s.consent?.status === "recorded" && s.consent.note ? `: ${s.consent.note}` : ""}
+                </span>
+              )}
               {s.review?.note && <span className="text-[12.5px] text-[#92400E]">Note: {s.review.note}</span>}
               <div className="flex flex-wrap justify-end gap-2">
                 {s.status !== "sold" && (
@@ -175,7 +186,17 @@ export function MasterReadySitesLive() {
                     </Btn>
                   </>
                 )}
-                {["draft", "withdrawn"].includes(s.status) && (
+                {["draft", "withdrawn"].includes(s.status) && (!s.consent || s.consent.status === "expired") && (
+                  <Btn small kind="secondary" onClick={() => act(s, "request_consent")}>
+                    Ask the customer
+                  </Btn>
+                )}
+                {["draft", "withdrawn"].includes(s.status) && s.createdBy.kind === "easylink" && s.consent?.status !== "approved" && s.consent?.status !== "recorded" && (
+                  <Btn small kind="secondary" onClick={() => setRecording(s)}>
+                    Record how they agreed
+                  </Btn>
+                )}
+                {["draft", "withdrawn"].includes(s.status) && (s.consent?.status === "approved" || s.consent?.status === "recorded") && (
                   <Btn small onClick={() => act(s, "publish")}>
                     Publish
                   </Btn>
@@ -196,6 +217,16 @@ export function MasterReadySitesLive() {
         </Modal>
       )}
       {rejecting && <ReasonModal title={`Send ${rejecting.ref} back`} onClose={() => setRejecting(null)} onSubmit={(reason) => act(rejecting, "reject", { reason })} />}
+      {recording && (
+        <ReasonModal
+          title={`How did ${recording.customer.name} agree?`}
+          label="Evidence of consent"
+          hint="E.g. the signed quote number and date, with the partner-installer clause. Only for EasyLink's own customers; kept with the site."
+          button="Record consent"
+          onClose={() => setRecording(null)}
+          onSubmit={(note) => act(recording, "record_consent", { note })}
+        />
+      )}
     </div>
   );
 }
@@ -205,7 +236,7 @@ export function MasterReadyDeals() {
   const [deals, setDeals] = useState<ReadyDeal[] | null>(null);
   const [orders, setOrders] = useState<DealOrder[] | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "offline" | "error">("loading");
-  const [tab, setTab] = useState<"review" | "live" | "all" | "orders">("review");
+  const [tab, setTab] = useState<"review" | "live" | "all" | "orders" | "installers">("review");
   const [opened, setOpened] = useState<ReadyDeal | null>(null);
   const [rejecting, setRejecting] = useState<ReadyDeal | null>(null);
   const [cancelling, setCancelling] = useState<DealOrder | null>(null);
@@ -261,12 +292,15 @@ export function MasterReadyDeals() {
           ["live", `Live (${count("live")})`],
           ["all", `All (${(deals ?? []).length})`],
           ["orders", `Orders (${(orders ?? []).length})`],
+          ["installers", "Installers"],
         ]}
       />
       {error && <p className="m-0 rounded-[10px] bg-[#FEF2F2] p-3 text-[13.5px] text-[#991B1B]">{error}</p>}
       {state === "loading" && <p className="m-0 text-[14px] text-[#475569]">Loading…</p>}
 
-      {tab !== "orders" && (
+      {tab === "installers" && <MasterInstallerVetting />}
+
+      {tab !== "orders" && tab !== "installers" && (
         <div className="flex flex-col gap-2">
           {deals && !shown.length && <p className="m-0 text-[14px] text-[#475569]">Nothing here.</p>}
           {shown.map((d) => {
@@ -312,6 +346,9 @@ export function MasterReadyDeals() {
                   {o.dealRef} · {aud(o.price)} · ordered {new Date(o.createdAt).toLocaleDateString("en-AU")}
                   {o.cancel ? ` · ${o.cancel.reason}${o.cancel.refund ? `, refunded ${aud(o.cancel.refund)}` : ""}` : ""}
                 </span>
+                <span className="text-[12px] text-[#475569]">
+                  Marketing: installer {o.marketing?.installer ? "yes" : "no"} · EasyLink {o.marketing?.easylink ? "yes" : "no"}
+                </span>
               </div>
               <span className="flex flex-wrap items-center gap-2">
                 {o.status === "cancelled" || o.status === "refunded" ? <Pill tone="bad">{o.status === "refunded" ? "Refunded" : "Cancelled"}</Pill> : <Pill tone="info">{o.stage}</Pill>}
@@ -352,12 +389,12 @@ export function MasterReadyDeals() {
   );
 }
 
-function ReasonModal({ title, onClose, onSubmit }: { title: string; onClose: () => void; onSubmit: (reason: string) => void }) {
+function ReasonModal({ title, onClose, onSubmit, label = "What needs changing", hint = "The installer sees this.", button = "Send back" }: { title: string; onClose: () => void; onSubmit: (reason: string) => void; label?: string; hint?: string; button?: string }) {
   const [reason, setReason] = useState("");
   return (
     <Modal title={title} onClose={onClose}>
       <div className="flex flex-col gap-3">
-        <Field label="What needs changing" hint="The installer sees this.">
+        <Field label={label} hint={hint}>
           <textarea className={`${inputCls} min-h-[90px]`} value={reason} onChange={(e) => setReason(e.target.value)} />
         </Field>
         <div className="flex justify-end gap-2">
@@ -365,7 +402,7 @@ function ReasonModal({ title, onClose, onSubmit }: { title: string; onClose: () 
             Cancel
           </Btn>
           <Btn disabled={!reason.trim()} onClick={() => onSubmit(reason.trim())}>
-            Send back
+            {button}
           </Btn>
         </div>
       </div>
@@ -410,6 +447,143 @@ function CancelModal({ o, onClose, onDone }: { o: DealOrder; onClose: () => void
           </Btn>
           <Btn kind="danger" disabled={busy || !reason.trim()} onClick={go}>
             Cancel and refund
+          </Btn>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+const VET_STATUS: Record<InstallerVetting["status"], ["neutral" | "good" | "warn" | "bad" | "info", string]> = {
+  submitted: ["warn", "To check"],
+  approved: ["good", "Approved"],
+  changes_needed: ["neutral", "Changes asked"],
+  suspended: ["bad", "Suspended"],
+};
+const vday = (iso: string) => (iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "—");
+const abnFmt = (abn: string) => abn.replace(/^(\d{2})(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4");
+
+/**
+ * Distributor portal → Ready Deals → Installers: check each installer's ABN,
+ * licence, SAA accreditation and insurance before they can trade on the
+ * marketplace. Approving needs the reviewer to confirm they checked the
+ * public registers and saw the insurance certificate.
+ */
+function MasterInstallerVetting() {
+  const [rows, setRows] = useState<InstallerVetting[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [checking, setChecking] = useState<InstallerVetting | null>(null);
+  const load = useCallback(
+    () =>
+      market
+        .vetting<InstallerVetting[]>("admin")
+        .then(setRows)
+        .catch((e) => setError((e as Error).message)),
+    [],
+  );
+  useEffect(() => {
+    load();
+  }, [load]);
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="m-0 text-[13.5px] text-[#475569]">
+        Installers send their details from their Ready Deals or Ready Sites page. Until approved, and while every date is current, they can&apos;t publish deals or buy or
+        pass on sites, and their live deals are hidden from the website.
+      </p>
+      {error && <p className="m-0 rounded-[10px] bg-[#FEF2F2] p-3 text-[13.5px] text-[#991B1B]">{error}</p>}
+      {rows && !rows.length && <p className="m-0 text-[14px] text-[#475569]">No installer has sent their details yet.</p>}
+      {rows?.map((v) => {
+        const [tone, label] = VET_STATUS[v.status];
+        const lapsed = v.status === "approved" && v.problems.length > 0;
+        return (
+          <div key={v.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#E3E8EF] bg-white p-3">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="text-[14.5px] font-semibold text-[#0F172A]">
+                {v.businessName} <span className="font-normal text-[#475569]">· ABN {abnFmt(v.abn)}</span>
+              </span>
+              <span className="text-[12.5px] text-[#475569]">
+                Licence {v.licence.state} {v.licence.number} to {vday(v.licence.expiry)} · SAA {v.accreditation.number} to {vday(v.accreditation.expiry)}
+                {v.accreditation.battery ? " (battery)" : " (no battery)"} · {v.insurance.insurer} ${v.insurance.coverMillions}m to {vday(v.insurance.expiry)}
+              </span>
+              {lapsed && <span className="text-[12.5px] font-semibold text-[#991B1B]">{v.problems.join(" ")}</span>}
+              {v.review?.note && <span className="text-[12.5px] text-[#92400E]">Note: {v.review.note}</span>}
+            </div>
+            <span className="flex flex-wrap items-center gap-2">
+              <Pill tone={lapsed ? "bad" : tone}>{lapsed ? "Expired" : label}</Pill>
+              <Btn small kind="secondary" onClick={() => setChecking(v)}>
+                {v.status === "submitted" ? "Check" : "Review"}
+              </Btn>
+            </span>
+          </div>
+        );
+      })}
+      {checking && <VettingReview v={checking} onClose={() => setChecking(null)} onDone={() => (setChecking(null), load())} />}
+    </div>
+  );
+}
+
+function VettingReview({ v, onClose, onDone }: { v: InstallerVetting; onClose: () => void; onDone: () => void }) {
+  const [checked, setChecked] = useState(false);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const go = async (decision: "approve" | "changes" | "suspend") => {
+    setBusy(true);
+    setError(null);
+    try {
+      await market.reviewVetting("admin", v.installerId, { decision, note: note.trim() || undefined, checkedRegisters: decision === "approve" ? checked : undefined });
+      onDone();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal wide title={`Check ${v.businessName}`} onClose={onClose}>
+      <div className="flex flex-col gap-3 text-[13.5px] text-[#334155]">
+        <ol className="m-0 flex flex-col gap-1.5 rounded-[10px] bg-[#F8FAFC] p-3 pl-7">
+          <li>
+            ABN {abnFmt(v.abn)}: active and in the name &quot;{v.businessName}&quot; on{" "}
+            <a href={`https://abr.business.gov.au/ABN/View?abn=${encodeURIComponent(v.abn)}`} target="_blank" rel="noreferrer" className="font-semibold text-[#0B4A7A] underline">
+              ABN Lookup
+            </a>
+            .
+          </li>
+          <li>
+            Electrical contractor licence {v.licence.state} {v.licence.number}, current to {vday(v.licence.expiry)}, on the {v.licence.state} licence register.
+          </li>
+          <li>
+            SAA accreditation {v.accreditation.number} to {vday(v.accreditation.expiry)}
+            {v.accreditation.battery ? " with battery endorsement" : ""}, on the{" "}
+            <a href="https://saaustralia.com.au/find-an-installer/" target="_blank" rel="noreferrer" className="font-semibold text-[#0B4A7A] underline">
+              SAA installer list
+            </a>
+            .
+          </li>
+          <li>
+            Certificate of currency from {v.insurance.insurer}: public liability ${v.insurance.coverMillions} million to {vday(v.insurance.expiry)}.
+          </li>
+        </ol>
+        <label className="flex items-start gap-2 text-[13.5px] text-[#0F172A]">
+          <input type="checkbox" className="mt-0.5" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+          I checked all four on the public registers and saw the insurance certificate.
+        </label>
+        <Field label="Note to the installer" hint="Needed when asking for changes or suspending.">
+          <textarea className={`${inputCls} min-h-[70px]`} value={note} onChange={(e) => setNote(e.target.value)} />
+        </Field>
+        {error && <p className="m-0 rounded-[10px] bg-[#FEF2F2] p-3 text-[#991B1B]">{error}</p>}
+        <div className="flex flex-wrap justify-end gap-2">
+          {v.status !== "suspended" && (
+            <Btn kind="danger" disabled={busy || !note.trim()} onClick={() => go("suspend")}>
+              Suspend
+            </Btn>
+          )}
+          <Btn kind="secondary" disabled={busy || !note.trim()} onClick={() => go("changes")}>
+            Ask for changes
+          </Btn>
+          <Btn disabled={busy || !checked} onClick={() => go("approve")}>
+            Approve
           </Btn>
         </div>
       </div>
