@@ -135,7 +135,7 @@ export type AiRoofTrace = {
  * Changes whenever the engine's decisions change: finished designs are kept
  * per version, so an engine change never serves a design made by an older one.
  */
-export const ROOF_ENGINE_VERSION = "2026-12-05.2";
+export const ROOF_ENGINE_VERSION = "2026-12-05.3";
 
 export const ROOF_DESIGN_LIMITS = {
   /** Google's mask trace must cover this share of Google's whole-roof area to be trusted. */
@@ -892,10 +892,20 @@ export function findRoofFaces(paths: LatLngRing[], ctx: RoofDesignContext, opts:
   }, ctx);
 }
 
-/** Where the photo shows the real edge within 0.6 m, the drawn line moves onto it. */
+/**
+ * Photo-edge snap (PR #172) is off unless ROOF_PHOTO_LINES=1.
+ * A tree, shadow or neighbouring roof is often a stronger brightness step
+ * than the eave, and the corner where two shifted lines meet can slide up
+ * to 2 m. That pulled faces off the building (1 Frampton St: 1.85 m).
+ */
+function photoLineSnapEnabled(): boolean {
+  return typeof process !== "undefined" && process.env?.ROOF_PHOTO_LINES === "1";
+}
+
+/** Where the photo shows the real edge within 0.9 m, the drawn line moves onto it. Opt-in only. */
 function linesOnThePhoto(set: RoofFaceSet, ctx: RoofDesignContext): RoofFaceSet {
   const luma = lineLumaOf(ctx);
-  if (!luma || set.faces.length === 0) return set;
+  if (!photoLineSnapEnabled() || !luma || set.faces.length === 0) return set;
   const placed = placeFaceLinesOnImage(set.faces, luma);
   if (!placed.moved) return set;
   return {
@@ -955,9 +965,9 @@ function tracedFaces(paths: LatLngRing[], ctx: RoofDesignContext): RoofFaceSet |
   // not fitted further to the photo's edges (owner, 9 Nov 2026).
   const fit = fitRoofJunctions(paths, faces, luma, { junctionM: 0.3, minGain: 0.2 });
   faces = fit.faces;
-  // The trace's lines are only a starting point. Where the photo shows the
-  // eave, hip or ridge nearby, the line moves onto it before panels are packed.
-  if (luma) {
+  // Opt-in only (ROOF_PHOTO_LINES=1). Left on, a tree or shadow within 0.9 m
+  // is taken as the eave and a corner can slide up to 2 m (1 Frampton St).
+  if (photoLineSnapEnabled() && luma) {
     const placed = placeFaceLinesOnImage(faces, luma);
     if (placed.moved) faces = placed.faces.map((f) => ({ ...f, eaveDeg: longestEdgeAngleDegrees(f.ring) }));
   }
