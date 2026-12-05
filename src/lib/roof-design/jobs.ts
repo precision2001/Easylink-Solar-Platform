@@ -66,8 +66,9 @@ export async function runApiDesign(job: ApiDesignJob): Promise<ApiDesignResult> 
         // the Designs page can score it too when it reads faces itself.
         ai: r.context.aiFaces?.length ? r.context.aiFaces.map((f) => ({ ring: f.ring, azimuthDeg: f.azimuthDeg ?? null })) : undefined,
         // Opus's full trace (owner's rule: it traces every roof first): the page uses it as the design too.
-        trace: r.context.aiTrace ?? undefined,
+        trace: r.context.aiTrace ? { ...r.context.aiTrace, candidates: undefined } : undefined,
         traceLines: d.faceSet.trace,
+        review: d.faceSet.review,
       },
       obstructions: d.faceSet.obstructions.map((o) => ({ ring: o.ring, kind: o.kind })),
       lines: { total: d.lines.total, checked: d.lines.checked, ok: d.lines.ok },

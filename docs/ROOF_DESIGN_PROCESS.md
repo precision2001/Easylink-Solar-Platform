@@ -296,6 +296,34 @@ Who uses it:
 
 Newest first. Add an entry whenever a design comes out wrong.
 
+### 2026-12-05 — AI trace repair before the design is drawn
+
+- **What was going wrong:** three Opus tracers agree within 100 mm on only
+  about one corner in five. The kept trace still reached the engine with
+  doubled corners (a gap or an overlap where a hip should be one line), the
+  odd self-crossing face, and edges wobbling off the walls. Pitched faces
+  were packed at one roof-wide pitch, and a facing or a merged plane that
+  disagreed with Google Solar was not flagged. Rural addresses have no
+  Solar coverage; that must not fail the design.
+- **Fix (no extra model call):** `prepareAiTrace` in
+  `src/lib/roof-design/tracePrepare.ts` welds corners within 100 mm, uncrosses
+  a single bowtie, drops a face that still crosses itself, straightens edges
+  onto the walls / 45° only when no corner moves more than 12 cm, votes
+  corners when the platform returns the other tracers, and cross-checks fresh
+  Solar segments (azimuth 15°, plan area 10%). Pitch is copied from the
+  segment inside each face. Stale or missing Solar data leaves the trace as
+  drawn and says so. A mismatch sets `needsReview` and a confidence score.
+- **Measured** on synthetic fixtures (a true 12×8 m hip with controlled
+  errors; no live API), in `tracePrepare.test.ts`:
+  - an eave bulging 8 cm comes back onto the wall (deviation 8.0 cm → 0)
+    and the corners stay put;
+  - a bowed face goes from IoU 0.84 to 1.00 against the true plane;
+  - a ridge end 45 cm off, with two other tracers within 4 cm of the truth,
+    comes back to 3.0 cm (vertex median 4.1 cm → 3.1 cm);
+  - a face missed by the kept tracer and drawn by the other two is added
+    (mean face IoU 0.75 → 1.00);
+  - an 8 cm doubled ridge welds to one point; a 40 cm step is left as a step.
+
 ### 2026-11-09: 66 Frances St, Lidcombe — hip lines drawn on a flat roof
 
 - **What went wrong:** a 2.8° white metal roof was split into hip faces

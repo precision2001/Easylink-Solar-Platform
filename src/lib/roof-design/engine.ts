@@ -55,6 +55,7 @@ import {
 } from "./geometry";
 import { alignWalls, withoutNotches, singleStepRemovals, splitByRoofLevel, squareWalls, withoutSmallSteps } from "./roofLevels";
 import { imageLines, unexplainedLength, type ImageLine } from "./roofLineEvidence";
+import { prepareAiTrace, type TraceReview } from "./tracePrepare";
 
 /* ── Inputs ─────────────────────────────────────────────────────────── */
 
@@ -99,7 +100,14 @@ export type RoofDesignContext = {
 };
 
 /** A face the AI read from the image, in map coordinates. */
-export type AiRoofFace = { ring: LatLngRing; azimuthDeg?: number; name?: string };
+export type AiRoofFace = { ring: LatLngRing; azimuthDeg?: number; pitchDeg?: number; name?: string };
+
+/**
+ * What the three tracers agreed, when the AI platform sends it.
+ * `points` / `agreed` / `disputed` are corners; agreed means every tracer
+ * placed that corner within 100 mm.
+ */
+export type AiTraceEnsemble = { points: number; agreed: number; disputed: number; facesAgree?: boolean };
 
 /** Opus's trace of the main roof, in map coordinates. */
 export type AiRoofTrace = {
@@ -110,6 +118,15 @@ export type AiRoofTrace = {
   /** Every visible line, intersection point to intersection point; "faint" = check on site. */
   lines: { a: LatLng; b: LatLng; kind: string; seen: "clear" | "faint" }[];
   obstructions: { kind: string; ring: LatLngRing }[];
+  /**
+   * Other tracers' readings of the same image, when the platform returns them.
+   * Used once to vote on corners, then dropped so a saved design doesn't store
+   * three copies of the roof.
+   */
+  candidates?: AiRoofTrace[];
+  ensemble?: AiTraceEnsemble;
+  /** Set after `prepareAiTrace`: geometry repair and the Solar cross-check. */
+  review?: TraceReview;
 };
 
 /* ── Constants (shared by every caller) ─────────────────────────────── */
@@ -118,7 +135,7 @@ export type AiRoofTrace = {
  * Changes whenever the engine's decisions change: finished designs are kept
  * per version, so an engine change never serves a design made by an older one.
  */
-export const ROOF_ENGINE_VERSION = "2026-11-11.1";
+export const ROOF_ENGINE_VERSION = "2026-12-05.1";
 
 export const ROOF_DESIGN_LIMITS = {
   /** Google's mask trace must cover this share of Google's whole-roof area to be trusted. */
@@ -808,6 +825,8 @@ export type RoofFaceSet = {
   determined: boolean;
   /** When Opus traced the roof: its lines, how many it saw only faintly, and how many the image doesn't confirm. */
   trace?: { lines: number; faint: number; unconfirmed: number };
+  /** Geometry repair and Solar cross-check of the AI trace, when that trace was the design. */
+  review?: TraceReview;
 };
 
 /**
@@ -825,7 +844,24 @@ export type RoofFaceSet = {
  * once to the image for all its lines (DESIGN_RULES.roofJunctions; owner,
  * 9 Nov 2026, 12 Fursorb St). Lines stay straight and connected.
  */
+/**
+ * Repair the AI trace once (welded corners, axis snap within 12 cm, Solar
+ * cross-check) and keep the result on the context. A second call is a no-op.
+ * Does not call the model; a cached trace is repaired the same way.
+ */
+function withPreparedTrace(ctx: RoofDesignContext): RoofDesignContext {
+  const t = ctx.aiTrace;
+  if (!t || t.review || t.noRoof) return ctx;
+  const segs = realSegments(ctx);
+  const solar = !segs?.length ? "unavailable" : googleDataStale(ctx) ? "stale" : "fresh";
+  const { trace } = prepareAiTrace(t, { segments: segs, solar });
+  ctx.aiTrace = trace;
+  if (trace.faces.length) ctx.aiFaces = trace.faces;
+  return ctx;
+}
+
 export function findRoofFaces(paths: LatLngRing[], ctx: RoofDesignContext, opts: { relook?: boolean } = {}): RoofFaceSet {
+  ctx = withPreparedTrace(ctx);
   const traced = tracedFaces(paths, ctx);
   if (traced) return traced;
   const found = readRoofFaces(paths, ctx, opts);
@@ -894,7 +930,9 @@ function tracedFaces(paths: LatLngRing[], ctx: RoofDesignContext): RoofFaceSet |
       ring: f.ring,
       eaveDeg: az === undefined || t.flat ? longestEdgeAngleDegrees(f.ring) : (Math.atan2(Math.sin(azRad), -Math.cos(azRad)) * 180) / Math.PI,
       azimuthDeg: az,
-      pitchDeg: t.flat ? pitchDeg : undefined,
+      // Per-face pitch from the Solar segment inside this face, when fresh.
+      // Otherwise the packer uses the roof-wide pitch.
+      pitchDeg: t.flat ? pitchDeg : f.pitchDeg,
     };
   });
   const luma = lineLumaOf(ctx);
@@ -930,8 +968,9 @@ function tracedFaces(paths: LatLngRing[], ctx: RoofDesignContext): RoofFaceSet |
     obstructions: [...traced, ...arrays, ...spots],
     gables: 0,
     evidence: [],
-    determined: faint === 0 && unconfirmed === 0,
+    determined: faint === 0 && unconfirmed === 0 && !t.review?.needsReview,
     trace: { lines: t.lines.length, faint, unconfirmed },
+    review: t.review,
   };
 }
 
@@ -1190,7 +1229,10 @@ export type DesignRoofOptions = {
  * far outside it (66 Frances St south-east row, 9 Nov 2026: a corner landed
  * 100+ m away and the border crossed itself).
  */
-function straightenedOrAsTraced(outline: LatLngRing): LatLngRing[] {
+function straightenedOrAsTraced(outline: LatLngRing, alreadySnapped = false): LatLngRing[] {
+  // prepareAiTrace already straightened this border within 12 cm. A second
+  // pass uses a 30 cm corner merge and can pull a step shut.
+  if (alreadySnapped) return [outline];
   const rings = regularizeRoofOutlines([outline]);
   const lat0 = outline[0].lat;
   const mLat = 111_320;
@@ -1204,13 +1246,14 @@ function straightenedOrAsTraced(outline: LatLngRing): LatLngRing[] {
 }
 
 export function designRoof(ctx: RoofDesignContext, opts: DesignRoofOptions = {}): RoofDesign | null {
+  ctx = withPreparedTrace(ctx);
   // Owner's rule: Opus traces every roof first. Its border is the outline
   // (straightened, corners kept); a person's outline (Edit, the API) still wins.
   const trace = !opts.outline && ctx.aiTrace?.outline && ctx.aiTrace.faces.length ? ctx.aiTrace : null;
   const initial: InitialRoofs | null = opts.outline
     ? { rings: opts.outline, source: "snapshot", traced: true }
     : trace
-      ? { rings: straightenedOrAsTraced(trace.outline!), source: "ai-trace", traced: true }
+      ? { rings: straightenedOrAsTraced(trace.outline!, Boolean(trace.review?.axisSnapped)), source: "ai-trace", traced: true }
       : initialRoofs(ctx, { placeholder: false });
   if (!initial) return null;
   // An outline given by a person (Edit, or the API's `outline`) or traced by Opus is kept, not replaced by another reading.
@@ -1237,6 +1280,11 @@ export function designRoof(ctx: RoofDesignContext, opts: DesignRoofOptions = {})
     t && (t.faint > 0 || t.unconfirmed > 0)
       ? `Traced by EasyLink AI: ${t.lines} roof lines; ${t.faint} seen only faintly and ${t.unconfirmed} not confirmed in the image: check on site.`
       : null,
+    faceSet.review?.needsReview
+      ? `This roof needs a check before quoting (${Math.round(faceSet.review.confidence * 100)}% confidence): ${[...faceSet.review.reasons, ...faceSet.review.notes].join(" ")}`
+      : faceSet.review?.notes.length
+        ? faceSet.review.notes.join(" ")
+        : null,
     needsVerification ? "Roof outline from Google's data or a building footprint, not traced from the image: check the roof shape." : null,
     panels.length === 0 ? "Roof found, but no face is big enough for a panel." : null,
     faceSet.evidence.some((e) => e.googleStale)
