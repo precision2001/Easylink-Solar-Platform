@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { correctInteriorLines, snapFacesToOutline } from "./roofLineCorrect";
+import { correctInteriorLines, placeFaceLinesOnImage, snapFacesToOutline } from "./roofLineCorrect";
 import type { GeoTiffRaster } from "@/utils/geotiff";
 
 const M = 111320;
@@ -42,6 +42,31 @@ describe("roof line correction", () => {
     expect(ridgeY).toBeGreaterThan(3.3);
     expect(ridgeY).toBeLessThan(3.5);
     expect(out.checks.every((c) => c.status === "confirmed")).toBe(true);
+  });
+});
+
+describe("placeFaceLinesOnImage", () => {
+  it("moves an eave onto the brightness step in the photo and leaves a line that is already there", () => {
+    const W = 400;
+    const H = 240;
+    const data = new Float32Array(W * H);
+    // The real east eave is at x = 10.4 m. The traced face stops at x = 10.
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) data[r * W + c] = (c / W) * 12 > 10.4 ? 70 : 160;
+    const luma: GeoTiffRaster = {
+      data,
+      width: W,
+      height: H,
+      bounds: { north: ll(0, 6).lat, south: ll(0, 0).lat, west: ll(0, 0).lng, east: ll(12, 0).lng },
+      noDataValue: null,
+    };
+    const face = { ring: [ll(0, 0), ll(10, 0), ll(10, 6), ll(0, 6)] };
+    const out = placeFaceLinesOnImage([face], luma);
+    expect(out.moved).toBeGreaterThan(0);
+    const east = Math.max(...out.faces[0].ring.map((p) => (p.lng - 151) * mLng));
+    expect(east).toBeGreaterThan(10.25);
+    expect(east).toBeLessThan(10.55);
+    const again = placeFaceLinesOnImage(out.faces, luma);
+    expect(again.moved).toBe(0);
   });
 });
 
