@@ -20,7 +20,7 @@ import { regularizeRoofOutlines } from "@/lib/designer/roofLines";
 import { checkInteriorLine, fitEavesToMask, interiorEdges, type LineCheck } from "@/lib/designer/roofLineCheck";
 import { detectRoofFaces } from "@/lib/designer/roofFaceDetect";
 import { splitRoofsIntoFaces } from "@/lib/designer/roofFaces";
-import { correctInteriorLines, fillFacesOnRoofs, placeFaceLinesOnImage } from "@/lib/designer/roofLineCorrect";
+import { correctInteriorLines, fillFacesOnRoofs } from "@/lib/designer/roofLineCorrect";
 import { fitRoofJunctions } from "./junctions";
 import { flatSectionsFromLines } from "./flatSections";
 import { generatePanelsForFaces, longestEdgeAngleDegrees } from "@/lib/designer/panelLayout";
@@ -135,7 +135,7 @@ export type AiRoofTrace = {
  * Changes whenever the engine's decisions change: finished designs are kept
  * per version, so an engine change never serves a design made by an older one.
  */
-export const ROOF_ENGINE_VERSION = "2026-12-05.2";
+export const ROOF_ENGINE_VERSION = "2026-12-05.1";
 
 export const ROOF_DESIGN_LIMITS = {
   /** Google's mask trace must cover this share of Google's whole-roof area to be trusted. */
@@ -882,26 +882,13 @@ export function findRoofFaces(paths: LatLngRing[], ctx: RoofDesignContext, opts:
     });
     merged = 1;
   }
-  if (fit.moved === 0 && merged === 0) return linesOnThePhoto(found, ctx);
+  if (fit.moved === 0 && merged === 0) return found;
   const snap = ctx.snapshot ?? null;
-  return linesOnThePhoto({
+  return {
     ...found,
     faces,
     interiorChecks: interiorEdges(faces, paths).map(([a, b]) => checkInteriorLine(a, b, luma)),
     obstructions: snap ? findRoofObstructions(snap.luma, faces.map((f) => f.ring)) : found.obstructions,
-  }, ctx);
-}
-
-/** Where the photo shows the real edge within 0.6 m, the drawn line moves onto it. */
-function linesOnThePhoto(set: RoofFaceSet, ctx: RoofDesignContext): RoofFaceSet {
-  const luma = lineLumaOf(ctx);
-  if (!luma || set.faces.length === 0) return set;
-  const placed = placeFaceLinesOnImage(set.faces, luma);
-  if (!placed.moved) return set;
-  return {
-    ...set,
-    faces: placed.faces.map((f) => ({ ...f, eaveDeg: longestEdgeAngleDegrees(f.ring) })),
-    moved: set.moved + placed.moved,
   };
 }
 
@@ -955,12 +942,6 @@ function tracedFaces(paths: LatLngRing[], ctx: RoofDesignContext): RoofFaceSet |
   // not fitted further to the photo's edges (owner, 9 Nov 2026).
   const fit = fitRoofJunctions(paths, faces, luma, { junctionM: 0.3, minGain: 0.2 });
   faces = fit.faces;
-  // The trace's lines are only a starting point. Where the photo shows the
-  // eave, hip or ridge nearby, the line moves onto it before panels are packed.
-  if (luma) {
-    const placed = placeFaceLinesOnImage(faces, luma);
-    if (placed.moved) faces = placed.faces.map((f) => ({ ...f, eaveDeg: longestEdgeAngleDegrees(f.ring) }));
-  }
   const checks = interiorEdges(faces, paths).map(([a, b]) => checkInteriorLine(a, b, luma));
   const snap = ctx.snapshot ?? null;
   // The engine's own spots, except along a traced line (hip capping reads as spots).
