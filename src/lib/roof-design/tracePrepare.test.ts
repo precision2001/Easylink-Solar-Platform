@@ -202,6 +202,23 @@ describe("Solar cross-check", () => {
     expect(trace.review?.needsReview).toBe(true);
     expect(trace.faces.find((f) => f.name === "North")?.azimuthDeg).toBe(40);
     expect(trace.review?.reasons.some((r) => r.includes("40°"))).toBe(true);
+    const recent = new Date(Date.now() - 180 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+    const d = designRoof({
+      pin: ll(0, 0),
+      aiTrace: raw,
+      estimate: {
+        estimated: false,
+        imageryDate: recent,
+        roofSegments: segmentsFor(truth).map((s) => ({ ...s, boundingBox: { sw: s.center, ne: s.center } })),
+        panelCapacityWatts: 440,
+        panelDimensions: { heightM: 1.762, widthM: 1.134 },
+      },
+    } as unknown as RoofDesignContext)!;
+    const reviewNote = d.notes.find((n) => n.includes("needs a check before quoting"));
+    expect(reviewNote).toBe(
+      "This roof needs a check before quoting (90% confidence): North faces 40°, while the Google Solar segment inside it faces 0° (limit 15°). The traced facing is kept.",
+    );
+    expect(d.notes.some((n) => n.includes("aren't seen in the image"))).toBe(false);
   });
 
   it("flags one face covering two segments that face different ways", () => {

@@ -1290,7 +1290,10 @@ export function designRoof(ctx: RoofDesignContext, opts: DesignRoofOptions = {})
     faceSet.evidence.some((e) => e.googleStale)
       ? `Google's roof data for this address is from ${ctx.estimate?.imageryDate?.slice(0, 4) ?? "years ago"} and doesn't match today's satellite image, so it wasn't used to confirm the faces. Confirm on site.`
       : null,
-    faceSet.determined
+    // A traced roof that fails the Solar cross-check already has its own note.
+    // The generic line below would claim the lines are missing from the photo,
+    // which is not what an azimuth or area mismatch means.
+    faceSet.determined || faceSet.review?.needsReview
       ? null
       : "Roof lines not fully determined: a roof's faces don't match Google's roof data or its lines aren't seen in the image. Use Relook roof or Edit, or confirm on site.",
     faceSet.obstructions.length > 0 ? `${faceSet.obstructions.length} possible vents, fans, antennas or level differences packed around: check on site.` : null,
