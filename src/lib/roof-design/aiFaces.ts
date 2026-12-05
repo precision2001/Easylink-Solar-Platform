@@ -121,25 +121,57 @@ export function fromPx(geo: SnapshotGeo, x: number, y: number): LatLng {
 const azimuthOf = (bearing: number | null | undefined) => (typeof bearing === "number" && Number.isFinite(bearing) ? bearing : undefined);
 
 type PxRing = [number, number][];
-type PlatformFace = { name: string; bearingDeg: number | null; ring: PxRing };
+type PlatformFace = { name?: string; bearingDeg?: number | null; pitchDeg?: number | null; ring?: unknown };
 type PlatformBuilding = {
-  name: string;
-  main: boolean;
-  flat: boolean;
-  outline: PxRing;
-  points: { id: string; x: number; y: number }[];
-  lines: { from: string; to: string; kind: string; seen: "clear" | "faint" }[];
-  faces: PlatformFace[];
-  obstructions: { kind: string; ring: PxRing }[];
+  name?: string;
+  main?: boolean;
+  flat?: boolean;
+  outline?: unknown;
+  points?: { id?: string; x?: number; y?: number }[];
+  lines?: { from?: string; to?: string; kind?: string; seen?: string }[];
+  faces?: PlatformFace[];
+  obstructions?: { kind?: string; ring?: unknown }[];
 };
 type PlatformReading = {
-  id: string;
+  id?: string;
   status: "pending" | "done" | "error";
   faces?: PlatformFace[];
   buildings?: PlatformBuilding[];
   noRoof?: boolean;
   message?: string;
+  /** Other tracers, same shape as this reading's buildings/faces. Ignored when absent. */
+  traces?: { buildings?: PlatformBuilding[]; faces?: PlatformFace[]; noRoof?: boolean }[];
+  ensemble?: { points?: number; agreed?: number; disputed?: number; facesAgree?: boolean };
 };
+
+/** A ring of finite pixel pairs, or null when the model returned something unusable. */
+function pxRing(raw: unknown): PxRing | null {
+  if (!Array.isArray(raw) || raw.length < 3) return null;
+  const pts: PxRing = [];
+  for (const p of raw) {
+    if (!Array.isArray(p) || p.length < 2) return null;
+    const x = Number(p[0]);
+    const y = Number(p[1]);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    pts.push([x, y]);
+  }
+  return pts;
+}
+
+function readEnsemble(raw: PlatformReading["ensemble"]): AiRoofTrace["ensemble"] {
+  if (!raw) return undefined;
+  const num = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? n : undefined);
+  const points = num(raw.points);
+  const agreed = num(raw.agreed);
+  const disputed = num(raw.disputed);
+  if (points == null && agreed == null && disputed == null) return undefined;
+  return {
+    points: points ?? (agreed ?? 0) + (disputed ?? 0),
+    agreed: agreed ?? 0,
+    disputed: disputed ?? 0,
+    ...(typeof raw.facesAgree === "boolean" ? { facesAgree: raw.facesAgree } : {}),
+  };
+}
 
 /**
  * The same view with local contrast boosted (the image minus its blur, x4,
@@ -179,6 +211,76 @@ async function platform(path: string, init?: RequestInit): Promise<PlatformReadi
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * One platform reading → a trace in map coordinates. Faces, lines and
+ * obstructions with a bad ring are dropped rather than throwing, so one
+ * broken polygon doesn't discard the rest of the roof. `toLatLng` maps a
+ * pixel of the crop (or of the full snapshot — the caller decides).
+ */
+export function mapPlatformReading(r: PlatformReading, toLatLng: (x: number, y: number) => LatLng): AiRoofTrace | null {
+  const one = (reading: { buildings?: PlatformBuilding[]; faces?: PlatformFace[]; noRoof?: boolean }, includeExtras: boolean): AiRoofTrace | null => {
+    const buildings = reading.buildings?.length
+      ? reading.buildings
+      : reading.faces?.length
+        ? [{ name: "Main roof", main: true, flat: false, outline: [], points: [], lines: [], faces: reading.faces, obstructions: [] } satisfies PlatformBuilding]
+        : [];
+    const main = buildings.find((b) => b.main) ?? buildings[0];
+    if (!main) return reading.noRoof ? { noRoof: true, faces: [], outline: null, lines: [], obstructions: [], flat: false } : null;
+    const ring = (raw: unknown) => {
+      const px = pxRing(raw);
+      return px ? px.map(([x, y]) => toLatLng(x, y)) : null;
+    };
+    const pts = new Map<string, [number, number]>();
+    for (const p of main.points ?? []) {
+      if (!p.id || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+      pts.set(p.id, [p.x as number, p.y as number]);
+    }
+    const faces: AiRoofTrace["faces"] = [];
+    for (const f of main.faces ?? []) {
+      const ptsRing = ring(f.ring);
+      if (!ptsRing) continue;
+      const pitch = typeof f.pitchDeg === "number" && Number.isFinite(f.pitchDeg) ? f.pitchDeg : undefined;
+      faces.push({ name: f.name || undefined, azimuthDeg: azimuthOf(f.bearingDeg), ...(pitch !== undefined ? { pitchDeg: pitch } : {}), ring: ptsRing });
+    }
+    const outline = ring(main.outline);
+    const lines: AiRoofTrace["lines"] = [];
+    for (const l of main.lines ?? []) {
+      if (!l.from || !l.to || !pts.has(l.from) || !pts.has(l.to)) continue;
+      lines.push({
+        a: toLatLng(...pts.get(l.from)!),
+        b: toLatLng(...pts.get(l.to)!),
+        kind: l.kind || "edge",
+        seen: l.seen === "faint" ? "faint" : "clear",
+      });
+    }
+    const obstructions: AiRoofTrace["obstructions"] = [];
+    for (const o of main.obstructions ?? []) {
+      const ptsRing = ring(o.ring);
+      if (!ptsRing) continue;
+      obstructions.push({ kind: o.kind || "spot", ring: ptsRing });
+    }
+    if (!faces.length && !reading.noRoof) return null;
+    const trace: AiRoofTrace = {
+      noRoof: false,
+      flat: Boolean(main.flat),
+      outline,
+      faces,
+      lines,
+      obstructions,
+    };
+    if (includeExtras) {
+      const ensemble = readEnsemble(r.ensemble);
+      if (ensemble) trace.ensemble = ensemble;
+      const candidates = (r.traces ?? [])
+        .map((t) => one(t, false))
+        .filter((t): t is AiRoofTrace => Boolean(t && !t.noRoof && t.faces.length));
+      if (candidates.length) trace.candidates = candidates;
+    }
+    return trace;
+  };
+  return one(r, true);
+}
 
 /**
  * Opus's trace of the roof at the centre of the image, in lat/lng (owner's
@@ -250,26 +352,8 @@ export async function fetchAiRoofTrace(
     }
     if (opts.key && r && r.status !== "pending") saveRef(opts.key, { id: started.id, at: had?.at ?? Date.now(), status: r.status });
     if (!r || r.status !== "done") return null;
-    const ll = ([x, y]: [number, number]) => fromPx(geo, x + left, y + top);
-    const ring = (pts: PxRing) => pts.map(ll);
-    const buildings = r.buildings?.length
-      ? r.buildings
-      : r.faces?.length
-        ? [{ name: "Main roof", main: true, flat: false, outline: [], points: [], lines: [], faces: r.faces, obstructions: [] } as PlatformBuilding]
-        : [];
-    const main = buildings.find((b) => b.main) ?? buildings[0];
-    if (!main) return r.noRoof ? { noRoof: true, faces: [], outline: null, lines: [], obstructions: [], flat: false } : null;
-    const pts = new Map(main.points.map((p) => [p.id, [p.x, p.y] as [number, number]]));
-    const trace: AiRoofTrace = {
-      noRoof: false,
-      flat: main.flat,
-      outline: main.outline.length >= 3 ? ring(main.outline) : null,
-      faces: main.faces.map((f) => ({ name: f.name, azimuthDeg: azimuthOf(f.bearingDeg), ring: ring(f.ring) })),
-      lines: main.lines
-        .filter((l) => pts.has(l.from) && pts.has(l.to))
-        .map((l) => ({ a: ll(pts.get(l.from)!), b: ll(pts.get(l.to)!), kind: l.kind, seen: l.seen })),
-      obstructions: main.obstructions.map((o) => ({ kind: o.kind, ring: ring(o.ring) })),
-    };
+    const trace = mapPlatformReading(r, (x, y) => fromPx(geo, x + left, y + top));
+    if (!trace) return r.noRoof ? { noRoof: true, faces: [], outline: null, lines: [], obstructions: [], flat: false } : null;
     if (opts.key && trace.faces.length) await cacheWrite(traceStoreKey(opts.key), JSON.stringify(trace)).catch(() => {});
     return trace;
   } catch {

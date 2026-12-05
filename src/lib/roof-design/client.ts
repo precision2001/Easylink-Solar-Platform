@@ -36,6 +36,8 @@ export type RoofDesignResponse =
         /** Opus's full trace (it traces every roof first): border, faces, lines, obstructions. */
         trace?: AiRoofTrace;
         traceLines?: { lines: number; faint: number; unconfirmed: number };
+        /** Geometry repair and Solar cross-check. Present when the design used an AI trace. */
+        review?: { confidence: number; needsReview: boolean; reasons: string[]; notes: string[]; solar: string };
       };
       obstructions: { ring: LatLngRing; kind: "spot" | "step" }[];
       lines: { total: number; checked: number; ok: number };
