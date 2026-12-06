@@ -69,6 +69,8 @@ export async function requestRoofDesign(req: RoofDesignRequest, init?: { signal?
       signal: init?.signal,
     });
     const json = (await res.json().catch(() => ({}))) as RoofDesignResponse & { message?: string };
+    // Eight further asks. Each one waits up to 100 s and then comes back 202,
+    // so this still collects a design that runs the worker's full 300 s.
     if (res.status === 202 && attempt < 8) {
       await new Promise<void>((resolve, reject) => {
         const t = setTimeout(resolve, 10_000);

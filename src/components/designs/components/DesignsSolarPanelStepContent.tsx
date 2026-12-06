@@ -491,12 +491,10 @@ export const DesignsSolarPanelStepContent = forwardRef<
     if (!pin || !pinKey) return;
     let live = true;
     let timer: number | undefined;
-    // Opus traces the roof first and checks its trace against the photo
-    // (owner's rules). One request waits up to 90 s, inside the site's 120 s;
-    // while Opus is still at it, the engine's design shows and the page asks
-    // again every 20 s (up to 5 minutes) until the checked trace is in.
-    // No answer at all (not even "still tracing") within 4 minutes: the page reads the roof itself.
-    const giveUp = window.setTimeout(() => live && setServerDesign((cur) => cur ?? { key: pinKey, design: null }), 240_000);
+    // The design worker waits up to 5 minutes: imagery, a 240 s AI trace, then
+    // the layout. The page asks again while the trace is still running. No
+    // answer at all in those 5 minutes: the page reads the roof itself.
+    const giveUp = window.setTimeout(() => live && setServerDesign((cur) => cur ?? { key: pinKey, design: null }), 300_000);
     // While Opus is still tracing, the engine's own reading is not shown or
     // designed on (owner, 10 Nov 2026: panels went outside the roof on the
     // engine's interim reading of 26 Bridgeview Cct): the page waits for the

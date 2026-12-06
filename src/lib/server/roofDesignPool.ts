@@ -22,12 +22,14 @@ import type { RoofJob, RoofJobResult } from "@/lib/roof-design/jobs";
  */
 
 /**
- * Longest a design may run. Longer than one request (the API answers 202 at
- * 100 s and the page asks again): with several designs at once on one thread
- * and Opus's trace and check taking up to 4 minutes, 120 s cut good designs
- * off ("took too long", 9 Nov 2026).
+ * Longest a design may run. The AI trace is waited on for 240 s (AI_WAIT_MS
+ * in aiFaces). Imagery before that and the panel layout after it need time
+ * of their own, so the job is allowed 300 s. A limit equal to the wait would
+ * fail the design as the trace came back ("took too long") and the page would
+ * show an untraced roof. One request still answers 202 at 100 s (inside the
+ * 120 s limit) and the page asks again.
  */
-export const JOB_TIMEOUT_MS = 240_000;
+export const JOB_TIMEOUT_MS = 300_000;
 /** Jobs running on the worker at once. */
 export const MAX_RUNNING = 4;
 

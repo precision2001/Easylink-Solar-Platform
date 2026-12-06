@@ -101,7 +101,12 @@ async function geocode(address: string): Promise<{ pin: LatLng; formattedAddress
 
 const fail = (status: number, message: string, headers?: Record<string, string>) => NextResponse.json({ message }, { status, headers });
 
-/** Under the site's 120 s request limit (nginx), with room to answer. */
+/**
+ * Under the site's 120 s request limit (nginx, and this route's maxDuration),
+ * with room to answer. The design itself may run for 300 s on the worker
+ * (JOB_TIMEOUT_MS); this request returns 202 and the browser asks again
+ * (up to 8 times, 10 s apart), which is enough to collect a 300 s job.
+ */
 const ANSWER_WITHIN_MS = 100_000;
 
 export async function POST(request: Request) {
