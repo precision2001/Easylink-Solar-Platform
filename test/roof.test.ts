@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/http/app.js";
-import { inferenceFor, isNewGenerationModel, THINKING_HEADROOM_TOKENS } from "../src/ai/model.js";
-import { bearingOf, cleanFaces, jsonIn } from "../src/roof/faces.js";
+import { ASTRA_COST_PER_1K_AUD, inferenceFor, isNewGenerationModel, modelCostAud, THINKING_HEADROOM_TOKENS } from "../src/ai/model.js";
+import { ASTRA_NO_SPLIT, bearingOf, cleanFaces, jsonIn, ROOF_FACES_SYSTEM, traceSystem } from "../src/roof/faces.js";
 import { setup } from "./helpers.js";
 
 const IMG = Buffer.alloc(200, 7).toString("base64");
@@ -29,6 +29,17 @@ describe("model generations", () => {
       inferenceConfig: { maxTokens: 300, temperature: 0.2 },
       additionalModelRequestFields: undefined,
     });
+    // Astra rejects temperature and does not use Claude's thinking headroom.
+    expect(inferenceFor("global.openai.gpt-6.2-astra", 12000, "high")).toEqual({
+      inferenceConfig: { maxTokens: 12000 },
+      additionalModelRequestFields: undefined,
+    });
+  });
+
+  it("prices Astra from its own list, including a cache write, and leaves Opus on the smart meter", () => {
+    const astra = modelCostAud("global.openai.gpt-6.2-astra", { inputTokens: 0, outputTokens: 1000, cacheWriteInputTokens: 1000, cacheReadInputTokens: 0 });
+    expect(astra).toBeCloseTo(ASTRA_COST_PER_1K_AUD.out + ASTRA_COST_PER_1K_AUD.in * 1.25, 6);
+    expect(modelCostAud("au.anthropic.claude-opus-5-5", { inputTokens: 1000, outputTokens: 0 })).toBeCloseTo(0.0061, 5);
   });
 });
 
@@ -44,6 +55,7 @@ describe("roof face parsing", () => {
   it("finds the JSON in a fenced reply", () => {
     expect(jsonIn('```json\n{"faces":[]}\n```')).toEqual({ faces: [] });
     expect(jsonIn("no json here")).toBeNull();
+    expect(jsonIn('{"faces":[{"name":"A","ring":[[1,1],[2,2],[3,1],]},]}')).toMatchObject({ faces: [{ name: "A" }] });
   });
 
   it("keeps real faces, clamps corners to the image, drops slivers", () => {
@@ -184,6 +196,14 @@ describe("POST /v1/roof/faces", () => {
     expect(roofTracers("opus-5-5", {})).toBe(1);
     expect(roofTracers("fable-5-2", {})).toBe(1);
     expect(roofTracers("opus-5-5-x3", { ROOF_TRACERS: "1" })).toBe(3);
+    const { roofTraceCall } = await import("../src/roof/readings.js");
+    const c = { model: { converse: async () => ({}) }, modelFor: (id: string) => ({ id }) } as never;
+    expect(roofTraceCall(c, undefined, {})).toBeUndefined();
+    expect(roofTraceCall(c, "opus-5-5", { ROOF_TRACE_MODEL: "global.openai.gpt-6.2-astra" })).toBeUndefined();
+    const live = roofTraceCall(c, undefined, { ROOF_TRACE_MODEL: "global.openai.gpt-6.2-astra", MODEL_SMART_ID: "au.anthropic.claude-opus-5-5" });
+    expect(live?.tracerId).toBe("global.openai.gpt-6.2-astra");
+    expect(live?.fallback?.modelId).toBe("au.anthropic.claude-opus-5-5");
+    expect(live?.checkId).toBe("au.anthropic.claude-opus-5-5");
   });
 
   it("sends the boosted-contrast view as a second image, with the lot and the scope", async () => {
@@ -272,5 +292,33 @@ describe("three tracers at once (owner, 2 Dec 2026)", () => {
     const b = await readRoofFacesEnsemble(new FakeModel([{ text: "x" }, { text: "y" }, { text: "z" }]), { ...body, review: 0 } as never);
     expect(b.buildings).toEqual([]);
     expect(b.notes).toContain("None of the 3 tracers");
+  });
+
+  it("asks Astra not to split a plane, and falls back to Opus when Astra's reply is not a roof", async () => {
+    const { readRoofFacesEnsemble, ROOF_FACES_SYSTEM: system } = await import("../src/roof/faces.js");
+    const { FakeModel } = await import("../src/ai/model.js");
+    const astraId = "global.openai.gpt-6.2-astra";
+    const opusId = "au.anthropic.claude-opus-5-5";
+    expect(traceSystem(astraId)).toBe(`${system}\n\n${ASTRA_NO_SPLIT}`);
+    expect(traceSystem(opusId)).toBe(ROOF_FACES_SYSTEM);
+    expect(ROOF_FACES_SYSTEM).not.toContain("Do not split a single continuous roof plane");
+
+    const astra = new FakeModel([{ text: "no json here" }, { text: traced }]);
+    const opus = new FakeModel([{ text: traced }]);
+    const r = await readRoofFacesEnsemble(opus, { ...body, review: 0 } as never, 2, 360_000, {
+      tracer: astra,
+      tracerId: astraId,
+      fallback: { model: opus, modelId: opusId },
+      check: opus,
+      checkId: opusId,
+    });
+    expect(astra.calls).toHaveLength(2);
+    expect(astra.calls.every((c) => c.system.includes(ASTRA_NO_SPLIT))).toBe(true);
+    expect(opus.calls).toHaveLength(1);
+    expect(opus.calls[0]?.system).toBe(ROOF_FACES_SYSTEM);
+    expect(r.faces.length).toBeGreaterThan(0);
+    expect(r.fallbacks).toBe(1);
+    expect(r.traceModel).toBeDefined();
+    expect(r.costAud).toBeGreaterThan(0);
   });
 });

@@ -569,6 +569,8 @@ function publicReading(r: RoofReading) {
     rerunOf: r.rerunOf,
     timings: r.timings,
     ensemble: r.ensemble,
+    traceModel: r.traceModel,
+    fallbacks: r.fallbacks,
     createdAt: r.createdAt,
     finishedAt: r.finishedAt,
   };

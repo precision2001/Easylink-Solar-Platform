@@ -8,11 +8,19 @@ import { BedrockRuntimeClient, ConverseCommand, type Message, type Tool, type Co
 export type ModelTier = "fast" | "smart";
 
 export type ToolUse = { toolUseId: string; name: string; input: Record<string, unknown> };
+export type TokenUsage = {
+  inputTokens: number;
+  outputTokens: number;
+  /** Prompt-cache reads and writes, when the model reports them. Not included in inputTokens. */
+  cacheReadInputTokens?: number;
+  cacheWriteInputTokens?: number;
+};
+
 export type ModelTurn = {
   text: string;
   toolUses: ToolUse[];
   stopReason: string;
-  usage: { inputTokens: number; outputTokens: number };
+  usage: TokenUsage;
 };
 
 export type ChatMessage =
@@ -47,6 +55,8 @@ export interface ModelClient {
  * sending them back (checked on Bedrock, 8 Nov 2026).
  */
 const NEW_GENERATION = /claude-(?:opus|sonnet|haiku|fable|mythos)-(?:[5-9])(?:[-.]|$)/;
+/** OpenAI and xAI on Bedrock reject `temperature` (checked on GPT-6.2 Astra, 6 Dec 2026). */
+const NO_TEMPERATURE_MODEL = /(?:^|[./])(?:openai|xai)\.|gpt-|grok-/i;
 const NO_TEMPERATURE = new Set<string>();
 /** Extra output room for thinking on new-generation models. */
 export const THINKING_HEADROOM_TOKENS = 2000;
@@ -55,10 +65,16 @@ export function isNewGenerationModel(modelId: string): boolean {
   return NEW_GENERATION.test(modelId);
 }
 
+/** GPT-6.2 Astra, the roof tracer. Global Bedrock profile (owner, 6 Dec 2026). */
+export function isAstraModel(modelId: string): boolean {
+  return /gpt-6\.2-astra/.test(modelId);
+}
+
 export function inferenceFor(modelId: string, maxTokens: number, effort: Effort = "low") {
   const newGen = isNewGenerationModel(modelId);
-  if (newGen || NO_TEMPERATURE.has(modelId)) {
+  if (newGen || NO_TEMPERATURE.has(modelId) || NO_TEMPERATURE_MODEL.test(modelId)) {
     return {
+      // Claude 5.x counts thinking towards maxTokens. Astra does not: keep the cap as asked.
       inferenceConfig: { maxTokens: newGen ? maxTokens + THINKING_HEADROOM_TOKENS : maxTokens },
       additionalModelRequestFields: newGen ? { output_config: { effort } } : undefined,
     };
@@ -79,9 +95,31 @@ export const COST_PER_1K_AUD: Record<ModelTier, { in: number; out: number }> = {
   smart: { in: Number(process.env.COST_SMART_IN ?? 0.0061), out: Number(process.env.COST_SMART_OUT ?? 0.0303) },
 };
 
-export function turnCostAud(tier: ModelTier, t: ModelTurn) {
-  const c = COST_PER_1K_AUD[tier];
-  return (t.usage.inputTokens / 1000) * c.in + (t.usage.outputTokens / 1000) * c.out;
+/**
+ * Same exchange the smart-tier meter uses (A$1 = US$0.66). Astra's list price
+ * (global standard, Dec 2026): US$8 in / US$40 out per million. Cache writes
+ * are 1.25× input and cache reads 0.1×, the OpenAI-on-Bedrock cache rates.
+ * Astra reports almost all of a first call as a cache write, not as inputTokens.
+ */
+const AUD_PER_USD = 1 / 0.66;
+export const ASTRA_COST_PER_1K_AUD = {
+  in: Number(process.env.COST_ASTRA_IN ?? (8 / 1000) * AUD_PER_USD),
+  out: Number(process.env.COST_ASTRA_OUT ?? (40 / 1000) * AUD_PER_USD),
+};
+
+function pricedAud(rates: { in: number; out: number }, usage: TokenUsage) {
+  const read = usage.cacheReadInputTokens ?? 0;
+  const write = usage.cacheWriteInputTokens ?? 0;
+  return (usage.inputTokens / 1000) * rates.in + (usage.outputTokens / 1000) * rates.out + (read / 1000) * rates.in * 0.1 + (write / 1000) * rates.in * 1.25;
+}
+
+export function turnCostAud(tier: ModelTier, t: Pick<ModelTurn, "usage">) {
+  return pricedAud(COST_PER_1K_AUD[tier], t.usage);
+}
+
+/** What one model call cost. Astra has its own list price; every other smart call stays on the smart-tier meter. */
+export function modelCostAud(modelId: string, usage: TokenUsage) {
+  return pricedAud(isAstraModel(modelId) ? ASTRA_COST_PER_1K_AUD : COST_PER_1K_AUD.smart, usage);
 }
 
 export class BedrockModel implements ModelClient {
@@ -122,7 +160,12 @@ export class BedrockModel implements ModelClient {
         .filter((b): b is ContentBlock.ToolUseMember => "toolUse" in b && !!b.toolUse)
         .map((b) => ({ toolUseId: b.toolUse.toolUseId!, name: b.toolUse.name!, input: (b.toolUse.input ?? {}) as Record<string, unknown> })),
       stopReason: res.stopReason ?? "end_turn",
-      usage: { inputTokens: res.usage?.inputTokens ?? 0, outputTokens: res.usage?.outputTokens ?? 0 },
+      usage: {
+        inputTokens: res.usage?.inputTokens ?? 0,
+        outputTokens: res.usage?.outputTokens ?? 0,
+        cacheReadInputTokens: res.usage?.cacheReadInputTokens ?? 0,
+        cacheWriteInputTokens: res.usage?.cacheWriteInputTokens ?? 0,
+      },
     };
   }
 }
