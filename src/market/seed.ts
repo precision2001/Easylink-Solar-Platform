@@ -10,6 +10,16 @@ const kim: Principal = { kind: "installer", id: "usr_inst_2", roles: ["INSTALLER
 /** Demo Ready Sites, Ready Deals and one order, for local development. All names are invented. */
 export async function seedMarket(c: Container) {
   const m = new MarketService(c, new JobService(c));
+  // Demo installers are already approved, the way the marketplace tests set them up.
+  for (const [installerId, businessName] of [["usr_inst_1", "Rivers Electrical"], ["usr_inst_2", "Lee Solar Co"]] as const) {
+    await c.store.putRecord("installer_vetting", {
+      id: installerId, rev: 1, installerId, businessName, abn: "53004085616",
+      licence: { number: "123456C", state: "NSW", expiry: "2099-01-01" },
+      accreditation: { number: "S1234567", expiry: "2099-01-01", battery: true },
+      insurance: { insurer: "QBE", expiry: "2099-01-01", coverMillions: 20 },
+      status: "approved", submittedAt: "2026-11-01T00:00:00.000Z", updatedAt: "2026-11-01T00:00:00.000Z",
+    });
+  }
   const sys = (count: number, inv: number, hybrid: boolean, kwh?: number) => ({
     panels: { model: "AXITEC 440 W", watts: 440, count },
     inverter: { model: `${hybrid ? "FOXESS" : "Sungrow"} ${inv} kW${hybrid ? " hybrid" : ""}`, kw: inv, hybrid },
@@ -18,8 +28,21 @@ export async function seedMarket(c: Container) {
   });
   const site = async (p: Principal, input: Record<string, unknown>, then: "publish" | "submit" | null) => {
     const s = await m.createSite(p, input);
-    if (then === "publish") await m.siteAction(staff, s.id, "publish", {});
-    if (then === "submit") await m.siteAction(p, s.id, "submit", { customerAgreed: true });
+    // Publishing needs the customer's approval (6 Dec 2026). EasyLink records it for its own demos.
+    // An installer's demo goes through the same link the customer would tap; that lands the site in review.
+    if (then === "publish") {
+      await m.siteAction(staff, s.id, "record_consent", { note: "Demo: agreed on the signed quote, including the partner-installer clause." });
+      await m.siteAction(staff, s.id, "publish", {});
+    }
+    if (then === "submit") {
+      await m.siteAction(p, s.id, "request_consent", {});
+      const phone = String((input.customer as { phone?: string } | undefined)?.phone ?? "");
+      const sent = (c.messaging as { sent?: { to: string; body: string }[] }).sent ?? [];
+      const sms = [...sent].reverse().find((msg) => msg.to === phone && msg.body.includes("ready-sites/consent"));
+      const token = sms?.body.match(/[?&]t=([^\s&]+)/)?.[1];
+      if (!token) throw new Error("The demo consent link was not sent.");
+      await m.consentDecide(s.id, decodeURIComponent(token), "approve");
+    }
     return s;
   };
   await site(staff, { customer: { name: "Grace Liu", phone: "+61400000401", email: "grace@example.com", street: "21 Fern St" }, suburb: "Kellyville", state: "NSW", postcode: "2155", roof: "Tin", storeys: "Single", system: sys(15, 5, true, 10), contractValue: 21990, siteFee: 1500, confirmed: { payment: true, depositPaid: 2200, installation: true, windowFrom: "2026-11-09", windowTo: "2026-11-20" }, visibility: { area: "everyone", eliteHeadStartHours: 0 }, documents: [{ name: "Signed quote" }, { name: "Meter photo" }, { name: "Switchboard photo" }] }, "publish");
