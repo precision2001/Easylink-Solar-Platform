@@ -86,6 +86,35 @@ const rejectsTemperature = (err: unknown) =>
   err instanceof Error && err.name === "ValidationException" && /temperature/i.test(err.message);
 
 /**
+ * Bedrock asked us to slow down (the SDK has already retried quickly).
+ * Three Astra tracers, or three close-up sheets, go out together; a burst
+ * that still comes back throttled is tried again with a longer wait.
+ * If it is still throttled, the error is thrown: a tracer then falls back
+ * to Opus, and a close-up sheet is skipped on its own.
+ */
+const THROTTLE_WAITS_MS = [1000, 2000, 4000];
+
+export function isThrottlingError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const e = err as { name?: string; $metadata?: { httpStatusCode?: number } };
+  return e.name === "ThrottlingException" || e.name === "TooManyRequestsException" || e.$metadata?.httpStatusCode === 429;
+}
+
+async function sendWithThrottleRetry<T>(send: () => Promise<T>): Promise<T> {
+  let attempt = 0;
+  for (;;) {
+    try {
+      return await send();
+    } catch (err) {
+      const wait = THROTTLE_WAITS_MS[attempt];
+      if (!isThrottlingError(err) || wait === undefined) throw err;
+      attempt += 1;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+}
+
+/**
  * Approximate AUD cost per 1k tokens, for the spend meter.
  * Smart tier: US$4 in / US$20 out per million tokens (list price, Sept 2026) at A$1 = US$0.66.
  * Fast tier rates are unchanged. Override with COST_* when prices or the exchange rate move.
@@ -146,12 +175,12 @@ export class BedrockModel implements ModelClient {
       );
     let res;
     try {
-      res = await send();
+      res = await sendWithThrottleRetry(send);
     } catch (err) {
       // A model we didn't recognise as new-generation turned `temperature` down: retry once without it, and remember.
       if (!rejectsTemperature(err) || NO_TEMPERATURE.has(modelId)) throw err;
       NO_TEMPERATURE.add(modelId);
-      res = await send();
+      res = await sendWithThrottleRetry(send);
     }
     const blocks = res.output?.message?.content ?? [];
     return {

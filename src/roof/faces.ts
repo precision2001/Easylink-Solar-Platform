@@ -555,10 +555,11 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
     // same final, calculated corners and only mark points, never move them, so
     // running them together loses nothing and saves a round trip.
     const closeups = unsure as { b: number; id: string }[] | null;
-    const runCloseups = (closeups === null || closeups.length > 0) && Date.now() - t0 < budgetMs * 0.9;
+    const closeupBy = t0 + budgetMs * 0.9;
+    const runCloseups = (closeups === null || closeups.length > 0) && Date.now() < closeupBy;
     const runConfirm = Date.now() - t0 < budgetMs * 0.95;
     const [cu, cp] = await Promise.all([
-      runCloseups ? checkByCloseups(run.check, photo, result.buildings, { jsonIn, maxSheets: 3, ...(closeups ? { only: closeups } : {}) }).catch(() => null) : null,
+      runCloseups ? checkByCloseups(run.check, photo, result.buildings, { jsonIn, maxSheets: 3, deadline: closeupBy, ...(closeups ? { only: closeups } : {}) }).catch(() => null) : null,
       runConfirm ? confirmPoints(run.check, photo, result.buildings, { jsonIn }).catch(() => null) : null,
     ]);
     if (cu) {
@@ -672,10 +673,11 @@ export async function readRoofFacesEnsemble(model: ModelClient, req: RoofFacesRe
   }
   // Only the disputed points go to the close-ups.
   const tChecks = Date.now();
-  if (req.refine && req.format === "png" && disputed.length && Date.now() - t0 < budgetMs * 0.9) {
+  const closeupBy = t0 + budgetMs * 0.9;
+  if (req.refine && req.format === "png" && disputed.length && Date.now() < closeupBy) {
     const known = new Set(result.buildings.flatMap((b, i) => b.points.map((p) => `${i}|${p.id}`)));
     const only = disputed.filter((d) => known.has(`${d.b}|${d.id}`));
-    const cu = only.length ? await checkByCloseups(run.check, photo, result.buildings, { jsonIn, maxSheets: 3, only }).catch(() => null) : null;
+    const cu = only.length ? await checkByCloseups(run.check, photo, result.buildings, { jsonIn, maxSheets: 3, only, deadline: closeupBy }).catch(() => null) : null;
     if (cu) {
       bill(run, run.checkId, cu.usage);
       refined.closeupFlags = cu.flagged;

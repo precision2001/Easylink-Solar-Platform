@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { encodePng } from "../src/roof/overlay.js";
-import { movePoints } from "../src/roof/refine.js";
+import { checkByCloseups, movePoints } from "../src/roof/refine.js";
 import { jsonIn, readRoofFaces, type RoofBuilding } from "../src/roof/faces.js";
-import { FakeModel } from "../src/ai/model.js";
+import { FakeModel, type ModelClient } from "../src/ai/model.js";
 
 // Light roof left of x=60, dark right of it; a level edge at y=50 too.
 function photo() {
@@ -25,6 +25,79 @@ const building = (): RoofBuilding => ({
   lines: [{ from: "A", to: "B", kind: "edge", seen: "clear" }],
   faces: [{ name: "f", bearingDeg: null, ring: [[10, 10], [56, 10], [56, 90], [10, 90]] }],
   obstructions: [],
+});
+
+describe("close-up sheets", () => {
+  const png = () => {
+    const w = 80, h = 40;
+    return encodePng({ width: w, height: h, data: new Uint8Array(w * h * 4).fill(255) });
+  };
+  const building = (n: number): RoofBuilding => ({
+    name: "House",
+    main: true,
+    flat: false,
+    outline: [[0, 0], [70, 0], [70, 30], [0, 30]],
+    points: Array.from({ length: n }, (_, i) => ({ id: `p${i}`, x: 8 + (i % 10) * 5, y: 8 + Math.floor(i / 10) * 8 })),
+    lines: Array.from({ length: n }, (_, i) => ({ from: `p${i}`, to: `p${i}`, kind: "edge", seen: "clear" as const })),
+    faces: [],
+    obstructions: [],
+  });
+  /** Replies in call order. Sheets overlap: `maxActive` is how many ran at once. */
+  function scripted(replies: (string | Error)[]) {
+    let next = 0;
+    let active = 0;
+    const state = { calls: 0, maxActive: 0 };
+    const model: ModelClient & typeof state = {
+      ...state,
+      async converse() {
+        const mine = next++;
+        model.calls += 1;
+        active += 1;
+        model.maxActive = Math.max(model.maxActive, active);
+        await new Promise((r) => setTimeout(r, 20));
+        active -= 1;
+        const reply = replies[mine];
+        if (reply instanceof Error) throw reply;
+        return { text: reply ?? "", toolUses: [], stopReason: "end_turn", usage: { inputTokens: 10, outputTokens: 5 } };
+      },
+    };
+    return model;
+  }
+
+  it("asks every sheet at once and applies the flags in sheet order", async () => {
+    const b = [building(20)];
+    const model = scripted([
+      JSON.stringify({ points: [{ tile: 2, on: false }] }),
+      JSON.stringify({ points: [{ tile: 1, on: false }] }),
+    ]);
+    const r = await checkByCloseups(model, png(), b, { jsonIn });
+    expect(model.maxActive).toBe(2);
+    expect(model.calls).toBe(2);
+    expect(r.flagged).toBe(2);
+    expect(r.usage).toEqual({ inputTokens: 20, outputTokens: 10 });
+    // Sheet 1 tile 2 is point 1; sheet 2 tile 1 is point 16. The rest stay clear.
+    expect(b[0]!.lines.map((l) => l.seen).filter((s) => s === "faint")).toHaveLength(2);
+    expect(b[0]!.lines[1]!.seen).toBe("faint");
+    expect(b[0]!.lines[16]!.seen).toBe("faint");
+    expect(b[0]!.lines[0]!.seen).toBe("clear");
+  });
+
+  it("keeps the sheets that answered when one fails", async () => {
+    const b = [building(20)];
+    const model = scripted([new Error("ThrottlingException"), JSON.stringify({ points: [{ tile: 1, on: false }] })]);
+    const r = await checkByCloseups(model, png(), b, { jsonIn });
+    expect(r.flagged).toBe(1);
+    expect(r.usage).toEqual({ inputTokens: 10, outputTokens: 5 });
+    expect(b[0]!.lines[16]!.seen).toBe("faint");
+    expect(b[0]!.lines[0]!.seen).toBe("clear");
+  });
+
+  it("starts nothing once the reading's close-up time has passed", async () => {
+    const model = scripted([]);
+    const r = await checkByCloseups(model, png(), [building(4)], { jsonIn, deadline: Date.now() - 1 });
+    expect(model.calls).toBe(0);
+    expect(r).toEqual({ flagged: 0, usage: { inputTokens: 0, outputTokens: 0 } });
+  });
 });
 
 describe("moving points", () => {

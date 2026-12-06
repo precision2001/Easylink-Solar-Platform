@@ -139,17 +139,35 @@ function markPoint(b: RoofBuilding, id: string) {
  * The intersection rule's step 3: every calculated point on its close-up,
  * checked by Opus (never moved by eye). A point Opus says is off its corner
  * is marked for a site check. Returns how many were flagged.
+ *
+ * Sheets (16 points, at most `maxSheets`) go out together. They only mark
+ * points, and each sheet's tiles are numbered from 1, so running them at
+ * once doesn't change which point a reply refers to. Replies are applied in
+ * sheet order. A sheet that fails (including after a throttle retry) is
+ * skipped; the other sheets still count. `deadline` is the reading budget's
+ * close-up cutoff: past it, no sheet is started.
  */
-export async function checkByCloseups(model: ModelClient, photoPng: Buffer, buildings: RoofBuilding[], opts: { maxSheets?: number; only?: { b: number; id: string }[]; jsonIn: (t: string) => unknown }): Promise<{ flagged: number; usage: { inputTokens: number; outputTokens: number } }> {
+export async function checkByCloseups(model: ModelClient, photoPng: Buffer, buildings: RoofBuilding[], opts: { maxSheets?: number; only?: { b: number; id: string }[]; jsonIn: (t: string) => unknown; deadline?: number }): Promise<{ flagged: number; usage: { inputTokens: number; outputTokens: number } }> {
   const usage = { inputTokens: 0, outputTokens: 0 };
   const photo = decodePng(photoPng);
   if (!photo) return { flagged: 0, usage };
+  if (opts.deadline !== undefined && Date.now() >= opts.deadline) return { flagged: 0, usage };
   const wanted = opts.only ? new Set(opts.only.map((o) => `${o.b}|${o.id}`)) : null;
   const all: At[] = buildings.flatMap((b, bi) => b.points.filter((p) => !wanted || wanted.has(`${bi}|${p.id}`)).map((p) => ({ b: bi, id: p.id, x: p.x, y: p.y })));
+  const sheets: At[][] = [];
+  for (let i = 0, s = 0; i < all.length && s < (opts.maxSheets ?? 3); i += PER_SHEET, s++) sheets.push(all.slice(i, i + PER_SHEET));
+  const replies = await Promise.all(sheets.map(async (pts) => {
+    try {
+      const turn = await model.converse({ tier: "smart", effort: "high", maxTokens: 2000, system: CLOSEUP_CHECK_SYSTEM, messages: [{ role: "user", image: { format: "png", bytes: closeupSheet(photo, buildings, pts) }, text: `${pts.length} close-ups. Is each ring on its corner?` }] });
+      return { pts, turn };
+    } catch (err) {
+      console.error("close-up sheet", err instanceof Error ? `${err.name}: ${err.message}` : "failed");
+      return { pts, turn: null };
+    }
+  }));
   let flagged = 0;
-  for (let i = 0, s = 0; i < all.length && s < (opts.maxSheets ?? 3); i += PER_SHEET, s++) {
-    const pts = all.slice(i, i + PER_SHEET);
-    const turn = await model.converse({ tier: "smart", effort: "high", maxTokens: 2000, system: CLOSEUP_CHECK_SYSTEM, messages: [{ role: "user", image: { format: "png", bytes: closeupSheet(photo, buildings, pts) }, text: `${pts.length} close-ups. Is each ring on its corner?` }] });
+  for (const { pts, turn } of replies) {
+    if (!turn) continue;
     usage.inputTokens += turn.usage.inputTokens;
     usage.outputTokens += turn.usage.outputTokens;
     const j = opts.jsonIn(turn.text) as { points?: { tile?: number; on?: boolean }[] } | null;
