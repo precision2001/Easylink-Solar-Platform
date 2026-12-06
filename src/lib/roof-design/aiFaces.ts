@@ -28,15 +28,20 @@ type Snapshot = { png: Buffer; geo: SnapshotGeo };
 /** Side of the square sent to the AI, in image pixels (about 30 m at zoom 21). */
 export const AI_CROP_PX = 960;
 /**
- * How long a design waits for the AI's trace. Opus traces every roof first and
- * then checks its trace against the photo (owner's rules, 9 Nov 2026), which
- * takes 1.5-4 minutes. The design job waits for it (inside the job's 240 s);
- * the request answers "still designing" (202) at 100 s and the page asks again
- * and collects it, so the engine's own reading isn't designed on meanwhile
- * (owner, 10 Nov 2026). Past this wait the reading keeps running, the design
- * says Opus is still tracing, and the page waits for it.
+ * How long a design waits for the AI's trace. The platform reads with three
+ * tracers and then the close-ups; its own budget is 200 s, and a stage that
+ * has already started can still be going at about 240 s. Waiting 210 s gave
+ * up on those roofs and the page fell back to an untraced design even when
+ * the platform finished a moment later.
+ *
+ * 240 s is how long the platform is given to finish. The design worker allows
+ * longer than that (JOB_TIMEOUT_MS, 300 s) so imagery and the panel layout
+ * around this wait still fit. One HTTP request still answers "still designing"
+ * (202) at 100 s, inside the 120 s limit, and the page asks again and collects
+ * the same reading. Past this wait the reading keeps running, the design says
+ * EasyLink AI is still tracing, and the page waits for it.
  */
-export const AI_WAIT_MS = 210_000;
+export const AI_WAIT_MS = 240_000;
 /** A reading is picked up again by later requests for the same roof for this long. */
 const READING_REUSE_MS = 30 * 60_000;
 const READINGS_FILE = join(tmpdir(), "easylink-roof-ai-readings.json");
