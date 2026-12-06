@@ -1,7 +1,7 @@
 import { newId } from "../core/envelope.js";
 import { turnCostAud } from "../ai/model.js";
 import type { Container } from "../container.js";
-import { readRoofFaces, readRoofFacesEnsemble, type RoofBuilding, type RoofFaceReading, type RoofFacesRequest } from "./faces.js";
+import { readRoofFaces, readRoofFacesEnsemble, type RoofBuilding, type RoofFaceReading, type RoofFacesRequest, type RoofTraceCall } from "./faces.js";
 
 /**
  * One reading's time budget (11 Nov 2026). The function is stopped at 300 s;
@@ -52,6 +52,10 @@ export type RoofReading = {
   smartModel?: RoofTestModel;
   timings?: import("./faces.js").ReadingTimings;
   ensemble?: import("./faces.js").EnsembleReport;
+  /** The model that produced the kept trace (Astra, or Opus when a tracer fell back). */
+  traceModel?: string;
+  /** How many tracer calls fell back from the roof model to the smart model. */
+  fallbacks?: number;
   /** Model test only: the reading whose image this one re-read. */
   rerunOf?: string;
   faces?: RoofFaceReading[];
@@ -78,6 +82,29 @@ export const ROOF_TEST_MODELS = {
   "opus-5-5-x3": "au.anthropic.claude-opus-5-5",
 } as const;
 export type RoofTestModel = keyof typeof ROOF_TEST_MODELS;
+
+/** Opus stays the fallback and the model for close-ups when the tracer is someone else. */
+export const ROOF_TRACE_FALLBACK = "au.anthropic.claude-opus-5-5";
+
+/**
+ * The live tracer, when ROOF_TRACE_MODEL names a model other than the smart
+ * model. A model test (smartModel on the reading) does not use this: that
+ * reading stays on the model it asked for. Unset or equal to the smart model
+ * means every step stays on the smart model, which is the rollback.
+ */
+export function roofTraceCall(c: Container, testModel?: RoofTestModel, env: NodeJS.ProcessEnv = process.env): RoofTraceCall | undefined {
+  if (testModel) return undefined;
+  const traceId = (env.ROOF_TRACE_MODEL ?? "").trim();
+  const smartId = (env.MODEL_SMART_ID ?? "").trim() || ROOF_TRACE_FALLBACK;
+  if (!traceId || traceId === smartId) return undefined;
+  return {
+    tracer: c.modelFor(traceId),
+    tracerId: traceId,
+    fallback: { model: c.model, modelId: smartId },
+    check: c.model,
+    checkId: smartId,
+  };
+}
 
 /** How many tracers read a roof at once: 3 normally (ROOF_TRACERS overrides); 1 for a single-model test. */
 export function roofTracers(smartModel?: RoofTestModel, env: NodeJS.ProcessEnv = process.env): number {
@@ -170,6 +197,7 @@ export async function processRoofReading(c: Container, id: string, now = () => n
     const contrast = row.contrastKey ? await c.roofImages.get(row.contrastKey) : null;
     const second = row.secondKey ? await c.roofImages.get(row.secondKey) : null;
     const model = row.smartModel ? c.modelFor(ROOF_TEST_MODELS[row.smartModel]) : c.model;
+    const trace = roofTraceCall(c, row.smartModel);
     const faceReq = {
       imageBase64: Buffer.from(img).toString("base64"),
       contrastBase64: contrast ? Buffer.from(contrast).toString("base64") : undefined,
@@ -189,23 +217,23 @@ export async function processRoofReading(c: Container, id: string, now = () => n
     // about a third faster, at least as accurate, about 26% more per roof).
     // ROOF_TRACERS=1 or a single-model test ("opus-5-5", "fable-5-2") reads with one tracer and a self-check.
     const tracers = roofTracers(row.smartModel);
-    const r = tracers > 1 ? await readRoofFacesEnsemble(model, faceReq, tracers, READING_BUDGET_MS) : await readRoofFaces(model, faceReq, READING_BUDGET_MS);
+    const r = tracers > 1 ? await readRoofFacesEnsemble(model, faceReq, tracers, READING_BUDGET_MS, trace) : await readRoofFaces(model, faceReq, READING_BUDGET_MS, trace);
     const decisionId = newId("dec_");
     await c.store.putDecision({
       id: decisionId,
       agentId: "roof-designer",
       eventId: null,
       subject: null,
-      reasoningSummary: `Traced ${r.buildings.length} roof${r.buildings.length === 1 ? "" : "s"}: ${r.buildings.reduce((n, b) => n + b.lines.length, 0)} lines, ${r.buildings.reduce((n, b) => n + b.points.length, 0)} intersection points, ${r.faces.length} face${r.faces.length === 1 ? "" : "s"}; checked against the photo ${r.reviews} time${r.reviews === 1 ? "" : "s"}.${r.refined ? ` Missed sections added: ${r.refined.sections}. Intersection rule: ${r.refined.calculated} points calculated from measured lines, ${r.refined.marked} marked for a site check; close-ups flagged ${r.refined.closeupFlags}; ${r.refined.notConfirmed} not confirmed on their own.` : ""}${r.noRoof ? " No roof." : ""}${r.notes ? ` ${r.notes.slice(0, 300)}` : ""}`,
+      reasoningSummary: `Traced ${r.buildings.length} roof${r.buildings.length === 1 ? "" : "s"}: ${r.buildings.reduce((n, b) => n + b.lines.length, 0)} lines, ${r.buildings.reduce((n, b) => n + b.points.length, 0)} intersection points, ${r.faces.length} face${r.faces.length === 1 ? "" : "s"}; checked against the photo ${r.reviews} time${r.reviews === 1 ? "" : "s"}.${r.traceModel ? ` Kept trace: ${r.traceModel}.` : ""}${r.fallbacks ? ` ${r.fallbacks} tracer call${r.fallbacks === 1 ? "" : "s"} fell back to the smart model.` : ""}${r.refined ? ` Missed sections added: ${r.refined.sections}. Intersection rule: ${r.refined.calculated} points calculated from measured lines, ${r.refined.marked} marked for a site check; close-ups flagged ${r.refined.closeupFlags}; ${r.refined.notConfirmed} not confirmed on their own.` : ""}${r.noRoof ? " No roof." : ""}${r.notes ? ` ${r.notes.slice(0, 300)}` : ""}`,
       action: null,
       autonomyLevel: null,
       outcome: "no_action",
       approverId: null,
-      costAud: Math.round(turnCostAud("smart", { text: "", toolUses: [], stopReason: "end_turn", usage: r.usage }) * 10000) / 10000,
+      costAud: Math.round((r.costAud ?? turnCostAud("smart", { usage: r.usage })) * 10000) / 10000,
       contextHash: null,
       createdAt: now().toISOString(),
     });
-    return finish({ status: "done", faces: r.faces, buildings: r.buildings, noRoof: r.noRoof, wallsDeg: r.wallsDeg, notes: r.notes, reviews: r.reviews, refined: r.refined, timings: r.timings, ensemble: (r as { ensemble?: import("./faces.js").EnsembleReport }).ensemble, decisionId });
+    return finish({ status: "done", faces: r.faces, buildings: r.buildings, noRoof: r.noRoof, wallsDeg: r.wallsDeg, notes: r.notes, reviews: r.reviews, refined: r.refined, timings: r.timings, ensemble: (r as { ensemble?: import("./faces.js").EnsembleReport }).ensemble, traceModel: r.traceModel, fallbacks: r.fallbacks, decisionId });
   } catch (err) {
     console.error("roof reading", id, err);
     return finish({ status: "error", message: "The roof could not be read." });

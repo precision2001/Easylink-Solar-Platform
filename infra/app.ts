@@ -7,6 +7,9 @@
  *   backendApiBaseUrl  existing Express API, e.g. https://api.easylinksolar.com.au/api/v1
  *   filesBucket        bucket that holds customer documents (existing)
  *   modelFastId / modelSmartId  Bedrock inference profile ids (au.*)
+ *   roofTraceModel     first-trace model for RoofFacesFn only (default GPT-6.2 Astra, global).
+ *                      Close-ups and every other agent stay on modelSmartId. Set it back to
+ *                      modelSmartId (au.anthropic.claude-opus-5-5) to roll the tracer back.
  *   allowedOrigin      portal origin for CORS, e.g. https://easylinksolar.com.au
  */
 import { App, Stack, Duration, RemovalPolicy, CfnOutput, type StackProps } from "aws-cdk-lib";
@@ -175,6 +178,8 @@ class EasyLinkAiStack extends Stack {
     // 15 minutes, the limit the live function has run on since 29 Nov 2026. With the self-checks and
     // the cut-off-reply retry a reading can pass 5 minutes (up to 8 seen); at 5 those were cut off and lost.
     const roof = fn("RoofFacesFn", "src/handlers/roof-faces.ts", Duration.minutes(15), 512);
+    // First traces only. Unset in the workflow (or set equal to the smart model) keeps Opus.
+    roof.addEnvironment("ROOF_TRACE_MODEL", ctx("roofTraceModel", "global.openai.gpt-6.2-astra"));
     // Roof watch: marks readings that never finished as failed and raises an alert (src/roof/watch.ts).
     const roofWatch = fn("RoofWatchFn", "src/handlers/roof-watch.ts", Duration.seconds(60), 256);
     table.grantReadWriteData(roofWatch);
@@ -214,6 +219,17 @@ class EasyLinkAiStack extends Stack {
         }),
       );
     }
+    // GPT-6.2 Astra is a global profile. Its foundation-model ARN has no region, which the wildcard above does not cover.
+    roof.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse"],
+        resources: [
+          "arn:aws:bedrock:::foundation-model/openai.gpt-6.2-astra",
+          `arn:aws:bedrock:${this.region}::foundation-model/openai.gpt-6.2-astra`,
+          `arn:aws:bedrock:${this.region}:${this.account}:inference-profile/global.openai.gpt-6.2-astra`,
+        ],
+      }),
+    );
     consumer.addToRolePolicy(new iam.PolicyStatement({ actions: ["ses:SendEmail"], resources: ["*"] }));
     consumer.addToRolePolicy(new iam.PolicyStatement({ actions: ["sms-voice:SendTextMessage"], resources: ["*"] }));
     api.addToRolePolicy(new iam.PolicyStatement({ actions: ["ses:SendEmail", "sms-voice:SendTextMessage"], resources: ["*"] }));

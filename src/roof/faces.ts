@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ChatMessage, ModelClient } from "../ai/model.js";
+import { isAstraModel, modelCostAud, type ChatMessage, type ModelClient, type ModelTurn, type TokenUsage } from "../ai/model.js";
 import { lineEvidence } from "./lineEvidence.js";
 import { checkByCloseups, confirmPoints, enlargeRegion, mapBuildings } from "./refine.js";
 import { placeIntersections } from "./intersections.js";
@@ -53,6 +53,19 @@ Answer with JSON only:
    "obstructions": [{"kind":"vent|whirlybird|flue|antenna|skylight|aircon|plant|panels|shading","ring":[[x,y],...]}]
  }],
  "notes": "..."}`;
+
+/**
+ * Astra over-splits faces (owner, 6 Dec 2026: 21 faces on a 9-face roof).
+ * Appended only when the tracer is Astra. Opus keeps ROOF_FACES_SYSTEM unchanged.
+ */
+export const ASTRA_NO_SPLIT =
+  "Do not split a single continuous roof plane. A change of colour or shade, a shadow, existing solar panels, or a faint mark is not a new face unless a hip, valley, ridge or a step runs between two intersection points.";
+
+/** The system prompt for one tracer call. Opus gets the shared prompt; Astra also gets the no-split line. */
+export function traceSystem(modelId: string, system = ROOF_FACES_SYSTEM): string {
+  if (system !== ROOF_FACES_SYSTEM || !isAstraModel(modelId)) return system;
+  return `${ROOF_FACES_SYSTEM}\n\n${ASTRA_NO_SPLIT}`;
+}
 
 export const RoofFacesRequest = z.object({
   /** The image, base64 (PNG, JPEG or WebP), at most about 3.75 MB once decoded. */
@@ -146,11 +159,36 @@ export function jsonIn(text: string): unknown {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
   if (start < 0 || end <= start) return null;
+  const slice = text.slice(start, end + 1);
   try {
-    return JSON.parse(text.slice(start, end + 1));
+    return JSON.parse(slice);
   } catch {
-    return null;
+    // Astra (and others) sometimes leave a trailing comma before the closing brace.
+    try {
+      return JSON.parse(slice.replace(/,\s*([}\]])/g, "$1"));
+    } catch {
+      return null;
+    }
   }
+}
+
+/** A first-trace reply the platform can turn into a roof (or an explicit "no roof"). */
+export function roofReplyOk(text: string): boolean {
+  const raw = jsonIn(text);
+  if (!raw || typeof raw !== "object") return false;
+  const o = raw as Record<string, unknown>;
+  if (o.no_roof === true) return true;
+  if (Array.isArray(o.buildings) && o.buildings.length > 0) return true;
+  if (Array.isArray(o.faces) && o.faces.length > 0) return true;
+  return false;
+}
+
+/** A missed-section reply: nothing missing, or a full replacement trace. */
+export function missedSectionReplyOk(text: string): boolean {
+  const raw = jsonIn(text) as { missing?: boolean } | null;
+  if (!raw || typeof raw !== "object") return false;
+  if (raw.missing === false) return true;
+  return raw.missing === true && roofReplyOk(text);
 }
 
 function areaPx(ring: [number, number][]): number {
@@ -329,24 +367,114 @@ export function firstTraceMessages(req: RoofFacesRequest): { photo: Buffer; mess
  */
 export const REVIEW_MAX = 1;
 
-export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, budgetMs = 360_000): Promise<RoofFacesResult & { reviews: number; refined?: RefineReport; timings?: ReadingTimings }> {
+/** Which models read a roof. Close-ups and the self-check stay on `check` (the smart model). */
+export type RoofTraceCall = {
+  /** First traces and the missed-section call. Defaults to the model passed in. */
+  tracer?: ModelClient;
+  tracerId?: string;
+  /** Used when that tracer throws or does not return roof JSON. */
+  fallback?: { model: ModelClient; modelId: string };
+  /** Self-check, close-ups and the points confirmation. Defaults to the model passed in. */
+  check?: ModelClient;
+  checkId?: string;
+};
+
+type TraceRun = {
+  tracer: ModelClient;
+  tracerId: string;
+  fallback?: { model: ModelClient; modelId: string };
+  check: ModelClient;
+  checkId: string;
+  usage: TokenUsage;
+  costAud: number;
+  fallbacks: number;
+  keptModel: string;
+};
+
+function blankUsage(): TokenUsage {
+  return { inputTokens: 0, outputTokens: 0, cacheReadInputTokens: 0, cacheWriteInputTokens: 0 };
+}
+
+function blankRun(model: ModelClient, trace?: RoofTraceCall): TraceRun {
+  return {
+    tracer: trace?.tracer ?? model,
+    tracerId: trace?.tracerId ?? "",
+    fallback: trace?.fallback,
+    check: trace?.check ?? model,
+    checkId: trace?.checkId ?? "",
+    usage: blankUsage(),
+    costAud: 0,
+    fallbacks: 0,
+    keptModel: "",
+  };
+}
+
+function bill(run: TraceRun, modelId: string, usage: TokenUsage) {
+  run.usage.inputTokens += usage.inputTokens;
+  run.usage.outputTokens += usage.outputTokens;
+  run.usage.cacheReadInputTokens = (run.usage.cacheReadInputTokens ?? 0) + (usage.cacheReadInputTokens ?? 0);
+  run.usage.cacheWriteInputTokens = (run.usage.cacheWriteInputTokens ?? 0) + (usage.cacheWriteInputTokens ?? 0);
+  run.costAud += modelCostAud(modelId, usage);
+}
+
+type TraceArgs = { maxTokens: number; system: string; messages: ChatMessage[] };
+
+/**
+ * One tracer call. Astra is asked with its own prompt line. A throw or a reply
+ * that is not roof JSON is tried once on the fallback model (Opus), so a roof
+ * is not left untraced because the tracer switched.
+ */
+async function tracerConverse(run: TraceRun, args: TraceArgs, ok: (text: string) => boolean): Promise<{ turn: ModelTurn; modelId: string }> {
+  const ask = async (model: ModelClient, modelId: string) => {
+    const t0 = Date.now();
+    const turn = await model.converse({ tier: "smart", effort: "high", maxTokens: args.maxTokens, system: traceSystem(modelId, args.system), messages: args.messages });
+    bill(run, modelId, turn.usage);
+    const good = ok(turn.text);
+    console.log(`roof-trace model=${modelId || "smart"} ok=${good} stop=${turn.stopReason} ms=${Date.now() - t0} in=${turn.usage.inputTokens} out=${turn.usage.outputTokens} cacheWrite=${turn.usage.cacheWriteInputTokens ?? 0}`);
+    return { turn, good };
+  };
+  try {
+    const first = await ask(run.tracer, run.tracerId);
+    if (first.good || !run.fallback) return { turn: first.turn, modelId: run.tracerId };
+    console.warn(`roof-trace model=${run.tracerId} returned no usable JSON (stop ${first.turn.stopReason}, ${first.turn.text.length} chars); falling back to ${run.fallback.modelId}`);
+  } catch (err) {
+    if (!run.fallback) throw err;
+    console.warn(`roof-trace model=${run.tracerId} failed; falling back to ${run.fallback.modelId}`, err instanceof Error ? err.message : err);
+  }
+  run.fallbacks += 1;
+  const fb = await ask(run.fallback!.model, run.fallback!.modelId);
+  return { turn: fb.turn, modelId: run.fallback!.modelId };
+}
+
+function kept(run: TraceRun, modelId: string, faces: number) {
+  run.keptModel = modelId;
+  console.log(`roof-trace kept model=${modelId || "smart"} faces=${faces} fallbacks=${run.fallbacks} costAud=${run.costAud.toFixed(4)}`);
+}
+
+export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, budgetMs = 360_000, trace?: RoofTraceCall): Promise<RoofFacesResult & { reviews: number; refined?: RefineReport; timings?: ReadingTimings; traceModel?: string; fallbacks?: number; costAud?: number }> {
   const t0 = Date.now();
+  const run = blankRun(model, trace);
   const { photo, messages, maxTokens } = firstTraceMessages(req);
-  let turn = await model.converse({ tier: "smart", effort: "high", maxTokens, system: ROOF_FACES_SYSTEM, messages });
+  const roofOk = (text: string) => {
+    const r = cleanFaces(jsonIn(text), req);
+    return r.buildings.length > 0 || r.noRoof;
+  };
+  let { turn, modelId } = await tracerConverse(run, { maxTokens, system: ROOF_FACES_SYSTEM, messages }, roofOk);
   let result = cleanFaces(jsonIn(turn.text), req);
-  const usage = { ...turn.usage };
   // A reply cut off by the token limit (a model that thinks longer, e.g. Fable
   // 5.2 in the 29 Nov 2026 model test) is asked once more with twice the room.
-  if (!result.buildings.length && !result.noRoof && turn.stopReason === "max_tokens") {
-    turn = await model.converse({ tier: "smart", effort: "high", maxTokens: maxTokens * 2, system: ROOF_FACES_SYSTEM, messages });
-    usage.inputTokens += turn.usage.inputTokens;
-    usage.outputTokens += turn.usage.outputTokens;
+  // Astra that comes back cut off has already fallen back to Opus above.
+  if (!result.buildings.length && !result.noRoof && turn.stopReason === "max_tokens" && !run.fallback) {
+    turn = await run.tracer.converse({ tier: "smart", effort: "high", maxTokens: maxTokens * 2, system: traceSystem(run.tracerId), messages });
+    bill(run, run.tracerId, turn.usage);
+    modelId = run.tracerId;
     result = cleanFaces(jsonIn(turn.text), req);
   }
   // Nothing readable: say why, so an empty reading is never silent.
   if (!result.buildings.length && !result.noRoof) {
     const why = `Unreadable reply (stop: ${turn.stopReason}, ${turn.text.length} characters, ${turn.usage.outputTokens} output tokens).`;
-    return { ...result, notes: [why, turn.text.slice(0, 300)].filter(Boolean).join(" "), usage, reviews: 0 };
+    kept(run, modelId, 0);
+    return { ...result, notes: [why, turn.text.slice(0, 300)].filter(Boolean).join(" "), usage: run.usage, reviews: 0, traceModel: modelId || undefined, fallbacks: run.fallbacks, costAud: run.costAud };
   }
   const secs = (from: number) => Math.round((Date.now() - from) / 100) / 10;
   const timings: ReadingTimings = { trace: secs(t0), total: 0 };
@@ -387,13 +515,14 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
     const unseenText = unseen.map((l) => `${drawn.numbers[l.building]!.get(l.from)}-${drawn.numbers[l.building]!.get(l.to)}`).join(", ");
     messages.push({ role: "assistant", text: turn.text, toolUses: [] });
     messages.push({ role: "user", image: { format: "png", bytes: drawn.png }, text: ROOF_REVIEW_TEXT(list, unseenText) });
-    turn = await model.converse({ tier: "smart", effort: "high", maxTokens, system: ROOF_FACES_SYSTEM, messages });
-    usage.inputTokens += turn.usage.inputTokens;
-    usage.outputTokens += turn.usage.outputTokens;
+    // The self-check stays on the smart model (Opus), not the Astra tracer.
+    turn = await run.check.converse({ tier: "smart", effort: "high", maxTokens, system: ROOF_FACES_SYSTEM, messages });
+    bill(run, run.checkId, turn.usage);
     const next = placeCorners(cleanFaces(jsonIn(turn.text), req));
     reviews += 1;
     if (!next.buildings.length && !next.noRoof) break; // a bad reply: keep the last good trace
     const moved = traceShift(result, next);
+    modelId = run.checkId || modelId;
     result = next;
     unseen = unseenOf(result);
     // Settled: nothing moved since the last check (told which lines the photo doesn't show).
@@ -406,11 +535,10 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
   const tSections = Date.now();
   if (req.refine && req.format === "png" && result.buildings.length && Date.now() - t0 < budgetMs * 0.85) {
     try {
-      const r = await findMissingSections(model, photo, result, req, maxTokens);
-      usage.inputTokens += r.usage.inputTokens;
-      usage.outputTokens += r.usage.outputTokens;
+      const r = await findMissingSections(run, photo, result, req, maxTokens);
       if (r.result) {
         refined.sections = r.added;
+        modelId = r.modelId || modelId;
         result = placeCorners(r.result);
       }
     } catch {
@@ -430,17 +558,15 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
     const runCloseups = (closeups === null || closeups.length > 0) && Date.now() - t0 < budgetMs * 0.9;
     const runConfirm = Date.now() - t0 < budgetMs * 0.95;
     const [cu, cp] = await Promise.all([
-      runCloseups ? checkByCloseups(model, photo, result.buildings, { jsonIn, maxSheets: 3, ...(closeups ? { only: closeups } : {}) }).catch(() => null) : null,
-      runConfirm ? confirmPoints(model, photo, result.buildings, { jsonIn }).catch(() => null) : null,
+      runCloseups ? checkByCloseups(run.check, photo, result.buildings, { jsonIn, maxSheets: 3, ...(closeups ? { only: closeups } : {}) }).catch(() => null) : null,
+      runConfirm ? confirmPoints(run.check, photo, result.buildings, { jsonIn }).catch(() => null) : null,
     ]);
     if (cu) {
-      usage.inputTokens += cu.usage.inputTokens;
-      usage.outputTokens += cu.usage.outputTokens;
+      bill(run, run.checkId, cu.usage);
       refined.closeupFlags = cu.flagged;
     }
     if (cp) {
-      usage.inputTokens += cp.usage.inputTokens;
-      usage.outputTokens += cp.usage.outputTokens;
+      bill(run, run.checkId, cp.usage);
       refined.notConfirmed = cp.rejected;
       if (cp.missing) result = { ...result, notes: [result.notes, `Points check: a corner may be missing (${cp.missing}).`].filter(Boolean).join(" ") };
     }
@@ -448,7 +574,8 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
     timings.checks = secs(tChecks);
   }
   timings.total = secs(t0);
-  return { ...result, usage, reviews, refined, timings };
+  kept(run, modelId, result.faces.length);
+  return { ...result, usage: run.usage, reviews, refined, timings, traceModel: modelId || undefined, fallbacks: run.fallbacks, costAud: run.costAud };
 }
 
 /**
@@ -460,15 +587,20 @@ export async function readRoofFaces(model: ModelClient, req: RoofFacesRequest, b
  * the disputed points go to the close-up check. A section one tracer found and
  * the kept trace missed is looked for, as usual. No self-check round.
  */
-export async function readRoofFacesEnsemble(model: ModelClient, req: RoofFacesRequest, tracers = 3, budgetMs = 360_000): Promise<RoofFacesResult & { reviews: number; refined?: RefineReport; timings?: ReadingTimings; ensemble?: EnsembleReport }> {
+export async function readRoofFacesEnsemble(model: ModelClient, req: RoofFacesRequest, tracers = 3, budgetMs = 360_000, trace?: RoofTraceCall): Promise<RoofFacesResult & { reviews: number; refined?: RefineReport; timings?: ReadingTimings; ensemble?: EnsembleReport; traceModel?: string; fallbacks?: number; costAud?: number }> {
   const t0 = Date.now();
   const secs = (from: number) => Math.round((Date.now() - from) / 100) / 10;
+  const run = blankRun(model, trace);
   const { photo, messages, maxTokens } = firstTraceMessages(req);
+  const roofOk = (text: string) => {
+    const r = cleanFaces(jsonIn(text), req);
+    return r.buildings.length > 0 || r.noRoof;
+  };
   const turns = await Promise.all(
-    Array.from({ length: tracers }, () => model.converse({ tier: "smart", effort: "high", maxTokens, system: ROOF_FACES_SYSTEM, messages }).catch(() => null)),
+    Array.from({ length: tracers }, () =>
+      tracerConverse(run, { maxTokens, system: ROOF_FACES_SYSTEM, messages }, roofOk).catch(() => null),
+    ),
   );
-  const usage = { inputTokens: 0, outputTokens: 0 };
-  for (const t of turns) if (t) { usage.inputTokens += t.usage.inputTokens; usage.outputTokens += t.usage.outputTokens; }
   const timings: ReadingTimings = { trace: secs(t0), total: 0 };
   const mpp = req.metresPerPixel ?? 0;
   const refined: RefineReport = { sections: 0, calculated: 0, marked: 0, closeupFlags: 0, notConfirmed: 0 };
@@ -477,25 +609,36 @@ export async function readRoofFacesEnsemble(model: ModelClient, req: RoofFacesRe
     const rep = placeIntersections(photo, r.buildings, mpp);
     return { r: { ...r, faces: r.buildings.flatMap((b) => b.faces) }, calculated: rep.placed, marked: rep.marked };
   };
-  const read = turns.map((t) => (t ? cleanFaces(jsonIn(t.text), req) : null)).filter((r): r is Omit<RoofFacesResult, "usage"> => !!r && (r.buildings.length > 0 || r.noRoof));
+  const read = turns
+    .map((t) => {
+      if (!t) return null;
+      const cleaned = cleanFaces(jsonIn(t.turn.text), req);
+      if (!cleaned.buildings.length && !cleaned.noRoof) return null;
+      return { cleaned, modelId: t.modelId };
+    })
+    .filter((r): r is { cleaned: Omit<RoofFacesResult, "usage">; modelId: string } => !!r);
   const ensemble: EnsembleReport = { tracers, usable: read.length, points: 0, agreed: 0, disputed: 0, facesAgree: false };
   if (!read.length) {
     timings.total = secs(t0);
-    return { buildings: [], faces: [], noRoof: false, notes: `None of the ${tracers} tracers gave a readable reply.`, usage, reviews: 0, timings, ensemble } as unknown as RoofFacesResult & { reviews: number; timings: ReadingTimings; ensemble: EnsembleReport };
+    kept(run, "", 0);
+    return { buildings: [], faces: [], noRoof: false, wallsDeg: null, notes: `None of the ${tracers} tracers gave a readable reply.`, usage: run.usage, reviews: 0, timings, ensemble, traceModel: undefined, fallbacks: run.fallbacks, costAud: run.costAud };
   }
   // Most say no roof: no roof.
-  const noRoofVotes = read.filter((r) => r.noRoof && !r.buildings.length).length;
+  const noRoofVotes = read.filter((r) => r.cleaned.noRoof && !r.cleaned.buildings.length).length;
   if (noRoofVotes * 2 > read.length) {
-    const r = read.find((x) => x.noRoof)!;
+    const r = read.find((x) => x.cleaned.noRoof)!;
+    run.keptModel = r.modelId;
     timings.total = secs(t0);
-    return { ...r, usage, reviews: 0, timings, ensemble: { ...ensemble, facesAgree: true } };
+    kept(run, r.modelId, 0);
+    return { ...r.cleaned, usage: run.usage, reviews: 0, timings, ensemble: { ...ensemble, facesAgree: true }, traceModel: r.modelId || undefined, fallbacks: run.fallbacks, costAud: run.costAud };
   }
-  const traced = read.filter((r) => r.buildings.length).map((r) => corners(r));
+  const traced = read.filter((r) => r.cleaned.buildings.length).map((r) => ({ ...corners(r.cleaned), modelId: r.modelId }));
   // Keep the trace closest to the others.
   const score = (i: number) => traced.reduce((s, o, j) => (j === i ? s : s + traceShift(o.r, traced[i]!.r)), 0);
   let bi = 0;
   for (let i = 1; i < traced.length; i++) if (score(i) < score(bi)) bi = i;
   let result = traced[bi]!.r;
+  let keptModel = traced[bi]!.modelId;
   refined.calculated = traced[bi]!.calculated;
   refined.marked = traced[bi]!.marked;
   const others = traced.filter((_, i) => i !== bi).map((o) => o.r.buildings.flatMap((b) => b.points));
@@ -516,11 +659,10 @@ export async function readRoofFacesEnsemble(model: ModelClient, req: RoofFacesRe
   const tSections = Date.now();
   if (req.refine && req.format === "png" && Math.max(...faceCounts) > result.faces.length && Date.now() - t0 < budgetMs * 0.8) {
     try {
-      const r = await findMissingSections(model, photo, result, req, maxTokens);
-      usage.inputTokens += r.usage.inputTokens;
-      usage.outputTokens += r.usage.outputTokens;
+      const r = await findMissingSections(run, photo, result, req, maxTokens);
       if (r.result) {
         refined.sections = r.added;
+        if (r.modelId) keptModel = r.modelId;
         result = corners(r.result).r;
       }
     } catch {
@@ -533,10 +675,9 @@ export async function readRoofFacesEnsemble(model: ModelClient, req: RoofFacesRe
   if (req.refine && req.format === "png" && disputed.length && Date.now() - t0 < budgetMs * 0.9) {
     const known = new Set(result.buildings.flatMap((b, i) => b.points.map((p) => `${i}|${p.id}`)));
     const only = disputed.filter((d) => known.has(`${d.b}|${d.id}`));
-    const cu = only.length ? await checkByCloseups(model, photo, result.buildings, { jsonIn, maxSheets: 3, only }).catch(() => null) : null;
+    const cu = only.length ? await checkByCloseups(run.check, photo, result.buildings, { jsonIn, maxSheets: 3, only }).catch(() => null) : null;
     if (cu) {
-      usage.inputTokens += cu.usage.inputTokens;
-      usage.outputTokens += cu.usage.outputTokens;
+      bill(run, run.checkId, cu.usage);
       refined.closeupFlags = cu.flagged;
     }
     timings.checks = secs(tChecks);
@@ -545,7 +686,8 @@ export async function readRoofFacesEnsemble(model: ModelClient, req: RoofFacesRe
   const summary = `${traced.length} tracers: ${ensemble.agreed} of ${ensemble.points} points placed within 100 mm by all; ${ensemble.disputed} checked on close-ups.`;
   result = { ...result, faces: result.buildings.flatMap((b) => b.faces), notes: [result.notes, summary].filter(Boolean).join(" ") };
   timings.total = secs(t0);
-  return { ...result, usage, reviews: 0, refined, timings, ensemble };
+  kept(run, keptModel, result.faces.length);
+  return { ...result, usage: run.usage, reviews: 0, refined, timings, ensemble, traceModel: keptModel || undefined, fallbacks: run.fallbacks, costAud: run.costAud };
 }
 
 export const MISSING_SECTION_TEXT = (list: string) => `This is an enlarged view of the roof with your trace drawn on it (border magenta, lines yellow/orange, points numbered). Check ONE thing: is any part of this roof NOT traced? Look along the whole building for a wing, a lower roof, a porch, garage or entry roof, a step in the ridge, or a hip or valley you haven't drawn (a section with its own hips or ridge needs its own faces, ridge, hips and corners on its own eaves).
@@ -561,16 +703,15 @@ Points by number: ${list}`;
  * keeps the old border's area; otherwise the old one stays.
  */
 export async function findMissingSections(
-  model: ModelClient,
+  run: TraceRun,
   photoPng: Buffer,
   result: Omit<RoofFacesResult, "usage">,
   req: RoofFacesRequest,
   maxTokens: number,
-): Promise<{ result: Omit<RoofFacesResult, "usage"> | null; added: number; usage: { inputTokens: number; outputTokens: number } }> {
-  const usage = { inputTokens: 0, outputTokens: 0 };
+): Promise<{ result: Omit<RoofFacesResult, "usage"> | null; added: number; modelId: string }> {
   const photo = decodePng(photoPng);
   const main = result.buildings.find((b) => b.main) ?? result.buildings[0];
-  if (!photo || !main) return { result: null, added: 0, usage };
+  if (!photo || !main) return { result: null, added: 0, modelId: "" };
   const xs = [...main.outline.map((p) => p[0]), ...main.points.map((p) => p.x)];
   const ys = [...main.outline.map((p) => p[1]), ...main.points.map((p) => p.y)];
   const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
@@ -583,27 +724,23 @@ export async function findMissingSections(
   const big = encodePng(enlargeRegion(photo, left, top, side, out));
   const bigTrace = mapBuildings([main], (x, y) => [(x - left) / k, (y - top) / k]);
   const drawn = traceOverlay(big, bigTrace);
-  if (!drawn) return { result: null, added: 0, usage };
+  if (!drawn) return { result: null, added: 0, modelId: "" };
   const list = bigTrace[0]!.points.map((p) => `${drawn.numbers[0]!.get(p.id)}=${p.id} (${Math.round(p.x)},${Math.round(p.y)})`).join(", ");
-  const turn = await model.converse({
-    tier: "smart",
-    effort: "high",
-    maxTokens,
-    system: ROOF_FACES_SYSTEM,
-    messages: [{ role: "user", image: { format: "png", bytes: drawn.png }, text: MISSING_SECTION_TEXT(list) }],
-  });
-  usage.inputTokens += turn.usage.inputTokens;
-  usage.outputTokens += turn.usage.outputTokens;
+  const { turn, modelId } = await tracerConverse(
+    run,
+    { maxTokens, system: ROOF_FACES_SYSTEM, messages: [{ role: "user", image: { format: "png", bytes: drawn.png }, text: MISSING_SECTION_TEXT(list) }] },
+    missedSectionReplyOk,
+  );
   const raw = jsonIn(turn.text) as { missing?: boolean } | null;
-  if (!raw || raw.missing !== true) return { result: null, added: 0, usage };
+  if (!raw || raw.missing !== true) return { result: null, added: 0, modelId };
   const next = cleanFaces(raw, { widthPx: out, heightPx: out, metresPerPixel: req.metresPerPixel ? req.metresPerPixel * k : undefined });
   const nb = next.buildings.find((b) => b.main) ?? next.buildings[0];
-  if (!nb) return { result: null, added: 0, usage };
+  if (!nb) return { result: null, added: 0, modelId };
   const [back] = mapBuildings([nb], (x, y) => [left + x * k, top + y * k]);
   const area = (r: [number, number][]) => Math.abs(r.reduce((s2, p, i) => { const q = r[(i + 1) % r.length]!; return s2 + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
   const added = back!.faces.length - main.faces.length;
   // Kept only when it adds faces and keeps (about) the old border's area.
-  if (added < 1 || (main.outline.length >= 3 && area(back!.outline) < area(main.outline) * 0.9)) return { result: null, added: 0, usage };
+  if (added < 1 || (main.outline.length >= 3 && area(back!.outline) < area(main.outline) * 0.9)) return { result: null, added: 0, modelId };
   const buildings = result.buildings.map((b) => (b === main ? { ...back!, main: true } : b));
-  return { result: { ...result, buildings, faces: buildings.flatMap((b) => b.faces), notes: [result.notes, (raw as { notes?: string }).notes].filter(Boolean).join(" ") }, added, usage };
+  return { result: { ...result, buildings, faces: buildings.flatMap((b) => b.faces), notes: [result.notes, (raw as { notes?: string }).notes].filter(Boolean).join(" ") }, added, modelId };
 }
