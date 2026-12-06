@@ -321,4 +321,25 @@ describe("three tracers at once (owner, 2 Dec 2026)", () => {
     expect(r.traceModel).toBeDefined();
     expect(r.costAud).toBeGreaterThan(0);
   });
+
+  it("falls back to Opus when the tracer throws after its own retries are used up", async () => {
+    const { readRoofFacesEnsemble } = await import("../src/roof/faces.js");
+    const { FakeModel } = await import("../src/ai/model.js");
+    const opus = new FakeModel([{ text: traced }]);
+    const astra = {
+      async converse() {
+        throw Object.assign(new Error("Too many requests, please wait before trying again."), { name: "ThrottlingException" });
+      },
+    };
+    const r = await readRoofFacesEnsemble(opus, { ...body, review: 0 } as never, 1, 360_000, {
+      tracer: astra,
+      tracerId: "global.openai.gpt-6.2-astra",
+      fallback: { model: opus, modelId: "au.anthropic.claude-opus-5-5" },
+      check: opus,
+      checkId: "au.anthropic.claude-opus-5-5",
+    });
+    expect(r.fallbacks).toBe(1);
+    expect(r.faces.length).toBeGreaterThan(0);
+    expect(opus.calls).toHaveLength(1);
+  });
 });
