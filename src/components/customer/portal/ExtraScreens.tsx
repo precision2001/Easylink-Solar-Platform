@@ -25,7 +25,7 @@ import {
  * comes from the customer's own quotes or job; nothing is estimated here.
  */
 
-export const EASYLINK_PHONE = { display: "02 9070 1201", href: "tel:+61290701201" };
+export const EASYLINK_PHONE = { display: "02 9163 8128", href: "tel:+61291638128" };
 export const EASYLINK_EMAIL = "sales@easylinksolar.com.au";
 
 function useMyQuote() {
@@ -230,7 +230,7 @@ export function MyInstallerView() {
           <div className="flex flex-col gap-3">
             <p className="m-0 text-[17px] font-bold">{job ? "We're matching your installer" : "Your installer is chosen once you go ahead"}</p>
             <p className="m-0 text-[14.5px] leading-[1.55] text-[#475569]">
-              EasyLink picks the installer for every job. We match on location, availability and their record with us, and only use installers with current licences, accreditation and insurance. You&apos;ll see their name here, and get an email and SMS, as soon as they&apos;re confirmed.
+              EasyLink picks the installer for every job. We match on location, availability and their record with us, and only use installers with current licences, accreditation and insurance. You'll see their name here, and get an email and SMS, as soon as they're confirmed.
             </p>
           </div>
         )}
@@ -264,7 +264,7 @@ export function VoiceConciergeView() {
         </span>
         <h2 className="m-0 font-source-sans text-[28px] font-extrabold">Chat now</h2>
         <p className="m-0 text-[15px] leading-[1.55] text-[#D6E2F0]">
-          Ask about your design, rebates, payments or install date, any time of day. EasyLink AI reads your portal, so you don&apos;t have to explain where you&apos;re up to.
+          Ask about your design, rebates, payments or install date, any time of day. EasyLink AI reads your portal, so you don't have to explain where you're up to.
         </p>
         <div>
           <button
@@ -282,7 +282,7 @@ export function VoiceConciergeView() {
         </span>
         <h2 className="m-0 font-source-sans text-[28px] font-extrabold">Call us</h2>
         <p className="m-0 text-[15px] leading-[1.55] text-[#475569]">
-          Prefer to talk? EasyLink AI answers our phone line and can pass you to a person whenever you&apos;d like. Anything it does for you waits for your OK first.
+          Prefer to talk? EasyLink AI answers our phone line and can pass you to a person whenever you'd like. Anything it does for you waits for your OK first.
         </p>
         <div>
           <a
@@ -385,7 +385,7 @@ export function ComingSoonView({ icon, title, body, points, now }: { icon: Porta
           </li>
         ))}
       </ul>
-      <p className="m-0 text-[14px] text-[#5B6B80]">We&apos;ll let you know by email when it&apos;s ready. Until then:</p>
+      <p className="m-0 text-[14px] text-[#5B6B80]">We'll let you know by email when it's ready. Until then:</p>
       <div>
         <Link
           href={now.href}
