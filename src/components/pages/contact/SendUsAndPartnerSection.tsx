@@ -7,7 +7,7 @@ import { toast } from "react-toastify";
 
 const contactItems: { label: string; value: string; href?: string }[] = [
   { label: "Mobile", value: "04 818 575 08", href: "tel:+61481857508" },
-  { label: "Phone", value: "+61 2 9070 1201", href: "tel:+61290701201" },
+  { label: "Phone", value: "02 9163 8128", href: "tel:+61291638128" },
   { label: "Email", value: "sales@easylinksolar.com.au", href: "mailto:sales@easylinksolar.com.au" },
   { label: "Website", value: "www.easylinksolar.com.au" },
 ];
@@ -101,7 +101,7 @@ export function SendUsAndPartnerSection() {
                 Send us a message
               </h2>
               <p className="mt-2 text-sm text-slate-200">
-                Fill out the form below and we&apos;ll get back to you shortly.
+                Fill out the form below and we'll get back to you shortly.
               </p>
 
               <form
