@@ -11,8 +11,8 @@ export const LEGAL_CONTACT = {
   entity: "Easylink Plus Pty Ltd",
   address: "Unit 1909, 8 Uhrig Rd, Lidcombe NSW 2141",
   email: "sales@easylinksolar.com.au",
-  phone: "02 9070 1201",
-  phoneHref: "tel:+61290701201",
+  phone: "02 9163 8128",
+  phoneHref: "tel:+61291638128",
 };
 
 export const LEGAL_PAGES = [
