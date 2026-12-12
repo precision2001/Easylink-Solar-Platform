@@ -18,6 +18,7 @@ type DocItem = {
   documentId: string | null;
   fileName: string | null;
   issues: string[];
+  stepLabel?: string;
 };
 type Checklist = { done: number; total: number; items: DocItem[]; unlabelled: { documentId: string; fileName: string }[] };
 type StcCheck = { key: string; rule: string; result: "pass" | "fix" | "check"; finding: string };
@@ -112,7 +113,10 @@ export function JobAiChecks({ leadId }: { leadId: string }) {
                 >
                   {it.complete ? "✓" : ""}
                 </span>
-                <b className="flex-1 text-[13px]">{it.label}</b>
+                <b className="flex-1 text-[13px]">
+                  {it.label}
+                  {it.stepLabel && <span className="ml-1.5 text-[11px] font-semibold text-[#5A6478]">· {it.stepLabel}</span>}
+                </b>
                 <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ${CHIP[it.status]}`}>{it.status}</span>
               </div>
               {(it.fileName || it.issues.length > 0) && (
