@@ -5,6 +5,7 @@ import { CustomerBookingCard } from "@/components/booking/CustomerBookingCard";
 import { CustomerDashboardHeader } from "@/components/customer/dashboard/CustomerDashboardHeader";
 import { ProjectWorkspace } from "@/components/ai/ProjectWorkspace";
 import { MyJob } from "@/components/jobs/JobWorkspace";
+import { CustomerStcSigning } from "@/components/customer/signing/CustomerStcSigning";
 import { ai, AiNotConnectedError, type RecordRef } from "@/lib/ai-platform/client";
 import { useAppSelector } from "@/lib/store/hooks";
 
@@ -37,6 +38,7 @@ export default function CustomerProjectPage() {
         {state === "none" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project will appear here once EasyLink has set it up.</div>}
         {state === "offline" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project files will appear here soon.</div>}
         <MyJob />
+        <CustomerStcSigning />
         {state === "ready" && project && (
           <>
             <h2 className="m-0 mt-2 font-source-sans text-[20px] font-bold text-white">Everything on your project</h2>
