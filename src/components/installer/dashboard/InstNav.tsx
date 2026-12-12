@@ -266,7 +266,7 @@ function buildGroups(elite: boolean): NavGroup[] {
       title: "Account",
       items: [
         { key: "plan", label: "Membership & plan", icon: "crown", href: "/installers/dashboard/plan" },
-        { key: "compat", label: "How accounts connect", icon: "link" },
+        { key: "compat", label: "How accounts connect", icon: "link", href: "/installers/dashboard/accounts" },
       ],
     },
   ];
@@ -331,6 +331,7 @@ const ROUTE_KEYS: [string, string][] = [
   ["/installers/dashboard/transactions", "transactions"],
   ["/installers/dashboard/quotes", "quotes"],
   ["/installers/dashboard/activity", "activity"],
+  ["/installers/dashboard/accounts", "compat"],
   ["/installers/dashboard/service-areas", "areas"],
   ["/installers/dashboard/crew", "crew"],
   ["/installers/dashboard/documents", "docs"],
