@@ -1,0 +1,175 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+/**
+ * Installer Portal, customer record: what EasyLink AI found in this job's
+ * documents, and whether the STC pack is ready to send.
+ *
+ * Reads /api/installers/doc-checks/jobs/:leadId/{documents,stc-pack}. Nothing
+ * here is sample data: an empty list means no documents have arrived yet.
+ */
+
+type DocItem = {
+  key: string;
+  label: string;
+  status: "Waiting" | "Arrived · AI checking" | "Needs fix" | "Complete" | "Accepted by a person";
+  complete: boolean;
+  documentId: string | null;
+  fileName: string | null;
+  issues: string[];
+};
+type Checklist = { done: number; total: number; items: DocItem[]; unlabelled: { documentId: string; fileName: string }[] };
+type StcCheck = { key: string; rule: string; result: "pass" | "fix" | "check"; finding: string };
+type StcPack = { ready: boolean; fix: number; check: number; checks: StcCheck[] };
+
+const CHIP: Record<string, string> = {
+  Waiting: "bg-[#EEF1F7] text-[#39445A]",
+  "Arrived · AI checking": "bg-[#E0F2FE] text-[#0C4A6E]",
+  "Needs fix": "bg-[#FEE2E2] text-[#7F1D1D]",
+  Complete: "bg-[#DCFCE7] text-[#14532D]",
+  "Accepted by a person": "bg-[#CCFBF1] text-[#134E4A]",
+  pass: "bg-[#DCFCE7] text-[#14532D]",
+  fix: "bg-[#FEE2E2] text-[#7F1D1D]",
+  check: "bg-[#FEF3C7] text-[#78350F]",
+};
+const RESULT = { pass: "Pass", fix: "Fix", check: "Check" } as const;
+
+async function getJson<T>(url: string): Promise<T> {
+  const res = await fetch(url, { cache: "no-store" });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.message || `Request failed (${res.status})`);
+  return body.data as T;
+}
+
+export function JobAiChecks({ leadId }: { leadId: string }) {
+  const [docs, setDocs] = useState<Checklist | null>(null);
+  const [pack, setPack] = useState<StcPack | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setError(null);
+    try {
+      const [d, p] = await Promise.all([
+        getJson<Checklist>(`/api/installers/doc-checks/jobs/${leadId}/documents`),
+        getJson<StcPack>(`/api/installers/doc-checks/jobs/${leadId}/stc-pack`),
+      ]);
+      setDocs(d);
+      setPack(p);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't load the AI checks");
+    }
+  }, [leadId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function accept(item: DocItem) {
+    if (!item.documentId) return;
+    const reason = window.prompt(`Accept "${item.label}" anyway? Say why. This is recorded.`);
+    if (!reason || reason.trim().length < 3) return;
+    setBusy(item.key);
+    try {
+      const res = await fetch(`/api/installers/doc-checks/documents/${item.documentId}/accept`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: reason.trim() }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.message || "Couldn't accept it");
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't accept it");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <section aria-label="Job documents" className="rounded-2xl border border-[#DCE2EE] bg-white p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="m-0 text-[15px] font-bold text-[#0B1324]">Job documents</h2>
+          {docs && (
+            <span className="text-[12px] font-bold text-[#047857]">
+              {docs.done} of {docs.total} complete
+            </span>
+          )}
+        </div>
+        <p className="mt-1 text-[12px] text-[#5A6478]">EasyLink AI spots each arrival, checks what&apos;s inside and ticks it.</p>
+        {error && <p className="mt-2 rounded-lg bg-[#FEE2E2] px-3 py-2 text-[12.5px] text-[#7F1D1D]">{error}</p>}
+        {!docs && !error && <p className="mt-3 text-[13px] text-[#5A6478]">Loading…</p>}
+        <ul className="mt-3 flex list-none flex-col gap-2 p-0">
+          {docs?.items.map((it) => (
+            <li key={it.key} className="rounded-xl border border-[#EEF1F7] px-3 py-2">
+              <div className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`flex h-5 w-5 flex-none items-center justify-center rounded-md text-[12px] font-extrabold ${
+                    it.complete ? "bg-[#047857] text-white" : "border-[1.5px] border-[#CBD5E1]"
+                  }`}
+                >
+                  {it.complete ? "✓" : ""}
+                </span>
+                <b className="flex-1 text-[13px]">{it.label}</b>
+                <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ${CHIP[it.status]}`}>{it.status}</span>
+              </div>
+              {(it.fileName || it.issues.length > 0) && (
+                <div className="ml-7 mt-1 text-[12px] text-[#5A6478]">
+                  {it.fileName}
+                  {it.issues.length > 0 && <span className="block text-[#7F1D1D]">{it.issues.join(" · ")}</span>}
+                </div>
+              )}
+              {it.status === "Needs fix" && (
+                <button
+                  type="button"
+                  disabled={busy === it.key}
+                  onClick={() => void accept(it)}
+                  className="ml-7 mt-1.5 h-8 rounded-lg border border-[#DCE2EE] bg-white px-2.5 text-[12px] font-bold text-[#0369A1] disabled:opacity-50"
+                >
+                  Accept anyway
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+        {docs && docs.unlabelled.length > 0 && (
+          <p className="mt-2 text-[12px] text-[#78350F]">
+            {docs.unlabelled.length} file(s) the AI couldn&apos;t identify: {docs.unlabelled.map((u) => u.fileName).join(", ")}
+          </p>
+        )}
+      </section>
+
+      <section aria-label="STC pack" className="rounded-2xl border border-[#DCE2EE] bg-white p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="m-0 text-[15px] font-bold text-[#0B1324]">STC pack check</h2>
+          {pack && (
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                pack.ready ? CHIP.pass : pack.fix ? CHIP.fix : CHIP.check
+              }`}
+            >
+              {pack.ready ? "Ready to send" : `Not ready · ${pack.fix} to fix, ${pack.check} to check`}
+            </span>
+          )}
+        </div>
+        <p className="mt-1 text-[12px] text-[#5A6478]">Checked before EasyLink Ops emails the pack to the STC partner.</p>
+        {!pack && !error && <p className="mt-3 text-[13px] text-[#5A6478]">Loading…</p>}
+        <table className="mt-3 w-full border-collapse text-[12.5px]">
+          <tbody>
+            {pack?.checks.map((c) => (
+              <tr key={c.key} className="border-t border-[#EEF1F7] align-top">
+                <td className="py-1.5 pr-2 font-semibold">{c.rule}</td>
+                <td className="py-1.5 pr-2">
+                  <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ${CHIP[c.result]}`}>{RESULT[c.result]}</span>
+                </td>
+                <td className="py-1.5 text-[#39445A]">{c.finding}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  );
+}
