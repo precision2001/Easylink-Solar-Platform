@@ -6,6 +6,7 @@ import { CustomerDashboardHeader } from "@/components/customer/dashboard/Custome
 import { ProjectWorkspace } from "@/components/ai/ProjectWorkspace";
 import { MyJob } from "@/components/jobs/JobWorkspace";
 import { CustomerStcSigning } from "@/components/customer/signing/CustomerStcSigning";
+import { CustomerPreferences } from "@/components/customer/signing/CustomerPreferences";
 import { ai, AiNotConnectedError, type RecordRef } from "@/lib/ai-platform/client";
 import { useAppSelector } from "@/lib/store/hooks";
 
@@ -39,6 +40,7 @@ export default function CustomerProjectPage() {
         {state === "offline" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project files will appear here soon.</div>}
         <MyJob />
         <CustomerStcSigning />
+        <CustomerPreferences />
         {state === "ready" && project && (
           <>
             <h2 className="m-0 mt-2 font-source-sans text-[20px] font-bold text-white">Everything on your project</h2>
