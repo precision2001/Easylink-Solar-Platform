@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { MasterPriceBook } from "@/components/master-dashboard/MasterPriceBook";
+import { RatesLive } from "@/components/installer/live/RatesLive";
 
 /**
  * Matches the Easylink Designer "Installer · My rates & margin" mock
@@ -42,6 +43,7 @@ export default function InstallerMyRatesPage() {
           Pricing engine
         </span>
       </header>
+      <RatesLive />
       <MasterPriceBook role="installer" />
     </div>
   );

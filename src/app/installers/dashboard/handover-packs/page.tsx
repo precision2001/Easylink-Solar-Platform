@@ -1,11 +1,7 @@
 "use client";
 
-import { InstallerHandoverPack } from "@/components/installer/handover/InstallerHandoverPack";
+import { HandoverLive } from "@/components/installer/live/HandoverLive";
 
-export default function InstallerHandoverPacksPage() {
-  return (
-    <div className="min-h-screen bg-[#F4F6FA] px-6 py-6 pb-14">
-      <InstallerHandoverPack />
-    </div>
-  );
+export default function Page() {
+  return <HandoverLive />;
 }
