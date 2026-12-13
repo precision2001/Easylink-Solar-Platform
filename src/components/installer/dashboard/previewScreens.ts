@@ -11,7 +11,6 @@ const GENERIC =
   "This screen isn’t connected to your account yet. The people, jobs and figures on it are examples, not your data.";
 
 export const PREVIEW_SCREENS: Record<string, string> = {
-  "/installers/dashboard/ai-assistant": GENERIC,
   "/installers/dashboard/solar-designer":
     "The installer solar designer isn’t connected to your customers yet. The customer, roof and quote shown are examples — don’t send them to customers.",
   "/installers/dashboard/plan":
