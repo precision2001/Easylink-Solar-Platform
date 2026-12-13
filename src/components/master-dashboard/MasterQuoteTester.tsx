@@ -80,6 +80,26 @@ export type QuoteRole = "operations" | "installer";
  */
 const INSTALLER_RATES = { margin: 20 };
 
+/** The installer's saved target margin from My rates & margin (20% until they set one). */
+export function useSavedMargin(enabled: boolean): number {
+  const [margin, setMargin] = useState(INSTALLER_RATES.margin);
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    fetch("/api/installers/reports/rates", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b) => {
+        const pct = b?.data?.targetMarginPct;
+        if (live && typeof pct === "number" && pct >= 0) setMargin(pct);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [enabled]);
+  return margin;
+}
+
 /**
  * The price book as an installer buys it: supply at trade price and their own
  * margin on it. Install rates stay at the book's defaults until "My rates &
@@ -89,13 +109,13 @@ const INSTALLER_RATES = { margin: 20 };
  * no per-job fixed charge, so one isn't invented here: a figure the engine
  * ignores would still surface in the margin tile and make the totals wrong.
  */
-function installerPriceBook(pb: PriceBook): PriceBook {
+function installerPriceBook(pb: PriceBook, margin: number): PriceBook {
   const trade = (cost: number) => tradePrice(cost, pb.settings);
   return {
     ...pb,
     settings: {
       ...pb.settings,
-      margin: INSTALLER_RATES.margin,
+      margin,
     },
     panels: pb.panels.map((x) => ({ ...x, supply: trade(x.supply) })),
     inverters: pb.inverters.map((x) => ({ ...x, supply: trade(x.supply) })),
@@ -212,10 +232,11 @@ function Chip({ tone, children }: { tone: keyof typeof CHIP_TONES; children: Rea
 
 export function MasterQuoteTester({ role = "operations" }: { role?: QuoteRole } = {}) {
   const ops = role === "operations";
-  const live = useAdminPriceBook();
+  const live = useAdminPriceBook(ops ? "operations" : "installer");
+  const margin = useSavedMargin(!ops);
   const pb = useMemo(
-    () => (ops ? live.book : installerPriceBook(live.book)),
-    [ops, live.book],
+    () => (ops ? live.book : installerPriceBook(live.book, margin)),
+    [ops, live.book, margin],
   );
   const s = pb.settings;
 

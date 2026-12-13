@@ -22,10 +22,6 @@ export const PREVIEW_SCREENS: Record<string, string> = {
   "/installers/dashboard/inbox": GENERIC,
   "/installers/dashboard/campaigns": GENERIC,
   "/installers/dashboard/ai-agents": GENERIC,
-  "/installers/dashboard/pricing-engine":
-    "Installer access to the EasyLink price book isn’t connected yet, so quotes here use sample prices. Don’t send them to customers.",
-  "/installers/dashboard/my-rates":
-    "Your rates and margin at the top are live and saved. The EasyLink price book below still shows sample trade prices.",
 };
 
 /** The notice for this route, or undefined for a screen that shows real data. */
