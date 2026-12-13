@@ -9,6 +9,7 @@ import { CartButton } from "@/components/cart/CartButton";
 import { DashboardNotificationBell } from "@/components/dashboard/DashboardNotificationBell";
 import { InstNav } from "@/components/installer/dashboard/InstNav";
 import { previewNoticeFor } from "@/components/installer/dashboard/previewScreens";
+import { GettingStarted } from "@/components/installer/dashboard/GettingStarted";
 
 /**
  * The installer portal's one navigation: the InstNav sidebar on large screens
@@ -138,6 +139,7 @@ export function InstallerChrome({ children }: { children: React.ReactNode }) {
               <span className="min-w-0 flex-[1_1_320px]">{preview}</span>
             </div>
           ) : null}
+          <GettingStarted />
           <div className="min-w-0 flex-1">{children}</div>
         </div>
       </div>
