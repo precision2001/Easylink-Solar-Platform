@@ -12,7 +12,6 @@ const GENERIC =
 
 export const PREVIEW_SCREENS: Record<string, string> = {
   "/installers/dashboard/ai-assistant": GENERIC,
-  "/installers/dashboard/sales": GENERIC,
   "/installers/dashboard/overview":
     "This overview isn’t connected to your account yet. The jobs, figures and charts on it are examples, not your data.",
   "/installers/dashboard/solar-designer":
