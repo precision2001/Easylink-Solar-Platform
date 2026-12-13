@@ -1,7 +1,7 @@
 "use client";
 
-import { InstallerMembershipPlan } from "@/components/installer/plan/InstallerMembershipPlan";
+import { PlanLive } from "@/components/installer/live/PlanLive";
 
 export default function InstallerPlanPage() {
-  return <InstallerMembershipPlan />;
+  return <PlanLive />;
 }

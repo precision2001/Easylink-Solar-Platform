@@ -1,7 +1,7 @@
 "use client";
 
-import { InstallerAiAgents } from "@/components/installer/ai/InstallerAiAgents";
+import { AiAgentsLive } from "@/components/installer/live/AiAgentsLive";
 
 export default function InstallerAiAgentsPage() {
-  return <InstallerAiAgents />;
+  return <AiAgentsLive />;
 }

@@ -6,19 +6,10 @@
  * When a screen is wired to real data, delete its line here and the notice
  * disappears. Keep this list honest: a live screen marked "sample" erodes
  * trust as much as a sample screen passed off as live.
+ *
+ * Every installer screen is on real data as of 13 Dec 2026, so the list is empty.
  */
-const GENERIC =
-  "This screen isn’t connected to your account yet. The people, jobs and figures on it are examples, not your data.";
-
-export const PREVIEW_SCREENS: Record<string, string> = {
-  "/installers/dashboard/solar-designer":
-    "The installer solar designer isn’t connected to your customers yet. The customer, roof and quote shown are examples — don’t send them to customers.",
-  "/installers/dashboard/plan":
-    "Membership details aren’t connected yet. The plan, usage and prices shown are examples.",
-  "/installers/dashboard/campaigns": GENERIC,
-  "/installers/dashboard/ai-agents":
-    "Your business phone number at the top is live. The AI agents, routing and limits below are examples until the agents are switched on.",
-};
+export const PREVIEW_SCREENS: Record<string, string> = {};
 
 /** The notice for this route, or undefined for a screen that shows real data. */
 export function previewNoticeFor(pathname: string | null): string | undefined {
