@@ -10,7 +10,7 @@ import {
 const BASE = "/memberships";
 type Ctx = { params: Promise<{ path?: string[] }> };
 
-async function proxy(req: Request, ctx: Ctx, method: "GET" | "POST" | "PATCH") {
+async function proxy(req: Request, ctx: Ctx, method: "GET" | "POST" | "PATCH" | "PUT") {
   const { path = [] } = await ctx.params;
   const suffix = path.map(encodeURIComponent).join("/");
   const body = method === "GET" ? undefined : await req.text();
@@ -24,3 +24,4 @@ async function proxy(req: Request, ctx: Ctx, method: "GET" | "POST" | "PATCH") {
 export const GET = (req: Request, ctx: Ctx) => proxy(req, ctx, "GET");
 export const POST = (req: Request, ctx: Ctx) => proxy(req, ctx, "POST");
 export const PATCH = (req: Request, ctx: Ctx) => proxy(req, ctx, "PATCH");
+export const PUT = (req: Request, ctx: Ctx) => proxy(req, ctx, "PUT");

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { MasterDistSidebar } from "@/components/master-dashboard/MasterDistSidebar";
+import { PlanLocksSwitch } from "@/components/master-dashboard/PlanLocksSwitch";
 import { PersonItems } from "@/components/ai/ProjectWorkspace";
 import { ai, AiNotConnectedError } from "@/lib/ai-platform/client";
 
@@ -27,6 +28,7 @@ export default function MasterInstallerAccountsPage() {
         <MasterDistSidebar active="aInstallers" />
       </div>
       <main className="flex min-w-0 flex-[999_1_560px] flex-wrap gap-4 p-4 md:p-6">
+        <PlanLocksSwitch />
         <section aria-label="Installers" className="flex flex-[1_1_260px] flex-col gap-2 self-start rounded-[14px] border border-[#E3E8EF] bg-white p-3">
           <h1 className="m-0 font-source-sans text-[20px] font-bold text-[#0F172A]">Installers</h1>
           <input
