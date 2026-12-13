@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MasterDistSidebar } from "@/components/master-dashboard/MasterDistSidebar";
 import { MasterAdminBody } from "@/components/master-dashboard/MasterAdminBody";
 import { PhoneLogins } from "@/components/master-dashboard/PhoneLogins";
+import { InstallerPhoneLines } from "@/components/master-dashboard/InstallerPhoneLines";
 
 export default function MasterAdminStaffPage() {
   return (
@@ -26,6 +27,7 @@ export default function MasterAdminStaffPage() {
         </header>
         <div className="px-8 pt-6">
           <PhoneLogins />
+          <InstallerPhoneLines />
         </div>
         <MasterAdminBody screen="staff" />
       </main>
