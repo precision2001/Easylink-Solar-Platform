@@ -16,7 +16,6 @@ export const PREVIEW_SCREENS: Record<string, string> = {
     "The installer solar designer isn’t connected to your customers yet. The customer, roof and quote shown are examples — don’t send them to customers.",
   "/installers/dashboard/plan":
     "Membership details aren’t connected yet. The plan, usage and prices shown are examples.",
-  "/installers/dashboard/inbox": GENERIC,
   "/installers/dashboard/campaigns": GENERIC,
   "/installers/dashboard/ai-agents":
     "Your business phone number at the top is live. The AI agents, routing and limits below are examples until the agents are switched on.",
