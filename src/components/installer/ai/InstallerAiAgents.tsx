@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneLineLive } from "@/components/installer/live/PhoneLineLive";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -184,7 +185,7 @@ export function InstallerAiAgents() {
           Elite
         </span>
         <span
-          title="Agents, numbers and limits on this page are sample data — no agent platform is connected"
+          title="Your business phone number at the top is live. The agents, sample numbers and limits below are examples until the agents are switched on."
           className="cursor-help rounded-full px-2.5 py-0.75 text-[12px] font-bold"
           style={{ background: "#DBEAFE", color: "#1E40AF" }}
         >
@@ -202,6 +203,8 @@ export function InstallerAiAgents() {
             installer team
           </p>
         </div>
+
+        <PhoneLineLive />
 
         <div className="flex flex-wrap items-start gap-4">
           <section
