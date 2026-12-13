@@ -17,8 +17,6 @@ export const PREVIEW_SCREENS: Record<string, string> = {
   "/installers/dashboard/service-areas":
     "Your service areas list at the top is live and saved. The availability and job-type settings below it are examples and aren’t saved yet.",
   "/installers/dashboard/documents": GENERIC,
-  "/installers/dashboard/plan":
-    "Membership details aren’t connected yet. The plan, usage and prices shown are examples.",
   "/installers/dashboard/inbox": GENERIC,
   "/installers/dashboard/campaigns": GENERIC,
   "/installers/dashboard/ai-agents":
