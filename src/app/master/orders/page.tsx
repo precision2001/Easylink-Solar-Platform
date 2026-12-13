@@ -1,6 +1,7 @@
 "use client";
 
 import { MasterShopOrders } from "@/components/master-dashboard/MasterShopOrders";
+import { KitOrdersOps } from "@/components/master-dashboard/KitOrdersOps";
 import { MasterDistSidebar } from "@/components/master-dashboard/MasterDistSidebar";
 
 export default function MasterOrdersPage() {
@@ -10,6 +11,7 @@ export default function MasterOrdersPage() {
         <MasterDistSidebar active="dOrders" />
       </div>
       <main className="min-w-0 flex-[999_1_560px]">
+        <KitOrdersOps />
         <MasterShopOrders />
       </main>
     </div>
