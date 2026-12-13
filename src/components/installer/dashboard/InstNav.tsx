@@ -109,6 +109,7 @@ function buildGroups(elite: boolean): NavGroup[] {
           icon: "users",
           href: "/installers/dashboard/customers",
         },
+        { key: "leads", label: "Leads", icon: "users", href: "/installers/dashboard/leads" },
         { key: "quotes", label: "Quotes", icon: "receipt", href: "/installers/dashboard/quotes" },
         { key: "messages", label: "Messages", icon: "chat", href: "/installers/dashboard/messages" },
         {
@@ -330,6 +331,7 @@ const ROUTE_KEYS: [string, string][] = [
   ["/installers/dashboard/payouts", "payouts"],
   ["/installers/dashboard/transactions", "transactions"],
   ["/installers/dashboard/quotes", "quotes"],
+  ["/installers/dashboard/leads", "leads"],
   ["/installers/dashboard/activity", "activity"],
   ["/installers/dashboard/accounts", "compat"],
   ["/installers/dashboard/service-areas", "areas"],
