@@ -67,6 +67,20 @@ export function JobAiChecks({ leadId }: { leadId: string }) {
     void load();
   }, [load]);
 
+  async function signCoc() {
+    if (!window.confirm("Sign the Certificate of Compliance for this job with your electrical licence? This is recorded.")) return;
+    setBusy("coc-sign");
+    try {
+      const res = await fetch(`/api/installers/doc-checks/jobs/${leadId}/coc-sign`, { method: "POST" });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.message || "Couldn't sign the CoC");
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't sign the CoC");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function accept(item: DocItem) {
     if (!item.documentId) return;
     const reason = window.prompt(`Accept "${item.label}" anyway? Say why. This is recorded.`);
@@ -124,6 +138,16 @@ export function JobAiChecks({ leadId }: { leadId: string }) {
                   {it.fileName}
                   {it.issues.length > 0 && <span className="block text-[#7F1D1D]">{it.issues.join(" · ")}</span>}
                 </div>
+              )}
+              {it.key === "coc" && it.documentId && !it.complete && (
+                <button
+                  type="button"
+                  disabled={busy === "coc-sign"}
+                  onClick={() => void signCoc()}
+                  className="ml-7 mt-1.5 mr-2 h-8 rounded-lg bg-[#0B1A2E] px-2.5 text-[12px] font-bold text-white disabled:opacity-50"
+                >
+                  Sign as licensed electrician
+                </button>
               )}
               {it.status === "Needs fix" && (
                 <button

@@ -12,13 +12,8 @@ const GENERIC =
 
 export const PREVIEW_SCREENS: Record<string, string> = {
   "/installers/dashboard/ai-assistant": GENERIC,
-  "/installers/dashboard/overview":
-    "This overview isn’t connected to your account yet. The jobs, figures and charts on it are examples, not your data.",
   "/installers/dashboard/solar-designer":
     "The installer solar designer isn’t connected to your customers yet. The customer, roof and quote shown are examples — don’t send them to customers.",
-  "/installers/dashboard/handover-packs": GENERIC,
-  "/installers/dashboard/payouts":
-    "Payouts and RCTIs aren’t connected yet. The amounts and statements here are examples — check real payments with EasyLink.",
   "/installers/dashboard/service-areas":
     "Your service areas list at the top is live and saved. The availability and job-type settings below it are examples and aren’t saved yet.",
   "/installers/dashboard/documents": GENERIC,
@@ -30,7 +25,7 @@ export const PREVIEW_SCREENS: Record<string, string> = {
   "/installers/dashboard/pricing-engine":
     "Installer access to the EasyLink price book isn’t connected yet, so quotes here use sample prices. Don’t send them to customers.",
   "/installers/dashboard/my-rates":
-    "Installer access to the EasyLink price book isn’t connected yet, so trade prices here are samples and your rates aren’t saved.",
+    "Your rates and margin at the top are live and saved. The EasyLink price book below still shows sample trade prices.",
 };
 
 /** The notice for this route, or undefined for a screen that shows real data. */
