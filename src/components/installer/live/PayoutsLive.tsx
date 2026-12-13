@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { RctisLive } from "./RctisLive";
 import { Kpi, LiveShell, State } from "./Shell";
 import { day, money, useLive } from "./useLive";
 
@@ -14,7 +15,7 @@ type P = {
 export function PayoutsLive() {
   const { data, error } = useLive<P>("/api/installers/transactions/payouts");
   return (
-    <LiveShell eyebrow="EasyLink Jobs" title="Payouts & RCTIs" intro="What EasyLink has paid out to you, and paid jobs still waiting for a payout. EasyLink Ops releases every payout.">
+    <LiveShell eyebrow="EasyLink Jobs" title="Payouts & RCTIs" intro="What EasyLink has paid out to you, and paid jobs still waiting for a payout. EasyLink Ops releases every payout, and an RCTI is issued for each one.">
       <State error={error} loading={!data && !error} />
       {data && (
         <>
@@ -50,6 +51,7 @@ export function PayoutsLive() {
               )}
             </section>
           ))}
+          <RctisLive />
           <p className="m-0 text-[12.5px] text-[#5A6478]">Every payment and its trail: <Link href="/installers/dashboard/transactions">Transactions &amp; audit</Link></p>
         </>
       )}
