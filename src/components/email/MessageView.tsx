@@ -84,6 +84,28 @@ function Files({ portal, messageId, files }: { portal: EmailPortal; messageId: s
   );
 }
 
+/** Installer: put this email's attachments on its job, where the AI checks them like any upload. */
+function FileToJob({ messageId }: { messageId: string }) {
+  const [state, setState] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
+      <button type="button" disabled={busy} className="rounded-lg border border-[#DCE2EE] px-3 py-1.5 font-semibold disabled:opacity-50" onClick={async () => {
+        setBusy(true);
+        setState(null);
+        try {
+          const r = await fetch(`/api/installers/email-intake/${messageId}`, { method: "POST" });
+          const b = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(b?.message || "That didn't work");
+          const d = b.data as { filed: string[]; skipped: { name: string; reason: string }[] };
+          setState(`${d.filed.length} file${d.filed.length === 1 ? "" : "s"} added to the job${d.skipped.length ? `; skipped ${d.skipped.map((x) => `${x.name} (${x.reason})`).join(", ")}` : ""}.`);
+        } catch (e) { setState(e instanceof Error ? e.message : "That didn't work"); } finally { setBusy(false); }
+      }}>{busy ? "Adding…" : "Add attachments to this job"}</button>
+      {state && <span role="status">{state}</span>}
+    </div>
+  );
+}
+
 function Earlier({ portal, t }: { portal: EmailPortal; t: ThreadItem }) {
   const [open, setOpen] = useState(false);
   return (
@@ -222,6 +244,7 @@ export function MessageView({
           <LinkedText text={cleanMailText(msg.bodyText || msg.snippet)} />
         </div>
         <Files portal={portal} messageId={msg.id} files={msg.attachments} />
+        {portal === "installer" && msg.lead && msg.attachments.length > 0 ? <FileToJob messageId={msg.id} /> : null}
       </div>
 
       {replySlot ? (

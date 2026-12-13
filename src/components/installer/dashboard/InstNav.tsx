@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { usePortalLogout } from "@/hooks/usePortalLogout";
 import { useAppSelector } from "@/lib/store/hooks";
 import { PREVIEW_SCREENS } from "@/components/installer/dashboard/previewScreens";
+import { PlanLockIcon } from "@/components/installer/dashboard/PlanLock";
 import { CollapseButton } from "@/components/navigation/CollapseButton";
 import { orderGroups, useMenuCollapsed, useMenuOrder, useMenuTracking } from "@/components/navigation/menuPrefs";
 
@@ -554,6 +555,7 @@ export function InstNav({
                   ) : (
                     <span className="flex-grow">{item.label}</span>
                   )}
+                  {!folded ? <PlanLockIcon href={item.href} /> : null}
                   {PREVIEW_SCREENS[item.href] ? (
                     <span
                       title="Preview · sample data"

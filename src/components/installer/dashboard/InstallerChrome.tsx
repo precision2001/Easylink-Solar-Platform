@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanGate } from "@/components/installer/dashboard/PlanLock";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -140,7 +141,7 @@ export function InstallerChrome({ children }: { children: React.ReactNode }) {
             </div>
           ) : null}
           <GettingStarted />
-          <div className="min-w-0 flex-1">{children}</div>
+          <div className="min-w-0 flex-1"><PlanGate pathname={pathname}>{children}</PlanGate></div>
         </div>
       </div>
     </InsideChrome.Provider>
