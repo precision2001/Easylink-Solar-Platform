@@ -423,8 +423,21 @@ export function InstallerLeadsWorkspace() {
                       aria-label={`Lead ${row.customerName}, ${row.status}`}
                     >
                       <td className="max-w-[200px] px-3 py-2.5 md:px-4">
-                        <span className="block truncate font-medium text-warm-ink">
-                          {row.customerName}
+                        <span className="flex items-center gap-1.5">
+                          <span className="block truncate font-medium text-warm-ink">
+                            {row.customerName}
+                          </span>
+                          {row.signals ? (
+                            <span
+                              title={`Intent ${row.signals.intent}/100, ${row.signals.trend}${row.signals.newCount ? `, ${row.signals.newCount} new signal${row.signals.newCount === 1 ? "" : "s"}` : ""}`}
+                              className={`flex-none rounded-full px-1.5 py-0.5 text-[10.5px] font-extrabold ${
+                                row.signals.intent >= 70 ? "bg-[#DCFCE7] text-[#14532D]" : row.signals.intent >= 40 ? "bg-[#FEF3C7] text-[#78350F]" : "bg-[#EEF1F7] text-[#39445A]"
+                              }`}
+                            >
+                              {row.signals.intent}
+                              {row.signals.trend === "warming" ? " ↑" : row.signals.trend === "cooling" ? " ↓" : ""}
+                            </span>
+                          ) : null}
                         </span>
                         {row.customerEmail ? (
                           <span className="mt-0.5 block truncate text-xs text-warm-gray">
