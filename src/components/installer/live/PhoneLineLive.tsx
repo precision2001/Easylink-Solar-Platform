@@ -67,7 +67,12 @@ export function PhoneLineLive() {
           )}
           {data.line?.status === "declined" && data.line.declineReason && <p className="mb-0 mt-1 text-[#5A6478]">Reason: {data.line.declineReason}</p>}
           {data.line?.status === "active" && (
-            <p className="mb-0 mt-1 text-[#5A6478]">Callers hear your business name and the recording notice, then ring your team during business hours. Your calls show this number as caller ID.</p>
+            <>
+              <p className="mb-0 mt-1 text-[#5A6478]">Callers hear your business name and the recording notice, then ring your team during business hours. Out of hours or when nobody answers, they press 1 for a call back, which rings your team when someone is free. Your calls show this number as caller ID.</p>
+              {data.team.some((m) => m.hasPhoneLogin) && (
+                <button type="button" className={`${primary} mt-2`} onClick={() => window.open("/api/installers/phone/login", "easylink-phone", "width=420,height=640")}>Open your phone</button>
+              )}
+            </>
           )}
 
           {canAsk && (owner ? (

@@ -16,6 +16,7 @@ type Quote = {
   status: "DRAFT" | "SENT" | "VIEWED" | "ACCEPTED" | "DECLINED" | "EXPIRED" | "SUPERSEDED";
   title: string;
   leadId: string | null;
+  sourceDesignId?: string | null;
   systemKw: number | null;
   batteryKwh: number | null;
   totalCents: number;
@@ -118,17 +119,17 @@ export function InstallerQuotesList() {
           <table className="mt-2 w-full min-w-[900px] border-collapse text-[13px]">
             <thead>
               <tr className="bg-[#F8FAFD] text-left text-[10.5px] uppercase tracking-[.08em] text-[#5A6478]">
-                {["Quote", "Customer", "System", "Total", "Deposit", "Status", "Sent", "Valid until", "Reminders"].map((h) => (
+                {["Quote", "Customer", "System", "Total", "Deposit", "Status", "Sent", "Valid until", "Reminders", "Proposal"].map((h) => (
                   <th key={h} scope="col" className="px-3 py-2.5 font-bold">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {!rows && !error && (
-                <tr><td colSpan={9} className="px-3 py-4 text-[#5A6478]">Loading…</td></tr>
+                <tr><td colSpan={10} className="px-3 py-4 text-[#5A6478]">Loading…</td></tr>
               )}
               {rows && shown.length === 0 && (
-                <tr><td colSpan={9} className="px-3 py-4 text-[#5A6478]">No quotes here.</td></tr>
+                <tr><td colSpan={10} className="px-3 py-4 text-[#5A6478]">No quotes here.</td></tr>
               )}
               {shown.map((r) => {
                 const lapsing = OPEN.has(r.status) && new Date(r.validUntil).getTime() - now < 7 * 864e5;
@@ -159,6 +160,7 @@ export function InstallerQuotesList() {
                     <td className="px-3 py-2">{day(r.sentAt)}</td>
                     <td className={`px-3 py-2 ${lapsing ? "font-bold text-[#B45309]" : ""}`}>{day(r.validUntil)}</td>
                     <td className="px-3 py-2">{r.reminderCount}</td>
+                    <td className="px-3 py-2">{r.sourceDesignId ? <ProposalPdfButton designId={r.sourceDesignId} /> : <span className="text-[#5A6478]">—</span>}</td>
                   </tr>
                 );
               })}
@@ -167,5 +169,31 @@ export function InstallerQuotesList() {
         </div>
       </section>
     </div>
+  );
+}
+
+/** The quote's proposal as a PDF, built from its design with the same template customers get (P3-14). */
+function ProposalPdfButton({ designId }: { designId: string }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  return (
+    <span className="whitespace-nowrap">
+      <button type="button" className="font-semibold text-[#1565C0] disabled:opacity-50" disabled={busy} onClick={async () => {
+        setBusy(true);
+        setErr(null);
+        try {
+          const res = await fetch(`/api/installers/designs/${encodeURIComponent(designId)}`, { cache: "no-store" });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || !json?.data) throw new Error(json?.message || "Couldn't load the design");
+          const { downloadDesignProposalPdf } = await import("@/lib/customers/design-pdf");
+          await downloadDesignProposalPdf(json.data);
+        } catch (e) {
+          setErr(e instanceof Error ? e.message : "Couldn't make the PDF");
+        } finally {
+          setBusy(false);
+        }
+      }}>{busy ? "Making PDF…" : "Download PDF"}</button>
+      {err && <span className="block text-[11.5px] text-[#B42318]">{err}</span>}
+    </span>
   );
 }
