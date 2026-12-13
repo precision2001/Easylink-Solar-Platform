@@ -12,6 +12,7 @@ import {
  * Customer documents and chat files, only for people who are signed in:
  * - a customer document: an installer, customer or EasyLink staff member whose
  *   document list for that customer includes this file;
+ * - a business document: someone in that installer business;
  * - a chat file: anyone with a valid portal session (the name is random and
  *   only appears inside their conversation).
  * Old /uploads/… links are sent here by src/proxy.ts.
@@ -39,6 +40,11 @@ async function okJson(portal: BackendPortal, path: string): Promise<unknown | nu
 async function mayOpen(kind: PrivateKind, parts: string[]): Promise<boolean> {
   const portals = await signedInPortals();
   if (!portals.length) return false;
+  if (kind === "business-documents") {
+    if (!portals.includes("installer")) return false;
+    const body = (await okJson("installer", `/installer-org/files/check?url=${encodeURIComponent(`/api/files/${kind}/${parts.join("/")}`)}`)) as { data?: { allowed?: boolean } } | null;
+    return body?.data?.allowed === true;
+  }
   if (kind === "chat") {
     for (const p of portals) if (await okJson(p, "/users/me")) return true;
     return false;
@@ -58,7 +64,7 @@ export async function GET(_req: Request, ctx: Ctx) {
   const kind = path?.[0] as PrivateKind;
   const parts = safeParts(path?.slice(1) ?? []);
   if (!PRIVATE_KINDS.includes(kind) || !parts) return deny();
-  if (kind === "customer-documents" && parts.length !== 2) return deny();
+  if ((kind === "customer-documents" || kind === "business-documents") && parts.length !== 2) return deny();
   if (kind === "chat" && parts.length !== 1) return deny();
 
   if (!(await mayOpen(kind, parts))) return deny();

@@ -14,9 +14,6 @@ export const PREVIEW_SCREENS: Record<string, string> = {
   "/installers/dashboard/ai-assistant": GENERIC,
   "/installers/dashboard/solar-designer":
     "The installer solar designer isn’t connected to your customers yet. The customer, roof and quote shown are examples — don’t send them to customers.",
-  "/installers/dashboard/service-areas":
-    "Your service areas list at the top is live and saved. The availability and job-type settings below it are examples and aren’t saved yet.",
-  "/installers/dashboard/documents": GENERIC,
   "/installers/dashboard/plan":
     "Membership details aren’t connected yet. The plan, usage and prices shown are examples.",
   "/installers/dashboard/inbox": GENERIC,
