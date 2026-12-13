@@ -1,7 +1,7 @@
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { compressImageFile } from "@/lib/server/image-compress";
+import { findPrivateFile, parseFileUrl, safeParts, savePrivateFile } from "@/lib/server/private-files";
 
 const MAX_FILE_BYTES = 12 * 1024 * 1024;
 
@@ -66,20 +66,12 @@ export async function saveCustomerDocumentToPublic(
           ? ".jpg"
           : "");
 
-  const storedName = `${randomUUID()}${ext}`;
-  const dir = path.join(
-    process.cwd(),
-    "public",
-    "uploads",
-    "customer-documents",
-    customerId,
-  );
-  await mkdir(dir, { recursive: true });
-
-  const buf = Buffer.from(await file.arrayBuffer());
-  await writeFile(path.join(dir, storedName), buf);
-
-  const url = `/uploads/customer-documents/${customerId}/${storedName}`;
+  const storedName = `${randomUUID()}${ext.replace(/[^A-Za-z0-9.]/g, "").slice(0, 10)}`;
+  if (!safeParts([customerId, storedName])) {
+    return { ok: false, message: "Customer is not valid." };
+  }
+  // Private: served only to signed-in people who can see this customer (/api/files).
+  const url = await savePrivateFile("customer-documents", [customerId, storedName], Buffer.from(await file.arrayBuffer()));
   return {
     ok: true,
     url,
@@ -89,10 +81,8 @@ export async function saveCustomerDocumentToPublic(
   };
 }
 
-export function customerDocumentPathFromUrl(url: string): string | null {
-  const prefix = "/uploads/customer-documents/";
-  if (!url.startsWith(prefix)) return null;
-  const relative = url.slice(prefix.length);
-  if (!relative || relative.includes("..")) return null;
-  return path.join(process.cwd(), "public", "uploads", "customer-documents", relative);
+/** The stored file for a document link (new or old form), for deleting it. */
+export async function customerDocumentPathFromUrl(url: string): Promise<string | null> {
+  const f = parseFileUrl(url);
+  return f?.kind === "customer-documents" ? findPrivateFile(f.kind, f.parts) : null;
 }

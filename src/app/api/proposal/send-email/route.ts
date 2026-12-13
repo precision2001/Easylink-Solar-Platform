@@ -2,6 +2,11 @@ import { siteUrl } from "@/lib/booking/link-token";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
+import { cookies } from "next/headers";
+import { backendAuthedFetch, type BackendPortal } from "@/lib/server/backend-authed-fetch";
+import { ADMIN_ACCESS_COOKIE } from "@/lib/auth/admin-cookies";
+import { CUSTOMER_ACCESS_COOKIE } from "@/lib/auth/customer-cookies";
+import { INSTALLER_ACCESS_COOKIE } from "@/lib/auth/installer-cookies";
 import {
   clientIpFrom,
   createRateLimiter,
@@ -45,6 +50,28 @@ const bodySchema = z.object({
   dearName: z.string().max(200).optional(),
 });
 
+/**
+ * Who is sending: a signed-in customer (only to their own email), installer or
+ * EasyLink staff. Checked with the backend, not just by the cookie being there.
+ */
+async function signedInSender(): Promise<{ portal: BackendPortal; email: string | null } | null> {
+  const jar = await cookies();
+  const order: [BackendPortal, string][] = [["admin", ADMIN_ACCESS_COOKIE], ["installer", INSTALLER_ACCESS_COOKIE], ["customer", CUSTOMER_ACCESS_COOKIE]];
+  for (const [portal, cookie] of order) {
+    if (!jar.get(cookie)?.value) continue;
+    try {
+      const res = await backendAuthedFetch(portal, "/users/me");
+      if (!res.ok) continue;
+      const body = (await res.json().catch(() => null)) as { data?: { email?: string; user?: { email?: string } } } | null;
+      const email = body?.data?.email ?? body?.data?.user?.email ?? null;
+      return { portal, email: email ? email.trim().toLowerCase() : null };
+    } catch {
+      /* try the next session */
+    }
+  }
+  return null;
+}
+
 function firstWordName(fullName: string): string {
   const t = fullName.trim();
   if (!t) return "Customer";
@@ -55,6 +82,15 @@ export async function POST(request: Request) {
   // Only the site's own proposal modal may send these.
   if (!isSameOriginRequest(request.headers, request.url)) {
     return NextResponse.json({ message: "Forbidden." }, { status: 403 });
+  }
+
+  // Only signed-in people may send email from EasyLink's address.
+  const sender = await signedInSender();
+  if (!sender) {
+    return NextResponse.json(
+      { message: "Sign in to email your proposal. Saving your design also emails you a link to it." },
+      { status: 401 },
+    );
   }
 
   const ipCheck = ipLimiter.check(clientIpFrom(request.headers));
@@ -149,6 +185,11 @@ export async function POST(request: Request) {
       { message: "The proposal PDF is too large to email. Download it and send it as a link instead." },
       { status: 413 },
     );
+  }
+
+  // A customer can only send a proposal to their own inbox.
+  if (sender.portal === "customer" && (!sender.email || sender.email !== to.trim().toLowerCase())) {
+    return NextResponse.json({ message: "Proposals can only be emailed to your own account email." }, { status: 403 });
   }
 
   const recipientCheck = recipientLimiter.check(to.trim().toLowerCase());

@@ -32,7 +32,7 @@ export async function DELETE(_request: Request, ctx: Ctx) {
   }
 
   if (res.ok && payload?.data?.url) {
-    const filePath = customerDocumentPathFromUrl(payload.data.url);
+    const filePath = await customerDocumentPathFromUrl(payload.data.url);
     if (filePath) {
       try {
         await unlink(filePath);
