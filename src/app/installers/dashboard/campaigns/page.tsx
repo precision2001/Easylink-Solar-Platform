@@ -1,7 +1,7 @@
 "use client";
 
-import { InstallerCampaigns } from "@/components/installer/campaigns/InstallerCampaigns";
+import { CampaignsLive } from "@/components/installer/live/CampaignsLive";
 
 export default function InstallerCampaignsPage() {
-  return <InstallerCampaigns />;
+  return <CampaignsLive />;
 }
