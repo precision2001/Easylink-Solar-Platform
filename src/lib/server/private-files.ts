@@ -13,8 +13,8 @@ export const PRIVATE_ROOT = process.env.PRIVATE_UPLOADS_DIR?.trim() || path.reso
 /** Where files were saved before this change (still read, never written). */
 const LEGACY_ROOT = path.join(process.cwd(), "public", "uploads");
 
-export type PrivateKind = "customer-documents" | "chat";
-export const PRIVATE_KINDS: PrivateKind[] = ["customer-documents", "chat"];
+export type PrivateKind = "customer-documents" | "chat" | "business-documents";
+export const PRIVATE_KINDS: PrivateKind[] = ["customer-documents", "chat", "business-documents"];
 
 const SAFE_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$/;
 
@@ -53,7 +53,7 @@ export const readPrivateFile = (p: string) => readFile(p);
 
 /** "/api/files/chat/x.png" or the old "/uploads/chat/x.png" → { kind, parts }. */
 export function parseFileUrl(url: string): { kind: PrivateKind; parts: string[] } | null {
-  const m = /^\/(?:api\/files|uploads)\/(customer-documents|chat)\/(.+)$/.exec(url.split("?")[0] ?? "");
+  const m = /^\/(?:api\/files|uploads)\/(customer-documents|chat|business-documents)\/(.+)$/.exec(url.split("?")[0] ?? "");
   if (!m) return null;
   const parts = safeParts(m[2]!.split("/"));
   return parts ? { kind: m[1] as PrivateKind, parts } : null;
