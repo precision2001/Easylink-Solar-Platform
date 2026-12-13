@@ -1,5 +1,6 @@
 "use client";
 
+import { WebsiteLeads } from "@/components/installer/partner-site/WebsiteLeads";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -306,6 +307,7 @@ export function InstallerPartnerSites() {
           </p>
         </section>
       </div>
+      <WebsiteLeads />
     </div>
   );
 }
