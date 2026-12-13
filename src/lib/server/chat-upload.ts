@@ -1,7 +1,7 @@
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { compressImageFile } from "@/lib/server/image-compress";
+import { savePrivateFile } from "@/lib/server/private-files";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_FILE_BYTES = 12 * 1024 * 1024;
@@ -71,13 +71,8 @@ export async function saveChatUploadToPublic(
             ? ".gif"
             : "");
 
-  const storedName = `${randomUUID()}${ext}`;
-  const dir = path.join(process.cwd(), "public", "uploads", "chat");
-  await mkdir(dir, { recursive: true });
-
-  const buf = Buffer.from(await file.arrayBuffer());
-  await writeFile(path.join(dir, storedName), buf);
-
-  const url = `/uploads/chat/${storedName}`;
+  const storedName = `${randomUUID()}${ext.replace(/[^A-Za-z0-9.]/g, "").slice(0, 10)}`;
+  // Private: served only to signed-in people (/api/files).
+  const url = await savePrivateFile("chat", [storedName], Buffer.from(await file.arrayBuffer()));
   return { ok: true, url, filename: original || storedName };
 }

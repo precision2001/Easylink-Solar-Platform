@@ -263,6 +263,15 @@ function handlePartnerEmbed(request: NextRequest): NextResponse {
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
 
+  // Customer documents and chat files are private: old public links go through
+  // the signed-in file route instead of being served straight from /public.
+  const privateFile = /^\/uploads\/(customer-documents|chat)\/(.+)$/.exec(pathname);
+  if (privateFile) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/api/files/${privateFile[1]}/${privateFile[2]}`;
+    return NextResponse.rewrite(url);
+  }
+
   // Only the embed view is framable; the /p/<key> landing page is not.
   if (/^\/p\/[^/]+\/embed\/?$/.test(pathname)) {
     return handlePartnerEmbed(request);
@@ -299,6 +308,8 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
 export const config = {
   matcher: [
+    "/uploads/customer-documents/:path*",
+    "/uploads/chat/:path*",
     "/p/:path*",
     "/customers/:path*",
     "/installers/auth",

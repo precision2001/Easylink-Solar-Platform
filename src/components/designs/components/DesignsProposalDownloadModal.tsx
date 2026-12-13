@@ -125,7 +125,9 @@ export function DesignsProposalDownloadModal({
             payload = { message: raw || undefined };
           }
 
-          if (!res.ok) {
+          if (res.status === 401) {
+            toast.info("Proposal downloaded. Save your design to get it by email.");
+          } else if (!res.ok) {
             console.error(
               "Proposal PDF email failed",
               res.status,
