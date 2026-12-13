@@ -37,6 +37,8 @@ export type InstallerLeadSummary = {
   createdAt?: string;
   updatedAt?: string;
   design?: { id: string; title?: string | null; status?: string | null } | null;
+  /** Intent score (0–100) and new signals since you last looked. */
+  signals?: { newCount: number; intent: number; trend: "warming" | "steady" | "cooling" | "won" | "lost"; latestAt: string | null } | null;
 };
 
 export type AssignableUser = {
