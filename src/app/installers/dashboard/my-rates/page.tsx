@@ -34,7 +34,7 @@ export default function InstallerMyRatesPage() {
           <span className="font-semibold text-[#0F172A]">My rates &amp; margin</span>
         </nav>
         <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.75 text-[12px] font-bold text-[#1E40AF]">
-          Sample price book
+          Live from the EasyLink Pricing Engine
         </span>
         <span
           className="rounded-full px-2.5 py-0.75 text-[12px] font-bold"

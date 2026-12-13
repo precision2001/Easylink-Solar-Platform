@@ -27,6 +27,7 @@ import {
   tradePrice,
 } from "@/lib/pricing/quote-engine";
 import { priceBookLabel, useAdminPriceBook } from "@/lib/pricing/useAdminPriceBook";
+import { useSavedMargin } from "@/components/master-dashboard/MasterQuoteTester";
 
 /**
  * Price book for both roles. Operations (DistPriceBook) own the live book the
@@ -163,15 +164,33 @@ function SettingsGrid({
   );
 }
 
+const STOCK: Record<string, [string, string]> = {
+  in_stock: ["In stock", "bg-[#DCFCE7] text-[#166534]"],
+  on_request: ["On request", "bg-[#FEF3C7] text-[#92400E]"],
+  out_of_stock: ["Out of stock", "bg-[#FEE2E2] text-[#991B1B]"],
+};
+
+/** Stock from the Pricing Engine (installer view). Nothing shown when Ops hasn't noted it. */
+function StockTag({ stock }: { stock?: string }) {
+  const s = stock ? STOCK[stock] : undefined;
+  return s ? <span className={`ml-2 whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-bold ${s[1]}`}>{s[0]}</span> : null;
+}
+
 export function MasterPriceBook({ role = "operations" }: { role?: BookRole } = {}) {
   const ops = role === "operations";
-  const live = useAdminPriceBook();
+  const live = useAdminPriceBook(ops ? "operations" : "installer");
+  const savedMargin = useSavedMargin(!ops);
   const [pb, setPb] = useState<PriceBook>(live.book);
   const [mine, setMine] = useState<InstallerRates>(INSTALLER_DEFAULTS);
   const [draftCount, setDraftCount] = useState(0);
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [filter, setFilter] = useState("");
+
+  // Start the installer's margin from the one saved in My rates & margin.
+  useEffect(() => {
+    if (!ops) setMine({ margin: savedMargin });
+  }, [ops, savedMargin]);
 
   // A fresh load (first open, publish, discard) replaces the draft.
   useEffect(() => {
@@ -522,9 +541,12 @@ export function MasterPriceBook({ role = "operations" }: { role?: BookRole } = {
                                 onChange={(e) => editRow(sec.key, r.id, nameKey, e.target.value)}
                               />
                             ) : (
-                              <strong className="font-semibold" title={r.sku ? `SKU ${r.sku}` : undefined}>
-                                {name}
-                              </strong>
+                              <>
+                                <strong className="font-semibold" title={r.sku ? `SKU ${r.sku}` : undefined}>
+                                  {name}
+                                </strong>
+                                <StockTag stock={(r as { stock?: string }).stock} />
+                              </>
                             )}
                           </td>
                           {ops ? (
