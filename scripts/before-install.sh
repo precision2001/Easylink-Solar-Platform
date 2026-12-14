@@ -1,8 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-# Runs as root (no runas). The running site's build (.next) is kept — it keeps
-# serving until start.sh swaps in the new one. Only leftovers of an
-# interrupted build are removed. (The deploy bundle never contains .next, so
-# stale chunks can't collide with it.)
+# Runs as root (no runas). The running site's build (.next) is left in place
+# so it keeps serving through the file copy. Only a previous attempt's
+# side directories are removed, before CodeDeploy writes the new .next-new.
 TARGET="/home/ubuntu/easylink-solar/web"
 rm -rf "$TARGET/.next-new" "$TARGET/.next-old"

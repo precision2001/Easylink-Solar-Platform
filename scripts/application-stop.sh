@@ -1,5 +1,5 @@
 #!/bin/bash
-# Keep the site serving during a deploy: nothing is stopped here. The new
-# build is made in a separate folder by start.sh and swapped in at the end,
-# so visitors only see the restart (a few seconds), not the whole build.
+# Do not stop the site here. CodeDeploy copies the new source and a finished
+# .next-new while this process keeps serving the current .next. start.sh
+# swaps the directories only after that build is complete, then reloads.
 exit 0

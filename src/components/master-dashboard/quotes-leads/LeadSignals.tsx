@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchLeadSignals, intentLabel, markLeadSignalsSeen, type LeadSignals, type SignalSummary } from "@/lib/admin/leads-pipeline";
+import { fetchLeadSignals, intentLabel, markLeadSignalsSeen, type LeadSignal, type LeadSignals, type SignalSummary } from "@/lib/admin/leads-pipeline";
 
 /**
  * Signals on a lead card (owner's design, 15 Nov 2026).
