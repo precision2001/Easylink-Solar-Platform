@@ -44,6 +44,7 @@ import {
   useBatteryOptions,
   type BatteryOptions,
 } from "@/lib/batteries/batteryOptions";
+import "./designs-add-title.css";
 
 const SECTION_CATEGORY: Record<EquipmentCategoryKey, BuilderProductCategory> = {
   solarPanel: "Solar Panel",
@@ -420,7 +421,7 @@ function DesignsItemsGradientCard({
         <div className="flex w-full flex-col gap-[14px] px-4 pb-5 pt-5 xl:px-[20px] xl:pb-[22px] xl:pt-[20px]">
           <div className="flex w-full flex-col gap-[16px]">
             <div className="flex w-full flex-col items-center gap-2">
-              <h2 className="text-center font-source-sans text-[19px] font-bold capitalize leading-normal tracking-[0.167px] text-white xl:text-[20px]">
+              <h2 className="designs-section-title text-center font-source-sans text-[19px] font-bold capitalize leading-normal tracking-[0.167px] xl:text-[20px]">
                 {title}
               </h2>
             </div>
@@ -448,9 +449,14 @@ function DesignsItemsGradientCard({
                 type="button"
                 onClick={onAdd}
                 disabled={!draftSize}
-                className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-[10px] border-2 border-dashed border-white/70 px-2 py-2 text-center font-inter text-[13px] font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label={`+ Add ${title.replace("Select ", "")}`}
+                className="designs-add-title flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-[10px] border-2 border-dashed px-2 py-2 text-center font-inter text-[13px] font-semibold"
               >
-                + Add {title.replace("Select ", "")}
+                <svg className="designs-add-title__ring" aria-hidden="true" focusable="false">
+                  <rect />
+                </svg>
+                <span className="designs-add-title__plus">+</span>
+                <span>Add {title.replace("Select ", "")}</span>
               </button>
             </div>
           </div>
