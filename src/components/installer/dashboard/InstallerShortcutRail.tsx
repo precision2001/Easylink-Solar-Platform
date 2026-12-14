@@ -677,8 +677,7 @@ export const InstallerShortcutRail = memo(function InstallerShortcutRail({
             </ShortcutRailBrandChip>
           }
           label="Word"
-          disabled
-          title="Coming soon"
+          onClick={() => openImportModal("word")}
         />
         <ShortcutRailUploadButton onPress={() => openImportModal("file")} />
       </nav>

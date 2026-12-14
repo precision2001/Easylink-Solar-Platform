@@ -2,9 +2,10 @@ import { aiFetch, forwardAiJson, proxyBody } from "@/lib/server/ai-platform";
 
 /**
  * Installer portal → AI platform. Installers get the record panel, generated
- * screens and the Action API, all as themselves (backend RBAC + AI policy).
+ * screens, the Action API, and AI proposals and decisions on their own jobs
+ * ("my"), all as themselves (backend RBAC + AI policy).
  */
-const ALLOWED = new Set(["records", "screens", "actions", "projects", "messages", "files", "people", "jobs", "documents", "market"]);
+const ALLOWED = new Set(["records", "screens", "actions", "projects", "messages", "files", "people", "jobs", "documents", "market", "my"]);
 
 type Ctx = { params: Promise<{ path: string[] }> };
 
