@@ -13,6 +13,18 @@ type D = {
   log: { id: string; at: string; by: string; action: string; summary: string; file: string | null; ref: string }[];
 };
 
+/** One review per job: the AI's flags grouped by the job they belong to, the job with most flags first. */
+function byJob(waiting: D["waiting"]) {
+  const m = new Map<string, { key: string; leadId: string | null; customer: string; docs: D["waiting"] }>();
+  for (const w of waiting) {
+    const key = w.leadId ?? `none-${w.customer}`;
+    const j = m.get(key) ?? { key, leadId: w.leadId, customer: w.customer, docs: [] };
+    j.docs.push(w);
+    m.set(key, j);
+  }
+  return [...m.values()].sort((a, b) => b.docs.length - a.docs.length);
+}
+
 const record = (leadId: string | null) => (leadId ? `/installers/dashboard/customers/record/${leadId}` : "/installers/dashboard/customers");
 
 /** AI assistant on real data: what EasyLink AI checked for you, what it needs you to decide, and its log. */
@@ -56,18 +68,27 @@ export function AiAssistantLive() {
             <h2 id="wait-h" className="m-0 text-[15px] font-bold">Waiting for you</h2>
             {data.waiting.length === 0 ? <p className="m-0 mt-2 text-[13px] text-[#5A6478]">Nothing waiting. Every document the AI has read is complete or already decided.</p> : (
               <ul className="m-0 mt-2 list-none p-0">
-                {data.waiting.map((w) => (
-                  <li key={w.id} className="border-t border-[#EEF1F7] py-3 text-[13px]">
+                {byJob(data.waiting).map((job) => (
+                  <li key={job.key} className="border-t border-[#EEF1F7] py-3 text-[13px]">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <strong>{w.document} · {w.customer}</strong>
-                      <span className="text-[12px] text-[#5A6478]">{w.at ? `Checked ${day(w.at)}` : ""}</span>
+                      <strong>{job.customer} · {job.docs.length} document{job.docs.length === 1 ? "" : "s"} to review</strong>
+                      <Link href={record(job.leadId)} className="text-[12.5px] font-semibold">Open the job to replace</Link>
                     </div>
-                    <ul className="m-0 mt-1 pl-5 text-[#B42318]">{w.issues.map((i) => <li key={i}>{i}</li>)}</ul>
-                    <div className="mt-1 text-[12px] text-[#5A6478]">File: <a href={w.url} target="_blank" rel="noopener">{w.file}</a> · {w.rule}</div>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <Link href={record(w.leadId)} className="rounded-lg bg-[#1E3A8A] px-3 py-1.5 font-semibold text-white no-underline">Replace it on the job</Link>
-                      <button type="button" className="rounded-lg border border-[#DCE2EE] px-3 py-1.5 font-semibold" disabled={busy === w.id} onClick={() => accept(w.id, w.document)}>Accept anyway</button>
-                    </div>
+                    <ul className="m-0 mt-2 list-none space-y-2 p-0">
+                      {job.docs.map((w) => (
+                        <li key={w.id} className="rounded-lg bg-[#F7F9FC] p-2.5">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <span className="font-semibold">{w.document}</span>
+                            <span className="text-[12px] text-[#5A6478]">{w.at ? `Checked ${day(w.at)}` : ""}</span>
+                          </div>
+                          <ul className="m-0 mt-1 pl-5 text-[#B42318]">{w.issues.map((i) => <li key={i}>{i}</li>)}</ul>
+                          <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#5A6478]">
+                            <span>File: <a href={w.url} target="_blank" rel="noopener">{w.file}</a> · {w.rule}</span>
+                            <button type="button" className="rounded-lg border border-[#DCE2EE] bg-white px-3 py-1 text-[12.5px] font-semibold text-[#0B1324]" disabled={busy === w.id} onClick={() => accept(w.id, w.document)}>Accept anyway</button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
                   </li>
                 ))}
               </ul>

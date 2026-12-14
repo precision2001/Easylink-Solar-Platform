@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { backendAuthedFetch, forwardBackendJson } from "@/lib/server/backend-authed-fetch";
 
 /** Staff relay to the backend's contact-centre routes: calls, customer records, follow-ups. */
-const ALLOWED = new Set(["call-records", "customer-records", "follow-ups", "calls", "live-calls", "campaigns", "phone-logins", "ai-sales", "call-review", "installer-phone", "job-paperwork"]);
+const ALLOWED = new Set(["call-records", "customer-records", "follow-ups", "calls", "live-calls", "campaigns", "phone-logins", "ai-sales", "call-review", "installer-phone", "job-paperwork", "submissions"]);
 
 async function relay(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;

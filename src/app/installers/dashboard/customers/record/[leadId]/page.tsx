@@ -1,6 +1,7 @@
 "use client";
 
 import { JobPaperwork } from "@/components/installer/job-paperwork/JobPaperwork";
+import { JobSubmissions } from "@/components/installer/job-paperwork/JobSubmissions";
 import Link from "next/link";
 import { use } from "react";
 import { CopyBookingLinkButton } from "@/components/booking/CopyBookingLinkButton";
@@ -42,6 +43,7 @@ export default function InstallerCustomerRecordPage({
         <JobAiChecks leadId={leadId} />
         <JobAiDecisions leadId={leadId} />
         <JobPaperwork leadId={leadId} />
+        <JobSubmissions leadId={leadId} />
         <CustomerRecordView portal="installers" leadId={leadId} />
       </div>
     </div>
