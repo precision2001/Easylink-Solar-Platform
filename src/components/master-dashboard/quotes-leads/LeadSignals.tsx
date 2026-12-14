@@ -16,6 +16,33 @@ import { fetchLeadSignals, intentLabel, markLeadSignalsSeen, type LeadSignals, t
 
 const TZ = "Australia/Sydney";
 
+const SIGNAL_GROUPS: { label: string; kinds: LeadSignal["kind"][] }[] = [
+  { label: "Quotes", kinds: ["quote"] },
+  { label: "Design", kinds: ["design"] },
+  { label: "Contact", kinds: ["call", "email", "sms", "message"] },
+  { label: "Tasks", kinds: ["task", "note", "visit"] },
+  { label: "Lead", kinds: ["lead", "stage"] },
+];
+
+/** Puts a timeline into Quotes, Design, Contact, Tasks and Lead, dropping empty groups. */
+export function groupSignals<T extends { kind: LeadSignal["kind"] }>(signals: T[]) {
+  return SIGNAL_GROUPS.map((g) => ({ label: g.label, items: signals.filter((s) => g.kinds.includes(s.kind)) })).filter((g) => g.items.length > 0);
+}
+
+/** Points for a sparkline, left to right. */
+export function sparklinePoints(scores: number[], width = 120, height = 28) {
+  if (scores.length < 2) return "";
+  const min = Math.min(...scores);
+  const max = Math.max(...scores);
+  return scores
+    .map((s, i) => {
+      const x = (i / (scores.length - 1)) * width;
+      const y = height - 2 - ((s - min) / (max - min || 1)) * (height - 4);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+}
+
 /**
  * "Today 9:12 am", "Yesterday", "3 days ago", "12 Oct".
  *
@@ -76,6 +103,20 @@ export function SignalsPanel({ leadId, onSeen }: { leadId: string; onSeen: () =>
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [showWhy, setShowWhy] = useState(false);
+  const [history, setHistory] = useState<number[]>([]);
+
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/admin/leads/${encodeURIComponent(leadId)}/intent`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((body: { data?: { score: number }[] }) => {
+        if (live && Array.isArray(body?.data)) setHistory(body.data.map((d) => d.score));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [leadId]);
 
   useEffect(() => {
     let live = true;
@@ -104,23 +145,32 @@ export function SignalsPanel({ leadId, onSeen }: { leadId: string; onSeen: () =>
   }
   if (!data) return <p className="m-0 px-1 text-[14.5px] text-[#475569]">Loading signals…</p>;
 
-  const shown = showAll ? data.signals : data.signals.slice(0, 5);
+  const shown = showAll ? data.signals : data.signals.slice(0, 8);
+  const groups = groupSignals(shown);
+  const line = sparklinePoints(history);
   return (
     <div className="grid gap-x-7 gap-y-4 border-t border-[#E7E3DB] pt-4 @min-[900px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <section aria-label="Latest signals" className="flex min-w-0 flex-col gap-2">
         <h3 className="m-0 text-[15px] font-bold text-[#0D47A1]">Latest signals</h3>
-        {shown.length ? (
-          <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
-            {shown.map((s) => (
-              <li key={s.id} className="flex items-baseline gap-2.5">
-                <span className="w-[112px] shrink-0 text-[14px] font-semibold text-[#1E293B]">{signalWhen(s.at)}</span>
-                <span className="min-w-0 text-[15.5px] text-[#0F172A] [overflow-wrap:anywhere]">
-                  {s.text}
-                  {s.isNew ? <span className="ml-2 rounded-full bg-[#DBEAFE] px-1.5 py-[1px] text-[11.5px] font-bold text-[#0D47A1]">New</span> : null}
-                </span>
-              </li>
+        {groups.length ? (
+          <div className="flex flex-col gap-3">
+            {groups.map((g) => (
+              <div key={g.label}>
+                <h4 className="m-0 text-[12px] font-bold uppercase tracking-[0.04em] text-[#64748B]">{g.label}</h4>
+                <ol className="m-0 mt-1 flex list-none flex-col gap-1.5 p-0">
+                  {g.items.map((s) => (
+                    <li key={s.id} className="flex items-baseline gap-2.5">
+                      <span className="w-[112px] shrink-0 text-[14px] font-semibold text-[#1E293B]">{signalWhen(s.at)}</span>
+                      <span className="min-w-0 text-[15.5px] text-[#0F172A] [overflow-wrap:anywhere]">
+                        {s.text}
+                        {s.isNew ? <span className="ml-2 rounded-full bg-[#DBEAFE] px-1.5 py-[1px] text-[11.5px] font-bold text-[#0D47A1]">New</span> : null}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             ))}
-          </ol>
+          </div>
         ) : (
           <p className="m-0 text-[14.5px] text-[#475569]">Nothing recorded on this lead yet.</p>
         )}
@@ -137,6 +187,11 @@ export function SignalsPanel({ leadId, onSeen }: { leadId: string; onSeen: () =>
 
       <section aria-label="Next best step" className="flex min-w-0 flex-col gap-2">
         <h3 className="m-0 text-[15px] font-bold text-[#0D47A1]">Next best step</h3>
+        {line ? (
+          <svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label={`Intent over ${history.length} days`}>
+            <polyline fill="none" stroke="#1976D2" strokeWidth="2" points={line} />
+          </svg>
+        ) : null}
         {data.nextStep ? (
           <>
             <div className="font-source-sans text-[20px] font-bold leading-tight text-[#0F172A]">{data.nextStep.title}</div>

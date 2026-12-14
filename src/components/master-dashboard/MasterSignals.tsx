@@ -46,6 +46,46 @@ async function load(days: number): Promise<Data> {
   return body.data as Data;
 }
 
+type FeedRow = { at: string; leadId: string; name: string; text: string };
+
+function Feed() {
+  const [rows, setRows] = useState<FeedRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/admin/leads/signals/feed", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((body: { success?: boolean; data?: FeedRow[]; message?: string }) => {
+        if (!live) return;
+        if (!body?.success) setError(body?.message ?? "Could not load the feed.");
+        else setRows(body.data ?? []);
+      })
+      .catch(() => live && setError("Could not load the feed."));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return (
+    <section aria-label="Latest across the pipeline" className="rounded-[14px] border border-[#E2E8F0] bg-white px-4 py-3">
+      <h2 className="m-0 text-[15px] font-bold text-[#0D47A1]">Latest across the pipeline</h2>
+      {error ? <p className="m-0 mt-2 text-[14px] text-[#991B1B]">{error}</p> : null}
+      {!rows && !error ? <p className="m-0 mt-2 text-[14px] text-[#475569]">Loading…</p> : null}
+      {rows?.length ? (
+        <ul className="m-0 mt-2 flex list-none flex-col gap-1.5 p-0">
+          {rows.slice(0, 12).map((r, i) => (
+            <li key={`${r.leadId}-${r.at}-${i}`} className="text-[14.5px] text-[#0F172A]">
+              <Link href={`/master/quotes-leads?lead=${encodeURIComponent(r.leadId)}`} className="font-semibold text-[#0D47A1] no-underline hover:underline">
+                {r.name}
+              </Link>
+              <span className="text-[#334155]"> · {r.text}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
 export function MasterSignals() {
   const [days, setDays] = useState(30);
   /** The last answer, kept with the period it was for, so a period change shows as loading without resetting state in the effect. */
@@ -100,6 +140,8 @@ export function MasterSignals() {
           ))}
         </div>
       </div>
+
+      <Feed />
 
       {error ? (
         <p role="alert" className="m-0 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[14.5px] text-[#991B1B]">
