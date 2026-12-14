@@ -42,6 +42,7 @@ export async function POST(request: Request) {
   };
   const clientIp = request.headers.get("x-real-ip")?.trim();
   if (clientIp) headers[CLIENT_IP_HEADER] = clientIp;
+  const visitorId = (await cookies()).get(VISITOR_COOKIE)?.value;
 
   let backendResponse: Response;
   try {
@@ -51,6 +52,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         ...(body && typeof body === "object" ? body : {}),
         site: "easylinksolar.com.au",
+        ...(visitorId ? { visitorId } : {}),
       }),
       cache: "no-store",
     });
@@ -87,7 +89,6 @@ export async function POST(request: Request) {
   }
 
   const emailSent = (payload as { data?: { emailSent?: unknown } } | null)?.data?.emailSent !== false;
-  const visitorId = (await cookies()).get(VISITOR_COOKIE)?.value;
   after(() =>
     emitAiEvents(
       null,
