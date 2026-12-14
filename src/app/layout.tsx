@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OpsDock } from "@/components/master-dashboard/OpsDock";
 import localFont from "next/font/local";
 import { EasylinkAiChatbot } from "@/components/ai-chat/EasylinkAiChatbot";
 import { AiEventCapture } from "@/components/ai/AiEventCapture";
@@ -69,6 +70,7 @@ export default function RootLayout({
           {children}
           <CartDrawer />
           <EasylinkAiChatbot />
+          <OpsDock />
           <AiEventCapture />
           <ToastProvider />
         </ReduxProvider>

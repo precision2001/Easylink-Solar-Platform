@@ -10,6 +10,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 type Msg = { id: string; author: "visitor" | "staff" | "system"; name: string | null; body: string; at: string };
 type Saved = { chatId: string; token: string };
 const KEY = "easylink-web-chat";
+/** EasyLink Solar's WhatsApp Business click-to-chat link (given by Sujay, 15 Dec 2026). */
+export const WHATSAPP_LINK = "https://wa.me/message/3UWOQZYVR5PDB1";
 
 function load(): Saved | null {
   try {
@@ -119,6 +121,10 @@ export function PersonChat({ earlierQuestions }: { earlierQuestions: string[] })
     return (
       <form onSubmit={start} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-3">
         <p className="font-inter m-0 text-sm text-navy-900">Leave your details and a message. Someone from the EasyLink Solar team will reply here.</p>
+        <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="font-inter flex items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-2 text-sm font-semibold text-[#073B1D] no-underline">
+          Prefer WhatsApp? Message us on WhatsApp
+        </a>
+        <p className="font-inter m-0 text-center text-[11px] text-warm-gray">or chat here</p>
         <label className="font-inter text-xs text-warm-gray">Your name<input required maxLength={80} autoComplete="name" className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
         <label className="font-inter text-xs text-warm-gray">Email<input type="email" maxLength={200} autoComplete="email" className={field} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
         <label className="font-inter text-xs text-warm-gray">Or phone<input type="tel" maxLength={30} autoComplete="tel" className={field} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
