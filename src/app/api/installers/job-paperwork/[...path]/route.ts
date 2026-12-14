@@ -8,6 +8,10 @@ const PART = /^(kit|site|commissioning|handover|share|swms|risk)$/;
 
 async function relay(req: Request, ctx: Ctx, method: string) {
   const { path } = await ctx.params;
+  // Installs in progress for the crew pages.
+  if (method === "GET" && path?.length === 2 && path[0] === "crew" && path[1] === "jobs") {
+    return forwardBackendJson(await backendAuthedFetch("installer", "/job-paperwork/crew/jobs"));
+  }
   const [jobs, leadId, ...rest] = path ?? [];
   if (jobs !== "jobs" || !leadId || !UUID.test(leadId) || !rest.length || rest.length > 2 || !rest.every((p) => PART.test(p))) {
     return NextResponse.json({ message: "Not found" }, { status: 404 });

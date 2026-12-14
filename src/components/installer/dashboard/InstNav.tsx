@@ -87,6 +87,12 @@ function buildGroups(elite: boolean): NavGroup[] {
           href: "/installers/dashboard/schedule",
         },
         {
+          key: "onsite",
+          label: "On site",
+          icon: "check",
+          href: "/installers/dashboard/on-site",
+        },
+        {
           key: "bookinglink",
           label: "Booking link",
           icon: "link",
