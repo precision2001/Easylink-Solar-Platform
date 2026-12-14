@@ -1,0 +1,11 @@
+{
+  "source": "Fixture CEC approved-products extract. The weekly CEC import (task P1-16) replaces this file. Models absent from this fixture are 'not in the loaded list', not a confirmed rejection.",
+  "products": [
+    { "kind": "panel", "model": "Jinko JKM510N-54HL4R-B", "expiresOn": "2027-12-31" },
+    { "kind": "inverter", "model": "Sungrow SG15RT", "expiresOn": "2027-06-30" },
+    { "kind": "battery", "model": "Sungrow SBR096", "expiresOn": "2027-06-30" },
+    { "kind": "panel", "model": "Sample panel ending soon", "expiresOn": "2026-02-01" },
+    { "kind": "panel", "model": "Sample panel listing ended", "expiresOn": "2025-12-01" },
+    { "kind": "inverter", "model": "Unapproved inverter 5kW", "rejected": true }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "source": "Fixture postcode bands for the pack checker. The official Clean Energy Regulator postcode file replaces this table (task P3-10). Lookup is by range, not by branches in code.",
+  "ranges": [
+    { "from": 800, "to": 999, "zone": 1 },
+    { "from": 4700, "to": 4899, "zone": 2 },
+    { "from": 3000, "to": 3999, "zone": 4 },
+    { "from": 7000, "to": 7999, "zone": 4 },
+    { "from": 8000, "to": 8999, "zone": 4 },
+    { "from": 200, "to": 299, "zone": 3 },
+    { "from": 1000, "to": 2999, "zone": 3 },
+    { "from": 4000, "to": 4699, "zone": 3 },
+    { "from": 4900, "to": 6999, "zone": 3 },
+    { "from": 9000, "to": 9999, "zone": 3 }
+  ]
+}
