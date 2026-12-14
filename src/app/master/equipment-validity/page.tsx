@@ -2,6 +2,7 @@
 
 import { EquipmentValidityBoard } from "@/components/equipment/EquipmentValidityBoard";
 import { MasterDistSidebar } from "@/components/master-dashboard/MasterDistSidebar";
+import { CecListsOps } from "@/components/master-dashboard/CecListsOps";
 
 export default function MasterEquipmentValidityPage() {
   return (
@@ -10,6 +11,7 @@ export default function MasterEquipmentValidityPage() {
         <MasterDistSidebar active="validity" />
       </div>
       <main className="min-w-0 flex-[999_1_560px]">
+        <CecListsOps />
         <EquipmentValidityBoard portal="admin" />
       </main>
     </div>
