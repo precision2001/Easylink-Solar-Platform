@@ -16,15 +16,27 @@ import { fetchLeadSignals, intentLabel, markLeadSignalsSeen, type LeadSignals, t
 
 const TZ = "Australia/Sydney";
 
-/** "Today 9:12 am", "Yesterday", "3 days ago", "12 Oct". */
+/**
+ * "Today 9:12 am", "Yesterday", "3 days ago", "12 Oct".
+ *
+ * Today and Yesterday follow the Sydney calendar. After that, the number of
+ * days is elapsed time, rounded, the same way the "Sent N days ago" chip and
+ * the overdue chip count. A calendar count is one day higher when the event
+ * was late in the evening and it is now early morning, so every row on that
+ * day used to say "7 days ago" while the rest of the card said 6.
+ */
 export function signalWhen(iso: string, now = new Date()) {
   const at = new Date(iso);
   const day = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: TZ });
-  const days = Math.round((new Date(day(now)).getTime() - new Date(day(at)).getTime()) / 86_400_000);
-  if (days <= 0) return `Today ${at.toLocaleTimeString("en-AU", { timeZone: TZ, hour: "numeric", minute: "2-digit" })}`;
-  if (days === 1) return "Yesterday";
-  if (days < 14) return `${days} days ago`;
-  return at.toLocaleDateString("en-AU", { timeZone: TZ, day: "numeric", month: "short", ...(days > 300 ? { year: "numeric" } : {}) });
+  const calendar = Math.round((new Date(day(now)).getTime() - new Date(day(at)).getTime()) / 86_400_000);
+  if (calendar <= 0) return `Today ${at.toLocaleTimeString("en-AU", { timeZone: TZ, hour: "numeric", minute: "2-digit" })}`;
+  if (calendar === 1) return "Yesterday";
+  if (calendar < 14) {
+    const elapsed = Math.round((now.getTime() - at.getTime()) / 86_400_000);
+    const n = Math.min(13, Math.max(2, elapsed));
+    return `${n} days ago`;
+  }
+  return at.toLocaleDateString("en-AU", { timeZone: TZ, day: "numeric", month: "short", ...(calendar > 300 ? { year: "numeric" } : {}) });
 }
 
 export function SignalsChip({
