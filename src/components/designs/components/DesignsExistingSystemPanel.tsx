@@ -10,7 +10,7 @@
  * Inter 14 px, #FDE047 value fields, the map's 33 px toggle buttons.
  */
 import { useMemo, useState } from "react";
-import { SOLAR_YIELD_KWH_PER_KW_YEAR } from "@/lib/designs/energySimulation";
+import { PANEL_DEGRADATION_PER_YEAR, SOLAR_YIELD_KWH_PER_KW_YEAR } from "@/lib/designs/energySimulation";
 import { EXISTING_PANEL_W_ESTIMATE, type DetectedExistingArray } from "@/lib/designs/existingSystemDetect";
 import { existingSystemKw, type DesignExistingSystem } from "@/lib/store/designProposalSlice";
 
@@ -410,9 +410,9 @@ export function ExistingEnergyPreview({
   const [dailyUse, setDailyUse] = useState(20);
   const evening = value.eveningShare ?? 0.6;
   const kw = existingSystemKw(value);
-  const age = value.yearInstalled ? Math.max(0, THIS_YEAR - value.yearInstalled) : 5;
+  const age = value.yearInstalled ? Math.max(0, THIS_YEAR - value.yearInstalled) : 0;
   const r = useMemo(() => {
-    const perDay = (kw * SOLAR_YIELD_KWH_PER_KW_YEAR) / 365 * Math.max(0, 1 - 0.005 * age);
+    const perDay = (kw * SOLAR_YIELD_KWH_PER_KW_YEAR) / 365 * Math.pow(1 - PANEL_DEGRADATION_PER_YEAR, age);
     const night = dailyUse * evening;
     const spare = Math.max(0, perDay - dailyUse * (1 - evening));
     const battery = Math.round(Math.min(night, spare) * 1.1 * 2) / 2;

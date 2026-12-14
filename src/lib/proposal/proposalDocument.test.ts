@@ -1,7 +1,7 @@
-import { paybackYears } from "./savingsProjection";
+import { cumulativeGain, paybackFromBenefits } from "./savingsProjection";
 import { describe, expect, it } from "vitest";
 
-import { buildProposalDocument, cumulativeGain, designBatteryKwh, greetingName, pickOptionRequests } from "./proposalDocument";
+import { buildProposalDocument, designBatteryKwh, greetingName, pickOptionRequests } from "./proposalDocument";
 import { estimateSavings, type ProposalPricingResponse } from "./proposalPricing";
 import { DESIGN_PROPOSAL_DEFAULTS, emptyEquipmentItems, type DesignProposalState } from "@/lib/store/designProposalSlice";
 
@@ -49,7 +49,7 @@ const today = new Date(2026, 9, 31);
 describe("buildProposalDocument", () => {
   it("uses the same savings model as the proposal step", () => {
     const doc = buildProposalDocument({ proposal: design({ batteryCapacityKwh: 20 }), pricing, links, today });
-    const s = estimateSavings(270, 10.56, 20);
+    const s = estimateSavings(270, 10.56, 20, { usagePerKwh: 0.36975 });
     expect(doc.yearlyGain).toBe(Math.round(s.yearlySavings));
     expect(doc.generationKwh).toBe(s.generationKwh);
     expect(doc.exportedKwh).toBe(s.exportedKwh);
@@ -62,7 +62,7 @@ describe("buildProposalDocument", () => {
     expect(doc.gst).toBeCloseTo(1753.64, 2);
     expect(doc.validUntil).toBe("30 November 2026");
     expect(doc.rebateLines.map((l) => l.value)).toEqual([2700, 5460]);
-    expect(doc.paybackYears).toBe(paybackYears(19290, doc.yearlyGain));
+    expect(doc.paybackYears).toBe(paybackFromBenefits(19290, estimateSavings(270, 10.56, 20).benefits));
   });
 
   it("shows bills in the customer's own period", () => {

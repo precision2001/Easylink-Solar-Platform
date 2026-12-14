@@ -1,6 +1,4 @@
 "use client";
-import { paybackLabel } from "@/lib/proposal/savingsProjection";
-
 import {
   forwardRef,
   useEffect,
@@ -22,7 +20,6 @@ import {
 import {
   BATTERY_CURVE_SIZES_KWH,
   DAILY_SUPPLY_CHARGE,
-  FIT_RATE_PER_KWH,
   GRID_RATE_PER_KWH,
   MONTH_LABELS,
   SOLAR_YIELD_KWH_PER_KW_YEAR,
@@ -487,27 +484,19 @@ function clampMonthlyBill(monthly: number): number {
   return Math.min(BILL_MONTHLY_MAX, Math.max(BILL_MONTHLY_MIN, monthly));
 }
 
-/** Relative to baseline ($500 -> $368 new bill, $132 savings / mo from design defaults). */
-const NEW_BILL_RATIO = 368 / 500;
-
 function deriveEnergyValues(
   currentMonthly: number,
-  totalSystemPrice: number | null,
   billPeriod: DesignBillPeriod,
 ): DesignsEnergyStepValue {
-  const newMonthly = Math.round(currentMonthly * NEW_BILL_RATIO);
-  const monthlySavings = Math.max(0, currentMonthly - newMonthly);
-  const yearlyNum = monthlySavings * 12;
-
-  // No payback until real pricing exists — the proposal step fills it in.
-  const payback = paybackLabel(totalSystemPrice, yearlyNum);
-
+  // Savings, the new bill and payback come from the hourly model on the
+  // proposal step. Writing a fixed share of the bill here used to stick
+  // when pricing failed.
   return {
     currentBill: formatAud(currentMonthly),
-    newBill: formatAud(newMonthly),
-    monthlySavings: formatAud(monthlySavings),
-    yearlySavings: formatAud(yearlyNum),
-    payback,
+    newBill: "",
+    monthlySavings: "",
+    yearlySavings: "",
+    payback: "",
     billPeriod,
   };
 }
@@ -719,10 +708,10 @@ const VALUE_PERIOD_DAYS: Record<ValuePeriod, number> = {
   year: 365,
 };
 const VALUE_PERIOD_LABELS: Record<ValuePeriod, string> = {
-  day: "Day",
-  week: "Week",
-  fortnight: "Fortnight",
-  month: "Month",
+  day: "Avg day",
+  week: "Avg week",
+  fortnight: "Avg fortnight",
+  month: "Avg month",
   year: "Year",
 };
 
@@ -849,10 +838,10 @@ export const DesignsEnergyStepContent = forwardRef<
   const panelRetentionPct = Math.pow(1 - 0.005, systemAgeYears) * 100;
   const batteryRetentionPct = Math.pow(Math.pow(0.7, 1 / 10), systemAgeYears) * 100;
 
-  const energyValues = useMemo(() => {
-    const systemPrice = parseMoneyToNumber(proposal.pricing.totalSystemPrice);
-    return deriveEnergyValues(currentMonthly, systemPrice, billPeriod);
-  }, [currentMonthly, proposal.pricing.totalSystemPrice, billPeriod]);
+  const energyValues = useMemo(
+    () => deriveEnergyValues(currentMonthly, billPeriod),
+    [currentMonthly, billPeriod],
+  );
 
   useImperativeHandle(
     ref,
@@ -867,12 +856,19 @@ export const DesignsEnergyStepContent = forwardRef<
   const periodDays = VALUE_PERIOD_DAYS[valuePeriod];
   const consumptionKwhPeriod = annualConsumptionKwh * periodFraction;
   const exportKwhPeriod = sim.annualExportKwh * periodFraction;
+  const roofExportKwhPeriod = (sim.annualExportKwh - sim.annualBatteryExportKwh) * periodFraction;
+  const batterySoldKwhPeriod = sim.annualBatteryExportKwh * periodFraction;
+  const directUseKwhPeriod = sim.annualDirectUseKwh * periodFraction;
+  const chargeAcKwhPeriod = sim.annualChargeAcKwh * periodFraction;
   const gridUsedKwhPeriod = sim.annualGridImportKwh * periodFraction;
-  const exportIncomePeriod = exportKwhPeriod * FIT_RATE_PER_KWH;
+  // Same dollars as the annual tiles: the simulation's export income (flat
+  // feed-in, or the export-optimized hourly prices) and avoided grid cost.
+  const exportIncomePeriod = sim.exportIncomeAud * periodFraction;
+  const avoidedCostPeriod = sim.avoidedCostAud * periodFraction;
   const gridImportCostPeriod = gridUsedKwhPeriod * gridRatePerKwh;
   const supplyChargePeriod = DAILY_SUPPLY_CHARGE * periodDays;
   const billCostPeriod = supplyChargePeriod + gridImportCostPeriod - exportIncomePeriod;
-  const netPeriod = exportIncomePeriod - gridImportCostPeriod - supplyChargePeriod;
+  const netPeriod = avoidedCostPeriod + exportIncomePeriod;
 
   const evBatteryKwh = proposal.equipment.evBatteryKwh ?? DEFAULT_EV_BATTERY_KWH;
   const evReadyKwh = evReadyBatteryKwh(knee.recommendedKwh, evBatteryKwh);
@@ -1137,6 +1133,9 @@ export const DesignsEnergyStepContent = forwardRef<
                     );
                   })}
                 </div>
+                <p className="mt-1 font-inter text-[9px] leading-[1.3] text-white/55">
+                  Day, week, fortnight and month are averages across the year, not one calendar month.
+                </p>
 
                 <div className="mt-auto grid grid-cols-2 gap-1.5 pt-2 sm:grid-cols-4">
                   <ValuePanel
@@ -1176,15 +1175,18 @@ export const DesignsEnergyStepContent = forwardRef<
                         ? "bg-[linear-gradient(126deg,#2094F3_0%,#17CFCF_100%)]"
                         : "bg-linear-to-r from-yellow-lemon to-orange-amber"
                     }
-                    label="Solar net profit/loss"
+                    label="Solar net profit"
                     dollar={`${netPeriod >= 0 ? "+" : "−"}${formatAud(Math.abs(netPeriod))}`}
                     dollarClassName={netPeriod >= 0 ? "text-[#3ecf7a]" : "text-orange-amber"}
                     breakdown={[
                       `Generated ${(sim.annualGeneratedKwh * periodFraction).toFixed(1)} kWh`,
-                      `→ Stored ${(sim.annualStoredKwh * periodFraction).toFixed(1)} kWh`,
-                      `→ Exported ${exportKwhPeriod.toFixed(1)} kWh (+${formatAud(exportIncomePeriod)})`,
-                      `→ Grid used ${gridUsedKwhPeriod.toFixed(1)} kWh (−${formatAud(gridImportCostPeriod)})`,
-                      `→ Supply −${formatAud(supplyChargePeriod)}`,
+                      `→ Daytime use ${directUseKwhPeriod.toFixed(1)} kWh`,
+                      `→ Into the battery ${chargeAcKwhPeriod.toFixed(1)} kWh`,
+                      `→ Exported ${roofExportKwhPeriod.toFixed(1)} kWh (+${formatAud(exportIncomePeriod)})`,
+                      ...(batterySoldKwhPeriod > 0.05
+                        ? [`→ Battery sold ${batterySoldKwhPeriod.toFixed(1)} kWh (in the export credit)`]
+                        : []),
+                      `Saved ${formatAud(avoidedCostPeriod)} on power not bought`,
                     ]}
                   />
                 </div>

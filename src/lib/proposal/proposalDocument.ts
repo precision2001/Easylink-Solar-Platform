@@ -1,4 +1,5 @@
-import { cumulativeGain, PANEL_LOSS_A_YEAR, paybackYears, PROJECTION_YEARS } from "./savingsProjection";
+import { PANEL_DEGRADATION_PER_YEAR } from "@/lib/designs/energySimulation";
+import { cumulativeFromBenefits, nominalNetSavings, paybackFromBenefits, PROJECTION_YEARS } from "./savingsProjection";
 /**
  * Everything the 10-page customer proposal prints, worked out from one design.
  *
@@ -19,8 +20,9 @@ import {
 } from "@/lib/designs/energySimulation";
 import {
   estimateSavings,
-  TARIFF_DEFAULTS,
+  savingsOptionsOf,
   type ProposalPricingResponse,
+  type SavingsOptions,
   type ProposalQuote,
   type SavingsEstimate,
 } from "@/lib/proposal/proposalPricing";
@@ -325,11 +327,10 @@ function selfPowered(s: SavingsEstimate): number {
   return Math.min(100, Math.round(((s.selfUsedKwh + s.batteryKwh) / s.consumptionKwh) * 100));
 }
 
-/** Splits the yearly gain into power not bought + export credit, summing exactly. */
+/** Splits the yearly gain into power not bought + export credit, summing exactly after rounding. */
 function splitGain(s: SavingsEstimate): { notBought: number; exportIncome: number } {
-  const avoided = (s.selfUsedKwh + s.batteryKwh) * TARIFF_DEFAULTS.usagePerKwh;
-  const notBought = Math.min(s.yearlySavings, avoided);
-  return { notBought, exportIncome: Math.max(0, s.yearlySavings - notBought) };
+  const notBought = Math.round(s.avoidedCostAud);
+  return { notBought, exportIncome: Math.round(s.yearlySavings) - notBought };
 }
 
 /** The engine labels STC lines with its working ("Solar STCs: (18.48 kW × …) = 127"); customers see the rebate. */
@@ -340,10 +341,10 @@ function rebateLabel(label: string, count: number): string {
   return label;
 }
 
-const payback = (price: number | null, yearly: number): number | null => paybackYears(price, yearly);
+const payback = (price: number | null, benefits: readonly number[]): number | null => paybackFromBenefits(price, benefits);
 
 /** Cumulative gain after paying for the system (the shared projection). */
-export { cumulativeGain };
+export { cumulativeGain } from "./savingsProjection";
 
 function buildOptions(
   monthly: number,
@@ -354,15 +355,16 @@ function buildOptions(
   shownId?: string,
   pickedBatteries: Parameters<typeof batteryOptionRows>[4] = [],
   pickPrices: PickPrices = {},
+  savings: SavingsOptions = {},
 ): ProposalOption[] {
   const totals = pricing?.batteryTotals ?? {};
   // The battery options the customer compared (owner, 9 Nov 2026): exactly
   // those, as options A, B and C, the quickest payback recommended.
   if (chosenIds.length > 1 && pricing) {
-    const rows = batteryOptionRows(chosenIds, pricing, monthly, arrayKw, pickedBatteries, pickPrices, shownId ? { id: shownId, quote: pricing.selected } : null);
+    const rows = batteryOptionRows(chosenIds, pricing, monthly, arrayKw, pickedBatteries, pickPrices, shownId ? { id: shownId, quote: pricing.selected } : null, savings);
     return rows.map((r) => {
       const isDesign = r.id === shownId;
-      const s = estimateSavings(monthly, arrayKw, r.kwh);
+      const s = estimateSavings(monthly, arrayKw, r.quotedKwh, savings);
       const price = isDesign ? pricing.selected.net : r.total;
       const quoted = pricing.batteryInfo?.[String(r.kwh)];
       const kwhLabel = r.id.startsWith("pick:") ? r.kwh : quoted && r.kwh > 0 ? +quoted.kwh.toFixed(1) : r.kwh;
@@ -373,7 +375,7 @@ function buildOptions(
         batteryKwh: kwhLabel,
         price,
         yearlySavings: Math.round(s.yearlySavings),
-        paybackYears: payback(price, s.yearlySavings),
+        paybackYears: payback(price, s.benefits),
         selfPoweredPct: selfPowered(s),
         isDesign,
       };
@@ -403,7 +405,7 @@ function buildOptions(
     const upgradeTitle =
       !isDesign && kwh > 0 ? (extraBatteries++ === 0 && designSize === 0 ? "Power all evening" : "Power longer at night") : "";
     const price = isDesign ? pricing.selected.net : (totals[String(kwh)] ?? null);
-    const s = estimateSavings(monthly, arrayKw, kwh);
+    const s = estimateSavings(monthly, arrayKw, kwh, savings);
     return {
       key: `b${kwh}`,
       label: kwh === 0 ? "Solar only" : `Solar + ${kwh} kWh battery`,
@@ -411,7 +413,7 @@ function buildOptions(
       batteryKwh: kwh,
       price,
       yearlySavings: Math.round(s.yearlySavings),
-      paybackYears: payback(price, s.yearlySavings),
+      paybackYears: payback(price, s.benefits),
       selfPoweredPct: selfPowered(s),
       isDesign,
     };
@@ -501,16 +503,17 @@ export function buildProposalDocument(input: ProposalDocumentInput): ProposalDoc
   // Battery only: no new panels; savings run on the existing array (as the proposal step does).
   const panelCount = batteryOnly ? existing!.panelCount : panelCountOf(proposal);
   const systemKw = batteryOnly ? existing!.kw : Math.round(systemKwOf(proposal, quote, panelCount) * 100) / 100;
-  const batteryKwh = designBatteryKwh(proposal);
+  const batteryKwh = quote?.battery && quote.battery.kwh > 0 ? quote.battery.kwh : designBatteryKwh(proposal);
   const monthly = money(proposal.pricing.currentBill) ?? 0;
-  const s = estimateSavings(monthly, systemKw, batteryKwh);
+  const savingsOpts = savingsOptionsOf(proposal);
+  const s = estimateSavings(monthly, systemKw, batteryKwh, savingsOpts);
   const { notBought } = splitGain(s);
 
   const storedPrice = money(proposal.pricing.totalSystemPrice);
   const price = quote?.net ?? (storedPrice && storedPrice > 0 ? storedPrice : null);
   const yearlyGain = Math.round(s.yearlySavings);
 
-  const cum = cumulativeGain(yearlyGain, price);
+  const cum = cumulativeFromBenefits(s.benefits, price);
   const milestones = [1, 5, 10, 15, 20, 25];
 
   const genWeights = GENERATION_SEASONALITY.map((w) => w / GENERATION_SEASONALITY.reduce((a, b) => a + b, 0));
@@ -534,7 +537,7 @@ export function buildProposalDocument(input: ProposalDocumentInput): ProposalDoc
   const co2Year = (s.generationKwh * NSW_KG_CO2_PER_KWH) / 1000;
   const co225 = Array.from(
     { length: PROJECTION_YEARS },
-    (_, i) => co2Year * (1 - PANEL_LOSS_A_YEAR) ** i,
+    (_, i) => co2Year * (1 - PANEL_DEGRADATION_PER_YEAR) ** i,
   ).reduce((a, b) => a + b, 0);
 
   return {
@@ -592,8 +595,8 @@ export function buildProposalDocument(input: ProposalDocumentInput): ProposalDoc
       .filter((l) => l.value > 0)
       .map((l) => ({ label: rebateLabel(l.label, l.count), value: l.value })),
     gst: price != null ? Math.round((price / 11) * 100) / 100 : null,
-    paybackYears: payback(price, yearlyGain),
-    savings25Years: Math.round(cum[cum.length - 1] ?? 0),
+    paybackYears: payback(price, s.benefits),
+    savings25Years: Math.round(nominalNetSavings(s.benefits, price) ?? cum[cum.length - 1] ?? 0),
     cumulative: milestones.map((y) => ({
       label: y === 1 ? "Year 1" : `Year ${y}`,
       value: Math.round(cum[y - 1] ?? 0),
@@ -608,7 +611,7 @@ export function buildProposalDocument(input: ProposalDocumentInput): ProposalDoc
     co2TonnesYear: Math.round(co2Year * 10) / 10,
     co2Tonnes25: Math.round(co225),
 
-    options: buildOptions(monthly, systemKw, batteryKwh, pricing, proposal.equipment.batteryOptionIds ?? [], proposal.equipment.batteryCapacityId, proposal.equipment.items?.battery ?? [], input.pickPrices),
+    options: buildOptions(monthly, systemKw, batteryKwh, pricing, proposal.equipment.batteryOptionIds ?? [], proposal.equipment.batteryCapacityId, proposal.equipment.items?.battery ?? [], input.pickPrices, savingsOpts),
     roofAreaM2: proposal.solarDesign?.polygonTotalAreaM2
       ? Math.round(proposal.solarDesign.polygonTotalAreaM2)
       : null,

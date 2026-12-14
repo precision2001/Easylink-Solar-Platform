@@ -18,7 +18,12 @@ export const FIT_RATE_PER_KWH = 0.05;
 /** Fixed daily connection fee, independent of usage. */
 export const DAILY_SUPPLY_CHARGE = 1.1;
 
-/** Sydney AC yield per kW installed, year 1. */
+/**
+ * Sydney AC yield per kW installed, year 1 (about 3.8 kWh/kW/day).
+ * One number for a north-ish unshaded roof. Roof azimuth and tilt are not
+ * applied: a design can sit on several faces, and a plane-of-array model
+ * would be a separate irradiance engine.
+ */
 export const SOLAR_YIELD_KWH_PER_KW_YEAR = 1400;
 
 /** Fallback panel wattage when the system size can't be read (Standard tier). */
@@ -61,8 +66,9 @@ function normalize(weights: number[]): number[] {
 const BATTERY_ROUND_TRIP_EFFICIENCY = 0.9;
 const BATTERY_SINGLE_TRIP_EFFICIENCY = Math.sqrt(BATTERY_ROUND_TRIP_EFFICIENCY);
 /** Batteries are commonly warrantied to ~70% capacity retention at year 10. */
-const BATTERY_RETENTION_PER_YEAR = Math.pow(0.7, 1 / 10);
-const PANEL_DEGRADATION_PER_YEAR = 0.005;
+export const BATTERY_RETENTION_PER_YEAR = Math.pow(0.7, 1 / 10);
+/** Compound panel loss. The 25-year projection uses this, not a separate rate. */
+export const PANEL_DEGRADATION_PER_YEAR = 0.005;
 
 /** Normalized within-day shape of solar output — bell curve centered on midday. */
 const SOLAR_HOURLY = normalize([
@@ -125,12 +131,27 @@ export type YearSimResult = {
   annualGridImportKwh: number;
   annualConsumptionKwh: number;
   annualExportKwh: number;
+  /** kWh the battery sold in export-optimized mode (already inside annualExportKwh). */
   annualBatteryExportKwh: number;
+  /** Energy added to the battery after the charge leg, kWh. */
   annualStoredKwh: number;
+  /** AC solar diverted into the battery, before the charge loss, kWh. */
+  annualChargeAcKwh: number;
+  /** Solar used by the house in the hour it was made, kWh. */
+  annualDirectUseKwh: number;
+  /** Battery energy delivered to the house, after the discharge loss, kWh. */
+  annualBatteryToLoadKwh: number;
+  /** Direct use plus battery delivery. This is the kWh no longer bought. */
+  annualSelfConsumedKwh: number;
   annualGeneratedKwh: number;
   exportIncomeAud: number;
   avoidedCostAud: number;
 };
+
+/** Operating benefit: grid purchases avoided plus export income. Supply is not a solar cost. */
+export function operatingBenefitAud(sim: Pick<YearSimResult, "avoidedCostAud" | "exportIncomeAud">): number {
+  return sim.avoidedCostAud + sim.exportIncomeAud;
+}
 
 type DayResult = {
   fromSolarDay: number;
@@ -139,6 +160,9 @@ type DayResult = {
   exportIncomeDay: number;
   batteryExportDay: number;
   chargeDay: number;
+  chargeAcDay: number;
+  directDay: number;
+  batteryToLoadDay: number;
   generatedDay: number;
   endSoc: number;
 };
@@ -185,6 +209,9 @@ export function simulateYear(
     let exportIncomeDay = 0;
     let batteryExportDay = 0;
     let chargeDay = 0;
+    let chargeAcDay = 0;
+    let directDay = 0;
+    let batteryToLoadDay = 0;
     let generatedDay = 0;
 
     for (let h = 0; h < 24; h++) {
@@ -223,6 +250,9 @@ export function simulateYear(
       fromSolarDay += directUse + fromBattery;
       fromGridDay += deficit - fromBattery;
       chargeDay += chargeIn * eff;
+      chargeAcDay += chargeIn;
+      directDay += directUse;
+      batteryToLoadDay += fromBattery;
       generatedDay += solar_h;
     }
 
@@ -233,6 +263,9 @@ export function simulateYear(
       exportIncomeDay,
       batteryExportDay,
       chargeDay,
+      chargeAcDay,
+      directDay,
+      batteryToLoadDay,
       generatedDay,
       endSoc: soc,
     };
@@ -247,6 +280,9 @@ export function simulateYear(
     let annualBatteryExportKwh = 0;
     let annualSelfConsumedKwh = 0;
     let annualStoredKwh = 0;
+    let annualChargeAcKwh = 0;
+    let annualDirectUseKwh = 0;
+    let annualBatteryToLoadKwh = 0;
     let annualGeneratedKwh = 0;
 
     for (let m = 0; m < 12; m++) {
@@ -265,6 +301,9 @@ export function simulateYear(
         annualBatteryExportKwh += r.batteryExportDay;
         annualSelfConsumedKwh += r.fromSolarDay;
         annualStoredKwh += r.chargeDay;
+        annualChargeAcKwh += r.chargeAcDay;
+        annualDirectUseKwh += r.directDay;
+        annualBatteryToLoadKwh += r.batteryToLoadDay;
         annualGeneratedKwh += r.generatedDay;
         mFromSolar += r.fromSolarDay;
         mFromGrid += r.fromGridDay;
@@ -282,6 +321,9 @@ export function simulateYear(
       annualBatteryExportKwh,
       annualSelfConsumedKwh,
       annualStoredKwh,
+      annualChargeAcKwh,
+      annualDirectUseKwh,
+      annualBatteryToLoadKwh,
       annualGeneratedKwh,
       endSoc: soc,
     };
@@ -297,6 +339,10 @@ export function simulateYear(
     annualExportKwh: year.annualExportKwh,
     annualBatteryExportKwh: year.annualBatteryExportKwh,
     annualStoredKwh: year.annualStoredKwh,
+    annualChargeAcKwh: year.annualChargeAcKwh,
+    annualDirectUseKwh: year.annualDirectUseKwh,
+    annualBatteryToLoadKwh: year.annualBatteryToLoadKwh,
+    annualSelfConsumedKwh: year.annualSelfConsumedKwh,
     annualGeneratedKwh: year.annualGeneratedKwh,
     exportIncomeAud: year.annualExportIncomeAud,
     avoidedCostAud: year.annualSelfConsumedKwh * gridRatePerKwh,
