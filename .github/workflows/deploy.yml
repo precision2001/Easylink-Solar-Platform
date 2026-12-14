@@ -63,13 +63,15 @@ jobs:
           STACKS: ${{ inputs.stacks || 'EasyLinkAi EasyLinkVoice' }}
           VOICE_TASKS: ${{ inputs.voice_tasks || vars.VOICE_TASKS || '0' }}
           BACKEND_API_BASE_URL: ${{ vars.BACKEND_API_BASE_URL }}
-          FILES_BUCKET: ${{ vars.FILES_BUCKET }}
+          # Private customer files (copied from the web server by the backend; Sujay approved 15 Dec 2026).
+          FILES_BUCKET: ${{ vars.FILES_BUCKET || 'easylink-customer-files-193801312483' }}
           MODEL_FAST_ID: ${{ vars.MODEL_FAST_ID || 'au.anthropic.claude-haiku-4-5-20251001-v1:0' }}
           MODEL_SMART_ID: ${{ vars.MODEL_SMART_ID || 'au.anthropic.claude-opus-5-5' }}
           # Roof first traces only. Set this variable to au.anthropic.claude-opus-5-5 and redeploy to roll back.
           ROOF_TRACE_MODEL: ${{ vars.ROOF_TRACE_MODEL || 'global.openai.gpt-6.2-astra' }}
-          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
-          BACKEND_PROJECTS_API: ${{ vars.BACKEND_PROJECTS_API || '0' }}
+          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL || 'https://57d6pvysfl.execute-api.ap-southeast-2.amazonaws.com' }}
+          # The backend has the /projects and installer_assignments endpoints (on since 15 Dec 2026).
+          BACKEND_PROJECTS_API: '1'
           STAFF_EMAIL: ${{ vars.STAFF_EMAIL || 'sales@easylinksolar.com.au' }}
           SMS_CONFIGURATION_SET: ${{ vars.SMS_CONFIGURATION_SET || 'easylink-ai' }}
           SMS_ORIGINATOR: ${{ vars.SMS_ORIGINATOR || 'EasyLink' }}
