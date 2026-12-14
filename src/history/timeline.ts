@@ -83,6 +83,14 @@ function lineFor(evt: EventEnvelope): Line | null {
       return { kind: "booking", title: `Appointment ${evt.type.split(".")[1]}`, detail: d.startsAt ? String(d.startsAt) : undefined, audience: "related" };
     case "call.transcribed":
       return { kind: "call", title: "Phone call", detail: d.summary ? String(d.summary).slice(0, 300) : undefined, audience: "related" };
+    // Messages that came in (Amazon Connect contact events). Only lines for a known lead or
+    // customer are useful; an unmatched number stays on its contact record for staff.
+    case "sms.received":
+      return { kind: "message", title: "SMS received", detail: d.body ? String(d.body).slice(0, 500) : undefined, audience: "related" };
+    case "voicemail.received":
+      return { kind: "call", title: "Voicemail", detail: d.transcript ? String(d.transcript).slice(0, 300) : undefined, audience: "related" };
+    case "email.received":
+      return { kind: "message", title: "Email received", detail: d.subject ? String(d.subject).slice(0, 200) : undefined, audience: "related" };
     case "ai.proposed":
       return { kind: "approval", title: "Waiting for an EasyLink approval", detail: d.action ? pretty(d.action) : undefined, audience: "related" };
     case "ai.corrected":

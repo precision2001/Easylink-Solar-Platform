@@ -6,7 +6,8 @@ import { RECORD_TYPES, readPath } from "../core/records.js";
 import { isStaff } from "../policy/policy.js";
 import { turnCostAud } from "../ai/model.js";
 import { agentName, spendStop } from "../ai/spend.js";
-import type { InboxItem } from "../store/types.js";
+import type { InboxItem, TimelineItem } from "../store/types.js";
+import { normaliseList } from "../backend/client.js";
 import type { Env } from "./app.js";
 
 /**
@@ -166,6 +167,41 @@ export function registerInstallerRoutes(app: Hono<Env>, c: Container) {
     } catch (e) {
       return no(ctx, (e as Error).message, 404);
     }
+  });
+
+  // ---------- SMS, calls and voicemail on all the installer's jobs (Inbox) ----------
+  app.get("/v1/ai/my/conversations", installerOnly, async (ctx) => {
+    const p = ctx.get("principal");
+    const token = ctx.get("token")!;
+    const r = await c.backend.list("lead", { assignedToId: p.id, limit: 200 }, { token }).catch(() => null);
+    if (!r?.ok) return no(ctx, "Couldn't load your jobs", 503);
+    // The backend already returns only this installer's leads; check the owner again anyway.
+    const leads = (normaliseList(r.data) as Record<string, unknown>[])
+      .filter((l) => String(l.assignedToId ?? "") === p.id)
+      .slice(0, 150);
+    const KINDS = new Set(["message", "call"]);
+    const out: { id: string; at: string; kind: string; title: string; detail: string | null; who: string; lead: { id: string; name: string } }[] = [];
+    for (let k = 0; k < leads.length; k += 10) {
+      const batch = leads.slice(k, k + 10);
+      const lines = await Promise.all(batch.map((l) => c.store.listTimeline({ type: "lead", id: String(l.id) }, 60).catch(() => [] as TimelineItem[])));
+      batch.forEach((l, i) => {
+        for (const t of lines[i] ?? []) {
+          if (!KINDS.has(t.kind) || t.audience !== "related") continue;
+          out.push({
+            id: t.id,
+            at: t.at,
+            kind: t.kind,
+            title: t.title,
+            detail: t.detail ?? null,
+            // Incoming messages are logged by the contact centre; the sender is the customer.
+            who: /received$|^Voicemail$/.test(t.title) ? String(l.customerName ?? "Customer") : t.actor.id === p.id ? "You" : t.actor.name ?? (t.actor.kind === "agent" ? "EasyLink AI" : "EasyLink"),
+            lead: { id: String(l.id), name: String(l.customerName ?? "Customer") },
+          });
+        }
+      });
+    }
+    out.sort((a, b) => b.at.localeCompare(a.at));
+    return ok(ctx, out.slice(0, 200));
   });
 
   // ---------- what the AI decided on one of their jobs ----------

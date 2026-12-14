@@ -134,3 +134,21 @@ describe("installer AI assistant", () => {
     expect(r.status).toBe(503);
   });
 });
+
+describe("installer messages across jobs", () => {
+  it("lists SMS and calls on the installer's own jobs only, incoming messages as from the customer", async () => {
+    const s = setup();
+    const app = createApp(s.c);
+    const line = (id: string, lead: string, title: string, kind = "message") =>
+      s.store.putTimeline({ id, at: `2026-10-21T0${id.slice(-1)}:00:00Z`, kind, title, detail: "Can you come Tuesday?", actor: { kind: "integration", id: "contact-centre" }, records: [{ type: "lead", id: lead }], eventId: null, audience: "related" } as never);
+    await line("tl_1", "ld_1", "SMS received");
+    await line("tl_2", "ld_1", "Project updated", "record");
+    await line("tl_3", "ld_2", "SMS received");
+    const r = await app.request("/v1/ai/my/conversations", { headers: H("inst") });
+    expect(r.status).toBe(200);
+    const body = (await r.json()) as { data: { id: string; who: string; lead: { id: string } }[] };
+    expect(body.data.map((x) => x.id)).toEqual(["tl_1"]);
+    expect(body.data[0]).toMatchObject({ who: "Priya", lead: { id: "ld_1" } });
+    expect((await app.request("/v1/ai/my/conversations", { headers: H("cust") })).status).toBe(403);
+  });
+});
