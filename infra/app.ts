@@ -201,6 +201,19 @@ class EasyLinkAiStack extends Stack {
     consumer.addEventSource(new SqsEventSource(queue, { batchSize: 5, reportBatchItemFailures: true, maxConcurrency: 20 }));
     const delivery = fn("DeliveryReceiptsFn", "src/handlers/delivery-events.ts", Duration.seconds(30), 512);
     receipts.addSubscription(new LambdaSubscription(delivery));
+    // Two-way SMS: replies to EasyLink numbers → ContactEventsFn → sms.received history line.
+    // Set as the two-way channel on each number in End User Messaging SMS (TwoWayChannelArn).
+    const inboundSms = new sns.Topic(this, "InboundSms", { topicName: "easylink-inbound-sms", masterKey: key });
+    inboundSms.addToResourcePolicy(
+      new iam.PolicyStatement({
+        actions: ["sns:Publish"],
+        principals: [new iam.ServicePrincipal("sms-voice.amazonaws.com")],
+        resources: [inboundSms.topicArn],
+        conditions: { StringEquals: { "aws:SourceAccount": this.account } },
+      }),
+    );
+    inboundSms.addSubscription(new LambdaSubscription(contact));
+    new CfnOutput(this, "InboundSmsTopicArn", { value: inboundSms.topicArn });
     key.grantEncryptDecrypt(new iam.ServicePrincipal("ses.amazonaws.com"));
 
     for (const f of [api, consumer, contact, delivery, roof]) {

@@ -1,4 +1,6 @@
+import type { SNSEvent } from "aws-lambda";
 import { buildContainer } from "../container.js";
+import { parseInboundSms } from "../history/inbound-sms.js";
 import { loadSecrets } from "./secrets.js";
 
 await loadSecrets();
@@ -25,7 +27,25 @@ type Inbound = {
   durationSec?: number;
 };
 
-export async function handler(input: Inbound) {
+/** Direct invocation (Connect, email adapters) or SNS topic easylink-inbound-sms (two-way SMS). */
+export async function handler(input: Inbound | SNSEvent) {
+  if ("Records" in input && Array.isArray(input.Records)) {
+    const out = [];
+    for (const rec of input.Records) {
+      try {
+        const sms = parseInboundSms(JSON.parse(rec.Sns.Message));
+        if (sms) out.push(await handleOne(sms));
+        else console.warn("inbound sms: unreadable message", rec.Sns.MessageId);
+      } catch (err) {
+        console.error("inbound sms", err);
+      }
+    }
+    return out;
+  }
+  return handleOne(input as Inbound);
+}
+
+async function handleOne(input: Inbound) {
   const subject = await matchCaller(input.from);
   const type = { call: "call.transcribed", voicemail: "voicemail.received", sms: "sms.received", email: "email.received" }[input.channel];
   const evt = makeEvent({
