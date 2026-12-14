@@ -11,6 +11,7 @@ import { CustomerAvatar } from "@/components/customer/CustomerAvatar";
 import { DashboardNotificationBell } from "@/components/dashboard/DashboardNotificationBell";
 import { askEasylinkAi } from "@/components/ai-chat/EasylinkAiChatbot";
 import { PortalIcon, type PortalIconName } from "@/components/customer/portal/PortalIcon";
+import { PortalBeacons } from "@/components/customer/portal/PortalBeacons";
 import { usePortalLogout } from "@/hooks/usePortalLogout";
 import { useAppSelector } from "@/lib/store/hooks";
 import type { CustomerPortalNavKey } from "@/utils/constant";
@@ -254,6 +255,7 @@ export function CustomerPortalShell({
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] font-inter text-[#0F172A]">
+      <PortalBeacons />
       {/* Desktop menu */}
       <aside className={`fixed inset-y-0 left-0 z-30 hidden bg-[#0B1A2E] lg:block ${folded ? "w-[64px]" : "w-[256px]"}`}>
         <SideMenu active={active} folded={folded} onToggleFold={toggleFold} />
