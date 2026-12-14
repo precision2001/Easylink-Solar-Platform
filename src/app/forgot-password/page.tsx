@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PortalAuthFrame } from "@/components/auth/PortalAuthFrame";
 import { ForgotPasswordForm } from "@/components/pages/forgot-password/ForgotPasswordForm";
-import { FooterSection } from "@/components/modules/LandingFooter";
-import { Header } from "@/components/modules/LandingHero";
 
 export const metadata: Metadata = {
   title: "Forgot password | EasyLink Solar",
@@ -12,15 +11,11 @@ export const metadata: Metadata = {
 export default function ForgotPasswordPage() {
   return (
     <>
-      <Header />
-      <main className="flex min-h-screen items-center justify-center bg-solar-gold px-4 py-24">
-        {/* ForgotPasswordForm reads ?role= via useSearchParams, which Next
-            requires a Suspense boundary for during static rendering. */}
-        <Suspense fallback={null}>
+      <Suspense fallback={null}>
+        <PortalAuthFrame>
           <ForgotPasswordForm />
-        </Suspense>
-      </main>
-      <FooterSection showReadyToControlCta={false} />
+        </PortalAuthFrame>
+      </Suspense>
     </>
   );
 }

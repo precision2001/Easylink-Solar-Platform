@@ -25,14 +25,15 @@ export function PlanLive() {
   const gst = 1 + (plans.data?.gstRate ?? 0.1);
   const m = mine.data;
   const u = usage.data;
-  const loading = !plans.data && !plans.error;
+  const loading = !mine.settled && !mine.error;
+  const noPlan = mine.settled && !mine.error && !m;
 
   return (
     <LiveShell eyebrow="Installer account" title="Membership & plan" intro="Your EasyLink plan, what it costs and how much of it you've used this month. Prices are monthly and exclude GST unless shown.">
       <State error={plans.error || mine.error} loading={loading} />
       <div className="grid gap-3 sm:grid-cols-3">
-        <Kpi k="Your plan" v={m ? `${LEVEL[m.level] ?? m.level} · ${m.designs.toLocaleString("en-AU")} designs` : "No plan yet"} s={m ? STATUS[m.status] ?? m.status : "Choose one below"} tone={m?.status === "PAST_DUE" ? "warn" : undefined} />
-        <Kpi k="Monthly price" v={m ? `${aud(m.priceMonthly)} + GST` : "—"} s={m ? `${aud(Math.round(m.priceMonthly * gst * 100) / 100)} inc GST${m.promoCode ? ` · code ${m.promoCode}` : ""}` : undefined} />
+        <Kpi k="Your plan" v={!mine.settled || mine.error ? "—" : m ? `${LEVEL[m.level] ?? m.level} · ${m.designs.toLocaleString("en-AU")} designs` : "No plan yet"} s={m ? STATUS[m.status] ?? m.status : noPlan ? "Choose a plan to start" : undefined} tone={m?.status === "PAST_DUE" ? "warn" : undefined} />
+        <Kpi k="Monthly price" v={m ? `${aud(m.priceMonthly)} + GST` : "—"} s={m ? `${aud(Math.round(m.priceMonthly * gst * 100) / 100)} inc GST${m.promoCode ? ` · code ${m.promoCode}` : ""}` : noPlan ? "Nothing to bill yet" : undefined} />
         <Kpi k="Designs this period" v={u ? `${u.designsUsed} of ${u.designsIncluded || "—"}` : "—"}
           s={u ? `Since ${day(u.periodStart)}${m?.currentPeriodEnd ? ` · renews ${day(m.currentPeriodEnd)}` : ""}${m?.trialEndsAt ? ` · trial ends ${day(m.trialEndsAt)}` : ""}` : undefined}
           tone={u && u.designsIncluded > 0 && u.designsUsed >= u.designsIncluded * 0.9 ? "warn" : undefined} />
@@ -40,6 +41,15 @@ export function PlanLive() {
       {u && u.designsIncluded > 0 && (
         <div className="h-2 overflow-hidden rounded-full bg-[#E2E8F0]" role="progressbar" aria-valuemin={0} aria-valuemax={u.designsIncluded} aria-valuenow={u.designsUsed} aria-label="Designs used this period">
           <div className="h-full bg-[#1E3A8A]" style={{ width: `${Math.min(100, (u.designsUsed / u.designsIncluded) * 100)}%` }} />
+        </div>
+      )}
+      {noPlan && (
+        <div className="rounded-2xl border border-[#DCE2EE] bg-white px-4 py-4">
+          <p className="m-0 text-[15px] font-semibold">You don&apos;t have a membership yet.</p>
+          <p className="m-0 mt-1 text-[13.5px] text-[#39445A]">Choose a plan to start. The launch code AILAUNCH is a free first month, confirmed at checkout.</p>
+          <Link href="/installers/checkout?level=standard&designs=30&code=AILAUNCH" className="mt-3 inline-flex min-h-[40px] items-center rounded-lg bg-[#1E3A8A] px-4 text-[14px] font-semibold text-white no-underline">
+            Go to checkout
+          </Link>
         </div>
       )}
       {plans.data && (
@@ -69,7 +79,7 @@ export function PlanLive() {
           })}
         </section>
       )}
-      <p className="m-0 text-[12.5px] text-[#5A6478]">Payments are taken by Stripe. To switch plans, cancel or change your card, contact EasyLink Operations.</p>
+      <p className="m-0 text-[12.5px] text-[#5A6478]">Payments are taken by Stripe. To switch plans, cancel or change your card, <Link href="/contact-us" className="font-semibold text-[#1E3A8A] underline">contact EasyLink</Link>.</p>
     </LiveShell>
   );
 }

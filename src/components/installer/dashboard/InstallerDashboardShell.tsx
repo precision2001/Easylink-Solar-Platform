@@ -36,11 +36,8 @@ export type InstallerDashboardShellContext = {
   selectedCustomerId: string;
   selectedCustomer: HomeCustomer | null;
   homePanel: InstallerHomePanelState | null;
+  customersLoading: boolean;
 };
-
-const DEFAULT_CUSTOMERS: HomeCustomer[] = [
-  { id: "fallback-1", initials: "NA", name: "No customers yet" },
-];
 
 function toInitials(firstName?: string | null, lastName?: string | null) {
   const first = (firstName ?? "").trim();
@@ -76,11 +73,9 @@ export function InstallerDashboardShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [registerCustomerOpen, setRegisterCustomerOpen] = useState(false);
   const [excelImportOpen, setExcelImportOpen] = useState(false);
-  const { customers: customerRows, refetch: refetchCustomers } =
+  const { customers: customerRows, loading: customersLoading, refetch: refetchCustomers } =
     useInstallerCustomers();
-  const [selectedId, setSelectedId] = useState(
-    DEFAULT_CUSTOMERS[0]?.id ?? "fallback-1",
-  );
+  const [selectedId, setSelectedId] = useState("");
   const [customerSearch, setCustomerSearch] = useState("");
 
   // The phase strip below needs the lead on every tab except schedule, while
@@ -130,7 +125,6 @@ export function InstallerDashboardShell({
   );
 
   const customers = useMemo(() => {
-    if (!customerRows.length) return DEFAULT_CUSTOMERS;
     return customerRows.map((row) => ({
       id: row.id,
       name: toName(row),
@@ -141,7 +135,7 @@ export function InstallerDashboardShell({
 
   useEffect(() => {
     if (!customerRows.length) {
-      setSelectedId(DEFAULT_CUSTOMERS[0]?.id ?? "fallback-1");
+      setSelectedId("");
       return;
     }
     setSelectedId((prev) =>
@@ -292,6 +286,13 @@ export function InstallerDashboardShell({
             className={CUSTOMER_LIST_SCROLL}
             aria-label="Customer list"
           >
+            {customersLoading ? (
+              <p className="px-3 py-4 font-inter text-sm text-white/75">Loading customers…</p>
+            ) : filteredCustomers.length === 0 ? (
+              <p className="px-3 py-4 font-inter text-sm text-white/75">
+                {customerRows.length === 0 ? "No customers yet." : "No matches."}
+              </p>
+            ) : null}
             {filteredCustomers.map((c) => {
               const selected = c.id === selectedId;
               return (
@@ -487,6 +488,7 @@ export function InstallerDashboardShell({
                 selectedCustomerId: selectedId,
                 selectedCustomer,
                 homePanel: homePanelEnabled ? homePanel : null,
+                customersLoading,
               })
             : children}
         </main>

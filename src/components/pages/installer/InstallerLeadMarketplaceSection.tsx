@@ -100,7 +100,11 @@ export function InstallerLeadMarketplaceSection() {
         postcode: debouncedPostcode || undefined,
       });
       setRemoteRows(leads);
-      setHints(meta.filterHints);
+      setHints({
+        buildingTypes: meta.filterHints?.buildingTypes ?? [],
+        systemTypes: meta.filterHints?.systemTypes ?? [],
+        cities: meta.filterHints?.cities ?? [],
+      });
       setUsedFallback(false);
     } catch {
       setUsedFallback(true);

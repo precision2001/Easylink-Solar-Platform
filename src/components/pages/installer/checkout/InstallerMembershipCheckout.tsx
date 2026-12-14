@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { unsignedDueToday } from "@/lib/installers/unsigned-promo";
 
 /**
  * Installer membership checkout: pick a level and plan size, enter a
@@ -45,7 +46,8 @@ type PromoState =
   | { kind: "checking" }
   | { kind: "ok"; promo: PromoOk }
   | { kind: "bad"; message: string }
-  | { kind: "later"; code: string };
+  | { kind: "later"; code: string }
+  | { kind: "unconfirmed"; code: string };
 
 type Membership = { id: string; level: Level; designs: number; status: string; trialEndsAt: string | null; currentPeriodEnd: string | null; promoCode: string | null };
 
@@ -58,6 +60,17 @@ const addMonths = (d: Date, n: number) => {
   x.setMonth(x.getMonth() + n);
   return x;
 };
+
+async function postPublic<T>(url: string, body: unknown): Promise<{ status: number; ok: boolean; data?: T; message?: string }> {
+  const res = await fetch(url, {
+    method: "POST",
+    credentials: "omit",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const json = (await res.json().catch(() => null)) as { success?: boolean; message?: string; data?: T } | null;
+  return { status: res.status, ok: res.ok && !!json?.success, data: json?.data, message: json?.message };
+}
 
 async function post<T>(path: string, body: unknown): Promise<{ status: number; ok: boolean; data?: T; message?: string }> {
   const res = await fetch(`${API}${path}`, {
@@ -146,20 +159,32 @@ export function InstallerMembershipCheckout() {
   }, [returnId, returnState]);
 
   const applyCode = useCallback(
-    async (raw: string, forLevel: Level) => {
+    async (raw: string, forLevel: Level, whoSignedIn: boolean) => {
       const c = raw.trim().toUpperCase();
       if (!c) {
         setPromo({ kind: "none" });
         return;
       }
       setPromo({ kind: "checking" });
-      const r = await post<PromoOk | { valid: false; message: string }>("/promo/validate", { code: c, level: forLevel });
-      if (r.status === 401 || r.status === 403) {
+      const r = whoSignedIn
+        ? await post<PromoOk | { valid: false; message: string }>("/promo/validate", { code: c, level: forLevel })
+        : await postPublic<PromoOk | { valid: false; message: string }>("/api/public/membership-promo", { code: c, level: forLevel });
+      if (!whoSignedIn && (r.status === 401 || r.status === 403 || r.status >= 500)) {
+        setPromo({ kind: "unconfirmed", code: c });
+        return;
+      }
+      if (whoSignedIn && (r.status === 401 || r.status === 403)) {
         setPromo({ kind: "later", code: c });
         return;
       }
       if (r.data && (r.data as PromoOk).valid) setPromo({ kind: "ok", promo: r.data as PromoOk });
-      else setPromo({ kind: "bad", message: (r.data as { message?: string })?.message ?? r.message ?? "That code is not valid." });
+      else if (r.data && (r.data as { valid?: boolean }).valid === false) {
+        setPromo({ kind: "bad", message: (r.data as { message?: string }).message ?? r.message ?? "That code is not valid." });
+      } else if (!whoSignedIn) {
+        setPromo({ kind: "unconfirmed", code: c });
+      } else {
+        setPromo({ kind: "bad", message: r.message ?? "That code is not valid." });
+      }
     },
     [],
   );
@@ -167,7 +192,7 @@ export function InstallerMembershipCheckout() {
   // A code from the link (e.g. ?code=AILAUNCH) is applied once we know who is signed in.
   useEffect(() => {
     if (signedIn === null || !code) return;
-    applyCode(code, level);
+    applyCode(code, level, signedIn);
     // Re-check when the level changes: a code can be limited to some levels.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn, level]);
@@ -221,20 +246,24 @@ export function InstallerMembershipCheckout() {
   if (returnId && returnState === "success") {
     const name = PLANS.find((p) => p.level === done?.level)?.name;
     const free = done?.trialEndsAt ? new Date(done.trialEndsAt) : null;
+    const pending = done?.status === "PENDING";
+    const confirmed = Boolean(done) && !pending;
     return (
       <section className="mx-auto flex min-h-[70vh] max-w-[720px] flex-col items-center justify-center gap-5 px-5 py-20 text-center">
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#FFE866] to-[#F68A0A] text-[#3d2a0a]">
-          <Tick />
-        </span>
+        {confirmed ? (
+          <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#FFE866] to-[#F68A0A] text-[#3d2a0a]">
+            <Tick />
+          </span>
+        ) : null}
         {done ? (
           <>
             <h1 className="font-source-sans text-[clamp(30px,4vw,44px)] font-extrabold leading-tight text-[#111c27]">
-              Welcome to EasyLink {name}.
+              {pending ? "Payment pending" : `Welcome to EasyLink ${name}.`}
             </h1>
             <p className="text-[18px] text-[#475569]">
               {done.status === "TRIALING" && free
                 ? `Your free month runs until ${longDate(free)}. Your first payment is taken then.`
-                : done.status === "PENDING"
+                : pending
                   ? "Stripe is still confirming your payment. This page will update, or check your email in a minute."
                   : `Your membership is ${done.status === "ACTIVE" ? "active" : done.status.toLowerCase()}.`}
             </p>
@@ -268,7 +297,8 @@ export function InstallerMembershipCheckout() {
         ) : null}
         {blocked ? (
           <p className="mt-4 rounded-[10px] border border-[#bae6fd] bg-[#f0f9ff] px-4 py-3 text-[15px] text-[#075985]">
-            You already have a {PLANS.find((p) => p.level === current!.level)?.name} membership. Contact EasyLink to change your level.
+            You already have a {PLANS.find((p) => p.level === current!.level)?.name} membership.{" "}
+            <Link href="/contact-us" className="font-semibold underline">Contact EasyLink</Link> to change your level.
           </p>
         ) : null}
 
@@ -344,7 +374,7 @@ export function InstallerMembershipCheckout() {
                 className="flex flex-wrap gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  applyCode(code, level);
+                  applyCode(code, level, signedIn === true);
                 }}
               >
                 <input
@@ -385,8 +415,8 @@ export function InstallerMembershipCheckout() {
                   </span>
                 ) : promo.kind === "bad" ? (
                   <span className="font-semibold text-[#b91c1c]">{promo.message}</span>
-                ) : promo.kind === "later" ? (
-                  <span className="text-[#475569]">We&apos;ll check {promo.code} after you sign in.</span>
+                ) : promo.kind === "later" || promo.kind === "unconfirmed" ? (
+                  <span className="text-[#475569]">{unsignedDueToday(0, promo.code, { available: false }).note}</span>
                 ) : (
                   <span className="text-[#65758b]">Launch offer: AILAUNCH gives you your first month free on any level.</span>
                 )}
@@ -420,15 +450,20 @@ export function InstallerMembershipCheckout() {
                 </div>
               ) : null}
             </dl>
-            <div className="mt-5 flex items-end justify-between border-t-2 border-[#111c27] pt-4">
+            <div className="mt-5 flex items-end justify-between gap-4 border-t-2 border-[#111c27] pt-4">
               <span className="text-[17px] font-bold text-[#111c27]">Due today</span>
-              <span className="font-source-sans text-[34px] font-extrabold leading-none tabular-nums text-[#111c27]">{aud(money.dueToday)}</span>
+              {promo.kind === "unconfirmed" || promo.kind === "later" ? (
+                <span className="max-w-[16rem] text-right font-source-sans text-[18px] font-extrabold leading-snug text-[#111c27]">Confirmed at sign-in</span>
+              ) : (
+                <span className="font-source-sans text-[34px] font-extrabold leading-none tabular-nums text-[#111c27]">{aud(money.dueToday)}</span>
+              )}
             </div>
             <p className="mt-2 text-[14px] leading-snug text-[#65758b]">
-              {money.freeMonths > 0
-                ? `Then ${aud(money.inc)} a month from ${longDate(money.firstCharge)}. Your card is saved today and charged then.`
-                : `Then ${aud(money.inc)} a month, billed monthly.`}{" "}
-              Prices in AUD.
+              {promo.kind === "unconfirmed" || promo.kind === "later"
+                ? `Monthly total ${aud(money.inc)} after any free period. Prices in AUD.`
+                : money.freeMonths > 0
+                  ? `Then ${aud(money.inc)} a month from ${longDate(money.firstCharge)}. Your card is saved today and charged then.`
+                  : `Then ${aud(money.inc)} a month, billed monthly. Prices in AUD.`}
             </p>
             {error ? (
               <p role="alert" className="mt-4 rounded-[8px] bg-[#fef2f2] px-3 py-2 text-[15px] font-semibold text-[#b91c1c]">

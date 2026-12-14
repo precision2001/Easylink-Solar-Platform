@@ -5,10 +5,10 @@ export const signInSchema = z.object({
     .string()
     .min(1, "Email is required")
     .email("Enter a valid email address"),
-  password: z
-    .string()
-    .min(1, "Password is required")
-    .min(6, "Password must be at least 6 characters"),
+  // Sign-in only checks that a password was typed. Older accounts may be
+  // shorter than the current signup minimum, and rejecting them here would
+  // lock those people out. The backend still accepts their password.
+  password: z.string().min(1, "Password is required"),
   remember: z.boolean(),
 });
 
@@ -32,7 +32,7 @@ export const signUpSchema = z.object({
   password: z
     .string()
     .min(1, "Password is required")
-    .min(6, "Password must be at least 6 characters"),
+    .min(8, "Password must be at least 8 characters"),
   address: z
     .string()
     .min(1, "Address is required")

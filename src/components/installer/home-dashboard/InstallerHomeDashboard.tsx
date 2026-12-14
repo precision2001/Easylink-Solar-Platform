@@ -201,9 +201,18 @@ export function InstallerHomeDashboard({
       activeSubTab={activeSubTab}
       homePanelEnabled={activeSubTab === "detail"}
     >
-      {({ selectedCustomerId, selectedCustomer, homePanel }) =>
+      {({ selectedCustomerId, selectedCustomer, homePanel, customersLoading }) =>
         activeSubTab === "pipeline" ? (
           <InstallerHomePipelineStatus />
+        ) : customersLoading ? (
+          <p className="font-dm-sans text-sm text-warm-gray">Loading customers…</p>
+        ) : !selectedCustomer ? (
+          <div className="rounded-xl border border-dashed border-warm-border bg-white px-5 py-8">
+            <h2 className="m-0 font-inter text-[18px] font-semibold text-warm-ink">No customers yet</h2>
+            <p className="m-0 mt-2 max-w-[520px] font-dm-sans text-sm text-warm-gray">
+              Register a customer to see their solar design, quotes and jobs here.
+            </p>
+          </div>
         ) : homePanel ? (
           <InstallerHomeDetail
             selectedCustomerId={selectedCustomerId}
@@ -220,7 +229,9 @@ function InstallerHomeDetail({
   selectedCustomerId,
   selectedCustomer,
   homePanel,
-}: InstallerDashboardShellContext & {
+}: {
+  selectedCustomerId: string;
+  selectedCustomer: InstallerDashboardShellContext["selectedCustomer"];
   homePanel: InstallerHomePanelState;
 }) {
   // Customer profile and design both come from the single installer-home-panel
