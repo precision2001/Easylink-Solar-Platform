@@ -108,7 +108,12 @@ export function ResetPasswordForm() {
             </Link>
           </div>
         ) : (
-          <form className="flex flex-col gap-4" onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
+          <form
+            method="post"
+            action="/reset-password"
+            className="flex flex-col gap-4"
+            onSubmit={(e) => void handleSubmit(onSubmit)(e)}
+          >
             <div className="text-center">
               <h1 className="font-inter text-xl font-bold text-warm-ink">Set a new password</h1>
               <p className="mt-1 font-dm-sans text-sm text-warm-gray">
@@ -124,7 +129,8 @@ export function ResetPasswordForm() {
 
             <AuthField
               icon={<Icon name="Lock" />}
-              placeholder="New password"
+              label="New password"
+              placeholder="At least 8 characters"
               autoComplete="new-password"
               type={showPassword ? "text" : "password"}
               inputClassName="text-[16px] tracking-[-0.3125px]"
@@ -144,6 +150,7 @@ export function ResetPasswordForm() {
             />
             <AuthField
               icon={<Icon name="Lock" />}
+              label="Confirm password"
               placeholder="Confirm new password"
               autoComplete="new-password"
               type={showPassword ? "text" : "password"}

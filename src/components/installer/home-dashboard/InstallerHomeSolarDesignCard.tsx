@@ -145,7 +145,7 @@ function buildSolarDesignRows(design?: InstallerCustomerDesign | null) {
         { label: "Updated At", value: "-" },
       ],
       footer: {
-        status: "No design selected",
+        status: "No design yet",
         updated: "Last updated: -",
         savings: "Estimated savings: -",
       },
@@ -291,16 +291,19 @@ export function InstallerHomeSolarDesignCard({
         {/* Image frame: golden border (3:8705–3:8706) */}
         <div className="flex shrink-0 flex-col overflow-hidden rounded-[11px] border-[1.157px] border-amber-soft p-[1.157px] lg:max-w-[375px]">
           <div className="relative aspect-373/174 w-full overflow-hidden rounded-[9.89px] bg-cream-200">
-            <DesignMapPreviewImage
-              // Saved panel-layout capture when the design has one, otherwise a
-              // real satellite view of the property — the stock rooftop is the
-              // last resort, for a design with no location at all.
-              src={designMapScreenshotUrl(design) ?? designStaticMapUrl(design)}
-              defaultSrc={INSTALLER_SOLAR_DESIGN_PREVIEW_URL}
-              alt="Solar roof design preview"
-              sizes="(max-width: 1024px) 100vw, 375px"
-              priority
-            />
+            {design ? (
+              <DesignMapPreviewImage
+                src={designMapScreenshotUrl(design) ?? designStaticMapUrl(design)}
+                defaultSrc={INSTALLER_SOLAR_DESIGN_PREVIEW_URL}
+                alt="Solar roof design preview"
+                sizes="(max-width: 1024px) 100vw, 375px"
+                priority
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center px-4 text-center font-dm-sans text-[13px] text-warm-gray">
+                No design yet
+              </div>
+            )}
           </div>
         </div>
 

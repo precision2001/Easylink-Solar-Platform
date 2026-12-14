@@ -11,6 +11,7 @@ import {
   type SignUpFormData,
 } from "@/lib/validations/auth";
 import { useSearchParams } from "next/navigation";
+import { signupAttribution, signupSuccessMessage } from "@/lib/auth/signup-attribution";
 import { toast } from "react-toastify";
 import { useAppDispatch } from "@/lib/store/hooks";
 import {
@@ -286,7 +287,7 @@ function EmailLinkForm({ email, onEmailChange }: { email: string; onEmailChange:
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+    <form method="post" action="/customers/auth" onSubmit={submit} noValidate className="flex flex-col gap-4">
       <p className="m-0 text-[14px] leading-[1.5] text-[#475569]">
         No password needed. We&apos;ll email you a secure link that signs you straight in. Handy if you started with our online design tool.
       </p>
@@ -473,7 +474,7 @@ function SignInForm({ onSwitchMode }: { onSwitchMode: () => void }) {
       {method === "link" ? (
         <EmailLinkForm email={linkEmail} onEmailChange={setLinkEmail} />
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+        <form method="post" action="/customers/auth" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
           <Field
             label="Email"
             type="email"
@@ -549,12 +550,9 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
   // `?ref=` arrives on links shared by existing customers, so the referrer gets
   // credit. Never rendered as a field — it just rides along with the signup.
   const searchParams = useSearchParams();
-  const referralCode = searchParams.get("ref")?.trim() || undefined;
-  // `?from=` is the same return context the sign-in form honours — carried
-  // into the verification email so clicking it can eventually complete an
-  // SSO handoff (e.g. back to easylinkplus.com) instead of stranding the new
-  // customer on a bare "email verified" page.
-  const from = searchParams.get("from")?.trim() || undefined;
+  // `?ref=` and `?from=` ride along. `from` is the return path the sign-in
+  // form honours, including an SSO handoff back to another Easylink site.
+  const attribution = signupAttribution(searchParams);
 
   const {
     register,
@@ -583,11 +581,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({
-          ...data,
-          ...(referralCode ? { referralCode } : {}),
-          ...(from ? { from } : {}),
-        }),
+        body: JSON.stringify({ ...data, ...attribution }),
       });
 
       const result = (await response.json().catch(() => null)) as {
@@ -610,6 +604,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
 
         const message = result?.message ?? "Unable to create your account right now.";
         setFormError(message);
+        toast.dismiss();
         toast.error(message);
         return;
       }
@@ -622,15 +617,9 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
       // straight back there. Switching to sign-in keeps the same query string
       // (mode is local state, not a URL change), so once they verify and sign
       // in, the existing `from` handling completes the trip on its own.
-      const hasReturnContext = Boolean(
-        searchParams.get("from") || searchParams.get("ref"),
-      );
-
-      const message =
-        result?.message ??
-        (hasReturnContext
-          ? "Account created — check your email to verify it, then sign in here to continue."
-          : "Account created successfully. You can now sign in.");
+      const hasReturnContext = Boolean(attribution.from || attribution.referralCode);
+      const message = signupSuccessMessage(result?.message, hasReturnContext);
+      toast.dismiss();
       toast.success(message);
 
       if (hasReturnContext) {
@@ -641,6 +630,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
     } catch {
       const message = "Unable to reach the signup service. Please try again.";
       setFormError(message);
+      toast.dismiss();
       toast.error(message);
     }
   };
@@ -668,7 +658,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
         title="Create your account"
         intro="Use the address where your solar will be installed, so your design and quote match your home."
       />
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+      <form method="post" action="/customers/auth" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First name" autoComplete="given-name" error={errors.firstName?.message} {...register("firstName")} />
           <Field label="Last name" autoComplete="family-name" error={errors.lastName?.message} {...register("lastName")} />
@@ -698,7 +688,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           label="Password"
           type={showPassword ? "text" : "password"}
           autoComplete="new-password"
-          hint="At least 6 characters."
+          hint="At least 8 characters."
           error={errors.password?.message}
           right={<RevealButton shown={showPassword} onToggle={() => setShowPassword((x) => !x)} />}
           {...passwordField}

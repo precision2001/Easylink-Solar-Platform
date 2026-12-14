@@ -114,8 +114,8 @@ export default function AdminAuthPage() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-void">
-      <div className="absolute inset-0">
+    <main className="relative min-h-screen overflow-x-hidden bg-void">
+      <div className="pointer-events-none fixed inset-0">
         <Image
           src="/images/home/login-background.png"
           alt=""
@@ -124,12 +124,16 @@ export default function AdminAuthPage() {
           priority
         />
       </div>
-      <DesignTopBar />
+      <div className="relative z-20 px-4 pt-4">
+        <DesignTopBar />
+      </div>
 
-      <div className="relative z-10 flex min-h-[calc(100vh-92px)] items-center justify-center px-5">
-        <AuthCard className="w-[min(490px,calc(100%-40px))]">
+      <div className="relative z-10 flex min-h-[calc(100vh-92px)] flex-col px-5 py-6">
+        <AuthCard className="m-auto w-[min(490px,calc(100%-40px))]">
           <div className="flex h-full w-full items-center justify-center px-[32px] py-[20px]">
             <form
+              method="post"
+              action="/admin/auth"
               onSubmit={handleSubmit(onSubmit)}
               noValidate
               className="flex w-[579px] max-w-full flex-col gap-[32px]"
@@ -156,6 +160,7 @@ export default function AdminAuthPage() {
               <div className="flex flex-col gap-[10px]">
                 <AuthField
                   icon={<Icon name="User" />}
+                  label="Email"
                   placeholder="Email"
                   autoComplete="username"
                   inputClassName="text-[16px] tracking-[-0.3125px]"
@@ -164,6 +169,7 @@ export default function AdminAuthPage() {
                 />
                 <AuthField
                   icon={<Icon name="Lock" />}
+                  label="Password"
                   placeholder="Password"
                   autoComplete="current-password"
                   type={showPassword ? "text" : "password"}

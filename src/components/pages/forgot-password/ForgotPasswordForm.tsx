@@ -84,7 +84,12 @@ export function ForgotPasswordForm() {
             </Link>
           </div>
         ) : (
-          <form className="flex flex-col gap-4" onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
+          <form
+            method="post"
+            action="/forgot-password"
+            className="flex flex-col gap-4"
+            onSubmit={(e) => void handleSubmit(onSubmit)(e)}
+          >
             <div className="text-center">
               <h1 className="font-inter text-xl font-bold text-warm-ink">Forgot your password?</h1>
               <p className="mt-1 font-dm-sans text-sm text-warm-gray">
@@ -100,6 +105,7 @@ export function ForgotPasswordForm() {
 
             <AuthField
               icon={<Icon name="Mail" />}
+              label="Email"
               placeholder="Email"
               autoComplete="email"
               type="email"

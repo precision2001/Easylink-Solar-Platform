@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { FooterSection } from "@/components/modules/LandingFooter";
-import { Header } from "@/components/modules/LandingHero";
+import { PortalAuthFrame } from "@/components/auth/PortalAuthFrame";
 import { VerifyEmailStatus } from "@/components/pages/verify-email/VerifyEmailStatus";
 
 export const metadata: Metadata = {
@@ -12,13 +11,11 @@ export const metadata: Metadata = {
 export default function VerifyEmailPage() {
   return (
     <>
-      <Header />
-      <main className="flex min-h-screen items-center justify-center bg-solar-gold px-4 py-24">
-        <Suspense fallback={null}>
+      <Suspense fallback={null}>
+        <PortalAuthFrame>
           <VerifyEmailStatus />
-        </Suspense>
-      </main>
-      <FooterSection showReadyToControlCta={false} />
+        </PortalAuthFrame>
+      </Suspense>
     </>
   );
 }

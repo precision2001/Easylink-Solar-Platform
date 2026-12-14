@@ -4,6 +4,8 @@ import { forwardRef, useId } from "react";
 
 export type AuthFieldProps = {
   icon: React.ReactNode;
+  /** Visible name that stays on screen after the placeholder is replaced. */
+  label: string;
   placeholder: string;
   type?: "text" | "email" | "password" | "tel";
   /**
@@ -22,6 +24,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
   function AuthField(
     {
       icon,
+      label,
       placeholder,
       type = "text",
       right,
@@ -39,6 +42,11 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
       <div className="flex flex-col gap-[4px]">
         <label
           htmlFor={id}
+          className="px-[4px] font-source-sans text-[13px] font-semibold leading-[18px] text-auth-title"
+        >
+          {label}
+        </label>
+        <div
           className={`flex h-[44px] w-full items-center gap-[12px] rounded-[14px] bg-auth-input px-[16px] shadow-[0px_0px_0px_0px_rgba(196,148,48,0.2)] transition-shadow ${
             hasError ? "ring-1 ring-red-500/60" : ""
           } ${containerClassName ?? ""}`}
@@ -60,7 +68,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
           {right ? (
             <span className="grid size-[16px] place-items-center">{right}</span>
           ) : null}
-        </label>
+        </div>
         {hasError && (
           <p
             id={`${id}-error`}

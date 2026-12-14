@@ -28,6 +28,10 @@ import {
   type InstallerUser,
 } from "@/lib/store/installerAuthSlice";
 import { navigateWithSessionRefresh } from "@/lib/auth/app-router-navigation";
+import {
+  signupAttribution,
+  signupSuccessMessage,
+} from "@/lib/auth/signup-attribution";
 import { DesignTopBar } from "@/components/modules/DesignTopBar";
 
 type Mode = "signin" | "signup";
@@ -137,6 +141,8 @@ function SignInForm({ onSwitchMode }: { onSwitchMode: () => void }) {
   return (
     <div className="flex h-full w-full items-center justify-center px-[32px] py-[20px]">
       <form
+        method="post"
+        action="/installers/auth"
         onSubmit={handleSubmit(onSubmit)}
         noValidate
         className="flex w-[579px] max-w-full flex-col gap-[32px]"
@@ -163,6 +169,7 @@ function SignInForm({ onSwitchMode }: { onSwitchMode: () => void }) {
         <div className="flex flex-col gap-[10px]">
           <AuthField
             icon={<Icon name="User" />}
+            label="Email"
             placeholder="Email"
             autoComplete="username"
             inputClassName="text-[16px] tracking-[-0.3125px]"
@@ -171,6 +178,7 @@ function SignInForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           />
           <AuthField
             icon={<Icon name="Lock" />}
+            label="Password"
             placeholder="Password"
             autoComplete="current-password"
             type={showPassword ? "text" : "password"}
@@ -232,6 +240,9 @@ function SignInForm({ onSwitchMode }: { onSwitchMode: () => void }) {
 
 function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
   const [showPassword, setShowPassword] = useState(false);
+  const [created, setCreated] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const attribution = signupAttribution(searchParams);
 
   const {
     register,
@@ -259,7 +270,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, ...attribution }),
       });
 
       const result = (await response.json().catch(() => null)) as {
@@ -280,6 +291,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           }
         }
 
+        toast.dismiss();
         toast.error(
           result?.message ?? "Unable to create your account right now.",
         );
@@ -287,17 +299,42 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
       }
 
       reset();
-      toast.success(
-        result?.message ?? "Account created successfully. You can now sign in.",
+      const message = signupSuccessMessage(
+        result?.message,
+        Boolean(attribution.from || attribution.referralCode),
       );
+      toast.dismiss();
+      setCreated(message);
     } catch {
+      toast.dismiss();
       toast.error("Unable to reach the signup service. Please try again.");
     }
   };
 
+  if (created) {
+    return (
+      <div className="flex flex-col items-center gap-4 px-[32px] py-[28px] text-center">
+        <p className="font-source-sans text-[24px] font-extrabold leading-[32px] text-auth-title">
+          Check your email
+        </p>
+        <p className="m-0 max-w-[380px] font-source-sans text-[15px] leading-[22px] text-(--color-auth-subtle-70)">
+          {created}
+        </p>
+        <AuthPrimaryButton
+          icon={<Icon name="ArrowRight" />}
+          label="Go to sign in"
+          type="button"
+          onClick={onSwitchMode}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="px-[32px] py-[20px]">
       <form
+        method="post"
+        action="/installers/auth"
         onSubmit={handleSubmit(onSubmit)}
         noValidate
         className="mx-auto flex w-[435px] max-w-full flex-col gap-[20px]"
@@ -314,6 +351,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
         <div className="flex flex-col gap-[12px]">
           <AuthField
             icon={<Icon name="User" />}
+            label="First name"
             placeholder="John"
             autoComplete="given-name"
             error={errors.firstName?.message}
@@ -321,6 +359,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           />
           <AuthField
             icon={<Icon name="User" />}
+            label="Last name"
             placeholder="Doe"
             autoComplete="family-name"
             error={errors.lastName?.message}
@@ -328,6 +367,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           />
           <AuthField
             icon={<Icon name="Phone" />}
+            label="Mobile"
             placeholder="0412 345 678"
             autoComplete="tel"
             type="tel"
@@ -339,6 +379,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           </p>
           <AuthField
             icon={<Icon name="Mail" />}
+            label="Email"
             placeholder="john@example.com"
             autoComplete="email"
             type="email"
@@ -347,7 +388,8 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           />
           <AuthField
             icon={<Icon name="Lock" />}
-            placeholder="Min 6 characters"
+            label="Password"
+            placeholder="At least 8 characters"
             autoComplete="new-password"
             type={showPassword ? "text" : "password"}
             error={errors.password?.message}
@@ -365,6 +407,7 @@ function SignUpForm({ onSwitchMode }: { onSwitchMode: () => void }) {
           />
           <AuthField
             icon={<Icon name="Pin" />}
+            label="Address"
             placeholder="123 Main St"
             autoComplete="street-address"
             error={errors.address?.message}
@@ -425,8 +468,8 @@ export default function InstallerAuthPage() {
   }, [mode]);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-void">
-      <div className="absolute inset-0">
+    <main className="relative min-h-screen overflow-x-hidden bg-void">
+      <div className="pointer-events-none fixed inset-0">
         <Image
           src="/images/home/login-background.png"
           alt=""
@@ -435,10 +478,12 @@ export default function InstallerAuthPage() {
           priority
         />
       </div>
-      <DesignTopBar />
+      <div className="relative z-20 px-4 pt-4">
+        <DesignTopBar />
+      </div>
 
-      <div className="relative z-10 flex min-h-[calc(100vh-92px)] items-center justify-center px-5">
-        <AuthCard className={cardSize}>
+      <div className="relative z-10 flex min-h-[calc(100vh-92px)] flex-col px-5 py-6">
+        <AuthCard className={`${cardSize} m-auto`}>
           <Suspense
             fallback={
               <div className="flex min-h-[240px] items-center justify-center px-[32px] py-[20px] font-source-sans text-[14px] text-(--color-auth-subtle-70)">

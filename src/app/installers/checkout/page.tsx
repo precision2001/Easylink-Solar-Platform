@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FooterSection } from "@/components/modules/LandingFooter";
-import { Header } from "@/components/modules/LandingHero";
 import { InstallerMembershipCheckout } from "@/components/pages/installer/checkout/InstallerMembershipCheckout";
+import { InstallerPublicBar } from "@/components/pages/installer/InstallerPublicBar";
 
 export const metadata: Metadata = {
   title: "Membership checkout | EasyLink Solar",
@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 export default function InstallerCheckoutPage() {
   return (
     <>
-      <Header />
-      <main className="pt-16">
+      <InstallerPublicBar />
+      <main>
         <Suspense fallback={null}>
           <InstallerMembershipCheckout />
         </Suspense>
       </main>
-      <FooterSection />
+      <FooterSection showReadyToControlCta={false} />
     </>
   );
 }

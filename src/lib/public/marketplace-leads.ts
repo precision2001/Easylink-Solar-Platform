@@ -51,19 +51,32 @@ export async function fetchPublicMarketplaceLeads(params: {
   }
 
   const leads = Array.isArray(json.data) ? json.data : [];
-  const meta = json.meta ?? {
-    pagination: {
+  return { leads, meta: normalizeMarketplaceMeta(json.meta, leads.length, params) };
+}
+
+/**
+ * The marketplace response sometimes includes `meta` without `filterHints`
+ * (or with only some of the lists). Callers read `hints.buildingTypes`
+ * directly, so a missing list has to become an empty array rather than
+ * throwing.
+ */
+export function normalizeMarketplaceMeta(
+  meta: Partial<MarketplaceLeadsMeta> | null | undefined,
+  leadCount: number,
+  params: { page?: number; limit?: number },
+): MarketplaceLeadsMeta {
+  const hints = meta?.filterHints;
+  return {
+    pagination: meta?.pagination ?? {
       page: params.page ?? 1,
       limit: params.limit ?? 24,
-      total: leads.length,
+      total: leadCount,
       totalPages: 1,
     },
     filterHints: {
-      buildingTypes: [],
-      systemTypes: [],
-      cities: [],
+      buildingTypes: Array.isArray(hints?.buildingTypes) ? hints.buildingTypes : [],
+      systemTypes: Array.isArray(hints?.systemTypes) ? hints.systemTypes : [],
+      cities: Array.isArray(hints?.cities) ? hints.cities : [],
     },
   };
-
-  return { leads, meta };
 }
