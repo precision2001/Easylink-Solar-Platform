@@ -10,6 +10,7 @@ import {
   CUSTOMER_IMPORT_MAX_ROWS,
   type CustomerImportParsedRow,
 } from "./validateRows";
+import { readWordTables } from "./wordTables";
 
 export const CUSTOMER_IMPORT_MAX_FILE_BYTES = 50 * 1024 * 1024;
 
@@ -17,7 +18,7 @@ export const CUSTOMER_IMPORT_MAX_FILE_LABEL = `${Math.round(
   CUSTOMER_IMPORT_MAX_FILE_BYTES / (1024 * 1024),
 )} MB`;
 
-const ACCEPTED_EXTENSIONS = new Set(["xlsx", "xls", "csv"]);
+const ACCEPTED_EXTENSIONS = new Set(["xlsx", "xls", "csv", "docx"]);
 const HEADER_SCAN_MAX_ROWS = 8;
 
 export type ParseSpreadsheetError = {
@@ -201,7 +202,7 @@ export function parseSpreadsheetBuffer(
       errors: [
         {
           code: "unsupported_type",
-          message: "Please upload an Excel (.xlsx, .xls) or CSV (.csv) file.",
+          message: "Please upload an Excel (.xlsx, .xls), CSV (.csv) or Word (.docx) file.",
         },
       ],
       skippedEmptyRows: 0,
@@ -233,18 +234,21 @@ export function parseSpreadsheetBuffer(
   try {
     workbook = XLSX.read(buffer, { type: "array" });
   } catch {
-    return {
-      rows: [],
-      errors: [
-        {
-          code: "read_failed",
-          message: "Could not read the spreadsheet. Check the file and try again.",
-        },
-      ],
-      skippedEmptyRows: 0,
-    };
+    return readFailed();
   }
+  return parseWorkbook(workbook);
+}
 
+function readFailed(): ParseSpreadsheetResult {
+  return {
+    rows: [],
+    errors: [{ code: "read_failed", message: "Could not read the file. Check it and try again." }],
+    skippedEmptyRows: 0,
+  };
+}
+
+/** Rows from a workbook already read (a spreadsheet, or a Word file's tables, one sheet each). */
+export function parseWorkbook(workbook: XLSX.WorkBook): ParseSpreadsheetResult {
   const picked = pickDataSheet(workbook);
   if (!picked) {
     return {
@@ -317,7 +321,26 @@ export function parseSpreadsheetBuffer(
   };
 }
 
+/** A Word file's tables as a workbook, one sheet per table, so the usual header search picks the customer table. */
+export async function parseWordBuffer(buffer: ArrayBuffer): Promise<ParseSpreadsheetResult> {
+  const tables = await readWordTables(buffer);
+  if (!tables) return readFailed();
+  if (!tables.length) {
+    return { rows: [], errors: [{ code: "no_data_sheet", message: "No table was found in the Word document. Put one customer per row in a table." }], skippedEmptyRows: 0 };
+  }
+  const workbook = XLSX.utils.book_new();
+  tables.forEach((t, i) => XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(t), `Table ${i + 1}`));
+  return parseWorkbook(workbook);
+}
+
 export async function parseSpreadsheet(file: File): Promise<ParseSpreadsheetResult> {
   const buffer = await file.arrayBuffer();
+  if (extensionFromName(file.name) === "docx") {
+    if (buffer.byteLength === 0) return { rows: [], errors: [{ code: "empty_file", message: "The file is empty." }], skippedEmptyRows: 0 };
+    if (buffer.byteLength > CUSTOMER_IMPORT_MAX_FILE_BYTES) {
+      return { rows: [], errors: [{ code: "file_too_large", message: `File must be ${CUSTOMER_IMPORT_MAX_FILE_LABEL} or smaller.` }], skippedEmptyRows: 0 };
+    }
+    return parseWordBuffer(buffer);
+  }
   return parseSpreadsheetBuffer(buffer, file.name);
 }

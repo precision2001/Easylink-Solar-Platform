@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AiProposals } from "./AiProposals";
 import { Kpi, LiveShell, State } from "./Shell";
 import { day, useLive } from "./useLive";
 
@@ -38,7 +39,8 @@ export function AiAssistantLive() {
   }
 
   return (
-    <LiveShell eyebrow="Sales & customers" title="AI assistant" intro="EasyLink AI reads every document you upload and checks it against the job. It ticks what's complete, and when it finds a problem it waits for you: replace the document or accept it anyway. It never signs or submits for you.">
+    <LiveShell eyebrow="Sales & customers" title="AI assistant" intro="EasyLink AI reads every document you upload and checks it against the job, and suggests changes on your jobs. When it finds a problem or wants to change something, it waits for you. Open a job and use Ask why to see what it decided and why. It never signs or submits for you.">
+      <AiProposals />
       <State error={error} loading={!data && !error} />
       {msg && <p role="status" className="m-0 text-[13px] font-semibold text-[#1E3A8A]">{msg}</p>}
       {data && (

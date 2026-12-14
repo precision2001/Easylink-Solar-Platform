@@ -22,7 +22,7 @@ import {
   type ValidateRowsResult,
 } from "@/lib/installers/customer-import/validateRows";
 
-export type CustomerImportSource = "excel" | "sheets" | "file";
+export type CustomerImportSource = "excel" | "sheets" | "word" | "file";
 
 export type InstallerCustomerImportModalProps = {
   open: boolean;
@@ -50,7 +50,7 @@ type PreviewRow = {
 };
 
 const ACCEPT =
-  ".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv";
+  ".xlsx,.xls,.csv,.docx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 const SOURCE_META: Record<
   CustomerImportSource,
@@ -64,6 +64,10 @@ const SOURCE_META: Record<
     title: "Import customers from Google Sheets",
     headerClass: "bg-[#0f9d58] text-white",
   },
+  word: {
+    title: "Import customers from Word",
+    headerClass: "bg-[#2b579a] text-white",
+  },
   file: {
     title: "Import customers",
     headerClass: "bg-linear-to-b from-[#2094F3] to-[#17CFCF] text-white",
@@ -74,10 +78,13 @@ function sourceIntro(source: CustomerImportSource): string | null {
   if (source === "sheets") {
     return "Use our template in Google Sheets, fill one row per customer, then File → Download as .xlsx or .csv and upload here.";
   }
+  if (source === "word") {
+    return "Put your customers in a Word table, one row per customer, with a heading row (Full-name, Email, Phone, Address), then upload the .docx file below.";
+  }
   if (source === "excel") {
     return "Download our Excel template, fill one row per customer, then upload the file below.";
   }
-  return "Upload a spreadsheet (.xlsx, .xls, or .csv) with customer details. For best results, start from our template.";
+  return "Upload a spreadsheet (.xlsx, .xls, or .csv) or a Word table (.docx) with customer details. For best results, start from our template.";
 }
 
 function previewStatusLabel(status: PreviewRowStatus): string {

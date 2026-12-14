@@ -6,6 +6,7 @@ import { use } from "react";
 import { CopyBookingLinkButton } from "@/components/booking/CopyBookingLinkButton";
 import { CustomerRecordView } from "@/components/contact-centre/CustomerRecord";
 import { JobAiChecks } from "@/components/installer/ai-checks/JobAiChecks";
+import { JobAiDecisions } from "@/components/installer/live/JobAiDecisions";
 
 /**
  * Installer Portal: one customer's full record (the same record EasyLink staff
@@ -39,6 +40,7 @@ export default function InstallerCustomerRecordPage({
       </header>
       <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-6 pb-14 sm:px-8">
         <JobAiChecks leadId={leadId} />
+        <JobAiDecisions leadId={leadId} />
         <JobPaperwork leadId={leadId} />
         <CustomerRecordView portal="installers" leadId={leadId} />
       </div>
