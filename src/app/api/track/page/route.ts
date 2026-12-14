@@ -1,9 +1,21 @@
+import { cookies } from "next/headers";
+import { VISITOR_COOKIE } from "@/lib/server/ai-platform";
 import { backendAuthedFetch, forwardBackendJson } from "@/lib/server/backend-authed-fetch";
+import { clientIpHeader } from "@/lib/tracking/beacon";
 
-/** The signed-in customer's page. The backend decides whether consent allows storing it. */
+/** The signed-in customer's page, with the first-party visitor id and a hashable address. */
 export async function POST(request: Request) {
-  const body = await request.text();
+  const raw = (await request.json().catch(() => null)) as { path?: unknown } | null;
+  const visitorId = (await cookies()).get(VISITOR_COOKIE)?.value;
+  const body = JSON.stringify({
+    path: typeof raw?.path === "string" ? raw.path : "",
+    ...(visitorId ? { visitorId } : {}),
+  });
   return forwardBackendJson(
-    await backendAuthedFetch("customer", "/track/page", { method: "POST", body, headers: { "Content-Type": "application/json" } }),
+    await backendAuthedFetch("customer", "/track/page", {
+      method: "POST",
+      body,
+      headers: { "Content-Type": "application/json", ...clientIpHeader(request.headers.get("x-real-ip")) },
+    }),
   );
 }
