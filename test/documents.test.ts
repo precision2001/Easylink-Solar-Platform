@@ -1,3 +1,4 @@
+import { readPlainText } from "../src/files/classify.js";
 import { describe, expect, it } from "vitest";
 import { makeEvent } from "../src/core/envelope.js";
 import { checkFile, checkMessageBody } from "../src/files/safety.js";
@@ -215,5 +216,24 @@ describe("zip files", () => {
     expect(checkFile({ name: "pack.zip", bytes: zip([{ name: "../../etc/passwd.txt" }]) })).toMatchObject({ ok: false });
     expect(checkFile({ name: "bomb.zip", bytes: zip([{ name: "big.csv", size: 900 * 1024 * 1024 }]) })).toMatchObject({ ok: false, code: "too_large" });
     expect(checkFile({ name: "pack.zip" })).toMatchObject({ ok: false, code: "unscanned" });
+  });
+});
+
+describe("the model reads only what needs reading", () => {
+  it("reuses the earlier reading when the same file is uploaded again", async () => {
+    const s = setup([{ text: POC }]);
+    s.backend.seed("customer", [{ id: "cus_1", firstName: "Dan", email: "dan@example.test", phone: "+61400000301", address: "7 Gum Tree Ct, Castle Hill NSW 2154", leadId: "ld_1" }]);
+    await uploadPoc(s, "doc_a");
+    await uploadPoc(s, "doc_b");
+    expect(s.model.calls).toHaveLength(1);
+    const [b] = await s.store.getFileLabels(["doc_b"]);
+    expect(b!.labels[0]!.label).toBe("proof_of_completion");
+  });
+
+  it("reads a CSV of serial numbers without the model", () => {
+    const c = readPlainText("serials.csv | serial_plate", new TextEncoder().encode("serial\nJAM72S30ABC0012345\njam72s30abc0012346\nNOTES"));
+    expect(c.labels[0]).toEqual({ label: "serial_plate", confidence: 0.9 });
+    expect(c.extracted.panelSerials).toBe("JAM72S30ABC0012345, JAM72S30ABC0012346");
+    expect(c.description).toMatch(/without AI/);
   });
 });
