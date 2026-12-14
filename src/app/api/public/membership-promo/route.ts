@@ -1,42 +1,37 @@
 import { NextResponse } from "next/server";
-import { buildBackendUrl } from "@/lib/customers/backend";
+import { publicPromoLimiter, quotePublicPromo } from "@/lib/installers/public-promo";
+import { clientIpFrom, isSameOriginRequest } from "@/lib/server/rate-limit";
+
+export const runtime = "nodejs";
 
 /**
- * Read-only promotion check for signed-out installer checkout.
- * No session cookie is sent. The paid checkout call still re-checks the code.
+ * Signed-out installer checkout. The backend's `/memberships/promo/validate`
+ * requires a login token, so this route answers itself: no cookie, no bearer
+ * token, and only the fields the price summary needs.
  */
 export async function POST(request: Request) {
-  const backendBaseUrl = process.env.BACKEND_API_BASE_URL;
-  if (!backendBaseUrl) {
+  if (!isSameOriginRequest(request.headers, request.url)) {
+    return NextResponse.json({ message: "Forbidden." }, { status: 403 });
+  }
+
+  const limit = publicPromoLimiter.check(clientIpFrom(request.headers));
+  if (!limit.allowed) {
     return NextResponse.json(
-      { success: false, message: "Promo check is unavailable." },
-      { status: 503 },
+      { message: "Too many promotion checks. Please try again shortly." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(Math.max(1, Math.ceil(limit.retryAfterMs / 1000))) },
+      },
     );
   }
 
-  let body = "";
+  let body: unknown;
   try {
-    body = await request.text();
+    body = await request.json();
   } catch {
     return NextResponse.json({ message: "Invalid request body." }, { status: 400 });
   }
-
-  try {
-    const res = await fetch(buildBackendUrl(backendBaseUrl, "/memberships/promo/validate"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body,
-      cache: "no-store",
-    });
-    const text = await res.text();
-    return new NextResponse(text || "{}", {
-      status: res.status,
-      headers: { "Content-Type": res.headers.get("content-type") ?? "application/json" },
-    });
-  } catch {
-    return NextResponse.json(
-      { success: false, message: "Promo check is unavailable." },
-      { status: 502 },
-    );
-  }
+  const record = body && typeof body === "object" ? (body as { code?: unknown; level?: unknown }) : {};
+  const quoted = quotePublicPromo({ code: record.code, level: record.level });
+  return NextResponse.json(quoted.body, { status: quoted.status });
 }

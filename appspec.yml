@@ -24,6 +24,13 @@ hooks:
       runas: ubuntu
 
   ApplicationStart:
+    # Swap and reload only. The compile already finished in CodeBuild, so
+    # this no longer needs the 10 minutes the on-server build used to take.
     - location: scripts/start.sh
-      timeout: 600
+      timeout: 180
+      runas: ubuntu
+
+  ValidateService:
+    - location: scripts/validate-service.sh
+      timeout: 120
       runas: ubuntu

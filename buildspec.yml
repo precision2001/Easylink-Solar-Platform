@@ -12,10 +12,19 @@ phases:
   build:
     commands:
       - echo Building Next.js app
+      # Build here, in CodeBuild, not on the small production instance.
+      # The result is renamed .next-new so CodeDeploy never copies it on top
+      # of the live .next directory while the current process is still serving.
       - npm run build
+      - rm -rf .next-new
+      - mv .next .next-new
+      - test -f .next-new/BUILD_ID
 
-# CodeBuild omits gitignored paths from the default artifact zip; .next/ is gitignored but required on the server.
+# CodeBuild omits gitignored paths from the default artifact zip.
+# Ship .next-new (the finished build). Do not ship a directory named .next —
+# that name is the live build on the server, and overwriting it mid-request
+# is what made deploys return 500s for the whole copy.
 artifacts:
   files:
     - "**/*"
-    - ".next/**/*"
+    - ".next-new/**/*"
