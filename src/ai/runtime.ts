@@ -3,7 +3,7 @@ import type { Tool } from "@aws-sdk/client-bedrock-runtime";
 import { toolSpecFor } from "../core/actions.js";
 import { isRegisteredType } from "../core/catalogue.js";
 import { EventEnvelope, newId, redactEvent, type Principal } from "../core/envelope.js";
-import { spendStop } from "./spend.js";
+import { spendStop, sydneyDay, sydneyDayStart } from "./spend.js";
 import type { ActionService, ActionResult } from "../actions/service.js";
 import type { Store, AiDecision } from "../store/types.js";
 import { isOptOut } from "../compliance/au.js";
@@ -128,6 +128,54 @@ export class AiRuntime {
       summary = control.pausedAgents[agent.id] ? "Agent paused." : budget.message;
       await this.saveDecision({ decisionId, agent, evt, summary, lastAction, lastLevel, outcome, cost, contextHash: null });
       return { agentId: agent.id, outcome, steps: 0, results };
+    }
+
+    if (agent.id === "signal_master") {
+      const { runSignalMaster, backendSignalMemory, signalMasterLive, recordSignalOutcome } = await import("./signal-master.js");
+      const leadLink = evt.links.find((l) => l.type === "lead");
+      const leadId = evt.subject.type === "lead" ? evt.subject.id : leadLink?.id ?? null;
+      const suburb = typeof evt.data.suburb === "string" ? evt.data.suburb : null;
+      const detail = typeof evt.data.detail === "string" ? evt.data.detail : evt.subject.id;
+      const start = sydneyDayStart(sydneyDay(this.now()));
+      const prior = await this.deps.store.listDecisions({ agentId: agent.id, sinceIso: start.toISOString(), limit: 400 });
+      const spentTodayAud = prior.reduce((sum, row) => sum + row.costAud, 0);
+      const planned = await runSignalMaster({
+        model: this.deps.model,
+        memory: backendSignalMemory(),
+        signal: { type: evt.type, leadId, suburb, detail },
+        spentTodayAud,
+        now: this.now(),
+      });
+      summary = planned.plan?.title ?? planned.reason;
+      outcome = planned.planned ? "proposed" : "no_action";
+      cost = planned.costAud;
+      // Live mode may create a staff task. It never calls send_message or place_call.
+      if (planned.plan && signalMasterLive() && leadId) {
+        for (const draft of planned.plan.drafts) {
+          if (draft.kind !== "task") continue;
+          const input = { title: draft.title.slice(0, 200), details: draft.body, about: { type: "lead", id: leadId }, kind: "TASK" as const };
+          const r = await this.deps.actions.run({
+            name: "create_task",
+            input,
+            principal,
+            agent: { agentId: agent.id, decisionId, eventId: evt.event_id, reasoning: planned.plan.reasoning.slice(0, 1000) },
+            correlationId: evt.correlation_id,
+            causationId: evt.event_id,
+            idempotencyKey: `${evt.event_id}:${agent.id}:create_task:${hashInput(input)}`,
+          });
+          results.push({ action: "create_task", status: r.status });
+          lastAction = "create_task";
+          lastLevel = r.autonomy_level;
+          if (r.status === "executed") outcome = "executed";
+          else if (r.status === "proposed") outcome = "proposed";
+        }
+      }
+      if (leadId && (evt.type === "lead.lost" || evt.type === "lead.converted")) {
+        const tried = planned.plan?.title || "the last plan";
+        await recordSignalOutcome(leadId, evt.type === "lead.lost" ? "lost" : "won", tried);
+      }
+      await this.saveDecision({ decisionId, agent, evt, summary, lastAction, lastLevel, outcome, cost, contextHash: null });
+      return { agentId: agent.id, outcome, steps: planned.planned ? 1 : 0, results };
     }
 
     const context = await this.contextFor(principal, agent, evt, decisionId);

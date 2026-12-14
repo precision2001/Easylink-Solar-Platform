@@ -143,6 +143,20 @@ export const AGENTS: Record<string, AgentDef> = {
     maxSteps: 4,
     brief: "You follow up failed payments and overdue invoices politely, and never offer discounts or refunds yourself.",
   },
+  signal_master: {
+    id: "signal_master",
+    name: "Signal Master",
+    triggers: ["quote.viewed", "lead.updated", "lead.lost", "lead.converted", "signal.raised", "timer.fired"],
+    actions: [...READS, "write_fact", "create_task", "request_approval"],
+    recordTypes: ["lead", "customer", "task", "note"],
+    tier: "fast",
+    maxSteps: 2,
+    brief:
+      "You master EasyLink's signals. You draft the next step, an offer and a task. You never send a message or place a call yourself. " +
+      "Shadow mode is the default. A person approves anything that would reach a customer. " +
+      "Suburb plans name no customer. Skip work when the signal has not materially changed.",
+    wakeIf: (evt) => evt.type !== "timer.fired" || evt.data?.job === "signal_master",
+  },
   support: {
     id: "support",
     name: "Support",
