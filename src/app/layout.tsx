@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { OpsDock } from "@/components/master-dashboard/OpsDock";
 import localFont from "next/font/local";
 import { EasylinkAiChatbot } from "@/components/ai-chat/EasylinkAiChatbot";
 import { AiEventCapture } from "@/components/ai/AiEventCapture";
+import { PublicVisitBeacon } from "@/components/tracking/PublicVisitBeacon";
 import { ClarityAnalytics } from "@/components/analytics/ClarityAnalytics";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { ReduxProvider } from "@/components/providers/ReduxProvider";
@@ -72,6 +74,9 @@ export default function RootLayout({
           <EasylinkAiChatbot />
           <OpsDock />
           <AiEventCapture />
+          <Suspense fallback={null}>
+            <PublicVisitBeacon />
+          </Suspense>
           <ToastProvider />
         </ReduxProvider>
         <ClarityAnalytics />

@@ -299,6 +299,14 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     return handleInstallerProtected(request);
   }
 
+  if (
+    process.env.NODE_ENV === "development" &&
+    pathname === "/master/signals" &&
+    (request.nextUrl.searchParams.get("preview") === "live" || request.nextUrl.searchParams.get("preview") === "empty")
+  ) {
+    return NextResponse.next();
+  }
+
   if (pathname.startsWith("/master")) {
     return handleMasterProtected(request);
   }

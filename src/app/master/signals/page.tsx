@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { MasterDistSidebar } from "@/components/master-dashboard/MasterDistSidebar";
 import { MasterSignals } from "@/components/master-dashboard/MasterSignals";
 
@@ -10,7 +11,9 @@ export default function MasterSignalsPage() {
         <MasterDistSidebar active="signals" />
       </div>
       <main className="min-w-0 flex-[999_1_560px]">
-        <MasterSignals />
+        <Suspense>
+          <MasterSignals />
+        </Suspense>
       </main>
     </div>
   );
