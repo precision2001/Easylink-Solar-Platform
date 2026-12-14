@@ -215,12 +215,19 @@ export class ActionService {
   }
 
   /** A person approves (optionally after editing) an inbox proposal. */
-  async approve(inboxId: string, approver: Principal, editedInput?: Record<string, unknown>): Promise<ActionResult> {
+  /**
+   * Approve a proposal. Staff approvals run as the agent, on the staff member's behalf.
+   * With `approverAuth` (an installer deciding on their own job), the action runs as the
+   * approver with their own sign-in, so it can do no more than they could do directly.
+   */
+  async approve(inboxId: string, approver: Principal, editedInput?: Record<string, unknown>, approverAuth?: BackendAuth): Promise<ActionResult> {
     const item = await this.deps.store.getInbox(inboxId);
     if (!item || item.kind !== "proposal" || !item.action || !(item.agentId || item.requestedBy)) throw new Error("Not an open proposal");
     if (item.status !== "open") throw new Error(`Proposal is already ${item.status}`);
     const input = editedInput ?? item.input;
-    const res = item.agentId
+    const res = approverAuth
+      ? await this.run({ name: item.action, input, principal: approver, auth: approverAuth, approvedBy: approver.id })
+      : item.agentId
       ? await this.run({
           name: item.action,
           input,

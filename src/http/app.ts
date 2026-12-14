@@ -17,6 +17,7 @@ import { registerProjectRoutes } from "./projects.js";
 import { registerJobRoutes } from "./jobs.js";
 import { registerVoiceRoutes } from "./voice.js";
 import { registerMarketRoutes } from "./market.js";
+import { registerInstallerRoutes } from "./installer.js";
 import type { ActionName } from "../core/actions.js";
 import type { AutonomyLevel } from "../store/types.js";
 import { clearSpendCache, spendStop, spendSummary } from "../ai/spend.js";
@@ -536,6 +537,7 @@ export function createApp(c: Container) {
   const jobs = registerJobRoutes(app, c);
   registerVoiceRoutes(app, c, jobs);
   registerMarketRoutes(app, c, jobs);
+  registerInstallerRoutes(app, c);
 
   app.onError((err, ctx) => {
     if (err instanceof z.ZodError) return ctx.json({ success: false, message: "Invalid request", errors: err.flatten() }, 400);
