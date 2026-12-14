@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { fetchLeadSignals, intentLabel, markLeadSignalsSeen, type LeadSignal, type LeadSignals, type SignalSummary } from "@/lib/admin/leads-pipeline";
+import { SignalMasterPanel } from "@/components/master-dashboard/quotes-leads/SignalMasterPanel";
 
 /**
  * Signals on a lead card (owner's design, 15 Nov 2026).
@@ -187,6 +188,7 @@ export function SignalsPanel({ leadId, onSeen }: { leadId: string; onSeen: () =>
 
       <section aria-label="Next best step" className="flex min-w-0 flex-col gap-2">
         <h3 className="m-0 text-[15px] font-bold text-[#0D47A1]">Next best step</h3>
+        <SignalMasterPanel leadId={leadId} portal="admin" />
         {line ? (
           <svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label={`Intent over ${history.length} days`}>
             <polyline fill="none" stroke="#1976D2" strokeWidth="2" points={line} />

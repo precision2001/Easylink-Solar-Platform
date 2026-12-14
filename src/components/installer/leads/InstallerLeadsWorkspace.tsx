@@ -1,6 +1,7 @@
 "use client";
 
 import { LeadRoofDesign } from "@/components/installer/leads/LeadRoofDesign";
+import { SignalMasterPanel } from "@/components/master-dashboard/quotes-leads/SignalMasterPanel";
 import { CopyBookingLinkButton } from "@/components/booking/CopyBookingLinkButton";
 import Link from "next/link";
 import { customerRecordHref } from "@/components/contact-centre/api";
@@ -535,6 +536,7 @@ export function InstallerLeadsWorkspace() {
                   <CopyBookingLinkButton portal="installer" leadId={detail.id} />
                 </div>
                 <LeadRoofDesign leadId={detail.id} />
+                <SignalMasterPanel leadId={detail.id} portal="installer" />
                 {detail.customerEmail ? (
                   <p
                     className="mt-1 font-dm-sans text-sm text-warm-gray"
