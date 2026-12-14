@@ -86,6 +86,33 @@ function Feed() {
   );
 }
 
+function Campaigns() {
+  const [rows, setRows] = useState<{ suburb: string | null; title: string }[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/admin/leads/signal-master/campaigns", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((body: { success?: boolean; data?: { suburb: string | null; title: string }[] }) => {
+        if (live && body?.success) setRows(body.data ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!rows?.length) return null;
+  return (
+    <section aria-label="Campaign suggestions" className="rounded-[14px] border border-[#E2E8F0] bg-white px-4 py-3">
+      <h2 className="m-0 text-[15px] font-bold text-[#0D47A1]">Campaign suggestions</h2>
+      <ul className="m-0 mt-2 flex list-none flex-col gap-1 p-0 text-[14.5px] text-[#0F172A]">
+        {rows.slice(0, 8).map((r, i) => (
+          <li key={`${r.suburb}-${i}`}>{r.suburb ? `${r.suburb}: ` : ""}{r.title}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function MasterSignals() {
   const [days, setDays] = useState(30);
   /** The last answer, kept with the period it was for, so a period change shows as loading without resetting state in the effect. */
@@ -142,6 +169,7 @@ export function MasterSignals() {
       </div>
 
       <Feed />
+      <Campaigns />
 
       {error ? (
         <p role="alert" className="m-0 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[14.5px] text-[#991B1B]">
