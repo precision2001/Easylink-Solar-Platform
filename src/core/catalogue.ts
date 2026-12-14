@@ -42,6 +42,7 @@ export const EVENT_CATALOGUE: Record<string, readonly string[]> = {
   screen: ["requested", "generated", "rejected_binding", "pinned", "shared", "promoted"],
   fact: ["written", "deleted"],
   timer: ["fired"],
+  signal: ["raised"],
   record: ["purged"],
   partner: ["created", "updated"],
   document: ["delivered", "issue_found"],
