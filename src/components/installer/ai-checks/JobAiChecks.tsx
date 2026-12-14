@@ -21,8 +21,14 @@ type DocItem = {
   stepLabel?: string;
 };
 type Checklist = { done: number; total: number; items: DocItem[]; unlabelled: { documentId: string; fileName: string }[] };
-type StcCheck = { key: string; rule: string; result: "pass" | "fix" | "check"; finding: string };
-type StcPack = { ready: boolean; fix: number; check: number; checks: StcCheck[] };
+type StcCheck = {
+  key: string;
+  rule: string;
+  result: "pass" | "fix" | "check";
+  finding: string;
+  acceptance?: { byName: string; at: string; note: string };
+};
+type StcPack = { ready: boolean; fix: number; check: number; canSend?: boolean; blockReason?: string | null; checks: StcCheck[] };
 
 const CHIP: Record<string, string> = {
   Waiting: "bg-[#EEF1F7] text-[#39445A]",
@@ -48,6 +54,7 @@ export function JobAiChecks({ leadId }: { leadId: string }) {
   const [pack, setPack] = useState<StcPack | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -76,6 +83,44 @@ export function JobAiChecks({ leadId }: { leadId: string }) {
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't sign the CoC");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function acceptCheck(check: StcCheck) {
+    const reason = window.prompt(`Accept "${check.rule}"? Say why. This is recorded.`);
+    if (!reason || reason.trim().length < 3) return;
+    setBusy(check.key);
+    setSent(null);
+    try {
+      const res = await fetch(`/api/installers/doc-checks/jobs/${leadId}/stc-pack/accept`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ruleKey: check.key, reason: reason.trim() }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.message || "Couldn't accept it");
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't accept it");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function emailPack() {
+    if (!pack?.canSend) return;
+    if (!window.confirm("Clear this pack so EasyLink Ops can email it to the STC partner? Fixes still block this.")) return;
+    setBusy("send-pack");
+    setSent(null);
+    try {
+      const res = await fetch(`/api/installers/doc-checks/jobs/${leadId}/stc-pack/send`, { method: "POST" });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body?.message || "The pack cannot be sent");
+      setSent("Cleared to email. The acceptance is logged.");
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The pack cannot be sent");
     } finally {
       setBusy(null);
     }
@@ -182,7 +227,10 @@ export function JobAiChecks({ leadId }: { leadId: string }) {
             </span>
           )}
         </div>
-        <p className="mt-1 text-[12px] text-[#5A6478]">Checked before EasyLink Ops emails the pack to the STC partner.</p>
+        <p className="mt-1 text-[12px] text-[#5A6478]">
+          Checked before EasyLink Ops emails the pack to the STC partner. A Fix blocks sending. A Check can be accepted, and that is logged.
+        </p>
+        {sent && <p className="mt-2 rounded-lg bg-[#DCFCE7] px-3 py-2 text-[12.5px] text-[#14532D]">{sent}</p>}
         {!pack && !error && <p className="mt-3 text-[13px] text-[#5A6478]">Loading…</p>}
         <table className="mt-3 w-full border-collapse text-[12.5px]">
           <tbody>
@@ -192,11 +240,41 @@ export function JobAiChecks({ leadId }: { leadId: string }) {
                 <td className="py-1.5 pr-2">
                   <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ${CHIP[c.result]}`}>{RESULT[c.result]}</span>
                 </td>
-                <td className="py-1.5 text-[#39445A]">{c.finding}</td>
+                <td className="py-1.5 text-[#39445A]">
+                  {c.finding}
+                  {c.acceptance && (
+                    <span className="mt-0.5 block text-[11.5px] text-[#134E4A]">
+                      Accepted by {c.acceptance.byName} · {new Date(c.acceptance.at).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Australia/Sydney" })}
+                    </span>
+                  )}
+                  {c.result === "check" && !c.acceptance && (
+                    <button
+                      type="button"
+                      disabled={busy === c.key}
+                      onClick={() => void acceptCheck(c)}
+                      className="mt-1.5 block h-8 rounded-lg border border-[#DCE2EE] bg-white px-2.5 text-[12px] font-bold text-[#0369A1] disabled:opacity-50"
+                    >
+                      Accept this check
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
+        {pack && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={!pack.canSend || busy === "send-pack"}
+              onClick={() => void emailPack()}
+              className="h-9 rounded-lg bg-[#0B1A2E] px-3 text-[12.5px] font-bold text-white disabled:opacity-50"
+            >
+              Clear pack for the STC partner
+            </button>
+            {pack.blockReason && <span className="text-[12px] text-[#7F1D1D]">{pack.blockReason}</span>}
+          </div>
+        )}
       </section>
     </div>
   );

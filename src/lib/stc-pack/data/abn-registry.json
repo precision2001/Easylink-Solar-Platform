@@ -1,0 +1,8 @@
+{
+  "source": "Fixture ABR extract. A live ABN lookup replaces this file. An ABN that is not in the fixture is unknown, not cancelled.",
+  "records": [
+    { "abn": "14699805000", "name": "EasyLink Plus Pty Ltd", "active": true },
+    { "abn": "11111111111", "name": "Cancelled Solar Pty Ltd", "active": false },
+    { "abn": "22222222222", "name": "Other Name Pty Ltd", "active": true }
+  ]
+}

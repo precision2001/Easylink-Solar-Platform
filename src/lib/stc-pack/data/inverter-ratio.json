@@ -1,0 +1,5 @@
+{
+  "source": "Oversizing limits used on quotes: 133% for a string inverter, 200% for a hybrid inverter or any system with a battery.",
+  "stringMax": 1.33,
+  "hybridMax": 2
+}

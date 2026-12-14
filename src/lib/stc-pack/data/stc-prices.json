@@ -1,0 +1,6 @@
+{
+  "source": "Fixture STC spot price. A live price feed replaces these rows (task P3-10). Provisional rows are not a confirmed clearing price.",
+  "rows": [
+    { "from": "2025-01-01", "to": "2026-12-31", "dollars": 38, "provisional": true }
+  ]
+}
