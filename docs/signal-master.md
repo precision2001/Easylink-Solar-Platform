@@ -16,11 +16,11 @@ Three scopes, each compacted to the newest 2,000 characters plus a one-line summ
 - the suburb: cluster and campaign notes, with no customer names
 - learning: one line per won or lost outcome
 
-The rows live in the backend tables `signal_master_memory` and `signal_master_plans`. Plans stay `draft`.
+The rows live in the backend tables `signal_master_memory` and `signal_master_plans`. Plans stay `draft`. The running agent reads and writes them through `BACKEND_API_BASE_URL` with `AI_SERVICE_TOKEN` (an admin service user). Without those two, it keeps the notes in the process only, so a new process starts blank.
 
 ## Shadow mode
 
-`SIGNAL_MASTER_LIVE` is unset by default. The agent has no send and no dial tool. Draft tasks, emails, texts and call scripts wait for a person. Turning live mode on (`SIGNAL_MASTER_LIVE=1`) does not let it send by itself: anything outbound still goes through the existing approval level, policy, Spam Act consent and the Do Not Call gate.
+`SIGNAL_MASTER_LIVE` is unset by default. The agent has no send and no dial tool, and it does not create tasks. Draft emails, texts and call scripts wait on the lead card for a person. Turning live mode on (`SIGNAL_MASTER_LIVE=1`) lets it create a staff task from a task draft, through the existing task action, and tells Ops and the assigned installer. Installers who only cover the suburb get a line with the suburb and no name. It still never calls send or dial: a person sends the email, the text or the call, and those paths keep the approval level, policy, Spam Act consent and the Do Not Call gate.
 
 `SIGNAL_MASTER_DAILY_CAP_AUD` defaults to 5. Past that, it does not call the model until the next Sydney day.
 

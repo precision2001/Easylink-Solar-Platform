@@ -123,6 +123,59 @@ export async function runSignalMaster(input: {
   return { planned: true, reason: "drafted", plan, costAud };
 }
 
+const localNotes = new Map<string, MemoryNote>();
+const localPlans = new Map<string, string>();
+
+/** Uses the backend tables when the service token is set, and a process-local map otherwise. */
+export function backendSignalMemory(): SignalMemory {
+  const base = process.env.BACKEND_API_BASE_URL?.replace(/\/$/, "");
+  const token = process.env.AI_SERVICE_TOKEN;
+  if (!base || !token) {
+    return {
+      async get(scope, id) {
+        return localNotes.get(`${scope}:${id}`) ?? null;
+      },
+      async put(scope, id, note) {
+        localNotes.set(`${scope}:${id}`, note);
+      },
+      async lastHash(leadId) {
+        return localPlans.get(leadId) ?? null;
+      },
+      async save(leadId, _suburb, hash, plan) {
+        if (leadId) localPlans.set(leadId, hash);
+        void plan;
+      },
+    };
+  }
+  const headers = { Authorization: `Bearer ${token}`, Accept: "application/json", "Content-Type": "application/json" };
+  return {
+    async get(scope, id) {
+      const url = `${base}/leads/signal-master/memory?scope=${encodeURIComponent(scope)}&scopeId=${encodeURIComponent(id)}`;
+      const res = await fetch(url, { headers, cache: "no-store" }).catch(() => null);
+      if (!res?.ok) return localNotes.get(`${scope}:${id}`) ?? null;
+      const body = (await res.json().catch(() => null)) as { data?: MemoryNote | null } | null;
+      return body?.data ?? null;
+    },
+    async put(scope, id, note) {
+      localNotes.set(`${scope}:${id}`, note);
+      await fetch(`${base}/leads/signal-master/memory`, { method: "POST", headers, body: JSON.stringify({ scope, scopeId: id, notes: note.notes }) }).catch(() => undefined);
+    },
+    async lastHash(leadId) {
+      const res = await fetch(`${base}/leads/${encodeURIComponent(leadId)}/signal-master`, { headers, cache: "no-store" }).catch(() => null);
+      const body = (await res?.json().catch(() => null)) as { data?: { plan?: { materialHash?: string } | null } } | null;
+      return body?.data?.plan?.materialHash ?? localPlans.get(leadId) ?? null;
+    },
+    async save(leadId, suburb, hash, plan) {
+      if (leadId) localPlans.set(leadId, hash);
+      await fetch(`${base}/leads/signal-master/plan`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ text: JSON.stringify(plan), leadId, suburb, materialHash: hash }),
+      }).catch(() => undefined);
+    },
+  };
+}
+
 export async function rememberOutcome(memory: SignalMemory, leadId: string, outcome: "won" | "lost", tried: string) {
   const line = learningLine(outcome, tried);
   const current = await memory.get("learning", "global");
