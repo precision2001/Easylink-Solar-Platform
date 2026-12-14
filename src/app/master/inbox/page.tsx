@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MasterInbox } from "@/components/master-dashboard/MasterInbox";
+import { WebChatOps } from "@/components/master-dashboard/WebChatOps";
 
 export const metadata: Metadata = {
   title: "Inbox | Easylink",
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function MasterInboxPage() {
-  return <MasterInbox />;
+  return (
+    <>
+      <WebChatOps />
+      <MasterInbox />
+    </>
+  );
 }
