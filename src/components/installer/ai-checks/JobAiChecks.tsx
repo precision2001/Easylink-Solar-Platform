@@ -20,7 +20,8 @@ type DocItem = {
   issues: string[];
   stepLabel?: string;
 };
-type Checklist = { done: number; total: number; items: DocItem[]; unlabelled: { documentId: string; fileName: string }[] };
+type StateSteps = { state: string; networks: string[]; beforeInstall: string; certificate: string; lodgedWith: string; within: string; afterInstall: string[]; confirmed: boolean };
+type Checklist = { done: number; total: number; items: DocItem[]; unlabelled: { documentId: string; fileName: string }[]; state?: StateSteps | null };
 type StcCheck = {
   key: string;
   rule: string;
@@ -211,6 +212,17 @@ export function JobAiChecks({ leadId }: { leadId: string }) {
           <p className="mt-2 text-[12px] text-[#78350F]">
             {docs.unlabelled.length} file(s) the AI couldn&apos;t identify: {docs.unlabelled.map((u) => u.fileName).join(", ")}
           </p>
+        )}
+        {docs?.state && (
+          <details className="mt-3 rounded-lg border border-[#E3E8EF] bg-[#F8FAFC] p-3 text-[12.5px]">
+            <summary className="cursor-pointer font-semibold">Paperwork in {docs.state.state}{docs.state.confirmed ? "" : " · being confirmed by EasyLink"}</summary>
+            <dl className="m-0 mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+              <dt className="font-semibold text-[#5B6B80]">Network</dt><dd className="m-0">{docs.state.networks.join(", ")}</dd>
+              <dt className="font-semibold text-[#5B6B80]">Before install</dt><dd className="m-0">{docs.state.beforeInstall}</dd>
+              <dt className="font-semibold text-[#5B6B80]">Certificate</dt><dd className="m-0">{docs.state.certificate}: {docs.state.lodgedWith}. {docs.state.within}.</dd>
+              <dt className="font-semibold text-[#5B6B80]">After install</dt><dd className="m-0">{docs.state.afterInstall.join("; ")}</dd>
+            </dl>
+          </details>
         )}
       </section>
 
