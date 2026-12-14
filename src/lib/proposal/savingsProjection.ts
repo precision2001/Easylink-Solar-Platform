@@ -55,3 +55,49 @@ export function paybackLabel(price: number | null | undefined, yearly: number | 
   const y = paybackYears(price, yearly);
   return y == null ? "" : `${y.toFixed(1)} yrs`;
 }
+
+/**
+ * Shown under the proposal's 25-year figure. The sum is nominal: retail
+ * prices rise, the feed-in rate does not, and nothing is discounted.
+ */
+export const NOMINAL_SAVINGS_LABEL = "Undiscounted nominal dollars";
+
+/** Running total of a year-by-year benefit series, less the price up front. */
+export function cumulativeFromBenefits(benefits: readonly number[], price: number | null): number[] {
+  const out: number[] = [];
+  let total = -(price ?? 0);
+  for (const benefit of benefits) {
+    total += benefit;
+    out.push(total);
+  }
+  return out;
+}
+
+/** 25-year position on that series, or null without a price or any saving. */
+export function nominalNetSavings(benefits: readonly number[] | null | undefined, price: number | null): number | null {
+  if (price == null || !(price > 0) || !benefits?.some((b) => b > 0)) return null;
+  return cumulativeFromBenefits(benefits, price).at(-1) ?? null;
+}
+
+/**
+ * Payback on the same series the 25-year figure uses. Past the last modelled
+ * year the last year's benefit is repeated, so a slow system can still report
+ * a year instead of going blank at year 25.
+ */
+export function paybackFromBenefits(price: number | null | undefined, benefits: readonly number[] | null | undefined): number | null {
+  if (price == null || !(price > 0) || !benefits?.length) return null;
+  let left = price;
+  const last = benefits[benefits.length - 1] ?? 0;
+  for (let i = 0; i < PAYBACK_LIMIT_YEARS; i++) {
+    const s = i < benefits.length ? benefits[i]! : last;
+    if (!(s > 0)) continue;
+    if (s >= left) return Math.round((i + left / s) * 10) / 10;
+    left -= s;
+  }
+  return null;
+}
+
+export function paybackLabelFromBenefits(price: number | null | undefined, benefits: readonly number[] | null | undefined): string {
+  const y = paybackFromBenefits(price, benefits);
+  return y == null ? "" : `${y.toFixed(1)} yrs`;
+}

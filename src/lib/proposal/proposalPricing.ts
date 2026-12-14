@@ -8,34 +8,48 @@
  * inverter or battery (133% string only), 10 kW per phase, built-in-inverter
  * battery packages, matching inverter brands, and solar + tiered battery STCs.
  *
- * Savings are still estimated here from the design (`estimateSavings`).
+ * Savings (`estimateSavings`) are the energy step's hourly simulation:
+ * the same yield, the import rate typed on that step, and the same
+ * self-consumption or export-optimized prices.
  *
- * Tariff defaults (NSW, Ausgrid area, 2026–27) — change in TARIFF_DEFAULTS:
- *  - AER Default Market Offer: $1,899 a year for 3,900 kWh flat rate, which
- *    is about 38 c/kWh with a supply charge of about $1.10 a day;
+ * Tariff defaults (NSW, Ausgrid area) — change in TARIFF_DEFAULTS:
+ *  - the energy step's retail rate (about 37 c/kWh) and $1.10 a day supply;
  *  - IPART all-day solar feed-in benchmark: 3.4–6.5 c/kWh (5 c used).
  */
-import { ZONE_RATINGS } from "@/lib/pricing/quote-engine";
-import { existingSystemKw, isBatteryOnly, type DesignExistingSystem } from "@/lib/store/designProposalSlice";
+import {
+  FIT_RATE_PER_KWH,
+  GRID_RATE_PER_KWH,
+  DAILY_SUPPLY_CHARGE,
+  SOLAR_YIELD_KWH_PER_KW_YEAR,
+  operatingBenefitAud,
+  simulateYear,
+  type BatteryMode,
+} from "@/lib/designs/energySimulation";
+import { PRICE_RISE_A_YEAR, PROJECTION_YEARS } from "@/lib/proposal/savingsProjection";
+import { existingSystemKw, isBatteryOnly, type DesignExistingSystem, type DesignProposalState } from "@/lib/store/designProposalSlice";
 
 export const TARIFF_DEFAULTS = {
-  /** Usage price, $/kWh. */
-  usagePerKwh: 0.38,
+  /** Usage price, $/kWh. Same default the energy step shows. */
+  usagePerKwh: GRID_RATE_PER_KWH,
   /** Supply charge, $/day. */
-  supplyPerDay: 1.1,
-  /** Feed-in tariff, $/kWh. */
-  feedInPerKwh: 0.05,
-  /**
-   * Share of solar generation used in the home as it's made, without a
-   * battery — and never more than this share of the home's own use.
-   */
-  directUseOfGeneration: 0.3,
-  directUseOfConsumption: 0.45,
-  /** Battery cycles a year, and usable round-trip share. */
-  batteryCyclesPerYear: 300,
-  batteryRoundTrip: 0.9,
-  /** CER zone for Sydney. */
+  supplyPerDay: DAILY_SUPPLY_CHARGE,
+  /** Feed-in tariff, $/kWh. Export-optimized mode uses the simulation's hourly prices instead. */
+  feedInPerKwh: FIT_RATE_PER_KWH,
+  /** CER zone for Sydney. Kept for STC pricing; generation uses the energy-step yield. */
   zone: 3,
+};
+
+export type SavingsOptions = {
+  /** Import rate typed on the energy step, $/kWh. */
+  usagePerKwh?: number;
+  /** self-consumption, or the export-optimized hourly prices. */
+  mode?: BatteryMode;
+  /**
+   * The panels are already on the roof. Savings are only what the new
+   * battery changes: less import, less export. The existing array is not
+   * credited again.
+   */
+  batteryOnly?: boolean;
 };
 
 /** Products picked on the equipment step (catalogue product ids). */
@@ -174,55 +188,123 @@ export async function priceBatteryPicks(
 export type SavingsEstimate = {
   consumptionKwh: number;
   generationKwh: number;
+  /** Solar used in the hour it was made. */
   selfUsedKwh: number;
+  /** Battery energy delivered to the house. */
   batteryKwh: number;
   exportedKwh: number;
   /** Monthly, $. `newBill` below zero is a credit from the retailer. */
   currentBill: number;
   newBill: number;
   monthlySavings: number;
+  /**
+   * Year-1 operating benefit. For a new system this is self-consumed energy
+   * at the import rate plus export income. For a battery add-on it is only
+   * the change from adding the battery.
+   */
   yearlySavings: number;
+  /** The self-consumption part of `yearlySavings` (escalates in later years). */
+  avoidedCostAud: number;
+  /** The export-income part of `yearlySavings` (stays flat; can be negative for a battery add-on). */
+  exportIncomeAud: number;
+  /**
+   * Undiscounted nominal benefit each year for 25 years. Retail prices rise
+   * 3%. Export income does not. Panel loss and battery fade come from the
+   * hourly simulation at that age.
+   */
+  benefits: number[];
+  batteryOnly: boolean;
 };
 
+/** The rate, dispatch and battery-only flag the proposal and the PDF share. */
+export function savingsOptionsOf(proposal: Pick<DesignProposalState, "pricing" | "equipment" | "existingSystem">): SavingsOptions {
+  return {
+    usagePerKwh: proposal.pricing.gridRatePerKwh && proposal.pricing.gridRatePerKwh > 0
+      ? proposal.pricing.gridRatePerKwh
+      : GRID_RATE_PER_KWH,
+    mode: proposal.equipment.batteryMode === "export" ? "export" : "self-consumption",
+    batteryOnly: isBatteryOnly(proposal.existingSystem),
+  };
+}
+
+function benefitAtAge(
+  consumption: number,
+  generation: number,
+  batteryKwh: number,
+  mode: BatteryMode,
+  rate: number,
+  age: number,
+): { avoided: number; exportIncome: number; total: number } {
+  const sim = simulateYear(consumption, generation, batteryKwh, mode, age, rate);
+  const rise = (1 + PRICE_RISE_A_YEAR) ** age;
+  const avoided = sim.avoidedCostAud * rise;
+  const exportIncome = sim.exportIncomeAud;
+  return { avoided, exportIncome, total: avoided + exportIncome };
+}
+
 /**
- * Annual energy balance for a monthly bill and a design. Generation is the
- * CER zone rating per kW (Sydney: 1.382 MWh per kW a year).
+ * Annual energy balance for a monthly bill and a design.
+ *
+ * Generation and dispatch are the energy step's hourly year
+ * (`simulateYear`): 1,400 kWh per kW, the typed import rate, and either the
+ * flat feed-in or the export-optimized hourly prices. A battery add-on
+ * saves only the difference the battery makes on the array already there.
  */
 export function estimateSavings(
   monthlyBill: number,
   arrayKw: number,
   batteryKwh = 0,
-  t = TARIFF_DEFAULTS,
+  options: SavingsOptions = {},
 ): SavingsEstimate {
+  const rate = options.usagePerKwh && options.usagePerKwh > 0 ? options.usagePerKwh : TARIFF_DEFAULTS.usagePerKwh;
+  const mode: BatteryMode = options.mode ?? "self-consumption";
+  const batteryOnly = options.batteryOnly === true;
   const annualBill = Math.max(0, monthlyBill) * 12;
-  const supply = t.supplyPerDay * 365;
-  const consumption = Math.max(0, annualBill - supply) / t.usagePerKwh;
-  const generation = arrayKw * (ZONE_RATINGS[t.zone] ?? 1.382) * 1000;
-  const direct = Math.min(generation * t.directUseOfGeneration, consumption * t.directUseOfConsumption);
-  const stored =
-    batteryKwh > 0
-      ? Math.min(
-          batteryKwh * t.batteryCyclesPerYear * t.batteryRoundTrip,
-          Math.max(0, consumption - direct),
-          Math.max(0, generation - direct) * t.batteryRoundTrip,
-        )
-      : 0;
-  const exported = Math.max(0, generation - direct - stored / t.batteryRoundTrip);
-  const gridKwh = Math.max(0, consumption - direct - stored);
-  // The bill keeps the supply charge. Export credits are paid by the retailer
-  // in full, even past the bill (owner, 12 Nov 2026), so the bill can go into
-  // credit: a negative new bill, and every credit counted as a saving.
-  const newAnnual = supply + gridKwh * t.usagePerKwh - exported * t.feedInPerKwh;
-  const yearly = Math.max(0, annualBill - newAnnual);
+  const consumption = Math.max(0, annualBill - TARIFF_DEFAULTS.supplyPerDay * 365) / rate;
+  const generation = Math.max(0, arrayKw) * SOLAR_YIELD_KWH_PER_KW_YEAR;
+  const battery = Math.max(0, batteryKwh);
+
+  const year0 = simulateYear(consumption, generation, battery, mode, 0, rate);
+  const benefits: number[] = [];
+  let baselineAvoided = 0;
+  let baselineExport = 0;
+  for (let age = 0; age < PROJECTION_YEARS; age++) {
+    const withBattery = age === 0
+      ? { total: operatingBenefitAud(year0), avoided: year0.avoidedCostAud, exportIncome: year0.exportIncomeAud }
+      : benefitAtAge(consumption, generation, battery, mode, rate, age);
+    if (!batteryOnly) {
+      benefits.push(withBattery.total);
+      continue;
+    }
+    const without = benefitAtAge(consumption, generation, 0, mode, rate, age);
+    if (age === 0) {
+      baselineAvoided = without.avoided;
+      baselineExport = without.exportIncome;
+    }
+    benefits.push(withBattery.total - without.total);
+  }
+
+  const yearly = benefits[0] ?? 0;
+  const avoidedCostAud = batteryOnly ? year0.avoidedCostAud - baselineAvoided : year0.avoidedCostAud;
+  const exportIncomeAud = batteryOnly ? year0.exportIncomeAud - baselineExport : year0.exportIncomeAud;
+  // The bill keeps the supply charge. Export credits are paid in full, even
+  // past the bill, so a new system can show a credit. A battery add-on only
+  // subtracts what the battery changes.
+  const newAnnual = annualBill - yearly;
+
   return {
     consumptionKwh: Math.round(consumption),
-    generationKwh: Math.round(generation),
-    selfUsedKwh: Math.round(direct),
-    batteryKwh: Math.round(stored),
-    exportedKwh: Math.round(exported),
+    generationKwh: Math.round(year0.annualGeneratedKwh || generation),
+    selfUsedKwh: Math.round(year0.annualDirectUseKwh),
+    batteryKwh: Math.round(year0.annualBatteryToLoadKwh),
+    exportedKwh: Math.round(year0.annualExportKwh),
     currentBill: monthlyBill,
     newBill: newAnnual / 12,
     monthlySavings: yearly / 12,
     yearlySavings: yearly,
+    avoidedCostAud,
+    exportIncomeAud,
+    benefits,
+    batteryOnly,
   };
 }

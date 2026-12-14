@@ -803,7 +803,7 @@ function Savings({ doc, images }: PageProps) {
         ))}
       </div>
 
-      <Footer n={6}>Estimate from your bill, NSW tariffs and 3% yearly price rises. Your retailer&apos;s rates may differ.</Footer>
+      <Footer n={6}>Undiscounted nominal dollars. Retail prices rise 3% a year. The feed-in rate stays flat. Your retailer&apos;s rates may differ.</Footer>
     </section>
   );
 }

@@ -1,11 +1,11 @@
-import { netSavings, paybackYears, PRICE_RISE_A_YEAR } from "./savingsProjection";
+import { nominalNetSavings, paybackFromBenefits, PRICE_RISE_A_YEAR } from "./savingsProjection";
 /**
  * Battery options (owner, 9 Nov 2026): the customer can pick up to three
  * battery sizes for the same roof design and compare them side by side;
  * each option is quoted on its own (one quote version per option, and
  * accepting one supersedes the others).
  */
-import { estimateSavings, type ProposalPricingResponse, type ProposalQuote } from "./proposalPricing";
+import { estimateSavings, type ProposalPricingResponse, type ProposalQuote, type SavingsOptions } from "./proposalPricing";
 
 export const MAX_BATTERY_OPTIONS = 3;
 export const OPTION_LETTERS = ["A", "B", "C", "D"] as const;
@@ -174,6 +174,7 @@ export function batteryOptionRows(
    * "Showing" while the proposal said $4,002 (owner, 3 Dec 2026).
    */
   shown?: { id: string; quote: Pick<ProposalQuote, "net" | "blocks" | "battery"> | null } | null,
+  savings: SavingsOptions = {},
 ): BatteryOptionRow[] {
   const kwhOf = (id: string) => choiceKwh(id, picks);
   const rows = sortOptions(ids, kwhOf).map((id, i): BatteryOptionRow => {
@@ -184,8 +185,9 @@ export function batteryOptionRows(
     const design = shown && shown.id === id && shown.quote && !shown.quote.blocks?.length ? shown.quote : null;
     const total = design ? design.net : ownPrice ? pickPrices[id] : priced?.batteryTotals?.[key] ?? null;
     const info = priced?.batteryInfo?.[key];
-    const s = estimateSavings(monthlyBill, arrayKw, kwh);
-    const payback = paybackYears(total, s.yearlySavings);
+    const usable = design?.battery && design.battery.kwh > 0 ? design.battery.kwh : info?.kwh && info.kwh > 0 ? info.kwh : kwh;
+    const s = estimateSavings(monthlyBill, arrayKw, usable, savings);
+    const payback = paybackFromBenefits(total, s.benefits);
     return {
       id,
       letter: OPTION_LETTERS[i] ?? String(i + 1),
@@ -204,7 +206,7 @@ export function batteryOptionRows(
       newBill: s.newBill,
       yearlySavings: s.yearlySavings,
       paybackYears: payback,
-      net25: total != null ? netSavings(s.yearlySavings, total) ?? -total : null,
+      net25: total != null ? nominalNetSavings(s.benefits, total) ?? -total : null,
       recommended: false,
     };
   });

@@ -1,5 +1,5 @@
 "use client";
-import { netSavings, paybackLabel } from "@/lib/proposal/savingsProjection";
+import { NOMINAL_SAVINGS_LABEL, nominalNetSavings, paybackLabelFromBenefits } from "@/lib/proposal/savingsProjection";
 import { chosenPanels } from "@/lib/proposal/roofGeometry";
 
 import { describeShare } from "@/lib/designs/send-to-customer";
@@ -49,7 +49,8 @@ import {
   findBatteryCapacity,
   findPanelTier,
 } from "@/lib/designs/proposalOptions";
-import { engineExistingSystem, estimateSavings } from "@/lib/proposal/proposalPricing";
+import { packKwhFromBatteryName } from "@/lib/proposal/batteryName";
+import { engineExistingSystem, estimateSavings, savingsOptionsOf } from "@/lib/proposal/proposalPricing";
 import {
   batteryOptionRows,
   batteryTiles,
@@ -77,9 +78,7 @@ import { usePickPrices, useProposalPricing } from "@/lib/proposal/useProposalPri
  */
 function ratedBatteryKwh(battery: { model: string; kwh: number } | null | undefined): number | undefined {
   if (!battery) return undefined;
-  const named = [...battery.model.matchAll(/(\d+(?:\.\d+)?)\s*kWh/gi)].map((m) => Number.parseFloat(m[1]));
-  const rated = named.length ? named[named.length - 1] : NaN;
-  return Number.isFinite(rated) && rated > 0 ? rated : battery.kwh > 0 ? battery.kwh : undefined;
+  return packKwhFromBatteryName(battery.model) ?? (battery.kwh > 0 ? battery.kwh : undefined);
 }
 
 /** Battery size as quoted: up to two decimals, no trailing zeros (44.24, 40, 13.5). */
@@ -957,9 +956,11 @@ export const DesignsProposalStepContent = forwardRef<
     const size = `${Number(arrayKw.toFixed(2))} kW`;
     if (size !== proposal.summary.systemSize) dispatch(mergeProposalData({ summary: { systemSize: size } }));
   }, [arrayKw, proposal.summary.systemSize, dispatch]);
+  const savingsBatteryKwh = selectedQuote?.battery && selectedQuote.battery.kwh > 0 ? selectedQuote.battery.kwh : batteryKwh;
+  const savingsOpts = useMemo(() => savingsOptionsOf(proposal), [proposal]);
   const savings = useMemo(
-    () => estimateSavings(monthlyBill, arrayKw, batteryKwh),
-    [monthlyBill, arrayKw, batteryKwh],
+    () => estimateSavings(monthlyBill, arrayKw, savingsBatteryKwh, savingsOpts),
+    [monthlyBill, arrayKw, savingsBatteryKwh, savingsOpts],
   );
   const tierDeltas = useMemo(() => {
     const totals = priced?.tierTotals ?? {};
@@ -982,8 +983,8 @@ export const DesignsProposalStepContent = forwardRef<
   const yearlySavingsNum = savings.yearlySavings;
   const computedPayback =
     computedTotalPrice != null && yearlySavingsNum > 0
-      ? paybackLabel(computedTotalPrice, yearlySavingsNum)
-      : proposal.summary.payback;
+      ? paybackLabelFromBenefits(computedTotalPrice, savings.benefits)
+      : "";
 
   /**
    * Savings and payback only mean something once the pricing engine has
@@ -995,8 +996,8 @@ export const DesignsProposalStepContent = forwardRef<
     return pricingLoading ? "Calculating…" : "—";
   };
 
-  // The same projection as Payback, the PDF and the battery comparison.
-  const netSavings25yr = netSavings(yearlySavingsNum, computedTotalPrice);
+  // Same series as payback and the PDF: undiscounted nominal dollars.
+  const netSavings25yr = nominalNetSavings(savings.benefits, computedTotalPrice);
 
   // Picking a tier or a battery size here replaces the panel or batteries
   // picked on the equipment step (one choice at a time, so the screen, the
@@ -1052,8 +1053,8 @@ export const DesignsProposalStepContent = forwardRef<
       batteryOptionRows(batteryOptionIds, priced ?? null, monthlyBill, arrayKw, batteryPicks, pickPrices, {
         id: batteryCapacityId,
         quote: selectedQuote,
-      }),
-    [batteryOptionIds, priced, monthlyBill, arrayKw, batteryPicks, pickPrices, batteryCapacityId, selectedQuote],
+      }, savingsOpts),
+    [batteryOptionIds, priced, monthlyBill, arrayKw, batteryPicks, pickPrices, batteryCapacityId, selectedQuote, savingsOpts],
   );
 
   function setBatteryOptions(ids: string[], shown: string) {
@@ -1098,14 +1099,16 @@ export const DesignsProposalStepContent = forwardRef<
    * downstream reads (PDF, save-to-account) see the same numbers.
    */
   useEffect(() => {
-    // Don't overwrite the saved price until the pricing engine has answered.
-    if (computedTotalPrice == null) return;
+    // Savings follow the hourly model even when the price book hasn't answered,
+    // so a failed price cannot leave the old fixed bill-ratio in the store.
+    // The price itself stays put until the engine returns one.
+    if (!(arrayKw > 0)) return;
     const next = {
-      totalSystemPrice: formatAud(computedTotalPrice),
+      totalSystemPrice: computedTotalPrice != null ? formatAud(computedTotalPrice) : proposal.pricing.totalSystemPrice,
       monthlySavings: formatAud(savings.monthlySavings),
       newBill: formatBill(savings.newBill),
       yearlySavings: formatAud(savings.yearlySavings),
-      payback: computedPayback,
+      payback: computedTotalPrice != null ? computedPayback : "",
     };
     if (
       proposal.pricing.totalSystemPrice === next.totalSystemPrice &&
@@ -1127,7 +1130,7 @@ export const DesignsProposalStepContent = forwardRef<
       }),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [computedTotalPrice, computedPayback, savings]);
+  }, [computedTotalPrice, computedPayback, savings, arrayKw]);
 
   return (
     // One screen, no page scroll on desktop: a stat strip, then four frosted
@@ -1138,7 +1141,7 @@ export const DesignsProposalStepContent = forwardRef<
         <div className="grid shrink-0 grid-cols-2 gap-[clamp(6px,1vw,12px)] lg:grid-cols-4">
           <ProposalStatCard label="System Size" value={proposal.summary.systemSize} variant="steel" />
           <ProposalStatCard label="Total Panels" value={proposal.summary.totalPanels} variant="slate" />
-          <ProposalStatCard label="Yearly Savings" value={pricedFigure(formatAud(savings.yearlySavings))} variant="steel" />
+          <ProposalStatCard label="Yearly Savings" value={arrayKw > 0 ? formatAud(savings.yearlySavings) : pricingLoading ? "Calculating…" : "—"} variant="steel" />
           <ProposalStatCard label="Payback" value={pricedFigure(computedPayback)} variant="slate" />
         </div>
 
@@ -1256,11 +1259,11 @@ export const DesignsProposalStepContent = forwardRef<
                     : "Working out your price…"}
               </p>
               <div className="flex gap-1.5">
-                <ProposalSubMetric label="Monthly Savings" value={proposal.pricing.monthlySavings} />
+                <ProposalSubMetric label="Monthly Savings" value={arrayKw > 0 ? formatAud(savings.monthlySavings) : "—"} />
                 <ProposalSubMetric label="Current Bill /mth" value={proposal.pricing.currentBill} />
                 <ProposalSubMetric
                   label="New Bill /mth"
-                  value={proposal.pricing.newBill}
+                  value={arrayKw > 0 ? formatBill(savings.newBill) : "—"}
                   valueClassName="inline-block bg-[linear-gradient(142.91deg,#FFEF62_0%,#F78D00_100%)] bg-clip-text text-transparent"
                 />
               </div>
@@ -1272,6 +1275,7 @@ export const DesignsProposalStepContent = forwardRef<
             <p className="relative font-source-sans text-[12px] font-semibold uppercase tracking-[0.8px] text-white/80">
               25-Year Net Savings
             </p>
+            <p className="relative font-source-sans text-[10px] leading-[13px] text-white/60">{NOMINAL_SAVINGS_LABEL}</p>
             <p className="relative font-source-sans text-[clamp(26px,5vh,40px)] font-bold leading-[1.1]">
               <span className="bg-[linear-gradient(154.98deg,#34D399_0%,#2DD4BF_100%)] bg-clip-text text-transparent [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.35))]">
                 {pricedFigure(netSavings25yr != null ? formatAud(netSavings25yr) : "")}
