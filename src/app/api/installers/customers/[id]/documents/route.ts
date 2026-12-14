@@ -52,6 +52,8 @@ export async function POST(request: Request, ctx: Ctx) {
       mimeType: saved.mimeType,
       sizeBytes: saved.sizeBytes,
       url: saved.url,
+      // The job it belongs to (crew pages); the backend checks it is one of this business's jobs.
+      ...(typeof formData.get("leadId") === "string" && formData.get("leadId") ? { leadId: formData.get("leadId") } : {}),
     }),
   });
 
