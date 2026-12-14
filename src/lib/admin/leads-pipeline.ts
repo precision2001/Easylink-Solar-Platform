@@ -56,7 +56,13 @@ export type NextAction = {
 };
 
 export type IntentTrend = "warming" | "steady" | "cooling" | "won" | "lost";
-export type SignalSummary = { newCount: number; intent: number; trend: IntentTrend; latestAt: string | null };
+export type SignalSummary = {
+  newCount: number;
+  intent: number;
+  trend: IntentTrend;
+  latestAt: string | null;
+  reasons?: { text: string; points: number }[];
+};
 export type LeadSignal = {
   id: string;
   at: string;

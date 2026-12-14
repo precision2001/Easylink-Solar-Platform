@@ -1,5 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { signalWhen } from "./LeadSignals";
+import { groupSignals, signalWhen, sparklinePoints } from "./LeadSignals";
+
+describe("groupSignals", () => {
+  it("buckets a timeline and drops empty groups", () => {
+    const groups = groupSignals([
+      { kind: "quote" as const, id: "q" },
+      { kind: "email" as const, id: "e" },
+      { kind: "task" as const, id: "t" },
+    ]);
+    expect(groups.map((g) => g.label)).toEqual(["Quotes", "Contact", "Tasks"]);
+    expect(groups[0]!.items.map((s) => s.id)).toEqual(["q"]);
+  });
+});
+
+describe("sparklinePoints", () => {
+  it("needs two scores and rises to the right when the score rises", () => {
+    expect(sparklinePoints([40])).toBe("");
+    const pts = sparklinePoints([20, 80]).split(" ");
+    expect(pts).toHaveLength(2);
+    const y1 = Number(pts[0]!.split(",")[1]);
+    const y2 = Number(pts[1]!.split(",")[1]);
+    expect(y2).toBeLessThan(y1);
+  });
+});
 
 describe("signalWhen", () => {
   it("counts elapsed days, so a late evening is not a calendar day ahead of the sent chip", () => {

@@ -440,6 +440,11 @@ export function InstallerLeadsWorkspace() {
                             </span>
                           ) : null}
                         </span>
+                        {row.signals?.reasons?.length ? (
+                          <span className="mt-0.5 block truncate text-[11px] text-warm-gray" title={row.signals.reasons.map((r) => `${r.text} (${r.points > 0 ? "+" : ""}${r.points})`).join(", ")}>
+                            {row.signals.reasons.slice(0, 2).map((r) => r.text).join(" · ")}
+                          </span>
+                        ) : null}
                         {row.customerEmail ? (
                           <span className="mt-0.5 block truncate text-xs text-warm-gray">
                             {row.customerEmail}
