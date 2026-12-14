@@ -20,6 +20,9 @@ const ChatMessageMarkdown = dynamic(
   { ssr: false },
 );
 
+/** "Talk to a person": loaded only when chosen. */
+const PersonChat = dynamic(() => import("./PersonChat").then((m) => m.PersonChat), { ssr: false });
+
 /** Window event other components dispatch to open the assistant with a question. */
 export const ASK_EVENT = "easylink-ai:ask";
 
@@ -66,6 +69,7 @@ export function EasylinkAiChatbot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatTurn[]>([WELCOME]);
   const [input, setInput] = useState("");
+  const [person, setPerson] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -334,14 +338,28 @@ export function EasylinkAiChatbot() {
           style={panelStyle()}
           className="fixed bottom-24 right-6 z-[100] flex h-[min(560px,calc(100vh-7rem))] w-[min(100vw-2rem,400px)] flex-col overflow-hidden rounded-2xl border border-warm-border bg-cream-50 shadow-2xl"
         >
-          <div className="border-b border-warm-border bg-navy-800 px-4 py-3">
-            <p className="font-inter text-sm font-semibold text-white">
-              EasyLink AI
-            </p>
-            <p className="font-inter mt-0.5 text-xs text-white/80">
-              Answers use our FAQ. Not financial or legal advice.
-            </p>
+          <div className="flex items-start justify-between gap-2 border-b border-warm-border bg-navy-800 px-4 py-3">
+            <div>
+              <p className="font-inter text-sm font-semibold text-white">
+                {person ? "EasyLink Solar team" : "EasyLink AI"}
+              </p>
+              <p className="font-inter mt-0.5 text-xs text-white/80">
+                {person ? "A person from our team replies here." : "Answers use our FAQ. Not financial or legal advice."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPerson((p) => !p)}
+              className="font-inter shrink-0 rounded-md border border-white/40 px-2 py-1 text-xs font-medium text-white hover:bg-white/10"
+            >
+              {person ? "Back to EasyLink AI" : "Talk to a person"}
+            </button>
           </div>
+
+          {person ? (
+            <PersonChat earlierQuestions={messages.filter((m) => m.role === "user").map((m) => m.content.slice(0, 200))} />
+          ) : (
+          <>
 
           <div
             ref={listRef}
@@ -404,6 +422,8 @@ export function EasylinkAiChatbot() {
               </button>
             </div>
           </div>
+          </>
+          )}
         </div>
       ) : null}
     </>
