@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
 import type { EventEnvelope, Principal } from "../core/envelope.js";
 import type { ActionService } from "../actions/service.js";
@@ -194,21 +195,40 @@ export class FileClassifier {
     const raw = docFormat ? await this.deps.bytes.raw(d, 4_500_000).catch(() => null) : null;
     const hint = [name, d.category, evt.data.slot].filter(Boolean).join(" | ");
 
-    const turn = await this.deps.model.converse({
-      tier: "fast",
-      system: SYSTEM_PROMPT,
-      maxTokens: 700,
-      messages: [
-        {
-          role: "user",
-          image: image ?? undefined,
-          document: raw && docFormat ? { format: docFormat, name, bytes: raw.bytes } : undefined,
-          text: `File: ${hint || "(no name)"}${image || raw ? "" : "\n(Contents not available; label from the name only.)"}`,
-        },
-      ],
-    });
-    const c = parseClassification(turn.text);
+    // The model reads only what needs reading (photos, bills, scans). The same file
+    // uploaded again reuses its earlier reading; plain text and CSV are read directly.
+    const content = image?.bytes ?? raw?.bytes ?? null;
+    const sha = content ? createHash("sha256").update(content).digest("hex") : null;
+    const seen = sha ? await this.deps.store.getRecord("file_reading", sha).catch(() => undefined) : undefined;
+    let c: Classification | null;
+    let readBy: "earlier_reading" | "plain_text" | "model";
+    if (seen?.classification) {
+      c = structuredClone(seen.classification as Classification);
+      readBy = "earlier_reading";
+    } else if (raw && (docFormat === "csv" || docFormat === "txt")) {
+      c = readPlainText(hint, raw.bytes);
+      readBy = "plain_text";
+    } else {
+      const turn = await this.deps.model.converse({
+        tier: "fast",
+        system: SYSTEM_PROMPT,
+        maxTokens: 700,
+        messages: [
+          {
+            role: "user",
+            image: image ?? undefined,
+            document: raw && docFormat ? { format: docFormat, name, bytes: raw.bytes } : undefined,
+            text: `File: ${hint || "(no name)"}${image || raw ? "" : "\n(Contents not available; label from the name only.)"}`,
+          },
+        ],
+      });
+      c = parseClassification(turn.text);
+      readBy = "model";
+    }
     if (!c) return null;
+    if (sha && readBy !== "earlier_reading" && (image || raw)) {
+      await this.deps.store.putRecord("file_reading", { id: sha, classification: c, readBy, at: new Date().toISOString() }).catch(() => undefined);
+    }
 
     // Which records it belongs to: the customer and lead on the document, and whoever uploaded it.
     const links: RecordRef[] = [];
@@ -284,6 +304,28 @@ export class FileClassifier {
     }
     return c;
   }
+}
+
+/** Serial-looking tokens: 8–24 letters and digits with at least two digits. */
+const SERIAL = /\b(?=[A-Z0-9-]*\d[A-Z0-9-]*\d)[A-Z0-9][A-Z0-9-]{6,22}[A-Z0-9]\b/g;
+
+/**
+ * A plain-text or CSV file read without the model: serial numbers are picked
+ * out with a pattern, and the label comes from the upload slot or file name
+ * when it names one of the labels, otherwise "other_document".
+ */
+export function readPlainText(hint: string, bytes: Uint8Array): Classification {
+  const text = new TextDecoder().decode(bytes.subarray(0, 2_000_000)).toUpperCase();
+  // A serial has a letter, or is a run of at least 12 digits (so dates and phone numbers are left out).
+  const serials = [...new Set((text.match(SERIAL) ?? []).filter((t) => /[A-Z]/.test(t) || /^\d{12,}$/.test(t)))].slice(0, 500);
+  const h = hint.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  const named = FILE_LABELS.find((l) => l !== "other" && l !== "other_document" && h.includes(l));
+  return {
+    labels: [{ label: named ?? "other_document", confidence: named ? 0.9 : 0.6 }],
+    extracted: serials.length ? { panelSerials: serials.join(", ") } : {},
+    description: `Read as plain text without AI${serials.length ? `: ${serials.length} serial number${serials.length === 1 ? "" : "s"} found` : ""}.`,
+    issues: [],
+  };
 }
 
 export function parseClassification(text: string): Classification | null {
