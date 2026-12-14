@@ -4,7 +4,7 @@ Signal Master watches lead signals and drafts what to do next. It does not conta
 
 ## What wakes it
 
-Quote viewed, lead updated, lead lost, lead converted (won), `signal.raised` (household review, a quote opened in a new suburb, a suburb cluster, a commercial prospect, intent crossing 70), and a daily `timer.fired` with `job: signal_master` for leads that have been quiet for 14 days.
+Quote viewed, lead updated, lead lost, lead converted (won), `signal.raised` (household review, a quote opened in a new suburb, a suburb cluster, a commercial prospect, intent crossing 70), and a daily quiet sweep. The backend sends `timer.fired` with `job: signal_master` for up to 25 open leads that have had no plan for 14 days. That sweep reaches the agent only when `AI_PLATFORM_URL` and `AI_EVENT_INGEST_KEY` are set. Won and lost leads are left out of the sweep; those outcomes are recorded when the lead is won or lost.
 
 It plans again only when that signal is materially different from the last plan for the lead. That is how the model bill stays small.
 
@@ -26,7 +26,7 @@ The rows live in the backend tables `signal_master_memory` and `signal_master_pl
 
 ## Cost
 
-A plan is one fast-tier call, about 2,000 tokens in and 400 out. At the meter's rates that is about A$0.024. An active lead might change materially a few times a month, so expect roughly A$0.10 to A$0.20 per lead per month. A quiet lead is one sweep, about A$0.03. The daily cap stops a runaway.
+A plan is one fast-tier call. The meter defaults are A$0.0015 per 1,000 input tokens and A$0.0075 per 1,000 output tokens (`COST_FAST_IN`, `COST_FAST_OUT`). About 2,000 tokens in and 400 out is about A$0.006. The call is capped at 600 output tokens. An active lead might change materially a few times a month, so expect roughly A$0.02 to A$0.04 per lead per month. A quiet lead is one sweep, about A$0.006. The daily cap of A$5 stops a runaway.
 
 ## Portal
 

@@ -131,7 +131,7 @@ export class AiRuntime {
     }
 
     if (agent.id === "signal_master") {
-      const { runSignalMaster, backendSignalMemory, signalMasterLive } = await import("./signal-master.js");
+      const { runSignalMaster, backendSignalMemory, signalMasterLive, recordSignalOutcome } = await import("./signal-master.js");
       const leadLink = evt.links.find((l) => l.type === "lead");
       const leadId = evt.subject.type === "lead" ? evt.subject.id : leadLink?.id ?? null;
       const suburb = typeof evt.data.suburb === "string" ? evt.data.suburb : null;
@@ -169,6 +169,10 @@ export class AiRuntime {
           if (r.status === "executed") outcome = "executed";
           else if (r.status === "proposed") outcome = "proposed";
         }
+      }
+      if (leadId && (evt.type === "lead.lost" || evt.type === "lead.converted")) {
+        const tried = planned.plan?.title || "the last plan";
+        await recordSignalOutcome(leadId, evt.type === "lead.lost" ? "lost" : "won", tried);
       }
       await this.saveDecision({ decisionId, agent, evt, summary, lastAction, lastLevel, outcome, cost, contextHash: null });
       return { agentId: agent.id, outcome, steps: planned.planned ? 1 : 0, results };

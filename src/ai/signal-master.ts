@@ -4,9 +4,9 @@ import { turnCostAud } from "./model.js";
 
 /**
  * Signal Master. Shadow by default: it drafts tasks, emails, texts and call
- * scripts, and it never sends them. Live mode (SIGNAL_MASTER_LIVE=1) still
- * only produces drafts; sending stays with the existing approval, policy,
- * Spam Act and Do Not Call checks.
+ * scripts, and it never sends them. Live mode (SIGNAL_MASTER_LIVE=1) may
+ * create a staff task. Sending stays with a person, through the existing
+ * approval, policy, Spam Act and Do Not Call checks.
  *
  * A plan is skipped when the same signal has already been planned, and when
  * today's spend for this agent has hit SIGNAL_MASTER_DAILY_CAP_AUD (default $5).
@@ -174,6 +174,21 @@ export function backendSignalMemory(): SignalMemory {
       }).catch(() => undefined);
     },
   };
+}
+
+/** Writes the won/lost line into learning memory. Uses the backend outcome route when the service token is set. */
+export async function recordSignalOutcome(leadId: string, outcome: "won" | "lost", tried: string) {
+  const base = process.env.BACKEND_API_BASE_URL?.replace(/\/$/, "");
+  const token = process.env.AI_SERVICE_TOKEN;
+  if (base && token) {
+    await fetch(`${base}/leads/${encodeURIComponent(leadId)}/signal-master/outcome`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ outcome, tried }),
+    }).catch(() => undefined);
+    return;
+  }
+  await rememberOutcome(backendSignalMemory(), leadId, outcome, tried);
 }
 
 export async function rememberOutcome(memory: SignalMemory, leadId: string, outcome: "won" | "lost", tried: string) {
