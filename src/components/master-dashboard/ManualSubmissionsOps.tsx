@@ -1,5 +1,6 @@
 "use client";
 
+import { NSW_CER_PORTAL, isNswAddress } from "@/lib/paperwork/portals";
 import { useCallback, useEffect, useState } from "react";
 
 type Person = { id: string; name: string | null } | null;
@@ -122,7 +123,9 @@ export function ManualSubmissionsOps() {
               {data.items.map((i) => (
                 <tr key={i.id} className="border-t border-[#EEF1F7] align-top">
                   <td className="py-2 pr-3"><strong>{i.customer}</strong>{i.address ? <div className="text-[12px] text-[#5B6B80]">{i.address}</div> : null}</td>
-                  <td className="pr-3">{i.label}</td>
+                  <td className="pr-3">{i.label}{i.kind === "notice_of_completion" && isNswAddress(i.address) ? (
+                    <div><a href={NSW_CER_PORTAL.url} target="_blank" rel="noopener noreferrer" className="text-[12px] font-semibold text-[#1D4ED8] underline">NSW CER Installer Portal ↗</a></div>
+                  ) : null}</td>
                   <td className="whitespace-nowrap pr-3">{day(i.dueAt)}</td>
                   <td className="pr-3"><span className={`rounded px-1.5 py-0.5 text-[11.5px] font-bold ${STATE[i.state].cls}`}>{STATE[i.state].text}</span></td>
                   <td className="pr-3">

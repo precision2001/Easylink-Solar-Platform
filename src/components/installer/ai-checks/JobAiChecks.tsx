@@ -1,5 +1,6 @@
 "use client";
 
+import { NSW_CER_PORTAL } from "@/lib/paperwork/portals";
 import { useCallback, useEffect, useState } from "react";
 
 /**
@@ -222,6 +223,12 @@ export function JobAiChecks({ leadId }: { leadId: string }) {
               <dt className="font-semibold text-[#5B6B80]">Certificate</dt><dd className="m-0">{docs.state.certificate}: {docs.state.lodgedWith}. {docs.state.within}.</dd>
               <dt className="font-semibold text-[#5B6B80]">After install</dt><dd className="m-0">{docs.state.afterInstall.join("; ")}</dd>
             </dl>
+            {docs.state.state === "NSW" && (
+              <p className="m-0 mt-2">
+                <a href={NSW_CER_PORTAL.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#1D4ED8] underline">{NSW_CER_PORTAL.label} ↗</a>
+                <span className="text-[#5B6B80]"> · Installation Notification and CCEW. <a href={NSW_CER_PORTAL.help} target="_blank" rel="noopener noreferrer" className="underline">Help</a></span>
+              </p>
+            )}
           </details>
         )}
       </section>
