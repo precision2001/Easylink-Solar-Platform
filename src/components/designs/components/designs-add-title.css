@@ -1,0 +1,150 @@
+/*
+ * Equipment step titles sit on #FFEF62 → #F78D00.
+ * #111827 is 15.02:1 on the yellow end and 7.40:1 on the orange end.
+ * Sheen uses background-position. The plus uses transform and opacity.
+ * The dashed edge is an SVG stroke so the dashes follow the rounded
+ * corners; stroke-dashoffset marches them. Reduced motion keeps a
+ * static CSS dashed border.
+ */
+
+.designs-section-title {
+  color: #111827;
+}
+
+.designs-add-title {
+  position: relative;
+  isolation: isolate;
+  color: #111827;
+  background-color: transparent;
+  border-color: #111827;
+}
+
+.designs-add-title:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  color: #111827;
+}
+
+.designs-add-title:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.designs-add-title__plus,
+.designs-add-title > span {
+  position: relative;
+  z-index: 1;
+}
+
+.designs-add-title__plus {
+  display: inline-block;
+  line-height: 1;
+  transform-origin: center;
+}
+
+.designs-add-title__ring {
+  position: absolute;
+  inset: -2px;
+  z-index: 2;
+  display: none;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.designs-add-title__ring rect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  rx: 9px;
+  ry: 9px;
+  fill: none;
+  stroke: #111827;
+  stroke-width: 2px;
+  stroke-dasharray: 7 6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .designs-add-title {
+    border-color: transparent;
+  }
+
+  .designs-add-title::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: 8px;
+    pointer-events: none;
+    background-image: linear-gradient(
+      105deg,
+      transparent 40%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 60%
+    );
+    background-repeat: no-repeat;
+    background-size: 220% 100%;
+    background-position: 140% 0;
+    animation: designs-add-sheen 3.6s ease-in-out infinite;
+  }
+
+  .designs-add-title__ring {
+    display: block;
+  }
+
+  .designs-add-title__ring rect {
+    animation: designs-add-ants 1.2s linear infinite;
+  }
+
+  .designs-add-title:hover .designs-add-title__plus,
+  .designs-add-title:focus-visible .designs-add-title__plus {
+    animation: designs-add-plus 0.9s ease-in-out infinite;
+  }
+}
+
+@keyframes designs-add-sheen {
+  0%,
+  18% {
+    background-position: 140% 0;
+  }
+  58%,
+  100% {
+    background-position: -40% 0;
+  }
+}
+
+@keyframes designs-add-ants {
+  to {
+    stroke-dashoffset: -13;
+  }
+}
+
+@keyframes designs-add-plus {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-3px) scale(1.28);
+    opacity: 0.82;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .designs-add-title::before,
+  .designs-add-title__plus,
+  .designs-add-title__ring rect {
+    animation: none;
+  }
+
+  .designs-add-title {
+    border-color: #111827;
+  }
+
+  .designs-add-title__ring {
+    display: none;
+  }
+}
