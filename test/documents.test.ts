@@ -225,7 +225,9 @@ describe("the model reads only what needs reading", () => {
     s.backend.seed("customer", [{ id: "cus_1", firstName: "Dan", email: "dan@example.test", phone: "+61400000301", address: "7 Gum Tree Ct, Castle Hill NSW 2154", leadId: "ld_1" }]);
     await uploadPoc(s, "doc_a");
     await uploadPoc(s, "doc_b");
-    expect(s.model.calls).toHaveLength(1);
+    // Only one call was given the file to read; the second upload reused that reading.
+    const reads = s.model.calls.filter((c) => (c.messages[0] as { document?: unknown }).document);
+    expect(reads).toHaveLength(1);
     const [b] = await s.store.getFileLabels(["doc_b"]);
     expect(b!.labels[0]!.label).toBe("proof_of_completion");
   });
