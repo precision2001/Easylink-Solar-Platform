@@ -18,6 +18,8 @@ import {
 import { useAppSelector } from "@/lib/store/hooks";
 import { locationStepError } from "@/lib/designs/locationStep";
 import { prefetchRoofDesign } from "@/lib/roof-design/client";
+import { postcodeFromAddress } from "@/lib/tracking/beacon";
+import { rememberVisitorPostcode } from "@/lib/tracking/visitor-postcode";
 
 const MAP_CONTAINER: React.CSSProperties = {
   width: "100%",
@@ -144,6 +146,7 @@ export const DesignsLocationStepContent = forwardRef<
       geocoder.geocode({ location: latLng }, (results, status) => {
         if (status === google.maps.GeocoderStatus.OK && results?.[0]) {
           setSelectedAddress(results[0].formatted_address);
+          rememberVisitorPostcode(postcodeFromAddress(results[0].formatted_address));
           setAddressConfirmed(true);
           setLocationError(null);
         }
@@ -337,6 +340,7 @@ export const DesignsLocationStepContent = forwardRef<
   const selectSuggestion = useCallback(
     (suggestion: Suggestion) => {
       setSelectedAddress(suggestion.description);
+      rememberVisitorPostcode(postcodeFromAddress(suggestion.description));
       setSuggestions([]);
       setIsOpen(false);
 
@@ -377,6 +381,7 @@ export const DesignsLocationStepContent = forwardRef<
           (r) => r.geometry?.location_type === "ROOFTOP",
         );
         if (status === google.maps.GeocoderStatus.OK && rooftop) {
+          rememberVisitorPostcode(postcodeFromAddress(rooftop.formatted_address));
           moveTo(
             {
               lat: rooftop.geometry.location.lat(),

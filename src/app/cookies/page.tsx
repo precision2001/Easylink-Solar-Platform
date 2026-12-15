@@ -30,7 +30,7 @@ export default function CookiesPage() {
           body: (
             <>
             <P>
-              Our own website and portals record page views, clicks on buttons and links, form submissions (field names only, never what you type) and errors, linked to a visitor cookie. Our team and EasyLink AI use this to follow up enquiries and fix problems. It is switched off if your browser sends a Do Not Track or Global Privacy Control signal. Our{" "}
+              Our own website and portals record page views, clicks on buttons and links, form submissions (field names only) and errors, linked to a visitor cookie. A 4-digit Australian postcode you type, or one at the end of an address you pick, is kept in this browser and included with the page view. None of this is recorded if your browser sends a Do Not Track or Global Privacy Control signal. Our team and EasyLink AI use this to follow up enquiries and fix problems. Our{" "}
               <Link href="/privacy-policy#ai" className="font-semibold text-sky-700 underline">privacy policy</Link> explains how AI uses it.
             </P>
             <P>

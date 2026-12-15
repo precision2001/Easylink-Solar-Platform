@@ -37,3 +37,41 @@ export function beaconPath(pathname: string): string | null {
   if (!path.startsWith("/") || path.startsWith("//") || path.includes("..") || path.length > 120) return null;
   return path;
 }
+
+/** A 4-digit Australian postcode. Anything else, including a network address, is ignored. */
+export function typedAuPostcode(value: string | null | undefined): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  return /^\d{4}$/.test(text) ? text : null;
+}
+
+/**
+ * The postcode at the end of an address the visitor chose.
+ * "12 Smith St, Parramatta NSW 2150" and the same line with ", Australia" both yield 2150.
+ * A street number earlier in the line is left alone.
+ */
+export function postcodeFromAddress(address: string | null | undefined): string | null {
+  if (!address) return null;
+  const match = address.trim().match(/(?:^|[\s,])(\d{4})(?:\s*,?\s*(?:Australia|AU))?\s*$/i);
+  return match?.[1] ?? null;
+}
+
+/** Body for POST /api/track/visit. The postcode is included only when it is 4 digits. */
+export function visitPayload(input: { path: string; search: string; referrer: string; postcode?: string | null }): {
+  path: string;
+  consent: true;
+  source?: string;
+  referrer?: string;
+  postcode?: string;
+} {
+  const source = visitSource(input.search);
+  const referrer = visitReferrer(input.referrer);
+  const postcode = typedAuPostcode(input.postcode);
+  return {
+    path: input.path,
+    consent: true,
+    ...(source ? { source } : {}),
+    ...(referrer ? { referrer } : {}),
+    ...(postcode ? { postcode } : {}),
+  };
+}

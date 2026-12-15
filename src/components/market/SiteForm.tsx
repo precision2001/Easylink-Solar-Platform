@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Btn, Field, inputCls } from "@/components/jobs/ui";
 import { aud, type ReadySite } from "@/lib/ai-platform/market";
 import { dcAcLimitLabel, dcAcLimitPercent } from "@/lib/designer/designRules";
+import { rememberVisitorPostcode } from "@/lib/tracking/visitor-postcode";
 
 export type SiteInput = Partial<ReadySite>;
 
@@ -82,7 +83,11 @@ export function SiteForm({ initial, staff, busy, error, onSave }: { initial?: Re
           </select>
         </Field>
         <Field label="Postcode">
-          <input className={inputCls} inputMode="numeric" value={s.postcode ?? ""} onChange={(e) => up({ postcode: e.target.value.replace(/\D/g, "").slice(0, 4) })} />
+          <input className={inputCls} inputMode="numeric" value={s.postcode ?? ""} onChange={(e) => {
+            const postcode = e.target.value.replace(/\D/g, "").slice(0, 4);
+            up({ postcode });
+            rememberVisitorPostcode(postcode);
+          }} />
         </Field>
         <Field label="Roof">
           <select className={inputCls} value={s.roof} onChange={(e) => up({ roof: e.target.value })}>

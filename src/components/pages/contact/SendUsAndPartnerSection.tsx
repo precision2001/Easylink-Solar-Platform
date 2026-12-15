@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { toast } from "react-toastify";
 import { WhatsAppContact } from "@/components/whatsapp/WhatsAppContact";
+import { postcodeFromAddress } from "@/lib/tracking/beacon";
+import { rememberVisitorPostcode } from "@/lib/tracking/visitor-postcode";
 
 const contactItems: { label: string; value: string; href?: string }[] = [
   { label: "Mobile", value: "04 818 575 08", href: "tel:+61481857508" },
@@ -39,7 +41,9 @@ export function SendUsAndPartnerSection() {
     return (
       e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     ) => {
-      setForm((prev) => ({ ...prev, [field]: e.target.value }));
+      const value = e.target.value;
+      setForm((prev) => ({ ...prev, [field]: value }));
+      if (field === "address") rememberVisitorPostcode(postcodeFromAddress(value));
     };
   }
 
@@ -102,7 +106,7 @@ export function SendUsAndPartnerSection() {
                 Send us a message
               </h2>
               <p className="mt-2 text-sm text-slate-200">
-                Fill out the form below and we'll get back to you shortly.
+                Fill out the form below and we&apos;ll get back to you shortly.
               </p>
 
               <form

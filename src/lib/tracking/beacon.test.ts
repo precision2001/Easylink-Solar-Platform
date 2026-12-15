@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyticsAllowed, beaconPath, clientIpHeader, visitReferrer, visitSource } from "./beacon";
+import { analyticsAllowed, beaconPath, clientIpHeader, postcodeFromAddress, typedAuPostcode, visitPayload, visitReferrer, visitSource } from "./beacon";
 
 describe("clientIpHeader", () => {
   it("forwards only the address header the backend hashes", () => {
@@ -22,6 +22,35 @@ describe("visit fields", () => {
     expect(analyticsAllowed({ doNotTrack: "1" })).toBe(false);
     expect(analyticsAllowed({ doNotTrack: null, globalPrivacyControl: true })).toBe(false);
     expect(analyticsAllowed({ doNotTrack: null })).toBe(true);
+  });
+});
+
+describe("typed postcode", () => {
+  it("keeps a 4-digit postcode and drops anything else", () => {
+    expect(typedAuPostcode("2150")).toBe("2150");
+    expect(typedAuPostcode(" 2000 ")).toBe("2000");
+    expect(typedAuPostcode("215")).toBeNull();
+    expect(typedAuPostcode("21500")).toBeNull();
+    expect(typedAuPostcode("203.0.113.10")).toBeNull();
+    expect(typedAuPostcode("2150 Smith St")).toBeNull();
+  });
+  it("reads a trailing postcode from an address", () => {
+    expect(postcodeFromAddress("12 Smith St, Parramatta NSW 2150")).toBe("2150");
+    expect(postcodeFromAddress("123 George St, Sydney NSW 2000, Australia")).toBe("2000");
+    expect(postcodeFromAddress("1234 Smith St")).toBeNull();
+    expect(postcodeFromAddress("2150 Smith Street, Sydney")).toBeNull();
+    expect(postcodeFromAddress("")).toBeNull();
+  });
+  it("puts only a valid postcode on the visit body", () => {
+    expect(visitPayload({ path: "/designs", search: "utm_source=google", referrer: "https://news.example/story?token=abc", postcode: "2150" })).toEqual({
+      path: "/designs",
+      consent: true,
+      source: "google",
+      referrer: "news.example/story",
+      postcode: "2150",
+    });
+    expect(visitPayload({ path: "/designs", search: "", referrer: "", postcode: "203.0.113.10" })).toEqual({ path: "/designs", consent: true });
+    expect(visitPayload({ path: "/quote", search: "", referrer: "" })).not.toHaveProperty("postcode");
   });
 });
 

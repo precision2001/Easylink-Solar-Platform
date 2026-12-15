@@ -22,6 +22,7 @@ import {
   type Fulfilment,
   type Warehouse,
 } from "@/lib/cart/orders-api";
+import { rememberVisitorPostcode } from "@/lib/tracking/visitor-postcode";
 
 const GRADIENT = "linear-gradient(121.47deg, rgb(32, 148, 243) 0%, rgb(23, 207, 207) 100%)";
 const PREFS_KEY = "easylink.cart.prefs.v1";
@@ -378,7 +379,11 @@ export function CartCheckoutPage() {
                 </div>
                 <div>
                   <label className={LABEL} htmlFor="co-postcode">Postcode</label>
-                  <input id="co-postcode" className={INPUT} value={postcode} inputMode="numeric" maxLength={4} onChange={(e) => setPostcode(e.target.value.replace(/\D/g, ""))} autoComplete="postal-code" />
+                  <input id="co-postcode" className={INPUT} value={postcode} inputMode="numeric" maxLength={4} onChange={(e) => {
+                    const next = e.target.value.replace(/\D/g, "");
+                    setPostcode(next);
+                    rememberVisitorPostcode(next);
+                  }} autoComplete="postal-code" />
                   {errors.postcode ? <p className="mt-1 text-[11px] text-danger">{errors.postcode}</p> : null}
                 </div>
               </div>

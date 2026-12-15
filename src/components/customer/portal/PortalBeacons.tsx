@@ -2,21 +2,26 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { beaconPath } from "@/lib/tracking/beacon";
+import { analyticsAllowed, beaconPath } from "@/lib/tracking/beacon";
+import { readVisitorPostcode } from "@/lib/tracking/visitor-postcode";
 
 /**
  * Tells the backend which portal page is open, and how long a quote stays on
- * screen. Nothing about the network address is sent.
+ * screen. A 4-digit postcode already kept for this browser is included.
+ * Nothing about the network address is sent. The postcode is left out when
+ * the browser sends Do Not Track or Global Privacy Control.
  */
 export function PortalBeacons() {
   const pathname = usePathname() || "";
   useEffect(() => {
     const path = beaconPath(pathname);
     if (path) {
+      const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+      const postcode = analyticsAllowed(nav) ? readVisitorPostcode() : null;
       void fetch("/api/track/page", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ path }),
+        body: JSON.stringify({ path, ...(postcode ? { postcode } : {}) }),
       });
     }
     const quote = new URLSearchParams(window.location.search).get("quote");

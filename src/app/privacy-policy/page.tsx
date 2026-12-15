@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
                 "Your designs, quotes, orders and payments, including the payment method you chose. We don't store full card numbers; our payment providers do.",
                 "Your project: site details, photos, documents, certificates and installation records.",
                 "Conversations: messages, emails, SMS, chats with EasyLink AI, and recordings and transcripts of phone calls with us.",
-                "How you use our website and portals: pages visited, buttons and links clicked, which forms you submit (the names of the fields, never what you type), errors you run into, and the device and browser you use.",
+                "How you use our website and portals: pages visited, buttons and links clicked, which forms you submit (the names of the fields, not what you type), a 4-digit Australian postcode you enter or that ends an address you pick, errors you run into, and the device and browser you use.",
                 "Your calling and marketing choices: what you have agreed to, when, and any request not to be contacted.",
               ]}
             />
@@ -51,7 +51,7 @@ export default function PrivacyPolicyPage() {
                 ]}
               />
               <P>
-                Our website and portals also record how they are used: page views, clicks on buttons and links, form submissions (field names only) and errors, linked to a visitor cookie and, once you sign in or save a design, to your record. This is not recorded if your browser sends a Do Not Track or Global Privacy Control signal. A website analytics service separately records how pages are used; see our{" "}
+                Our website and portals also record how they are used: page views, clicks on buttons and links, form submissions (field names only) and errors, linked to a visitor cookie and, once you sign in or save a design, to your record. A 4-digit Australian postcode you type, or one at the end of an address you pick, is included with that page view and kept in this browser for later pages. This is not recorded if your browser sends a Do Not Track or Global Privacy Control signal. A website analytics service separately records how pages are used; see our{" "}
                 <Link href="/cookies" className="font-semibold text-sky-700 underline">
                   cookie policy
                 </Link>

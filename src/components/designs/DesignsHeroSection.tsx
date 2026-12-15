@@ -26,6 +26,8 @@ import { fetchCustomerProfile } from "@/lib/customers/profile";
 import { setUser } from "@/lib/store/customerAuthSlice";
 import { captureAttribution } from "@/lib/designs/attribution";
 import { leadPrefillFrom } from "@/lib/designs/leadDesignLink";
+import { postcodeFromAddress } from "@/lib/tracking/beacon";
+import { rememberVisitorPostcode } from "@/lib/tracking/visitor-postcode";
 import { roofDesignFor } from "@/lib/roof-design/client";
 import { useGoogleMaps } from "@/components/providers/GoogleMapsProvider";
 import { DesignTopBar } from "../modules/DesignTopBar";
@@ -78,6 +80,11 @@ export function DesignsHeroSection({
 }: DesignsHeroSectionProps) {
   const dispatch = useAppDispatch();
   const proposal = useAppSelector(selectDesignProposal);
+  // A saved, restored or lead address already ends in a postcode. Send it
+  // without waiting for the visitor to pick the suggestion again.
+  useEffect(() => {
+    rememberVisitorPostcode(postcodeFromAddress(proposal.customer.address));
+  }, [proposal.customer.address]);
   const customerUser = useAppSelector((s) => s.customerAuth.user);
   const searchParams = useSearchParams();
   const editingDesignId = searchParams.get("designId");

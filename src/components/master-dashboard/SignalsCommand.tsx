@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { signalPostcodeLabel } from "@/components/master-dashboard/signal-postcode";
 
 type Actor = "customer" | "installer" | "ops" | "signal_master" | "system";
 type LiveVisitor = {
@@ -11,6 +12,8 @@ type LiveVisitor = {
   channel: string;
   suburb: string | null;
   postcode: string | null;
+  /** typed: the visitor entered it. ip: city coordinate, approximate. Missing on an older payload. */
+  postcodeSource?: "typed" | "ip" | null;
   state: string | null;
   device: string;
   network: string;
@@ -25,6 +28,8 @@ type Activity = {
   text: string;
   source: string | null;
   suburb: string | null;
+  postcode?: string | null;
+  postcodeSource?: "typed" | "ip" | null;
   leadId: string | null;
   name: string | null;
   count: number;
@@ -46,8 +51,8 @@ type Board = {
   places: {
     heatWaiting: string[];
     commercialWaiting: string[];
-    heat: { suburb: string; state: string | null; week: number; month: number }[];
-    commercial: { company: string; domain: string | null; page: string; suburb: string | null; state: string | null; at: string }[];
+    heat: { suburb: string; postcode?: string | null; postcodeSource?: "typed" | "ip" | null; state: string | null; week: number; month: number }[];
+    commercial: { company: string; domain: string | null; page: string; suburb: string | null; postcode?: string | null; postcodeSource?: "typed" | "ip" | null; state: string | null; at: string }[];
     trend: { day: string; signals: number }[];
   };
 };
@@ -70,6 +75,19 @@ function when(iso: string) {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return "";
   return at.toLocaleString("en-AU", { timeZone: "Australia/Sydney", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
+
+function PostcodeMark({ postcode, source }: { postcode?: string | null; source?: string | null }) {
+  const label = signalPostcodeLabel(postcode, source);
+  if (!label) return null;
+  if (!label.approximate) return <span> {label.text}</span>;
+  return (
+    <span className="font-normal text-[#64748B]">
+      {" "}
+      {label.text}{" "}
+      <span className="rounded-full bg-[#FEF3C7] px-1.5 py-[1px] text-[11px] font-bold uppercase tracking-wide text-[#92400E]">approx</span>
+    </span>
+  );
 }
 
 function Waiting({ lines }: { lines: string[] }) {
@@ -102,7 +120,7 @@ const EMPTY_LIVE: LiveData = {
   ready: { ipHash: false, geo: false },
   waiting: [
     "Visits are not being stored yet. The API needs IP_HASH_SECRET before a hashed visitor can appear here.",
-    "Suburb and state wait on a GeoIP file (GEOIP_DB_PATH). DB-IP City Lite has a city and a state, and no postcode.",
+    "Suburb and state wait on a GeoIP file (GEOIP_DB_PATH). DB-IP City Lite has a city and a state. An Australian postcode is taken from that city coordinate and marked approximate.",
   ],
   visitors: [],
 };
@@ -176,7 +194,7 @@ export function SignalsCommand({ preview }: { preview?: "live" | "empty" }) {
               </span>
               <h2 className="m-0 text-[18px] font-bold text-[#0F172A]">Live now</h2>
             </div>
-            <p className="m-0 mt-1 text-[14px] text-[#475569]">Anonymous visitors. Suburb and state only. Refreshes every few seconds.</p>
+            <p className="m-0 mt-1 text-[14px] text-[#475569]">Anonymous visitors. Suburb, postcode and state. A postcode from the network is marked approximate. Refreshes every few seconds.</p>
           </div>
           <div className="flex gap-2 text-[13px]">
             <span className="rounded-full bg-[#DCFCE7] px-3 py-1 font-semibold text-[#166534]">{onNow} on the site</span>
@@ -200,7 +218,7 @@ export function SignalsCommand({ preview }: { preview?: "live" | "empty" }) {
                   {" · "}
                   {v.suburb || "Unknown suburb"}
                   {v.state ? `, ${v.state}` : ""}
-                  {v.postcode ? ` ${v.postcode}` : ""}
+                  <PostcodeMark postcode={v.postcode} source={v.postcodeSource} />
                 </p>
                 <p className="m-0 mt-1 text-[12.5px] text-[#64748B]">
                   {v.device} · {when(v.seenAt)}
@@ -258,6 +276,7 @@ export function SignalsCommand({ preview }: { preview?: "live" | "empty" }) {
                     <span className="mt-0.5 block text-[12.5px] text-[#64748B]">
                       {row.source || "No source"}
                       {row.suburb ? ` · ${row.suburb}` : ""}
+                      <PostcodeMark postcode={row.postcode} source={row.postcodeSource} />
                     </span>
                   </span>
                 </li>
@@ -302,7 +321,7 @@ export function SignalsCommand({ preview }: { preview?: "live" | "empty" }) {
       <div className="grid gap-5 lg:grid-cols-2">
         <section aria-label="Suburb heat" className="rounded-[16px] border border-[#E2E8F0] bg-white p-5">
           <h2 className="m-0 text-[18px] font-bold text-[#0F172A]">Suburb heat</h2>
-          <p className="m-0 mt-1 text-[14px] text-[#475569]">Website visits by suburb. Not matched to a person.</p>
+          <p className="m-0 mt-1 text-[14px] text-[#475569]">Website visits by suburb. Not matched to a person. A postcode from the network is marked approximate.</p>
           <div className="mt-3">
             <Waiting lines={board?.places.heatWaiting ?? []} />
           </div>
@@ -321,6 +340,7 @@ export function SignalsCommand({ preview }: { preview?: "live" | "empty" }) {
                     <td className="border-b border-[#EEF2F6] py-2 font-semibold text-[#0F172A]">
                       {row.suburb}
                       {row.state ? <span className="font-normal text-[#64748B]"> · {row.state}</span> : null}
+                      <PostcodeMark postcode={row.postcode} source={row.postcodeSource} />
                     </td>
                     <td className="border-b border-[#EEF2F6] py-2 tabular-nums">{row.week}</td>
                     <td className="border-b border-[#EEF2F6] py-2 tabular-nums">{row.month}</td>
@@ -356,7 +376,8 @@ export function SignalsCommand({ preview }: { preview?: "live" | "empty" }) {
                 <span className="text-[#475569]">
                   {c.page}
                   {c.suburb ? ` · ${c.suburb}` : ""}
-                  {c.state ? `, ${c.state}` : ""} · {when(c.at)}
+                  {c.state ? `, ${c.state}` : ""}
+                  <PostcodeMark postcode={c.postcode} source={c.postcodeSource} /> · {when(c.at)}
                 </span>
               </li>
             ))}
@@ -388,9 +409,9 @@ const PREVIEW_LIVE: LiveData = {
   ready: { ipHash: true, geo: true },
   waiting: [],
   visitors: [
-    { label: "Visitor 9F2E", page: "Quote", path: "/quote", channel: "Website", suburb: "Castle Hill", postcode: null, state: "NSW", device: "phone", network: "unknown", seenAt: new Date().toISOString(), now: true },
-    { label: "Visitor 14AB", page: "Design tool", path: "/design", channel: "Website", suburb: "Parramatta", postcode: null, state: "NSW", device: "desktop", network: "unknown", seenAt: new Date(Date.now() - 8 * 60000).toISOString(), now: false },
-    { label: "Visitor 88C1", page: "Commercial", path: "/commercial", channel: "Website", suburb: "North Sydney", postcode: null, state: "NSW", device: "desktop", network: "unknown", seenAt: new Date(Date.now() - 2 * 60000).toISOString(), now: true },
+    { label: "Visitor 9F2E", page: "Quote", path: "/quote", channel: "Website", suburb: "Castle Hill", postcode: "2154", postcodeSource: "typed", state: "NSW", device: "phone", network: "unknown", seenAt: new Date().toISOString(), now: true },
+    { label: "Visitor 14AB", page: "Design tool", path: "/design", channel: "Website", suburb: "Parramatta", postcode: "2150", postcodeSource: "ip", state: "NSW", device: "desktop", network: "unknown", seenAt: new Date(Date.now() - 8 * 60000).toISOString(), now: false },
+    { label: "Visitor 88C1", page: "Commercial", path: "/commercial", channel: "Website", suburb: "North Sydney", postcode: "2060", postcodeSource: "ip", state: "NSW", device: "desktop", network: "unknown", seenAt: new Date(Date.now() - 2 * 60000).toISOString(), now: true },
   ],
 };
 
@@ -400,7 +421,7 @@ const PREVIEW_BOARD: Board = {
     rows: [
       { at: new Date().toISOString(), actor: "customer", event: "quote_opened", text: "Opened Quote Q-1204", source: "Google", suburb: null, leadId: "lead-1", name: "Ada Nguyen", count: 1 },
       { at: new Date(Date.now() - 20 * 60000).toISOString(), actor: "installer", event: "call_out", text: "Installer called the customer", source: "Phone", suburb: null, leadId: "lead-1", name: "Ada Nguyen", count: 2 },
-      { at: new Date(Date.now() - 50 * 60000).toISOString(), actor: "signal_master", event: "plan", text: "Draft plan: Group buy in Castle Hill", source: "Signal Master", suburb: "Castle Hill", leadId: "lead-2", name: null, count: 1 },
+      { at: new Date(Date.now() - 50 * 60000).toISOString(), actor: "signal_master", event: "plan", text: "Draft plan: Group buy in Castle Hill", source: "Signal Master", suburb: "Castle Hill", postcode: "2154", postcodeSource: "typed", leadId: "lead-2", name: null, count: 1 },
       { at: new Date(Date.now() - 70 * 60000).toISOString(), actor: "ops", event: "call_out", text: "Called the customer", source: "Phone", suburb: null, leadId: "lead-3", name: "Sam Cole", count: 1 },
     ],
   },
@@ -415,8 +436,8 @@ const PREVIEW_BOARD: Board = {
     heatWaiting: [],
     commercialWaiting: ["Company names wait on COMMERCIAL_LOOKUP_KEY. Lookup runs only for a hosting or VPN network on a commercial or strata page, never for a home connection."],
     heat: [
-      { suburb: "Castle Hill", state: "NSW", week: 14, month: 41 },
-      { suburb: "Parramatta", state: "NSW", week: 9, month: 22 },
+      { suburb: "Castle Hill", postcode: "2154", postcodeSource: "typed", state: "NSW", week: 14, month: 41 },
+      { suburb: "Parramatta", postcode: "2150", postcodeSource: "ip", state: "NSW", week: 9, month: 22 },
     ],
     commercial: [],
     trend: [

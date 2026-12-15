@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { aud, DEAL_TYPES, publicMarket, systemLine, type PublicDeal } from "@/lib/ai-platform/market";
+import { rememberVisitorPostcode } from "@/lib/tracking/visitor-postcode";
 
 /** Website /ready-deals: installers' approved deals, filtered by postcode, system, building and price. */
 export function ReadyDealsBrowser() {
@@ -36,7 +37,11 @@ export function ReadyDealsBrowser() {
         <h2 className="m-0 font-source-sans text-[18px] font-bold text-[#0F172A]">Find a deal</h2>
         <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#334155]">
           Your postcode
-          <input value={postcode} onChange={(e) => setPostcode(e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" placeholder="e.g. 2153" className="rounded-[10px] border border-[#CBD5E1] px-3 py-2 text-[15px] font-normal focus:border-[#0B4A7A] focus:outline-none" />
+          <input value={postcode} onChange={(e) => {
+            const next = e.target.value.replace(/\D/g, "").slice(0, 4);
+            setPostcode(next);
+            rememberVisitorPostcode(next);
+          }} inputMode="numeric" placeholder="e.g. 2153" className="rounded-[10px] border border-[#CBD5E1] px-3 py-2 text-[15px] font-normal focus:border-[#0B4A7A] focus:outline-none" />
           <span className="text-[12px] font-normal text-[#5B6B80]">Shows only installers who work in your area.</span>
         </label>
         <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
