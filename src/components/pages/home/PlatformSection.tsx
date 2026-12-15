@@ -49,7 +49,7 @@ export function PlatformSection() {
             Connecting customers and installers for seamless solar solutions
           </p>
           <p className="mx-auto mt-[11px] max-w-[753px] font-[family-name:var(--font-source-sans)] text-sm leading-[26px] text-text sm:text-base">
-            Whether you&apos;re looking to go solar or you&apos;re an installer ready to grow your business, Easylink Solar is your trusted platform for quality solar energy solutions across Australia.
+            Whether you&apos;re looking to go solar or you&apos;re an installer ready to grow your business, EasyLink Solar is your trusted platform for quality solar energy solutions across Australia.
           </p>
         </div>
 

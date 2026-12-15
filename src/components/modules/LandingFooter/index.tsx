@@ -86,7 +86,7 @@ export function FooterSection({
               Ready to Take Control of Your Energy?
             </h3>
             <p className="mx-auto mt-3 max-w-2xl text-slate-600">
-              Join thousands of homeowners already saving with Easylink Solar and
+              Join thousands of homeowners already saving with EasyLink Solar and
               BLUETTI products.
             </p>
             <div

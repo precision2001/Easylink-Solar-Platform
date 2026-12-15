@@ -167,7 +167,7 @@ export async function POST(request: Request) {
 
   const from =
     process.env.RESEND_FROM_EMAIL?.trim() ||
-    "Easylink Solar <onboarding@resend.dev>";
+    "EasyLink Solar <onboarding@resend.dev>";
 
   if (buffer.length < 100) {
     return NextResponse.json({ message: "PDF file is too small or empty." }, { status: 400 });
@@ -203,14 +203,14 @@ export async function POST(request: Request) {
   const sent = await resend.emails.send({
     from,
     to: [to],
-    subject: "Your Solar Energy System Proposal — Easylink Solar",
+    subject: "Your Solar Energy System Proposal — EasyLink Solar",
     html: `
       <p>Dear ${escapeHtml(salutation)},</p>
       <p>Thank you for the opportunity to present your Solar Energy System Proposal. Your PDF is attached to this email.</p>
       <p>The next step is a free site visit, where we check your roof, switchboard and shading so your price is exact.</p>
       <p><a href="${siteUrl()}/book" style="display:inline-block;background:#FFDE0B;color:#111C27;text-decoration:none;font-weight:bold;padding:12px 18px;border-radius:10px">Book your free site visit</a></p>
       <p>Prefer a call first? <a href="${siteUrl()}/book?kind=CALLBACK">Book a call back</a>.</p>
-      <p>Best regards,<br />Easylink Solar</p>
+      <p>Best regards,<br />EasyLink Solar</p>
     `,
     attachments: [
       {

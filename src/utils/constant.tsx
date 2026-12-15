@@ -19,7 +19,7 @@ export const HOME_PAGE = {
       line2: "Energy Storage",
     },
     subtitle:
-      "Easylink Solar installations by Solar Accreditation Australia Accredited Professional Installers.",
+      "EasyLink Solar installations by Solar Accreditation Australia Accredited Professional Installers.",
     primaryCta: { label: "Solar Design", href: "/designs" },
     secondaryCta: { label: "Explore Products", href: "/products" },
     slides: [
@@ -525,7 +525,7 @@ export const MASTER_DASHBOARD_NAV = [
 /** Master — Installers (Figma 3:13117) */
 export const MASTER_INSTALLERS_PAGE = {
   title: "Member Installers",
-  subtitle: "20 registered installers hosting Easylink Designer",
+  subtitle: "20 registered installers hosting EasyLink Designer",
 } as const;
 
 export type MasterInstallersFilterId =
@@ -1403,7 +1403,7 @@ export const MASTER_INVOICE_ROWS: MasterInvoiceRow[] = [
     id: "1",
     invoiceNumber: "INV-2026-001",
     kind: "internal",
-    fromName: "Easylink HQ",
+    fromName: "EasyLink HQ",
     to: { initials: "SP", name: "SolarMax Pro", avatarTone: "navy" },
     issueDate: "2026-02-15",
     dueDate: "2026-03-15",
@@ -1427,7 +1427,7 @@ export const MASTER_INVOICE_ROWS: MasterInvoiceRow[] = [
     id: "3",
     invoiceNumber: "INV-2026-003",
     kind: "internal",
-    fromName: "Easylink HQ",
+    fromName: "EasyLink HQ",
     to: { initials: "GE", name: "GreenGrid Energy", avatarTone: "navy" },
     issueDate: "2026-01-20",
     dueDate: "2026-02-20",
@@ -1451,7 +1451,7 @@ export const MASTER_INVOICE_ROWS: MasterInvoiceRow[] = [
     id: "5",
     invoiceNumber: "INV-2026-005",
     kind: "internal",
-    fromName: "Easylink HQ",
+    fromName: "EasyLink HQ",
     to: { initials: "SS", name: "SunPeak Solutions", avatarTone: "navy" },
     issueDate: "2026-02-05",
     dueDate: "2026-03-05",
@@ -1475,7 +1475,7 @@ export const MASTER_INVOICE_ROWS: MasterInvoiceRow[] = [
     id: "7",
     invoiceNumber: "INV-2026-007",
     kind: "internal",
-    fromName: "Easylink HQ",
+    fromName: "EasyLink HQ",
     to: { initials: "EI", name: "EcoWatt Installs", avatarTone: "navy" },
     issueDate: "2026-03-01",
     dueDate: "2026-03-31",
@@ -3249,7 +3249,7 @@ export const FAQS_PAGE = {
     {
       id: "ai-accuracy",
       categoryId: "general",
-      question: "How will Easylink Solar improve AI accuracy and speed?",
+      question: "How will EasyLink Solar improve AI accuracy and speed?",
       answer:
         "Our AI quoting engine uses satellite imagery and machine learning to analyse roof geometry, shading, and orientation. Continuous model updates and installer feedback loops improve quote accuracy toward 95% while reducing turnaround from days to minutes.",
       variant: "gold",
@@ -3259,7 +3259,7 @@ export const FAQS_PAGE = {
       categoryId: "general",
       question: "Will customers be able to track real-time solar savings?",
       answer:
-        "Yes. The Easylink customer dashboard connects to your inverter and battery data so you can monitor generation, consumption, export, and estimated savings in near real time once your system is commissioned.",
+        "Yes. The EasyLink customer dashboard connects to your inverter and battery data so you can monitor generation, consumption, export, and estimated savings in near real time once your system is commissioned.",
       variant: "blue",
     },
     {
@@ -3273,7 +3273,7 @@ export const FAQS_PAGE = {
     {
       id: "service-areas",
       categoryId: "general",
-      question: "Which areas does Easylink Solar currently service?",
+      question: "Which areas does EasyLink Solar currently service?",
       answer:
         "We partner with certified installers across major Australian metro and regional markets. Enter your postcode during quoting to confirm installer availability in your area.",
       variant: "blue",
@@ -3355,7 +3355,7 @@ export const FAQS_PAGE = {
       categoryId: "products",
       question: "How often should solar panels be maintained?",
       answer:
-        "Annual inspections help maintain output and safety. Easylink customers can enrol in a maintenance agreement for scheduled checks, cleaning recommendations, and performance reporting from the dashboard.",
+        "Annual inspections help maintain output and safety. EasyLink customers can enrol in a maintenance agreement for scheduled checks, cleaning recommendations, and performance reporting from the dashboard.",
       variant: "blue",
     },
   ],

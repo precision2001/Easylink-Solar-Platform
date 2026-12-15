@@ -9,7 +9,7 @@ const reviews = [
     name: "Dalton Tolentino Sandico",
     rating: 5,
     quote:
-      "I'm happy with the service that i have received from Easylink Solar. Highly Recommended!!",
+      "I'm happy with the service that i have received from EasyLink Solar. Highly Recommended!!",
     image: "/images/feedback/1.jpg",
   },
   {
@@ -23,7 +23,7 @@ const reviews = [
     name: "Cha Chie",
     rating: 5,
     quote:
-      "Sales representative Sujay is very transparent, a man of his words and will help you all the way, doesn't miss a call and messages. Very optimistic and professional. I've got a single phase main switch but the inverter I've chosen is a 3 phase inverter, they actually convert my single phase main switch to 3 phase free of charge! As for the team of installers led by David, exceptional as well. Very professional and installs the system neatly! Very happy with the experience! Thank you Easylink Solar!",
+      "Sales representative Sujay is very transparent, a man of his words and will help you all the way, doesn't miss a call and messages. Very optimistic and professional. I've got a single phase main switch but the inverter I've chosen is a 3 phase inverter, they actually convert my single phase main switch to 3 phase free of charge! As for the team of installers led by David, exceptional as well. Very professional and installs the system neatly! Very happy with the experience! Thank you EasyLink Solar!",
     image: "/images/feedback/3.jpg",
   },
   {
@@ -67,7 +67,7 @@ export function CustomerReviewsSection() {
             Customer Reviews
           </h2>
           <p className="mx-auto mt-4 max-w-[627px] font-source-sans text-base leading-6 text-muted">
-            Easylink Solar - Making solar energy accessible and affordable for
+            EasyLink Solar - Making solar energy accessible and affordable for
             every Australian home and business.
           </p>
         </div>
