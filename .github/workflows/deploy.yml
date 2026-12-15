@@ -72,6 +72,8 @@ jobs:
           PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL || 'https://57d6pvysfl.execute-api.ap-southeast-2.amazonaws.com' }}
           # The backend has the /projects and installer_assignments endpoints (on since 15 Dec 2026).
           BACKEND_PROJECTS_API: '1'
+          # Signal Master live: staff tasks only, never a customer send. Set this variable to 0 and redeploy for shadow.
+          SIGNAL_MASTER_LIVE: ${{ vars.SIGNAL_MASTER_LIVE || '1' }}
           STAFF_EMAIL: ${{ vars.STAFF_EMAIL || 'sales@easylinksolar.com.au' }}
           SMS_CONFIGURATION_SET: ${{ vars.SMS_CONFIGURATION_SET || 'easylink-ai' }}
           SMS_ORIGINATOR: ${{ vars.SMS_ORIGINATOR || 'EasyLink' }}
@@ -87,6 +89,7 @@ jobs:
             -c roofTraceModel="$(clean "$ROOF_TRACE_MODEL")" \
             -c publicApiUrl="$(clean "$PUBLIC_API_URL")" \
             -c backendProjectsApi="$(clean "$BACKEND_PROJECTS_API")" \
+            -c signalMasterLive="$(clean "$SIGNAL_MASTER_LIVE")" \
             -c staffEmail="$(clean "$STAFF_EMAIL")" \
             -c smsConfigurationSet="$(clean "$SMS_CONFIGURATION_SET")" \
             -c smsOriginator="$(clean "$SMS_ORIGINATOR")"

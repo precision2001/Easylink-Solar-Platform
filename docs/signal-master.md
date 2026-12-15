@@ -18,11 +18,15 @@ Three scopes, each compacted to the newest 2,000 characters plus a one-line summ
 
 The rows live in the backend tables `signal_master_memory` and `signal_master_plans`. Plans stay `draft`. The running agent reads and writes them through `BACKEND_API_BASE_URL` with `AI_SERVICE_TOKEN` (an admin service user). Without those two, it keeps the notes in the process only, so a new process starts blank.
 
-## Shadow mode
+## Live and shadow
 
-`SIGNAL_MASTER_LIVE` is unset by default. The agent has no send and no dial tool, and it does not create tasks. Draft emails, texts and call scripts wait on the lead card for a person. Turning live mode on (`SIGNAL_MASTER_LIVE=1`) lets it create a staff task from a task draft, through the existing task action, and tells Ops and the assigned installer. Installers who only cover the suburb get a line with the suburb and no name. It still never calls send or dial: a person sends the email, the text or the call, and those paths keep the approval level, policy, Spam Act consent and the Do Not Call gate.
+Production is live. The shared Lambda environment sets `SIGNAL_MASTER_LIVE` from CDK context `signalMasterLive`, which defaults to `1`. That map is on ApiFn, AiConsumerFn, ContactEventsFn, DeliveryReceiptsFn and RoofFacesFn (RoofWatchFn uses the same map). The Deploy workflow passes the `SIGNAL_MASTER_LIVE` repository or production environment variable, and uses `1` when the variable is unset, so a push to `release/aws` does not turn the agent back to shadow.
 
-`SIGNAL_MASTER_DAILY_CAP_AUD` defaults to 5. Past that, it does not call the model until the next Sydney day.
+`1` is live. The agent has no send and no dial tool. It may create a staff task from a task draft, through the existing task action, and tells Ops and the assigned installer. Installers who only cover the suburb get a line with the suburb and no name. It still never calls send or dial: a person sends the email, the text or the call, and those paths keep the approval level, policy, Spam Act consent and the Do Not Call gate.
+
+Any value other than `1` is shadow: drafts wait on the lead card, and it does not create tasks. To switch production back to shadow without a code change, set `SIGNAL_MASTER_LIVE` to `0` and run Deploy, or deploy with `-c signalMasterLive=0`.
+
+`SIGNAL_MASTER_DAILY_CAP_AUD` defaults to 5 and is not set by CDK. Past that, it does not call the model until the next Sydney day.
 
 ## Cost
 
