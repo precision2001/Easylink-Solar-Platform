@@ -398,7 +398,7 @@ export function EmailAccounts({ portal }: { portal: EmailPortal }) {
                               onChange={(e) => setSigEdit({ id: a.id, text: e.target.value })}
                               rows={5}
                               maxLength={2000}
-                              placeholder={"Kind regards,\nEasyLink Solar\n02 9070 1201 · easylinksolar.com.au"}
+                              placeholder={"Kind regards,\nEasyLink Solar\n02 9163 8128 · easylinksolar.com.au"}
                               className="w-full rounded-xl p-3 text-[14px]"
                               style={{ border: "1px solid #2196F3" }}
                             />

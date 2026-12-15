@@ -220,7 +220,7 @@ export function FaqDec2026() {
     const next = { ...votes, [id]: v };
     setVotes(next);
     try { localStorage.setItem(VOTES_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
-    showToast(v === "y" ? "Thanks for the feedback" : "Thanks. Call 1300 SOLAR LINK and we’ll help");
+    showToast(v === "y" ? "Thanks for the feedback" : "Thanks. Call 02 9163 8128 and we’ll help");
   };
   const copyLink = (id: string) => {
     const url = `${window.location.href.split("#")[0]}#${id}`;
@@ -303,7 +303,7 @@ export function FaqDec2026() {
               <div className="list" aria-live="polite">
                 {list.length === 0 ? (
                   <div className="empty">
-                    <b>No answer matches that yet</b>Try fewer words or another topic, or call 1300 SOLAR LINK.<br /><br />
+                    <b>No answer matches that yet</b>Try fewer words or another topic, or call <a href="tel:+61291638128">02 9163 8128</a>.<br /><br />
                     <button className="pop" type="button" onClick={() => { setCat("all"); setStatus("all"); setQuery(""); }}>Show all questions</button>
                   </div>
                 ) : (

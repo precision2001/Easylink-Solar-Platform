@@ -99,7 +99,7 @@ The system is tested, commissioned and connected. You receive your compliance ce
 [Live] If you buy one of our four standard system sizes, an accredited installer from our high-availability pool is nominated and committed to your job immediately. Site check, design sign-off, approvals and equipment ordering happen within a week, and we aim to install within 7 days of purchase where feasible.
 
 ### How can a customer get started?
-Visit easylinksolar.com.au and open the Design Platform, call us on 02 9070 1201, or chat with the AI assistant on the website. Have a recent electricity bill handy; it helps us size your system accurately.
+Visit easylinksolar.com.au and open the Design Platform, call us on 02 9163 8128, or chat with the AI assistant on the website. Have a recent electricity bill handy; it helps us size your system accurately.
 
 ### What is my ELS reference number?
 [Live] Every enquiry or design receives a unique EasyLink reference starting with ELS-. Quote it whenever you contact us so we can find your design and history instantly. One property can have more than one reference if you create several designs.
@@ -262,7 +262,7 @@ The system is commissioned and you receive your compliance certificate, warranty
 We work only with SAA-accredited, licensed installers; designs are checked before installation; and installers upload photos at each stage, which our system reviews automatically against our checklists.
 
 ### Who do I contact if there is a problem after installation?
-Contact EasyLink first on 02 9070 1201, by email at info@easylinksolar.com.au, or through your Customer Portal. We coordinate with your installer or the manufacturer as needed.
+Contact EasyLink first on 02 9163 8128, by email at info@easylinksolar.com.au, or through your Customer Portal. We coordinate with your installer or the manufacturer as needed.
 
 ## 8. For Residential Customers
 
@@ -345,7 +345,7 @@ Elite members get first right to EasyLink jobs in their nominated service areas.
 Product warranties are provided by the manufacturer and workmanship warranties by the installer. EasyLink is your single contact: lodge the claim with us and we manage it with the right party.
 
 ### How do I make a warranty claim?
-Use your Customer Portal, email sales@easylinksolar.com.au or call 02 9070 1201, quoting your ELS reference and including photos or monitoring screenshots of the issue.
+Use your Customer Portal, email sales@easylinksolar.com.au or call 02 9163 8128, quoting your ELS reference and including photos or monitoring screenshots of the issue.
 
 ### Are warranties transferable when I sell my home?
 Most manufacturer warranties transfer with the property. Check each manufacturer's conditions; we can help with the paperwork.
@@ -384,7 +384,7 @@ At easylinksolar.com.au/privacy, also linked in the website footer.
 ### How can I contact EasyLink Solar?
 | Channel | Details |
 |---|---|
-| Phone | 02 9070 1201. Jay, our AI assistant, answers every call, 24/7, and transfers you to our team during business hours |
+| Phone | 02 9163 8128. Jay, our AI assistant, answers every call, 24/7, and transfers you to our team during business hours |
 | Email | info@easylinksolar.com.au (general), sales@easylinksolar.com.au (sales and warranty) |
 | Website chat | AI assistant on easylinksolar.com.au, 24/7 |
 | Customer Portal | Messages, documents and project updates |
