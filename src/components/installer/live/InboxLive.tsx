@@ -12,8 +12,8 @@ type Emails = {
   counts: { unread: number; unlinked: number };
 };
 type Calls = { id: string; at: string; kind: "message" | "call"; title: string; detail: string | null; who: string; lead: { id: string; name: string } }[];
-type Chats = { id: string; leadId: string | null; customer: string; lastMessageAt: string; last: { author: string; name: string | null; body: string } | null }[];
-type Row = { key: string; channel: "Portal" | "Email" | "SMS" | "Call" | "Chat"; who: string; title: string; preview: string; at: string; unread: boolean; href: string; lead: string | null };
+type Chats = { id: string; leadId: string | null; channel?: string; customer: string; lastMessageAt: string; last: { author: string; name: string | null; body: string } | null }[];
+type Row = { key: string; channel: "Portal" | "Email" | "SMS" | "Call" | "Chat" | "WhatsApp"; who: string; title: string; preview: string; at: string; unread: boolean; href: string; lead: string | null };
 
 const when = (iso: string) => {
   const d = new Date(iso);
@@ -30,7 +30,7 @@ export function InboxLive() {
   const mail = useLive<Emails>("/api/installers/email/messages?folder=inbox&take=40");
   const calls = useLive<Calls>("/api/installers/ai/my/conversations");
   const chats = useLive<Chats>("/api/installers/web-chat");
-  const [channel, setChannel] = useState<"All" | "Portal" | "Email" | "SMS" | "Call" | "Chat">("All");
+  const [channel, setChannel] = useState<"All" | "Portal" | "Email" | "SMS" | "Call" | "Chat" | "WhatsApp">("All");
   const [q, setQ] = useState("");
 
   const rows = useMemo<Row[]>(() => {
@@ -60,7 +60,7 @@ export function InboxLive() {
     }
     for (const c of chats.data ?? []) {
       out.push({
-        key: `w-${c.id}`, channel: "Chat", who: c.customer, title: "Website chat with EasyLink",
+        key: `w-${c.id}`, channel: c.channel === "whatsapp" ? "WhatsApp" : "Chat", who: c.customer, title: c.channel === "whatsapp" ? "WhatsApp with EasyLink" : "Website chat with EasyLink",
         preview: c.last ? `${c.last.author === "visitor" ? "" : `${c.last.name ?? "EasyLink"}: `}${c.last.body}` : "", at: c.lastMessageAt, unread: false,
         href: c.leadId ? `/installers/dashboard/customers/record/${encodeURIComponent(c.leadId)}` : "/installers/dashboard/customers", lead: null,
       });
@@ -76,7 +76,7 @@ export function InboxLive() {
   const waiting = (conv.data ?? []).filter((c) => c.lastMessage?.senderId === c.customerId).length;
 
   return (
-    <LiveShell eyebrow="Communication" title="Inbox" intro="Your customers' portal messages, SMS, calls, voicemail and website chats on your jobs, and the email in your connected mailbox, newest first. Open one to reply or to see the job.">
+    <LiveShell eyebrow="Communication" title="Inbox" intro="Your customers' portal messages, SMS, calls, voicemail and website chats and WhatsApp messages on your jobs, and the email in your connected mailbox, newest first. Open one to reply or to see the job.">
       <div className="grid gap-3 sm:grid-cols-4">
         <Kpi k="Portal conversations" v={String(conv.data?.length ?? "—")} s={`${waiting} waiting for your reply`} tone={waiting ? "warn" : undefined} />
         <Kpi k="Unread email" v={emailConnected ? String(mail.data?.counts.unread ?? "—") : "—"} s={emailConnected ? "In your connected mailbox" : "No mailbox connected"} />
@@ -89,7 +89,7 @@ export function InboxLive() {
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {(["All", "Portal", "SMS", "Call", "Chat", "Email"] as const).map((c) => (
+        {(["All", "Portal", "SMS", "Call", "WhatsApp", "Chat", "Email"] as const).map((c) => (
           <button key={c} type="button" aria-pressed={channel === c} onClick={() => setChannel(c)}
             className={`rounded-full px-3 py-1 text-[13px] font-semibold ${channel === c ? "bg-[#1E3A8A] text-white" : "border border-[#DCE2EE] bg-white"}`}>{c}</button>
         ))}
@@ -101,7 +101,7 @@ export function InboxLive() {
           {rows.map((r) => (
             <li key={r.key} className="border-t border-[#EEF1F7] first:border-t-0">
               <Link href={r.href} className="flex gap-3 px-4 py-3 text-[13px] text-inherit no-underline hover:bg-[#F8FAFC]">
-                <span className={`mt-0.5 h-fit rounded px-1.5 py-0.5 text-[11px] font-bold ${r.channel === "Email" ? "bg-[#E0E7FF] text-[#3730A3]" : r.channel === "SMS" ? "bg-[#FEF3C7] text-[#92400E]" : r.channel === "Call" ? "bg-[#FCE7F3] text-[#9D174D]" : r.channel === "Chat" ? "bg-[#E0F2FE] text-[#075985]" : "bg-[#DCFCE7] text-[#166534]"}`}>{r.channel}</span>
+                <span className={`mt-0.5 h-fit rounded px-1.5 py-0.5 text-[11px] font-bold ${r.channel === "Email" ? "bg-[#E0E7FF] text-[#3730A3]" : r.channel === "SMS" ? "bg-[#FEF3C7] text-[#92400E]" : r.channel === "Call" ? "bg-[#FCE7F3] text-[#9D174D]" : r.channel === "WhatsApp" ? "bg-[#DCFCE7] text-[#166534]" : r.channel === "Chat" ? "bg-[#E0F2FE] text-[#075985]" : "bg-[#DCFCE7] text-[#166534]"}`}>{r.channel}</span>
                 <span className="min-w-0 grow">
                   <span className={`block truncate ${r.unread ? "font-bold" : "font-semibold"}`}>{r.who}{r.lead ? <span className="font-normal text-[#5A6478]"> · {r.lead}</span> : null}</span>
                   <span className="block truncate">{r.channel === "Portal" ? "" : r.title}</span>
