@@ -210,7 +210,7 @@ export function SendUsAndPartnerSection() {
             </div>
           </div>
 
-          <div className="bg-white p-6 sm:p-10">
+          <div className="flex flex-col bg-white p-6 sm:p-10">
             <h3 className="text-4xl font-bold tracking-tight text-slate-950">
               Contact Information
             </h3>
@@ -238,7 +238,7 @@ export function SendUsAndPartnerSection() {
                 </div>
               ))}
             </div>
-            <WhatsAppContact className="mt-8" context="I'm on your Contact page." />
+            <WhatsAppContact className="mt-8 lg:mt-auto" context="I'm on your Contact page." />
           </div>
         </div>
       </div>
