@@ -129,7 +129,7 @@ export function FooterSection({
             showCta ? "mt-12" : "mt-0"
           }`}
         >
-          <div>
+          <div className="flex flex-col">
             <div className="flex items-center gap-2">
               <Image
                 src="/images/logo.webp"
@@ -150,7 +150,7 @@ export function FooterSection({
               </Link>{" "}
               Distributor
             </p>
-            <WhatsAppContact variant="link" className="mt-4 text-sm" context="I found you on your website." />
+            <WhatsAppContact variant="link" className="mt-4 self-start text-sm lg:mt-auto lg:mb-12" context="I found you on your website." />
           </div>
 
           <div>
