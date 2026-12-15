@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BookingFlow } from "@/components/booking/BookingFlow";
+import { WhatsAppContact } from "@/components/whatsapp/WhatsAppContact";
 
 type Kind = "SITE_VISIT" | "CALLBACK" | "SERVICE";
 type Managed = { kind: Kind; label: string; startAt: string; when: string; status: string; firstName: string; rebookToken: string | null; past: boolean };
@@ -89,6 +90,7 @@ export function ManageBooking({ token }: { token: string }) {
                 <br />
                 {b.when} (Sydney time)
               </div>
+              <WhatsAppContact variant="link" className="self-start text-[15px]" context={`About my booking: ${b.label}, ${b.when}.`} />
               {cancelled || past ? (
                 b.rebookToken ? (
                   <a href={`/b/${b.rebookToken}`} className="flex min-h-11 items-center self-start rounded-[10px] bg-[#0369A1] px-4 text-[15px] font-semibold text-white no-underline">

@@ -10,6 +10,7 @@ import { CustomerHandover } from "@/components/customer/handover/CustomerHandove
 import { CustomerPreferences } from "@/components/customer/signing/CustomerPreferences";
 import { ai, AiNotConnectedError, type RecordRef } from "@/lib/ai-platform/client";
 import { useAppSelector } from "@/lib/store/hooks";
+import { WhatsAppContact } from "@/components/whatsapp/WhatsAppContact";
 
 /** "My Project": every file, message and step on the customer's install, from EasyLink and every installer assigned. */
 export default function CustomerProjectPage() {
@@ -36,6 +37,7 @@ export default function CustomerProjectPage() {
           <p className="m-0 text-[14px] text-white/75">Your installation step by step, and every document, photo and message from EasyLink and your installer.</p>
         </div>
         <CustomerBookingCard variant="row" />
+        <WhatsAppContact title="Questions about your installation?" line="WhatsApp the EasyLink Solar team about bookings, install day or paperwork." context="I have a question about my project." />
         {state === "loading" && <p className="text-[14px] text-white/75">Loading…</p>}
         {state === "none" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project will appear here once EasyLink has set it up.</div>}
         {state === "offline" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project files will appear here soon.</div>}

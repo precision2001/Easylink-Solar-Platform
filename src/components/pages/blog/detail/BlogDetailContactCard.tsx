@@ -1,5 +1,6 @@
 import Icon from "@/components/ui/Icons";
 import type { BlogDetailContact } from "@/utils/constant";
+import { WhatsAppContact } from "@/components/whatsapp/WhatsAppContact";
 
 type Props = {
   contact: BlogDetailContact;
@@ -37,6 +38,7 @@ export function BlogDetailContactCard({ contact }: Props) {
             {contact.emailLabel}
           </a>
         ) : null}
+        <WhatsAppContact variant="link" className="text-[14px]" context="I was reading your blog and have a question." />
       </div>
     </div>
   );

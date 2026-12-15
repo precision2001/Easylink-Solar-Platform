@@ -3,6 +3,7 @@ import { FooterSection } from "@/components/modules/LandingFooter";
 import { Header } from "@/components/modules/LandingHero";
 import Icon from "@/components/ui/Icons";
 import { AuthCard } from "@/components/ui/auth/AuthCard";
+import { WhatsAppContact } from "@/components/whatsapp/WhatsAppContact";
 
 export const metadata = {
   title: "Design saved | EasyLink Solar",
@@ -64,6 +65,10 @@ export default async function DesignSavedPage({
             >
               Email me a sign-in link
             </Link>
+            <div className="mt-1 flex w-full flex-col items-center gap-1.5 border-t border-warm-border pt-4">
+              <p className="m-0 font-dm-sans text-xs text-warm-gray">Questions about your design?</p>
+              <WhatsAppContact variant="pill" context="I've just designed my solar system on your website and have a question." />
+            </div>
           </div>
         </AuthCard>
       </main>
