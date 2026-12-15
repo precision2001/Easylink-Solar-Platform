@@ -178,7 +178,7 @@ export function InstallerHeader({
             <div className="flex size-9 items-center justify-center rounded-[7.72px] bg-navy-800">
               <Image
                 src="/images/solarDesignLogo.png"
-                alt="Easylink solar"
+                alt="EasyLink solar"
                 width={28}
                 height={28}
               />

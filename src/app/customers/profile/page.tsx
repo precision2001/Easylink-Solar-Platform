@@ -278,8 +278,8 @@ export default function CustomerProfilePage() {
               <div className="mt-2">
                 <ProfileEntityRow
                   initialsOverride="ES"
-                  title="Easylink Solar"
-                  subtitle="Powered by Easylink Designer"
+                  title="EasyLink Solar"
+                  subtitle="Powered by EasyLink Designer"
                   avatarVariant="gradient"
                 />
               </div>

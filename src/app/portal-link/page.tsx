@@ -4,7 +4,7 @@ import { BrandLink, TEXT_LINK } from "@/components/customer/auth/AuthBits";
 import { PortalLinkStatus } from "@/components/pages/portal-link/PortalLinkStatus";
 
 export const metadata = {
-  title: "Open your portal | Easylink Solar",
+  title: "Open your portal | EasyLink Solar",
   robots: { index: false, follow: false },
 };
 

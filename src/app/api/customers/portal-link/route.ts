@@ -70,7 +70,7 @@ export async function POST(request: Request) {
 
   if (input.action === "request") {
     return NextResponse.json({
-      message: extractMessage(payload, "If that email has an Easylink account, a sign-in link is on its way."),
+      message: extractMessage(payload, "If that email has an EasyLink account, a sign-in link is on its way."),
     });
   }
 

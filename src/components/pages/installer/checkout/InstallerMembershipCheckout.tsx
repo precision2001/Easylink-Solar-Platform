@@ -284,9 +284,9 @@ export function InstallerMembershipCheckout() {
   const blocked = current && ["TRIALING", "ACTIVE", "PAST_DUE"].includes(current.status);
 
   return (
-    <section className="bg-[#f8fafc] px-[max(5vw,16px)] py-[clamp(40px,6vw,88px)]">
+    <section className="bg-[#f8fafc] px-[max(5vw,16px)] pb-[clamp(40px,6vw,88px)] pt-[clamp(72px,8vw,112px)]">
       <div className="mx-auto max-w-[1180px]">
-        <p className="text-[14px] font-bold uppercase tracking-[.12em] text-[#F68A0A]">Installer membership</p>
+        <p className="scroll-mt-24 text-[14px] font-bold uppercase leading-5 tracking-[.12em] text-[#F68A0A]">Installer membership</p>
         <h1 className="mt-2 font-source-sans text-[clamp(32px,4vw,48px)] font-extrabold leading-[1.05] tracking-[-.02em] text-[#111c27]">
           Checkout
         </h1>

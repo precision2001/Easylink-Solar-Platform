@@ -208,7 +208,7 @@ export const INSTALLER_PAYMENT_BRANDS = [
     id: "afterpay",
     label: "Afterpay",
     logos: [{ name: "Afterpay", src: "/images/home/payment-afterpay.png" }],
-    note: "Paid in 4 instalments through Easylink's own Afterpay account. Subject to Afterpay's order-value limits.",
+    note: "Paid in 4 instalments through EasyLink's own Afterpay account. Subject to Afterpay's order-value limits.",
   },
   {
     id: "bnpl",

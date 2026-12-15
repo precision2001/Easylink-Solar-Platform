@@ -64,7 +64,7 @@ export function CustomerPlatformSection() {
               </div>
               <p className="mx-auto max-w-[753px] text-center font-source-sans text-[16px] leading-[26px] text-text">
                 Whether you&apos;re looking to go solar or you&apos;re an
-                installer ready to grow your business, Easylink Solar is your
+                installer ready to grow your business, EasyLink Solar is your
                 trusted platform for quality solar energy solutions across
                 Australia.
               </p>

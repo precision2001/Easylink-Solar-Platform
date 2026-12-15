@@ -42,7 +42,7 @@ export function TechnologySection() {
             Our Technology
           </h2>
           <h3 className="mt-4 font-source-sans text-xl font-semibold tracking-[-0.5px] text-ink">
-            Why Easylink is better than the rest?
+            Why EasyLink is better than the rest?
           </h3>
           <p className="mx-auto mt-4 max-w-[657px] font-source-sans text-base leading-6 text-muted">
             We are imaginers, and we know you are too. That&apos;s why we&apos;ve put a lot of engineering effort into building this tool, giving you a sneak peek of what going solar could look like for you.
@@ -55,7 +55,7 @@ export function TechnologySection() {
           {/* Header row */}
           <div className="flex items-center border-b border-border-soft bg-faint/50 px-4 py-4">
             <span className="flex-1 font-source-sans text-sm font-semibold text-ink">Features</span>
-            <span className="w-[150px] text-center font-source-sans text-sm font-semibold text-primary sm:w-[200px]">Easylink Solar</span>
+            <span className="w-[150px] text-center font-source-sans text-sm font-semibold text-primary sm:w-[200px]">EasyLink Solar</span>
             <span className="w-[120px] text-center font-source-sans text-sm font-semibold text-muted sm:w-[160px]">Competitors</span>
           </div>
 

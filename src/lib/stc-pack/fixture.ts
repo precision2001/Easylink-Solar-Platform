@@ -49,7 +49,7 @@ export function passingPack(): CompiledStcPack {
       customerPhone: "0412000111",
       customerEmail: "alex@example.com",
       installerName: "EasyLink Plus Pty Ltd",
-      installerPhone: "0290701201",
+      installerPhone: "0291638128",
       installerAbn: "14 699 805 000",
       formCustomerName: "Alex Morgan",
       formAddress: "7 Gum Tree Rd, Castle Hill NSW 2154",

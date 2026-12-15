@@ -2,7 +2,7 @@ import type { DemoChatMessage, MessageThreadContact } from "./types";
 
 export const MESSAGE_THREAD_CONTACTS: MessageThreadContact[] = [
   { id: "solarmax", displayName: "SolarMax Pro (Installer)" },
-  { id: "easylink", displayName: "Easylink Solar (HQ)" },
+  { id: "easylink", displayName: "EasyLink Solar (HQ)" },
 ];
 
 /** Oldest first — demo copy aligned with [Figma Messages](https://www.figma.com/design/1nV16sphzoxO15Zg8tfIDz/Final-Designs?node-id=3-18825). */
@@ -12,7 +12,7 @@ export const DEMO_MESSAGES_BY_CONTACT: Record<string, DemoChatMessage[]> = {
       id: "m1",
       role: "contact",
       timeLabel: "3 hours ago",
-      body: "Welcome to the Easylink Solar family! Your installer SolarMax Pro has been assigned to your project. Feel free to reach out if you have any questions.",
+      body: "Welcome to the EasyLink Solar family! Your installer SolarMax Pro has been assigned to your project. Feel free to reach out if you have any questions.",
     },
     {
       id: "m2",

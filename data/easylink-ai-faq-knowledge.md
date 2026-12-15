@@ -1,6 +1,6 @@
 # EasyLink AI knowledge base: Website & AI FAQ (December 2026)
 
-Source: Easylink Solar FAQ, December 2026 edition (replaces the February 2026 FAQ). For EasyLink AI: Jay (voice, inbound and outbound) and the website chat assistant.
+Source: EasyLink Solar FAQ, December 2026 edition (replaces the February 2026 FAQ). For EasyLink AI: Jay (voice, inbound and outbound) and the website chat assistant.
 
 ## How the AI must use this knowledge
 - Answer customer questions from this document. Speak as EasyLink AI; never name an AI model or vendor.
@@ -22,15 +22,15 @@ Source: Easylink Solar FAQ, December 2026 edition (replaces the February 2026 FA
 
 ## 1. Company Overview & Mission
 
-### What is Easylink Solar in one sentence?
-Easylink Solar is an Australian, AI-powered solar and battery platform that links homeowners, businesses, accredited installers and equipment suppliers so that going solar is simple, transparent and fast.
+### What is EasyLink Solar in one sentence?
+EasyLink Solar is an Australian, AI-powered solar and battery platform that links homeowners, businesses, accredited installers and equipment suppliers so that going solar is simple, transparent and fast.
 
-### What problem does Easylink Solar solve for customers and installers?
+### What problem does EasyLink Solar solve for customers and installers?
 - **For customers:** it removes opaque pricing, pushy sales and confusing choices. You design your own system online, see clear prices with current rebates already applied, and are matched with an accredited installer.
 - **For installers:** it removes the cost and uncertainty of finding customers. Installers receive pre-qualified jobs with an AI-prepared design, and manage quotes, customers and payments in the EasyLink Installer Portal.
 
-### When was Easylink Solar founded, and by whom?
-Easylink was founded in 2016 by brothers Sujay and Sumit Salvi, who bring complementary strengths to the business. The company operates as Easylink Plus and trades as Easylink Solar (easylinksolar.com.au).
+### When was EasyLink Solar founded, and by whom?
+EasyLink was founded in 2016 by brothers Sujay and Sumit Salvi, who bring complementary strengths to the business. The company operates as Easylink Plus and trades as EasyLink Solar (easylinksolar.com.au).
 
 ### Where are you based and which areas do you serve?
 We are based in Sydney and install Australia-wide, with solar site hubs in Darwin, Cairns, Noosa, Brisbane, Gold Coast, Tweed Heads, Byron Bay, Newcastle, Sydney, Wollongong, Melbourne, Geelong, Adelaide and Perth, plus installer partners in between. New Zealand is part of our longer-term expansion plans.
@@ -39,7 +39,7 @@ We are based in Sydney and install Australia-wide, with solar site hubs in Darwi
 **Mission:** to deliver premium solar, battery and home-electrification solutions using Clean Energy Council (CEC) approved equipment and accredited installers, with honest pricing and excellent service.
 **Vision:** to be the cornerstone of a connected energy ecosystem in Australia, where customers, installers and suppliers transact seamlessly on one AI-native platform.
 
-### What are Easylink Solar's core values?
+### What are EasyLink Solar's core values?
 | Value | What it means in practice |
 |---|---|
 | Transparency | Clear, itemised pricing with rebates shown. No hidden fees. |
@@ -50,8 +50,8 @@ We are based in Sydney and install Australia-wide, with solar site hubs in Darwi
 | Operational efficiency | Portals and automation that remove admin for installers and our team. |
 | Value creation | Maximum savings through right-sized systems, rebates, VPP programs and Express Install. |
 
-### What makes Easylink Solar different from installers, brokers and other marketplaces?
-|   | Easylink Solar | Traditional installers / brokers | Other marketplaces |
+### What makes EasyLink Solar different from installers, brokers and other marketplaces?
+|   | EasyLink Solar | Traditional installers / brokers | Other marketplaces |
 |---|---|---|---|
 | Pricing | Instant, itemised prices with current rebates applied | Often opaque; upselling common | Varies; rebates often not shown |
 | Design | Self-serve Design Platform using satellite roof data; three options to choose from | Manual designs after a sales visit | Form-based; quotes arrive days later |
@@ -63,7 +63,7 @@ We are based in Sydney and install Australia-wide, with solar site hubs in Darwi
 ### What milestones has the company achieved?
 | When | Milestone |
 |---|---|
-| 2016 | Easylink founded in Sydney by Sujay and Sumit Salvi. |
+| 2016 | EasyLink founded in Sydney by Sujay and Sumit Salvi. |
 | 2025 | AI quoting launched: satellite roof analysis, automated system configuration and rebate-inclusive pricing. Express Install and Ready Deals introduced. |
 | 2026 | EasyLink Design Platform and the Customer, Installer and Operations portals launched on EasyLink's own AWS platform. EasyLink Voice AI (Jay) went live; Afterpay / Zip payments being rolled out. Drone maintenance service and R&D program started. |
 | Ongoing | Consistent 5-star customer reviews. |
@@ -71,7 +71,7 @@ We are based in Sydney and install Australia-wide, with solar site hubs in Darwi
 ### Are you accredited by or affiliated with the Clean Energy Council?
 All equipment we sell is on the Clean Energy Council approved products lists, and every installation is carried out by Solar Accreditation Australia (SAA) accredited installers, which is what makes systems eligible for STCs and battery rebates. Electrical and building work is performed by appropriately licensed partners.
 
-### What is the story behind the name Easylink Solar?
+### What is the story behind the name EasyLink Solar?
 "Easy Link" describes what we do: make the link between customers, accredited installers and equipment suppliers easy, so that people can access clean energy without the usual complexity.
 
 ## 2. How the Platform Works
@@ -99,7 +99,7 @@ The system is tested, commissioned and connected. You receive your compliance ce
 [Live] If you buy one of our four standard system sizes, an accredited installer from our high-availability pool is nominated and committed to your job immediately. Site check, design sign-off, approvals and equipment ordering happen within a week, and we aim to install within 7 days of purchase where feasible.
 
 ### How can a customer get started?
-Visit easylinksolar.com.au and open the Design Platform, call us on 02 9070 1201, or chat with the AI assistant on the website. Have a recent electricity bill handy; it helps us size your system accurately.
+Visit easylinksolar.com.au and open the Design Platform, call us on 02 9163 8128, or chat with the AI assistant on the website. Have a recent electricity bill handy; it helps us size your system accurately.
 
 ### What is my ELS reference number?
 [Live] Every enquiry or design receives a unique EasyLink reference starting with ELS-. Quote it whenever you contact us so we can find your design and history instantly. One property can have more than one reference if you create several designs.
@@ -107,7 +107,7 @@ Visit easylinksolar.com.au and open the Design Platform, call us on 02 9070 1201
 ### How are customers matched with installers?
 EasyLink controls installer allocation to protect quality. Installers are selected on location, accreditation, experience with your type of system, workload and performance. Depending on the installer's membership level, jobs are offered by AI auto-assignment, open bid, or first right in their service area. For Express Install jobs, the installer is committed at the moment you purchase.
 
-### Does Easylink Solar install the systems itself?
+### Does EasyLink Solar install the systems itself?
 No. EasyLink manages the whole customer journey (design, pricing, approvals, scheduling and aftercare), while the physical work is performed by SAA-accredited, licensed installation partners. EasyLink remains your single point of contact throughout.
 
 ### Can customers track the progress of their installation?
@@ -235,7 +235,7 @@ From 1 July 2026, retailers in NSW, South East Queensland and South Australia mu
 ### What is a feed-in tariff?
 A feed-in tariff is the credit your retailer pays for solar power you export to the grid. Rates vary by retailer and state and have been falling, which is why using your own solar (or storing it in a battery) usually saves more than exporting it. Compare plans at energymadeeasy.gov.au, or at compare.energy.vic.gov.au in Victoria.
 
-### Does Easylink Solar handle the rebate paperwork?
+### Does EasyLink Solar handle the rebate paperwork?
 Yes. We prepare and lodge STC, battery rebate and state incentive paperwork as part of your installation.
 
 ### How much can I save through rebates?
@@ -262,7 +262,7 @@ The system is commissioned and you receive your compliance certificate, warranty
 We work only with SAA-accredited, licensed installers; designs are checked before installation; and installers upload photos at each stage, which our system reviews automatically against our checklists.
 
 ### Who do I contact if there is a problem after installation?
-Contact EasyLink first on 02 9070 1201, by email at info@easylinksolar.com.au, or through your Customer Portal. We coordinate with your installer or the manufacturer as needed.
+Contact EasyLink first on 02 9163 8128, by email at info@easylinksolar.com.au, or through your Customer Portal. We coordinate with your installer or the manufacturer as needed.
 
 ## 8. For Residential Customers
 
@@ -284,7 +284,7 @@ Buyers generally value lower running costs, and homes with solar can be more att
 ### Do I need council or strata approval?
 Most standard rooftop systems on houses do not need council approval, though heritage areas may. Apartments and shared roofs need owners corporation (strata) approval. Your network operator must approve the grid connection, which we arrange.
 
-### Can renters use Easylink Solar?
+### Can renters use EasyLink Solar?
 Renters can create designs and quotes, but installation needs the owner's consent. Portable power stations (BLUETTI, EcoFlow) and free-power retail plans such as the Solar Sharer Offer are options that don't need a rooftop system.
 
 ### What happens if I move house?
@@ -312,7 +312,7 @@ Manufacturer monitoring with fault alerts, scheduled inspections, and our drone 
 
 ## 10. Installer Partnership Program
 
-### What tools does Easylink Solar provide to installers?
+### What tools does EasyLink Solar provide to installers?
 [Live] The **EasyLink Installer Portal** includes:
 - jobs with AI-prepared designs and customer details;
 - custom quotes, packages and regional pricing;
@@ -345,7 +345,7 @@ Elite members get first right to EasyLink jobs in their nominated service areas.
 Product warranties are provided by the manufacturer and workmanship warranties by the installer. EasyLink is your single contact: lodge the claim with us and we manage it with the right party.
 
 ### How do I make a warranty claim?
-Use your Customer Portal, email sales@easylinksolar.com.au or call 02 9070 1201, quoting your ELS reference and including photos or monitoring screenshots of the issue.
+Use your Customer Portal, email sales@easylinksolar.com.au or call 02 9163 8128, quoting your ELS reference and including photos or monitoring screenshots of the issue.
 
 ### Are warranties transferable when I sell my home?
 Most manufacturer warranties transfer with the property. Check each manufacturer's conditions; we can help with the paperwork.
@@ -381,10 +381,10 @@ At easylinksolar.com.au/privacy, also linked in the website footer.
 
 ## 13. Contact & Support
 
-### How can I contact Easylink Solar?
+### How can I contact EasyLink Solar?
 | Channel | Details |
 |---|---|
-| Phone | 02 9070 1201. Jay, our AI assistant, answers every call, 24/7, and transfers you to our team during business hours |
+| Phone | 02 9163 8128. Jay, our AI assistant, answers every call, 24/7, and transfers you to our team during business hours |
 | Email | info@easylinksolar.com.au (general), sales@easylinksolar.com.au (sales and warranty) |
 | Website chat | AI assistant on easylinksolar.com.au, 24/7 |
 | Customer Portal | Messages, documents and project updates |
@@ -402,7 +402,7 @@ Contact us with your ELS reference and we will acknowledge your complaint within
 
 ## 14. Roadmap & Future Developments
 
-### What is on the Easylink Solar roadmap?
+### What is on the EasyLink Solar roadmap?
 | Development | Status | What it means for you |
 |---|---|---|
 | Design Platform (three options plus Maximum unlock) | Live | Design and price your system online in minutes. |
@@ -427,10 +427,10 @@ Real-time generation and usage are available today through manufacturer monitori
 ### Is there a mobile app?
 The Customer and Installer Portals are mobile-friendly web apps that work on any phone. A dedicated app will be considered as the portals grow.
 
-### Will Easylink Solar expand to new regions?
+### Will EasyLink Solar expand to new regions?
 We already serve customers across Australia through our installer network, and New Zealand is part of our longer-term plans.
 
-### What research and development is Easylink Solar doing?
+### What research and development is EasyLink Solar doing?
 We are growing an in-house R&D team focused on AI-native operations (voice, design and automation), drone-based panel maintenance, and next-generation solar technologies.
 
 ## 15. How the EasyLink AI Assistant Works
