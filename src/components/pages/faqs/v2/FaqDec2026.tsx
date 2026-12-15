@@ -351,7 +351,7 @@ export function FaqDec2026() {
           </a>
         </div>
         <div style={{ maxWidth: 720, margin: "28px auto 0" }}>
-          <WhatsAppContact tone="dark" title="Didn't find your answer?" line="Ask the EasyLink Solar team on WhatsApp. A real person replies." context="I was reading your FAQs and have a question." />
+          <WhatsAppContact tone="dark" title="Didn't find your answer?" line="Ask the EasyLink Solar team on WhatsApp." context="I was reading your FAQs and have a question." />
         </div>
       </section>
       <div className={`toast${toast ? " on" : ""}`} role="status">{toast}</div>
