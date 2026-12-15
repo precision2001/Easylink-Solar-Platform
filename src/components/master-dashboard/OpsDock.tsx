@@ -56,7 +56,7 @@ export function OpsDock() {
           aria-expanded={open === "chats"}
           className={`flex items-center gap-2 rounded-full px-4 py-3 text-[15px] font-extrabold shadow-xl ring-2 ring-white ${chats ? "animate-pulse bg-[#DC2626] text-white" : "bg-[#0F172A] text-white"}`}
         >
-          <span aria-hidden>💬</span> Website chats{chats ? ` · ${chats} waiting` : ""}
+          <span aria-hidden>💬</span> Chats{chats ? ` · ${chats} waiting` : ""}
         </button>
         <button
           type="button"
@@ -69,9 +69,9 @@ export function OpsDock() {
       </div>
 
       {open && (
-        <div role="dialog" aria-label={open === "chats" ? "Website chats" : "Action needed"} className="fixed bottom-32 left-5 z-[110] max-h-[calc(100vh-10rem)] w-[min(960px,calc(100vw-2.5rem))] overflow-y-auto rounded-2xl border border-[#CBD5E1] bg-white shadow-2xl">
+        <div role="dialog" aria-label={open === "chats" ? "Website & WhatsApp chats" : "Action needed"} className="fixed bottom-32 left-5 z-[110] max-h-[calc(100vh-10rem)] w-[min(960px,calc(100vw-2.5rem))] overflow-y-auto rounded-2xl border border-[#CBD5E1] bg-white shadow-2xl">
           <div className="sticky top-0 flex items-center justify-between border-b border-[#E3E8EF] bg-white px-4 py-2.5">
-            <strong className="text-[16px]">{open === "chats" ? "Website chats" : "Action needed"}</strong>
+            <strong className="text-[16px]">{open === "chats" ? "Website & WhatsApp chats" : "Action needed"}</strong>
             <button type="button" onClick={() => setOpen(null)} className="rounded-lg px-2 py-1 text-[20px] leading-none" aria-label="Close">×</button>
           </div>
           {open === "chats" ? <WebChatOps /> : (
