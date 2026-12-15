@@ -11,7 +11,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalDocument
       title="Privacy policy"
-      updated="4 December 2026"
+      updated="15 December 2026"
       intro={
         <P>
           {LEGAL_CONTACT.business} (&ldquo;EasyLink&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) designs and supplies solar, battery and related energy systems, and connects customers with licensed installers. This policy explains how we handle your personal information under the Privacy Act 1988 (Cth) and the Australian Privacy Principles.
@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
                 "Your designs, quotes, orders and payments, including the payment method you chose. We don't store full card numbers; our payment providers do.",
                 "Your project: site details, photos, documents, certificates and installation records.",
                 "Conversations: messages, emails, SMS, chats with EasyLink AI, and recordings and transcripts of phone calls with us.",
-                "How you use our website and portals: pages visited, buttons and links clicked, which forms you submit (the names of the fields, never what you type), errors you run into, and the device and browser you use.",
+                "How you use our website and portals: pages visited, buttons and links clicked, which forms you submit (the names of the fields, not the rest of what you type), errors you run into, and the device and browser you use. A postcode you type is kept with the visit, as described under Website visits and approximate location.",
                 "Your calling and marketing choices: what you have agreed to, when, and any request not to be contacted.",
               ]}
             />
@@ -51,10 +51,68 @@ export default function PrivacyPolicyPage() {
                 ]}
               />
               <P>
-                Our website and portals also record how they are used: page views, clicks on buttons and links, form submissions (field names only) and errors, linked to a visitor cookie and, once you sign in or save a design, to your record. This is not recorded if your browser sends a Do Not Track or Global Privacy Control signal. A website analytics service separately records how pages are used; see our{" "}
+                Our website and portals also record how they are used: page views, clicks on buttons and links, form submissions (field names only) and errors, linked to a visitor cookie and, once you sign in or save a design, to your record. This is not recorded if your browser sends a Do Not Track or Global Privacy Control signal. A postcode you type, and an approximate place taken from the network address, are described under Website visits and approximate location. A website analytics service separately records how pages are used; see our{" "}
                 <Link href="/cookies" className="font-semibold text-sky-700 underline">
                   cookie policy
                 </Link>
+                .
+              </P>
+            </>
+          ),
+        },
+        {
+          id: "visits",
+          title: "Website visits and approximate location",
+          body: (
+            <>
+              <P>
+                When you browse the public website, and your browser is not sending a Do Not Track or Global Privacy Control signal, we record the page, where you came from (the previous site, and a short campaign source when the link has one) and a coarse device type such as phone or desktop.
+              </P>
+              <P>
+                We do not keep your network address. Before anything is stored, that address is turned into a salted hash. We keep a hash of the full address and a separate hash of the part that groups devices on the same home connection. The salt is a secret we hold. Changing it makes older hashes useless. The hash cannot be turned back into the address, and we do not share it with anyone so they can identify you. We do not buy a name, email or street address, and we do not attach one to a network address.
+              </P>
+              <P>
+                At the time of the visit we may read an offline location database and keep only a coarse place: suburb, postcode and state, and a label for the kind of network (home, mobile, VPN or data centre). DB-IP City Lite, the database we use, has a city, a state and a city-centre coordinate, and no postcode of its own. When the visit is in Australia, the postcode is the postal area around that city centre. It is not your street or household, and it is not used to identify you. A visit outside Australia, or one that falls in no postal area, has no postcode from this lookup. If you type a postcode, or one is already saved on a lead or design this visit is linked to, we keep that instead. A postcode from the network location never replaces one you provided. It stays on that anonymous visit.
+              </P>
+              <P>
+                We keep these records, including the hash, for 90 days and then delete them. The short-lived view of who is on the site is dropped after a few minutes. If the location database is not set up, the visit is still hashed and no suburb is stored.
+              </P>
+              <P>We use this to:</P>
+              <List
+                items={[
+                  "show local information on the website, such as nearby installs, the installer who covers the suburb, and whether rebates are in use there;",
+                  "connect browsing from before an enquiry to your lead, once you enquire or sign in, and only where you agreed to that browsing being remembered;",
+                  "notice when a second device on the same home network opens a quote, or when a quote is opened from a different suburb;",
+                  "leave visits from a VPN, a data centre, our staff or a competitor network out of the buying score, and flag an enquiry that arrives that way;",
+                  "suggest a time of day you are usually on the site;",
+                  "notice when several homes in one suburb are looking, so a local offer can be considered. EasyLink Operations sees these alerts with a name when the visit is already linked to a lead. An installer who covers the suburb, and is not assigned to that lead, sees only an anonymous line, such as “3 homes in Castle Hill viewing battery quotes”, with no name, phone, email or quote. The installer assigned to the lead can see the lead’s name with the alert. Alerts that repeat are combined, and they are limited in how often they are sent.",
+                ]}
+              />
+              <P>
+                On commercial and strata pages only, a connection that is not a home or mobile network may be checked against a business directory. That check is for the company, not a person. A home or mobile connection is never sent to that directory. What we keep is the company name, its website and its industry, plus the same salted hash, not the network address.
+              </P>
+              <H3>Data sources</H3>
+              <P>
+                IP Geolocation by{" "}
+                <a href="https://db-ip.com" className="font-semibold text-sky-700 underline" rel="noopener noreferrer" target="_blank">
+                  DB-IP
+                </a>
+                .
+              </P>
+              <P>
+                Postcode boundaries:{" "}
+                <a
+                  href="https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs/edition-3-july-2021-june-2026/access-and-downloads/digital-boundary-files"
+                  className="font-semibold text-sky-700 underline"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  Australian Bureau of Statistics, ASGS Edition 3 — Postal Areas 2021
+                </a>
+                , licensed under{" "}
+                <a href="https://creativecommons.org/licenses/by/4.0/" className="font-semibold text-sky-700 underline" rel="noopener noreferrer" target="_blank">
+                  CC BY 4.0
+                </a>
                 .
               </P>
             </>

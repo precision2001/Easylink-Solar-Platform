@@ -18,6 +18,7 @@ import {
 import { useAppSelector } from "@/lib/store/hooks";
 import { locationStepError } from "@/lib/designs/locationStep";
 import { prefetchRoofDesign } from "@/lib/roof-design/client";
+import { noteVisitorPostcode } from "@/lib/tracking/postcode";
 
 const MAP_CONTAINER: React.CSSProperties = {
   width: "100%",
@@ -84,6 +85,11 @@ export const DesignsLocationStepContent = forwardRef<
       storedCustomer.mapLng != null,
   );
   const [locationError, setLocationError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!addressConfirmed) return;
+    noteVisitorPostcode(selectedAddress);
+  }, [addressConfirmed, selectedAddress]);
 
   // Start the Roof Designer as soon as the pin settles, so the roof step
   // finds the design ready (and every input cached on the server).
@@ -345,12 +351,13 @@ export const DesignsLocationStepContent = forwardRef<
       const service = new google.maps.places.PlacesService(mapDivRef.current);
       const fallbackToPlacesDetails = () => {
         service.getDetails(
-          { placeId: suggestion.placeId, fields: ["geometry"] },
+          { placeId: suggestion.placeId, fields: ["geometry", "formatted_address"] },
           (place, status) => {
             if (
               status === google.maps.places.PlacesServiceStatus.OK &&
               place?.geometry?.location
             ) {
+              noteVisitorPostcode(place.formatted_address || suggestion.description);
               moveTo(
                 {
                   lat: place.geometry.location.lat(),
@@ -386,6 +393,7 @@ export const DesignsLocationStepContent = forwardRef<
           );
           setAddressConfirmed(true);
           setLocationError(null);
+          noteVisitorPostcode(rooftop.formatted_address || suggestion.description);
           // A tight per-premise box, when Google returns one — narrower than
           // the building, roughly the parcel. Attached/terrace buildings
           // share one continuous roofline from above, so the building-
