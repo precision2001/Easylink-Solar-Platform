@@ -5,6 +5,7 @@ import Icon, { type IconType } from "@/components/ui/Icons";
 import { ProudlyAustralianFooterBadge } from "@/components/modules/ProudlyAustralian";
 import { RainbowButton } from "@/components/ui/RainbowButton";
 import { LANDING_ENERGY_CTA, LANDING_FOOTER_COLUMNS, LANDING_FOOTER_PRODUCT_CATEGORIES } from "@/utils/constant";
+import { WhatsAppContact } from "@/components/whatsapp/WhatsAppContact";
 
 export type FooterCustomCta = {
   title: string;
@@ -149,6 +150,7 @@ export function FooterSection({
               </Link>{" "}
               Distributor
             </p>
+            <WhatsAppContact variant="link" className="mt-4 text-sm" context="I found you on your website." />
           </div>
 
           <div>

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CAT_ICON, FLOW_SVG, ICONS, STAMP_DEFS } from "./faqArt";
 import faqData from "./faqData.json";
 import "./faq-dec-2026.css";
+import { WhatsAppContact } from "@/components/whatsapp/WhatsAppContact";
 
 type Status = "LIVE" | "ROLLOUT" | "DEV" | "PLANNED";
 type FaqCat = { id: string; t: string; n: number };
@@ -348,6 +349,9 @@ export function FaqDec2026() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
             Download All FAQ
           </a>
+        </div>
+        <div style={{ maxWidth: 720, margin: "28px auto 0" }}>
+          <WhatsAppContact tone="dark" title="Didn't find your answer?" line="Ask the EasyLink Solar team on WhatsApp. A real person replies." context="I was reading your FAQs and have a question." />
         </div>
       </section>
       <div className={`toast${toast ? " on" : ""}`} role="status">{toast}</div>

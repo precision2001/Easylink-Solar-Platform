@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { WhatsAppContact } from "@/components/whatsapp/WhatsAppContact";
 
 /**
  * The calendar booking page: pick a kind, a day and a time, add details,
@@ -521,6 +522,7 @@ export function BookingFlow({ leadToken, installerToken, move, embedded = false,
                 <a href={booked.manageUrl} className="flex min-h-11 items-center rounded-[10px] bg-[#0369A1] px-4 text-[15px] font-semibold text-white no-underline hover:bg-[#075985]">
                   Change or cancel
                 </a>
+                {!installerToken ? <WhatsAppContact variant="pill" context={`I've just booked: ${config.kinds.find((k) => k.kind === booked.kind)?.label ?? "a visit"}, ${booked.when}.`} /> : null}
                 {!embedded ? (
                   <Link href="/" className="flex min-h-11 items-center rounded-[10px] border border-[#C8D3DF] px-4 text-[15px] font-semibold text-[#111C27] no-underline">
                     Back to EasyLink Solar

@@ -10,7 +10,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 type Msg = { id: string; author: "visitor" | "staff" | "system"; name: string | null; body: string; at: string };
 type Saved = { chatId: string; token: string };
 const KEY = "easylink-web-chat";
-/** EasyLink Solar's WhatsApp Business click-to-chat link (given by Sujay, 15 Dec 2026). */
 /** WhatsApp to EasyLink on 02 9163 8128; messages land in the Ops inbox. */
 export const WHATSAPP_LINK = "https://wa.me/61291638128";
 

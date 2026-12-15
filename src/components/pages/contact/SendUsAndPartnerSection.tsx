@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "react-toastify";
+import { WhatsAppContact } from "@/components/whatsapp/WhatsAppContact";
 
 const contactItems: { label: string; value: string; href?: string }[] = [
   { label: "Mobile", value: "04 818 575 08", href: "tel:+61481857508" },
@@ -237,6 +238,7 @@ export function SendUsAndPartnerSection() {
                 </div>
               ))}
             </div>
+            <WhatsAppContact className="mt-8" context="I'm on your Contact page." />
           </div>
         </div>
       </div>
