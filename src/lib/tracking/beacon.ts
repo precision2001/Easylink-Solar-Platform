@@ -31,6 +31,56 @@ export function analyticsAllowed(nav: { doNotTrack?: string | null; globalPrivac
   return true;
 }
 
+/** Portals and APIs are not public page views. */
+const PUBLIC_VISIT_SKIP = [/^\/master(\/|$)/, /^\/installers(\/|$)/, /^\/customers(\/|$)/, /^\/api(\/|$)/];
+
+export function publicVisitSkipped(pathname: string): boolean {
+  return PUBLIC_VISIT_SKIP.some((rule) => rule.test(pathname));
+}
+
+/**
+ * Where a postcode the visitor typed may go.
+ * Staff and installer portals are left out. A signed-in customer page uses
+ * the page beacon. Do Not Track and Global Privacy Control send nothing.
+ */
+export function postcodeBeaconAllowed(
+  nav: { doNotTrack?: string | null; globalPrivacyControl?: boolean } | null | undefined,
+  pathname: string,
+): "visit" | "page" | "no" {
+  if (!analyticsAllowed(nav)) return "no";
+  if (/^\/master(\/|$)/.test(pathname) || /^\/installers(\/|$)/.test(pathname) || /^\/api(\/|$)/.test(pathname)) return "no";
+  if (/^\/customers(\/|$)/.test(pathname)) return "page";
+  return "visit";
+}
+
+/** Exactly four digits, as a string. The backend ignores anything else. */
+export function auPostcode(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  return /^\d{4}$/.test(text) ? text : null;
+}
+
+/** Spread into a beacon body. Invalid values are omitted, not sent. */
+export function postcodeField(value: unknown): { postcode: string } | Record<string, never> {
+  const postcode = auPostcode(value);
+  return postcode ? { postcode } : {};
+}
+
+/** Body of a consented public visit. Null when the path must not be stored. */
+export function visitBeaconBody(input: { path: string; search: string; referrer: string; postcode?: string | null }): string | null {
+  const path = beaconPath(input.path);
+  if (!path) return null;
+  const source = visitSource(input.search);
+  const referrer = visitReferrer(input.referrer);
+  return JSON.stringify({
+    path,
+    consent: true,
+    ...(source ? { source } : {}),
+    ...(referrer ? { referrer } : {}),
+    ...postcodeField(input.postcode),
+  });
+}
+
 /** A path we are willing to record. Query strings are dropped so a token in the URL is not stored. */
 export function beaconPath(pathname: string): string | null {
   const path = pathname.split("?")[0]?.split("#")[0] ?? "";

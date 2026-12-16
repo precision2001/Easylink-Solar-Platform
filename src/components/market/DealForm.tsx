@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Btn, Field, inputCls, Pill } from "@/components/jobs/ui";
 import { aud, CATALOGUE, DEAL_TYPES, fetchDealCatalogue, market, systemLine, type AiPortalForDeals, type DealCheck, type DealItem, type ReadyDeal } from "@/lib/ai-platform/market";
+import { noteVisitorPostcode } from "@/lib/tracking/postcode";
 
 export type DealInput = Partial<ReadyDeal>;
 
@@ -203,7 +204,7 @@ export function DealForm({ portal, initial, busy, error, onSave }: { portal: AiP
         </Field>
         <div className="col-span-2">
           <Field label="Postcodes you install in" hint='Ranges and single postcodes, e.g. "2145-2155, 2112"'>
-            <input className={inputCls} value={d.serviceAreas ?? ""} onChange={(e) => up({ serviceAreas: e.target.value })} />
+            <input className={inputCls} value={d.serviceAreas ?? ""} onChange={(e) => { up({ serviceAreas: e.target.value }); noteVisitorPostcode(e.target.value); }} />
           </Field>
         </div>
         <Field label="Ends (optional)">

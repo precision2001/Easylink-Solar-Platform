@@ -25,6 +25,7 @@ import {
 import { fetchCustomerProfile } from "@/lib/customers/profile";
 import { setUser } from "@/lib/store/customerAuthSlice";
 import { captureAttribution } from "@/lib/designs/attribution";
+import { noteVisitorPostcode } from "@/lib/tracking/postcode";
 import { leadPrefillFrom } from "@/lib/designs/leadDesignLink";
 import { roofDesignFor } from "@/lib/roof-design/client";
 import { useGoogleMaps } from "@/components/providers/GoogleMapsProvider";
@@ -78,6 +79,10 @@ export function DesignsHeroSection({
 }: DesignsHeroSectionProps) {
   const dispatch = useAppDispatch();
   const proposal = useAppSelector(selectDesignProposal);
+  const chosenAddress = proposal.customer.address;
+  useEffect(() => {
+    if (chosenAddress) noteVisitorPostcode(chosenAddress);
+  }, [chosenAddress]);
   const customerUser = useAppSelector((s) => s.customerAuth.user);
   const searchParams = useSearchParams();
   const editingDesignId = searchParams.get("designId");

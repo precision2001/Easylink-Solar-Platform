@@ -30,8 +30,8 @@ export default function CookiesPage() {
           body: (
             <>
             <P>
-              Our own website and portals record page views, clicks on buttons and links, form submissions (field names only, never what you type) and errors, linked to a visitor cookie. Our team and EasyLink AI use this to follow up enquiries and fix problems. It is switched off if your browser sends a Do Not Track or Global Privacy Control signal. Our{" "}
-              <Link href="/privacy-policy#ai" className="font-semibold text-sky-700 underline">privacy policy</Link> explains how AI uses it.
+              Our own website and portals record page views, clicks on buttons and links, form submissions (field names only, not the rest of what you type) and errors, linked to a visitor cookie. A postcode you type is kept with that visit. Our team and EasyLink AI use this to follow up enquiries and fix problems. It is switched off if your browser sends a Do Not Track or Global Privacy Control signal. Our{" "}
+              <Link href="/privacy-policy#visits" className="font-semibold text-sky-700 underline">privacy policy</Link> explains website visits and approximate location, and the <Link href="/privacy-policy#ai" className="font-semibold text-sky-700 underline">AI section</Link> explains how AI uses activity.
             </P>
             <P>
               We use Microsoft Clarity to understand how people use our website, such as which pages are visited, where people click and where they get stuck, so we can improve it. We set Clarity to hide sensitive fields, and card details are entered on our payment providers&apos; secure forms, which Clarity can&apos;t see. Microsoft may process this information outside Australia.

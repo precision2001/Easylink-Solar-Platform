@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { aud, publicMarket, systemLine, type BuyResult, type PublicDeal } from "@/lib/ai-platform/market";
+import { noteVisitorPostcode } from "@/lib/tracking/postcode";
 
 const STATES = ["NSW", "VIC", "QLD", "SA", "WA", "TAS", "ACT", "NT"];
 const input = "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-[15px] text-[#0F172A] focus:border-[#0B4A7A] focus:outline-none";
@@ -39,7 +40,11 @@ export function DealCheckout({ id }: { id: string }) {
     );
   if (!deal) return <p className="mx-auto max-w-[1080px] px-4 pb-16 text-[15px] text-[#475569] md:px-6">Loading the deal…</p>;
 
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((x) => ({ ...x, [k]: k === "postcode" ? e.target.value.replace(/\D/g, "").slice(0, 4) : e.target.value }));
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const value = k === "postcode" ? e.target.value.replace(/\D/g, "").slice(0, 4) : e.target.value;
+    if (k === "postcode") noteVisitorPostcode(value);
+    setF((x) => ({ ...x, [k]: value }));
+  };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
