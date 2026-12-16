@@ -10,6 +10,11 @@
  *   roofTraceModel     first-trace model for RoofFacesFn only (default GPT-6.2 Astra, global).
  *                      Close-ups and every other agent stay on modelSmartId. Set it back to
  *                      modelSmartId (au.anthropic.claude-opus-5-5) to roll the tracer back.
+ *   signalMasterLive   "1" (default) is live: staff tasks only, never a customer send.
+ *                      "0" is shadow (drafts only, no tasks). Deploy passes the
+ *                      SIGNAL_MASTER_LIVE repo or production variable (default 1).
+ *                      Set that variable to 0 and redeploy to switch back, or pass
+ *                      -c signalMasterLive=0. No code edit. Daily cap is unchanged.
  *   allowedOrigin      portal origin for CORS, e.g. https://easylinksolar.com.au
  */
 import { App, Stack, Duration, RemovalPolicy, CfnOutput, type StackProps } from "aws-cdk-lib";
@@ -153,6 +158,10 @@ class EasyLinkAiStack extends Stack {
       PUBLIC_API_URL: ctx("publicApiUrl"),
       // "1" once backend-ai-platform.patch is deployed (projects, partners, assignments in the backend).
       BACKEND_PROJECTS_API: ctx("backendProjectsApi", "0"),
+      // "1" lets Signal Master create staff tasks. Anything else is shadow. Default live so a
+      // deploy keeps the switch set on the functions; it still never sends to a customer.
+      // Daily cap stays the code default (SIGNAL_MASTER_DAILY_CAP_AUD, $5) and is not set here.
+      SIGNAL_MASTER_LIVE: ctx("signalMasterLive", "1"),
       NODE_OPTIONS: "--enable-source-maps",
     };
 
