@@ -129,6 +129,7 @@ const GROUPS: NavGroup[] = [
     title: "AI operations",
     tag: "new",
     items: [
+      { key: "controlPanels", label: "Control panels", icon: "list", href: "/master/control-panels" },
       { key: "aiControl", label: "AI control centre", icon: "spark", href: "/master/ai-control" },
       { key: "aiSpend", label: "AI spend", icon: "percent", href: "/master/ai-spend" },
       { key: "aiJourneys", label: "Live journeys", icon: "route", href: "/master/live-journeys" },
