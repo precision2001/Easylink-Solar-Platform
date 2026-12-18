@@ -1,5 +1,8 @@
 "use client";
 
+import { useHint } from "@/components/shared/Hint";
+import { CUSTOMER_MENU_HINTS } from "@/lib/menu-hints/customer";
+
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -83,6 +86,7 @@ function SideMenu({
   const { logout, pending } = usePortalLogout("customer");
   // "My home" stays first; the other sections follow this customer's use.
   const groups = orderGroups(NAV_GROUPS, useMenuOrder("customer"), (g) => g.label, true);
+  const { bind, bubble } = useHint();
   return (
     <nav aria-label="Customer portal" className={`flex h-full flex-col overflow-y-auto pb-5 pt-6 ${folded ? "items-center gap-4 px-2" : "gap-6 px-4"}`}>
       <div className={`flex items-center ${folded ? "flex-col gap-2" : "gap-1"}`}>
@@ -108,6 +112,7 @@ function SideMenu({
           )}
           {group.items.map((item) => {
             const on = item.key === active;
+            const hint = bind(item.key, CUSTOMER_MENU_HINTS[item.key], folded ? item.label : undefined);
             return (
               <Link
                 key={item.key}
@@ -115,7 +120,7 @@ function SideMenu({
                 onClick={onNavigate}
                 aria-current={on ? "page" : undefined}
                 aria-label={folded ? item.label : undefined}
-                title={folded ? item.label : undefined}
+                {...hint.props}
                 className={`group flex min-h-[44px] items-center gap-3 rounded-[12px] text-[14.5px] font-semibold no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFE866] ${
                   folded ? "w-11 justify-center" : "px-3"
                 } ${on ? "bg-white text-[#0B1A2E]" : "text-[#E6EDF7] hover:bg-white/[0.07]"}`}
@@ -125,6 +130,7 @@ function SideMenu({
                 {!folded && item.soon ? (
                   <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold ${on ? "bg-[#FFF4D6] text-[#7A3E00]" : "bg-white/10 text-[#C9D6EA]"}`}>Soon</span>
                 ) : null}
+                {hint.description}
               </Link>
             );
           })}
@@ -163,6 +169,7 @@ function SideMenu({
           {folded ? null : pending ? "Signing out…" : "Sign out"}
         </button>
       </div>
+      {bubble}
     </nav>
   );
 }

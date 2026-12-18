@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getControlPanels } from "@/components/master-dashboard/controlPanelsApi";
+import { useHint } from "@/components/shared/Hint";
 import { ai } from "@/lib/ai-platform/client";
+import { CONTROL_HINTS } from "@/lib/menu-hints/controls";
 import { actionsOff, GROUPS, kindLabel, SOURCE_LABEL, withAi, type AiState, type PanelDetail } from "@/lib/admin/control-panels";
 
 /** Colour follows the meaning; the word is always shown too. */
@@ -36,6 +38,7 @@ export function MasterControlPanel({ id }: { id: string }) {
   }, [id, tries]);
 
   const off = actionsOff(aiState);
+  const { bind, bubble } = useHint();
 
   return (
     <div className="flex min-h-full flex-col text-[#0F172A]">
@@ -85,9 +88,18 @@ export function MasterControlPanel({ id }: { id: string }) {
                         </tr>
                       </thead>
                       <tbody>
-                        {rows.map((r) => (
+                        {rows.map((r) => {
+                          const hint = bind(r.key, CONTROL_HINTS[r.key]);
+                          return (
                           <tr key={r.key} className="border-b border-[#EEF2F6] last:border-b-0">
-                            <th scope="row" className="px-3 py-2.5 font-semibold">{r.label}</th>
+                            <th scope="row" className="px-3 py-2.5 font-semibold">
+                              {hint.description ? (
+                                <span tabIndex={0} {...hint.props} className="cursor-help rounded-[4px] underline decoration-[#94A3B8] decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]">
+                                  {r.label}
+                                  {hint.description}
+                                </span>
+                              ) : r.label}
+                            </th>
                             <td className="px-3 py-2.5">
                               {r.value === null ? <span className="text-[#5B6B80]">…</span> : (
                                 <span className={`inline-block rounded-full border px-2.5 py-[3px] text-[12.5px] font-semibold ${TONE[r.value] ?? PLAIN}`}>{r.value}</span>
@@ -96,13 +108,15 @@ export function MasterControlPanel({ id }: { id: string }) {
                             <td className="px-3 py-2.5">{SOURCE_LABEL[r.source]}</td>
                             <td className="px-3 py-2.5 text-[#475569]">{r.why}</td>
                           </tr>
-                        ))}
+                        );
+                        })}
                       </tbody>
                     </table>
                   </div>
                 </section>
               );
             })}
+            {bubble}
             <section aria-labelledby="cp-history" className="rounded-[16px] border border-[#E3E8EF] bg-white p-4 md:p-5">
               <h2 id="cp-history" className="m-0 text-[16px] font-bold">History</h2>
               {panel.changes.length === 0 ? (

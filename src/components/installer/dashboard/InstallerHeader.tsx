@@ -1,5 +1,7 @@
 "use client";
 
+import { useHint } from "@/components/shared/Hint";
+import { INSTALLER_HEADER_HINTS } from "@/lib/menu-hints/installer";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -96,6 +98,7 @@ export function InstallerHeader({
 }: Props) {
   // Initials of the signed-in installer, not a fixed sample "ES".
   const user = useAppSelector((st) => st.installerAuth.user);
+  const { bind, bubble } = useHint();
   const userInitials =
     userInitialsProp ??
     ((
@@ -151,10 +154,12 @@ export function InstallerHeader({
               <nav aria-label="Installer navigation" className="grid p-2">
                 {NAV.map((item) => {
                   const active = item.key === activeNav;
+                  const hint = bind(item.key, INSTALLER_HEADER_HINTS[item.key]);
                   return (
                     <Link
                       key={item.key}
                       href={item.href}
+                      {...hint.props}
                       prefetch={false}
                       onClick={() => mobileNavRef.current?.removeAttribute("open")}
                       className={`rounded-md px-3 py-2 font-inter text-[14px] font-medium leading-[21px] ${
@@ -164,10 +169,12 @@ export function InstallerHeader({
                       }`}
                     >
                       {item.label}
+                      {hint.description}
                     </Link>
                   );
                 })}
               </nav>
+              {bubble}
             </div>
           </details>
           <Link

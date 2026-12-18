@@ -1,5 +1,7 @@
 "use client";
 
+import { useHint } from "@/components/shared/Hint";
+import { INSTALLER_TAB_HINTS } from "@/lib/menu-hints/installer";
 import Link from "next/link";
 
 /**
@@ -46,6 +48,7 @@ const TABS: { key: string; label: string; href?: string }[] = [
 ];
 
 export function InstallerAccountTabs({ active }: { active: string }) {
+  const { bind, bubble } = useHint();
   return (
     <nav
       aria-label="Installer account sections"
@@ -54,6 +57,7 @@ export function InstallerAccountTabs({ active }: { active: string }) {
       <div className="flex items-center gap-6 px-4">
         {TABS.map((tab) => {
           const isActive = tab.key === active;
+          const hint = bind(tab.key, tab.href ? INSTALLER_TAB_HINTS[tab.key] : `${INSTALLER_TAB_HINTS[tab.key] ?? ""} Not built yet.`.trim(), undefined, true);
           const label = (
             <span
               className={`relative block whitespace-nowrap py-3.5 font-inter text-[14px] ${
@@ -75,10 +79,12 @@ export function InstallerAccountTabs({ active }: { active: string }) {
               <span
                 key={tab.key}
                 aria-disabled="true"
-                title="Not built yet"
+                tabIndex={0}
+                {...hint.props}
                 className="cursor-default"
               >
                 {label}
+                {hint.description}
               </span>
             );
           }
@@ -90,12 +96,15 @@ export function InstallerAccountTabs({ active }: { active: string }) {
               prefetch={false}
               aria-current={isActive ? "page" : undefined}
               className="no-underline hover:[&>span]:text-warm-ink"
+              {...hint.props}
             >
               {label}
+              {hint.description}
             </Link>
           );
         })}
       </div>
+      {bubble}
     </nav>
   );
 }

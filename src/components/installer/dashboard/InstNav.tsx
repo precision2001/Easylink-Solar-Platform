@@ -1,5 +1,8 @@
 "use client";
 
+import { useHint } from "@/components/shared/Hint";
+import { INSTALLER_MENU_HINTS } from "@/lib/menu-hints/installer";
+
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -403,6 +406,7 @@ export function InstNav({
   const folded = desktop && foldedPref;
   const allGroups = buildGroups(elite);
   const groups = orderGroups(allGroups, useMenuOrder("installer"));
+  const { bind, bubble } = useHint();
   // Count this visit towards the section's place in this person's menu (once, from the large-screen menu).
   const section = allGroups.find((g) => g.items.some((i) => i.key === active))?.title || undefined;
   useMenuTracking("installer", desktop ? section : undefined, pathname);
@@ -524,18 +528,22 @@ export function InstNav({
                 </span>
               ) : null;
 
+              const hint = bind(item.key, item.href ? INSTALLER_MENU_HINTS[item.key] : `${INSTALLER_MENU_HINTS[item.key] ?? ""} Not built yet.`.trim(), folded ? item.label : undefined);
+
               if (!item.href) {
                 return (
                   <span
                     key={item.key}
                     aria-disabled="true"
-                    title={folded ? `${item.label} · not built yet` : "Not built yet"}
+                    tabIndex={0}
+                    {...hint.props}
                     className={`flex min-h-9 cursor-default items-center gap-2.5 rounded-[9px] text-[14px] font-medium ${folded ? "w-11 justify-center" : "px-2.5"}`}
                     style={{ color: "#C3CFDF" }}
                   >
                     <GlitterIcon d={d} />
                     {folded ? null : <span className="flex-grow">{item.label}</span>}
                     {folded ? null : badge}
+                    {hint.description}
                   </span>
                 );
               }
@@ -546,7 +554,7 @@ export function InstNav({
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   aria-label={folded ? item.label : undefined}
-                  title={folded ? item.label : undefined}
+                  {...hint.props}
                   onClick={onNavigate}
                   className={`relative flex min-h-9 items-center gap-2.5 rounded-[9px] text-[14px] no-underline ${folded ? "w-11 justify-center" : "px-2.5"}`}
                   style={
@@ -572,6 +580,7 @@ export function InstNav({
                     </span>
                   ) : null}
                   {badge}
+                  {hint.description}
                 </Link>
               );
             })}
@@ -617,6 +626,7 @@ export function InstNav({
           "Sign out"
         )}
       </button>
+      {bubble}
     </nav>
   );
 }
