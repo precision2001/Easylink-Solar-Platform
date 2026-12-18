@@ -2,12 +2,25 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { headingHint, pageHint, portalOf } from "@/lib/page-hints";
+import { SAMPLE_BUTTON_NOTE, SAMPLE_PAGE_NOTE, buttonHint, buttonKey, headingHint, pageHint, portalOf } from "@/lib/page-hints";
 
 type Shown = { text: string; x: number; y: number; below: boolean; itemTop: number; path: string };
 const WIDTH = 280;
 const GAP = 10;
 const AUTO = "data-hint-auto";
+const AUTO_BUTTON = "data-hint-button";
+
+/** Areas a "Sample data" label covers: its section, or the whole page when it sits in the page header. */
+function sampleAreas(): Element[] {
+  const found = document.evaluate("//*[normalize-space(text())='Sample data']", document.body, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+  const areas: Element[] = [];
+  for (let i = 0; i < found.snapshotLength; i++) {
+    const label = found.snapshotItem(i) as HTMLElement;
+    if (!label.offsetParent || label.closest("nav, aside")) continue;
+    areas.push(label.closest("section") ?? label.closest("main") ?? document.body);
+  }
+  return areas;
+}
 
 /**
  * Tooltips for page titles, section headings and any element with `data-hint` in the three portals.
@@ -54,13 +67,17 @@ export function HintLayer() {
     const scan = () => {
       raf = 0;
       const found: Record<string, string> = {};
+      const samples = sampleAreas();
+      const inSample = (el: Element) => samples.some((a) => a.contains(el));
+      const wholePageSample = samples.some((a) => a.tagName === "MAIN" || a === document.body);
       const heads = Array.from(document.querySelectorAll("h1, h2, h3"));
       const firstH1 = heads.find((h) => h.tagName === "H1" && !h.closest("nav, aside, [data-no-hint]"));
       heads.forEach((h, i) => {
         if (h.closest("nav, aside, [data-no-hint], [role=dialog] [data-no-hint]")) return;
         if (h.hasAttribute("data-hint") && !h.hasAttribute(AUTO)) return; // set by the page itself
         const words = (h as HTMLElement).innerText ?? h.textContent ?? "";
-        const text = (h === firstH1 && pageHint(portal, path, words)) || headingHint(portal, path, words);
+        const title = h === firstH1 ? pageHint(portal, path, words) : undefined;
+        const text = title && wholePageSample ? `${title} ${SAMPLE_PAGE_NOTE}` : title || headingHint(portal, path, words);
         if (!text) {
           if (h.hasAttribute(AUTO)) { h.removeAttribute("data-hint"); h.removeAttribute(AUTO); h.removeAttribute("aria-describedby"); }
           return;
@@ -70,6 +87,28 @@ export function HintLayer() {
         if (h.getAttribute("data-hint") !== text) h.setAttribute("data-hint", text);
         h.setAttribute(AUTO, "");
         h.setAttribute("aria-describedby", id);
+      });
+      // Buttons: by their words, or their label when they only show an icon. Buttons that already explain
+      // themselves (a title, or a hint set by the page) are left alone.
+      Array.from(document.querySelectorAll("button, [role=button], input[type=submit]")).forEach((b, i) => {
+        if (b.closest("nav, aside, [data-no-hint]")) return;
+        if (b.hasAttribute("data-hint") && !b.hasAttribute(AUTO_BUTTON)) return;
+        if (b.getAttribute("title")) return;
+        const el = b as HTMLButtonElement;
+        const words = el.tagName === "INPUT" ? (el as unknown as HTMLInputElement).value : el.innerText ?? "";
+        const greyed = el.disabled === true || el.getAttribute("aria-disabled") === "true";
+        const hint = buttonHint(portal, buttonKey(words, el.getAttribute("aria-label") ?? ""), greyed);
+        const text = hint && inSample(el) && !greyed ? `${hint} ${SAMPLE_BUTTON_NOTE}` : hint;
+        if (!text) {
+          if (el.hasAttribute(AUTO_BUTTON)) { el.removeAttribute("data-hint"); el.removeAttribute(AUTO_BUTTON); if (el.getAttribute("aria-describedby")?.startsWith("page-hint-b")) el.removeAttribute("aria-describedby"); }
+          return;
+        }
+        const id = `page-hint-b${i}`;
+        found[id] = text;
+        if (el.getAttribute("data-hint") !== text) el.setAttribute("data-hint", text);
+        el.setAttribute(AUTO_BUTTON, "");
+        const own = el.getAttribute("aria-describedby");
+        if (!own || own.startsWith("page-hint-b")) el.setAttribute("aria-describedby", id);
       });
       setDescs((old) => (JSON.stringify(old) === JSON.stringify(found) ? old : found));
     };

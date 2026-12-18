@@ -113,3 +113,27 @@ export function pageHint(portal: Portal, path: string, words = ""): string | und
 export function headingHint(portal: Portal, _path: string, words: string): string | undefined {
   return HEADINGS[portal][norm(words)];
 }
+
+import {
+  BUTTON_PATTERNS, CUSTOMER_BUTTONS, CUSTOMER_GREYED, INSTALLER_BUTTONS, INSTALLER_GREYED, OPS_BUTTONS, OPS_GREYED,
+} from "./buttons";
+
+const BUTTONS: Record<Portal, Record<string, string>> = { ops: OPS_BUTTONS, installer: INSTALLER_BUTTONS, customer: CUSTOMER_BUTTONS };
+const GREYED: Record<Portal, Record<string, string>> = { ops: OPS_GREYED, installer: INSTALLER_GREYED, customer: CUSTOMER_GREYED };
+
+/** A button's key: its words, or `[label]` for a button with only an icon. */
+export function buttonKey(words: string, label: string): string {
+  const w = norm(words);
+  return w || (label ? `[${norm(label)}]` : "");
+}
+
+/** Tooltip for a button. A greyed-out button says why it can't be pressed yet, where that's known. */
+export function buttonHint(portal: Portal, key: string, greyed: boolean): string | undefined {
+  if (!key) return undefined;
+  if (greyed && GREYED[portal][key]) return `Can't be pressed yet. ${GREYED[portal][key]}`;
+  return BUTTONS[portal][key] ?? BUTTON_PATTERNS[portal].find(([r]) => r.test(key))?.[1];
+}
+
+/** Added to tooltips inside an area labelled "Sample data": its buttons don't save anything yet. */
+export const SAMPLE_BUTTON_NOTE = "Sample data here for now, so this doesn't save anything yet.";
+export const SAMPLE_PAGE_NOTE = "This page shows sample data for now.";
