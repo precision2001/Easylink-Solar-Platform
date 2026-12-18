@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DrillFigure, figure } from "@/components/shared/DrillFigure";
+import type { DrillStart } from "@/lib/drill";
 
 /**
  * Installer Portal: Sales dashboard on real data. Pipeline by stage, results
@@ -20,6 +22,10 @@ type Report = {
   byMonth: { month: string; leads: number; accepted: number; acceptedCents: number }[];
   bySource: { source: string; leads: number; won: number }[];
   lostReasons: { reason: string; count: number }[];
+  records?: {
+    sold: string[]; quotesSent: string[]; depositsPaid: string[]; soldWithKw: string[]; openLeads: string[]; pipelineQuotes: string[];
+    byStage: Record<string, string[]>; periodLeads: string[]; byMonth: Record<string, string[]>; bySource: Record<string, string[]>; lostReasons: Record<string, string[]>;
+  };
 };
 
 const STAGE: Record<string, string> = {
@@ -49,6 +55,7 @@ export function InstallerSalesLive() {
       .catch((e: unknown) => setError(e instanceof Error ? e.message : "Couldn't load the sales report"));
   }, [days]);
 
+  const rec = r?.records;
   const maxStage = Math.max(1, ...(r?.pipeline.map((p) => p.count) ?? [1]));
   const maxMonth = Math.max(1, ...(r?.byMonth.map((m) => m.acceptedCents) ?? [1]));
 
@@ -74,15 +81,19 @@ export function InstallerSalesLive() {
       {r && (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["Sold", money(r.totals.acceptedCents), `${r.totals.accepted} accepted quote${r.totals.accepted === 1 ? "" : "s"}`],
-              ["Win rate", r.totals.winRate == null ? "—" : `${r.totals.winRate}%`, `${r.totals.quotesSent} quotes sent`],
-              ["Average sale", money(r.totals.averageSaleCents), r.totals.averageKw ? `${r.totals.averageKw} kW average` : "No sales yet"],
-              ["Open pipeline", money(r.pipelineValueCents), `${r.openLeads} open leads`],
-            ].map(([k, v, s]) => (
+            {([
+              ["Sold", money(r.totals.acceptedCents), `${r.totals.accepted} accepted quote${r.totals.accepted === 1 ? "" : "s"}`,
+                figure("Sold", money(r.totals.acceptedCents), "Quotes accepted in this period, what the customer pays.", "quote", rec?.sold)],
+              ["Win rate", r.totals.winRate == null ? "—" : `${r.totals.winRate}%`, `${r.totals.quotesSent} quotes sent`,
+                rec ? { type: "figure", title: "Win rate", value: r.totals.winRate == null ? "—" : `${r.totals.winRate}%`, formula: "Quotes accepted in this period ÷ quotes sent in this period.", tabs: [{ label: "Accepted", kind: "quote", ids: rec.sold }, { label: "Sent", kind: "quote", ids: rec.quotesSent }] } : null],
+              ["Average sale", money(r.totals.averageSaleCents), r.totals.averageKw ? `${r.totals.averageKw} kW average` : "No sales yet",
+                figure("Average sale", money(r.totals.averageSaleCents), "Average of the quotes accepted in this period.", "quote", rec?.sold)],
+              ["Open pipeline", money(r.pipelineValueCents), `${r.openLeads} open leads`,
+                rec ? { type: "figure", title: "Open pipeline", value: money(r.pipelineValueCents), formula: "The latest quote on every open lead, added up.", tabs: [{ label: "Quotes", kind: "quote", ids: rec.pipelineQuotes }, { label: "Open leads", kind: "lead", ids: rec.openLeads }] } : null],
+            ] as [string, string, string, DrillStart | null][]).map(([k, v, s, d]) => (
               <div key={k} className="rounded-2xl border border-[#DCE2EE] bg-white px-4 py-3">
                 <div className="text-[12px] font-semibold text-[#5A6478]">{k}</div>
-                <div className="text-[24px] font-extrabold">{v}</div>
+                <div className="text-[24px] font-extrabold"><DrillFigure start={d}>{v}</DrillFigure></div>
                 <div className="text-[11.5px] text-[#5A6478]">{s}</div>
               </div>
             ))}
@@ -97,7 +108,7 @@ export function InstallerSalesLive() {
                     <span className="h-3 rounded-full bg-[#EEF1F7]">
                       <span className="block h-3 rounded-full bg-[#F68A0A]" style={{ width: `${(p.count / maxStage) * 100}%` }} />
                     </span>
-                    <span className="text-right"><b>{p.count}</b> · {money(p.valueCents)}</span>
+                    <span className="text-right"><DrillFigure start={figure(STAGE[p.stage] ?? p.stage, String(p.count), "Open leads at this stage now.", "lead", rec?.byStage[p.stage])}><b>{p.count}</b></DrillFigure> · {money(p.valueCents)}</span>
                   </li>
                 ))}
               </ul>
@@ -107,7 +118,7 @@ export function InstallerSalesLive() {
               <div className="mt-3 flex h-[170px] items-end gap-3">
                 {r.byMonth.map((m) => (
                   <div key={m.month} className="flex flex-1 flex-col items-center gap-1 text-[11px]">
-                    <span className="font-bold">{m.acceptedCents ? money(m.acceptedCents) : ""}</span>
+                    <span className="font-bold">{m.acceptedCents ? <DrillFigure start={figure(`Sold in ${monthName(m.month)}`, money(m.acceptedCents), "Quotes accepted this month.", "quote", rec?.byMonth[m.month])}>{money(m.acceptedCents)}</DrillFigure> : ""}</span>
                     <span className="w-full rounded-t-md bg-[#0B1A2E]" style={{ height: `${Math.max(2, (m.acceptedCents / maxMonth) * 120)}px` }} title={`${m.accepted} sold, ${m.leads} new leads`} />
                     <span className="text-[#5A6478]">{monthName(m.month)}</span>
                   </div>
@@ -119,8 +130,8 @@ export function InstallerSalesLive() {
             <section className="rounded-2xl border border-[#DCE2EE] bg-white p-4 text-[13px]">
               <h2 className="m-0 text-[15px] font-bold">This period</h2>
               <dl className="m-0 mt-2 grid grid-cols-[1fr_auto] gap-y-1.5">
-                <dt>New leads</dt><dd className="m-0 font-bold">{r.totals.leads}</dd>
-                <dt>Deposits paid</dt><dd className="m-0 font-bold">{r.totals.depositsPaid}</dd>
+                <dt>New leads</dt><dd className="m-0 font-bold"><DrillFigure start={figure("New leads", String(r.totals.leads), "Leads created in this period.", "lead", rec?.periodLeads)}>{r.totals.leads}</DrillFigure></dd>
+                <dt>Deposits paid</dt><dd className="m-0 font-bold"><DrillFigure start={figure("Deposits paid", String(r.totals.depositsPaid), "Quotes whose deposit was paid in this period.", "quote", rec?.depositsPaid)}>{r.totals.depositsPaid}</DrillFigure></dd>
                 <dt>Price per watt</dt><dd className="m-0 font-bold">{r.totals.pricePerWattCents == null ? "—" : `$${(r.totals.pricePerWattCents / 100).toFixed(2)}`}</dd>
                 <dt>Lead to first quote</dt><dd className="m-0 font-bold">{r.speed.medianDaysLeadToQuote == null ? "—" : `${r.speed.medianDaysLeadToQuote} days`}</dd>
                 <dt>Quote to accepted</dt><dd className="m-0 font-bold">{r.speed.medianDaysQuoteToAccept == null ? "—" : `${r.speed.medianDaysQuoteToAccept} days`}</dd>
@@ -132,7 +143,7 @@ export function InstallerSalesLive() {
               {r.bySource.length === 0 ? <p className="text-[#5A6478]">No new leads this period.</p> : (
                 <table className="mt-2 w-full border-collapse">
                   <thead><tr className="text-left text-[10.5px] uppercase tracking-[.08em] text-[#5A6478]"><th className="py-1">Source</th><th className="py-1 text-right">Leads</th><th className="py-1 text-right">Won</th></tr></thead>
-                  <tbody>{r.bySource.map((s) => <tr key={s.source} className="border-t border-[#EEF1F7]"><td className="py-1">{s.source}</td><td className="py-1 text-right">{s.leads}</td><td className="py-1 text-right">{s.won}</td></tr>)}</tbody>
+                  <tbody>{r.bySource.map((s) => <tr key={s.source} className="border-t border-[#EEF1F7]"><td className="py-1">{s.source}</td><td className="py-1 text-right"><DrillFigure start={figure(s.source, String(s.leads), "Leads from this source in this period.", "lead", rec?.bySource[s.source])}>{s.leads}</DrillFigure></td><td className="py-1 text-right">{s.won}</td></tr>)}</tbody>
                 </table>
               )}
             </section>
@@ -140,7 +151,7 @@ export function InstallerSalesLive() {
               <h2 className="m-0 text-[15px] font-bold">Why leads were lost</h2>
               {r.lostReasons.length === 0 ? <p className="text-[#5A6478]">None lost this period.</p> : (
                 <ul className="m-0 mt-2 list-none p-0">
-                  {r.lostReasons.map((l) => <li key={l.reason} className="flex justify-between border-t border-[#EEF1F7] py-1 first:border-t-0"><span>{l.reason}</span><b>{l.count}</b></li>)}
+                  {r.lostReasons.map((l) => <li key={l.reason} className="flex justify-between border-t border-[#EEF1F7] py-1 first:border-t-0"><span>{l.reason}</span><b><DrillFigure start={figure(`Lost: ${l.reason}`, String(l.count), "Leads lost for this reason in this period.", "lead", rec?.lostReasons[l.reason])}>{l.count}</DrillFigure></b></li>)}
                 </ul>
               )}
             </section>

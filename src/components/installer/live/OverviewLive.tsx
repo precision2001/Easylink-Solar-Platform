@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { Kpi, LiveShell, State } from "./Shell";
 import { money, useLive } from "./useLive";
+import { figure } from "@/components/shared/DrillFigure";
 
 type O = {
   todo: { offersWaiting: number; documentsToFix: number; quotesExpiringThisWeek: number; licencesExpiring: number };
   week: { quotesAccepted: number; depositsPaid: number; soldCents: number };
   jobs: { open: number; installing: number; installingNames: { leadId: string; customerName: string }[] };
   reviews: { count: number; average: number | null };
+  records?: { soldThisWeek: string[]; depositsThisWeek: string[]; openJobs: string[]; installing: string[] };
 };
 
 /** Home overview on real data: what needs doing today and how this week went. */
@@ -44,9 +46,9 @@ export function OverviewLive() {
             )}
           </section>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Kpi k="Sold this week" v={money(data.week.soldCents)} s={`${data.week.quotesAccepted} quotes accepted`} />
-            <Kpi k="Deposits paid this week" v={String(data.week.depositsPaid)} />
-            <Kpi k="Open jobs" v={String(data.jobs.open)} s={`${data.jobs.installing} being installed`} />
+            <Kpi k="Sold this week" v={money(data.week.soldCents)} s={`${data.week.quotesAccepted} quotes accepted`} drill={figure("Sold this week", money(data.week.soldCents), "Quotes accepted in the last 7 days.", "quote", data.records?.soldThisWeek)} />
+            <Kpi k="Deposits paid this week" v={String(data.week.depositsPaid)} drill={figure("Deposits paid this week", String(data.week.depositsPaid), "Quotes whose deposit was paid in the last 7 days.", "quote", data.records?.depositsThisWeek)} />
+            <Kpi k="Open jobs" v={String(data.jobs.open)} s={`${data.jobs.installing} being installed`} drill={figure("Open jobs", String(data.jobs.open), "Your jobs that aren’t lost, at any step.", "lead", data.records?.openJobs)} />
             <Kpi k="Reviews" v={data.reviews.average != null ? `${data.reviews.average} ★` : "—"} s={`${data.reviews.count} so far`} />
           </div>
           {data.jobs.installingNames.length > 0 && (
