@@ -136,6 +136,7 @@ export default function CustomerDashboardPage() {
               sublabel={kpi.sublabel}
               icon={KPI_ICONS[kpi.id].icon}
               iconTintClass={KPI_ICONS[kpi.id].tint}
+              drill={journey ? { type: "record", kind: "lead", id: journey.leadId, label: "Your project" } : null}
             />
           ))}
         </div>

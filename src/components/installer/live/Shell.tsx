@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { DrillFigure } from "@/components/shared/DrillFigure";
+import type { DrillStart } from "@/lib/drill";
 
 /** Page heading and frame shared by the live installer screens. */
 export function LiveShell({ eyebrow, title, intro, children, right }: { eyebrow: string; title: string; intro?: string; children: ReactNode; right?: ReactNode }) {
@@ -19,11 +21,11 @@ export function LiveShell({ eyebrow, title, intro, children, right }: { eyebrow:
   );
 }
 
-export function Kpi({ k, v, s, tone }: { k: string; v: string; s?: string; tone?: "warn" }) {
+export function Kpi({ k, v, s, tone, drill }: { k: string; v: string; s?: string; tone?: "warn"; drill?: DrillStart | null }) {
   return (
     <div className={`rounded-2xl border px-4 py-3 ${tone === "warn" ? "border-[#FDE68A] bg-[#FFFBEB]" : "border-[#DCE2EE] bg-white"}`}>
       <div className="text-[12px] font-semibold text-[#5A6478]">{k}</div>
-      <div className="text-[24px] font-extrabold">{v}</div>
+      <div className="text-[24px] font-extrabold"><DrillFigure start={drill ?? null}>{v}</DrillFigure></div>
       {s && <div className="text-[11.5px] text-[#5A6478]">{s}</div>}
     </div>
   );

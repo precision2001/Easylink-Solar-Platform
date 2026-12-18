@@ -4,6 +4,7 @@ import Link from "next/link";
 import { RctisLive } from "./RctisLive";
 import { Kpi, LiveShell, State } from "./Shell";
 import { day, money, useLive } from "./useLive";
+import { figure } from "@/components/shared/DrillFigure";
 
 type P = {
   totals: { paidOutMinor: number; waitingMinor: number };
@@ -20,8 +21,8 @@ export function PayoutsLive() {
       {data && (
         <>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Kpi k="Paid out to you" v={money(data.totals.paidOutMinor)} s={`${data.paid.length} payouts`} />
-            <Kpi k="Waiting for a payout" v={money(data.totals.waitingMinor)} s={`${data.waiting.length} paid jobs`} tone={data.waiting.length ? "warn" : undefined} />
+            <Kpi k="Paid out to you" v={money(data.totals.paidOutMinor)} s={`${data.paid.length} payouts`} drill={figure("Paid out to you", money(data.totals.paidOutMinor), "Customer payments EasyLink has paid out to you. Open one for its payout and RCTI.", "payment", data.paid.map((p) => p.paymentId))} />
+            <Kpi k="Waiting for a payout" v={money(data.totals.waitingMinor)} s={`${data.waiting.length} paid jobs`} tone={data.waiting.length ? "warn" : undefined} drill={figure("Waiting for a payout", money(data.totals.waitingMinor), "Paid jobs EasyLink hasn’t paid out to you yet.", "payment", data.waiting.map((w) => w.paymentId))} />
           </div>
           {[
             ["Waiting for a payout", data.waiting.map((w) => [w.reference, w.customer, w.description, money(w.amountMinor), `Received ${day(w.receivedAt)}`, "—", w.paymentId])],

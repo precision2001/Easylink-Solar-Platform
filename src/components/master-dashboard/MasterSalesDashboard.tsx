@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+
 import Link from "next/link";
+import { OpsSalesLive } from "./OpsSalesLive";
 
 /**
  * Matches the Easylink Designer "Distributor sales dashboard" mock exactly
@@ -13,47 +14,9 @@ import Link from "next/link";
  * working client-side logic — just operating on the sample dataset.
  */
 
-const MONTHS = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"] as const;
 
-const HERO = [
-  { l: "Active deals", v: "73", s: "8 proposals out · $142k" },
-  { l: "Win rate", v: "31%", s: "Proposals this quarter" },
-  { l: "Avg cycle", v: "41 days", s: "Lead to install" },
-  { l: "Installers", v: "4 + 1", s: "Linked + own crew" },
-] as const;
-
-const STRIP = [
-  { l: "Staff seats", v: "6 of 10" },
-  { l: "STC jobs approved", v: "4" },
-  { l: "Avg system", v: "9.1 kW" },
-  { l: "Installs this week", v: "9" },
-  { l: "Avg battery", v: "13.1 kWh" },
-  { l: "Lead → paid", v: "7.1%" },
-] as const;
-
-const N = "#475569";
 const G = "#166534";
 const A = "#92400E";
-
-const KPIS = [
-  { l: "Pipeline value · weighted", v: "$214k", s: "$402k unweighted", c: N },
-  { l: "Conversion rate", v: "7.1%", s: "6 of 84 leads in Oct", c: N },
-  { l: "Average cycle", v: "41 days", s: "▼ 3 days vs last quarter", c: G },
-  { l: "Average system size", v: "9.1 kW", s: "All installs", c: N },
-  { l: "Average deal size", v: "$14,700", s: "Ex GST", c: N },
-  { l: "Net profit · Oct", v: "$17.3k", s: "Margin + commission − installer costs", c: N },
-  { l: "Installs this month", v: "6", s: "Month to date", c: N },
-  { l: "Pending proposals", v: "8", s: "3 viewed today", c: A },
-] as const;
-
-const REV_A = [82, 104, 118, 131, 124, 96];
-const REV_B = [0, 0, 0, 0, 0, 0];
-const PROFIT = [14.1, 18.2, 21.0, 23.4, 21.9, 17.3];
-const INSTALLS = [5, 7, 9, 10, 9, 6];
-
-function fmt(n: number): string {
-  return `$${Math.round(n * 10) / 10}k`;
-}
 
 const FUNNEL = [
   ["New lead", 84],
@@ -178,192 +141,18 @@ function StatTile({ l, v, s }: { l: string; v: string; s?: string }) {
 }
 
 export function MasterSalesDashboard() {
-  const [period, setPeriod] = useState("October 2026");
-  const [metric, setMetric] = useState<0 | 1 | 2>(0);
-  const [showTable, setShowTable] = useState(false);
-
-  const chart = useMemo(() => {
-    if (metric === 0) {
-      const two = REV_B.some((x) => x > 0);
-      const tot = REV_A.map((x, i) => x + REV_B[i]!);
-      const max = Math.max(...tot);
-      return {
-        total: fmt(tot.reduce((s, x) => s + x, 0)),
-        totalNote: "revenue May–Oct, ex GST",
-        bars: MONTHS.map((m, i) => ({
-          m,
-          label: fmt(tot[i]!),
-          av: fmt(REV_A[i]!),
-          bv: two ? fmt(REV_B[i]!) : "—",
-          ha: Math.round((REV_A[i]! / max) * 180),
-        })),
-      };
-    }
-    const arr = metric === 1 ? PROFIT : INSTALLS;
-    const max = Math.max(...arr);
-    const f = metric === 1 ? fmt : (x: number) => String(x);
-    return {
-      total: metric === 1 ? fmt(arr.reduce((s, x) => s + x, 0)) : String(arr.reduce((s, x) => s + x, 0)),
-      totalNote: metric === 1 ? "net profit May–Oct" : "installs May–Oct",
-      bars: MONTHS.map((m, i) => ({
-        m,
-        label: f(arr[i]!),
-        av: f(arr[i]!),
-        bv: "—",
-        ha: Math.round((arr[i]! / max) * 180),
-      })),
-    };
-  }, [metric]);
-
   const fmax = FUNNEL[0]![1];
   const smax = Math.max(...SOURCES.map((s) => s[1] as number));
   const wmax = Math.max(...WEEKLY);
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="flex flex-wrap items-center gap-3 border-b border-[#E3E8EF] bg-white px-8 py-3.5">
-        <nav aria-label="Breadcrumb" className="flex-grow text-[13px] text-[#5B6B80]">
-          <span className="font-semibold text-[#0F172A]">Sales dashboard</span>
-        </nav>
-        <span className="text-[12px] text-[#475569]">Updated 2 minutes ago</span>
-      </header>
-
+      <OpsSalesLive />
       <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-8 py-6 pb-14">
-        <div className="flex flex-wrap items-end gap-2.5">
-          <div className="flex-grow">
-            <h1 className="m-0 font-source-sans text-[28px] font-bold text-[#0F172A]">Sales dashboard</h1>
-            <p className="mt-1 text-[13px] text-[#5B6B80]">
-              [Distributor] Pty Ltd · your sales and your installer network · October 2026
-            </p>
-          </div>
-          <select
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-            className="h-10 rounded-[10px] border border-[#CBD5E1] bg-white px-2.5 text-[13px]"
-          >
-            <option>October 2026</option>
-            <option>This quarter</option>
-            <option>FY 2026–27</option>
-          </select>
-          <button type="button" className="h-10 rounded-[10px] border border-[#CBD5E1] bg-white px-3 text-[13px] font-semibold text-[#0F172A]">
-            CSV
-          </button>
-          <button type="button" className="h-10 rounded-[10px] border border-[#CBD5E1] bg-white px-3 text-[13px] font-semibold text-[#0F172A]">
-            PDF
-          </button>
-          <span className="flex h-11 items-center rounded-[10px] bg-[#F68A0A] px-4 text-[14px] font-bold text-[#3B1D00]">
-            New deal
-          </span>
+        <div className="flex flex-wrap items-center gap-2 border-t border-[#E3E8EF] pt-4">
+          <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[12px] font-bold text-[#1E40AF]">Sample data</span>
+          <span className="text-[13px] text-[#475569]">The sections below still show the design&apos;s sample figures. They have no records behind them yet, so they can&apos;t be opened.</span>
         </div>
-
-        <section
-          aria-label="Pipeline overview"
-          className="flex flex-col gap-3.5 rounded-[16px] p-[18px_20px] text-[#3B1D00]"
-          style={{ background: "linear-gradient(90deg, #FFE866, #F68A0A)" }}
-        >
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {HERO.map((h) => (
-              <div key={h.l} className="flex flex-col gap-0.5">
-                <span className="text-[11px] font-bold uppercase tracking-[0.06em]">{h.l}</span>
-                <strong className="font-source-sans text-[30px]">{h.v}</strong>
-                <span className="text-[12px]">{h.s}</span>
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            {STRIP.map((s) => (
-              <div key={s.l} className="flex flex-col gap-0.5 rounded-[10px] bg-white/55 p-2">
-                <span className="text-[10px] font-bold uppercase tracking-[0.06em]">{s.l}</span>
-                <strong className="text-[15px]">{s.v}</strong>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          {KPIS.map((k) => (
-            <div key={k.l} className="flex flex-col gap-0.5 rounded-[14px] border border-[#E3E8EF] bg-white p-3.5">
-              <span className="text-[12px] font-semibold text-[#475569]">{k.l}</span>
-              <strong className="font-source-sans text-[26px] text-[#0F172A]">{k.v}</strong>
-              <span className="text-[12px] font-semibold" style={{ color: k.c }}>
-                {k.s}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <Panel>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="m-0 flex-grow text-[16px] font-bold text-[#0F172A]">Monthly performance</h2>
-            <div role="group" aria-label="Measure" className="flex gap-1 rounded-[10px] bg-[#F1F5F9] p-1">
-              {(["Revenue", "Profit", "Installs"] as const).map((l, i) => (
-                <button
-                  key={l}
-                  type="button"
-                  aria-pressed={metric === i}
-                  onClick={() => setMetric(i as 0 | 1 | 2)}
-                  className="h-[34px] rounded-[8px] px-3 text-[13px] font-semibold"
-                  style={{
-                    background: metric === i ? "#0B1A2E" : "transparent",
-                    color: metric === i ? "#FFFFFF" : "#475569",
-                  }}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowTable((t) => !t)}
-              className="h-[34px] rounded-[9px] border border-[#CBD5E1] bg-white px-3 text-[12px] font-semibold text-[#0F172A]"
-            >
-              {showTable ? "Show chart" : "Show table"}
-            </button>
-          </div>
-          <div className="flex items-baseline gap-2.5">
-            <strong className="font-source-sans text-[28px] text-[#0F172A]">{chart.total}</strong>
-            <span className="text-[13px] text-[#475569]">{chart.totalNote}</span>
-          </div>
-          {!showTable ? (
-            <>
-              <div className="flex h-[230px] items-end gap-4 border-b border-[#CBD5E1] px-2">
-                {chart.bars.map((b) => (
-                  <div key={b.m} title={b.label} className="flex h-full flex-1 flex-col items-center justify-end gap-0.5">
-                    <span className="text-[12px] font-semibold text-[#334155]">{b.label}</span>
-                    <span
-                      className="w-full max-w-[44px] rounded-t-[4px] bg-[#F68A0A]"
-                      style={{ height: `${b.ha}px` }}
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="flex gap-4 px-2">
-                {chart.bars.map((b) => (
-                  <span key={b.m} className="flex-1 text-center text-[12px] text-[#5B6B80]">
-                    {b.m}
-                  </span>
-                ))}
-              </div>
-            </>
-          ) : (
-            <table className="w-full border-collapse text-[13px]">
-              <thead>
-                <tr className="text-left text-[#475569]">
-                  <th className="border-b border-[#E3E8EF] p-2">Month</th>
-                  <th className="border-b border-[#E3E8EF] p-2 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {chart.bars.map((b) => (
-                  <tr key={b.m}>
-                    <td className="border-b border-[#EEF2F6] p-2">{b.m}</td>
-                    <td className="border-b border-[#EEF2F6] p-2 text-right font-semibold">{b.label}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </Panel>
 
         <div className="grid items-start gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(420px, 100%), 1fr))" }}>
           <Panel>
