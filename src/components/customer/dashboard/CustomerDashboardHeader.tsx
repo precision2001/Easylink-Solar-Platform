@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useHint } from "@/components/shared/Hint";
+import { CUSTOMER_MENU_HINTS } from "@/lib/menu-hints/customer";
 import { CustomerAvatar } from "@/components/customer/CustomerAvatar";
 import { DashboardNotificationBell } from "@/components/dashboard/DashboardNotificationBell";
 import { CartButton } from "@/components/cart/CartButton";
@@ -27,6 +29,7 @@ export function CustomerDashboardHeader({
   headerAccessory,
 }: Props) {
   const { logout, pending } = usePortalLogout("customer");
+  const { bind, bubble } = useHint();
 
   return (
     <header className="customer-header-bg sticky top-0 z-40 border-b customer-header-border">
@@ -60,10 +63,12 @@ export function CustomerDashboardHeader({
         >
           {CUSTOMER_PORTAL.nav.map((item) => {
             const active = item.key === activeNav;
+            const hint = bind(item.key, CUSTOMER_MENU_HINTS[item.key], undefined, true);
             return (
               <Link
                 key={item.key}
                 href={item.href}
+                {...hint.props}
                 className="relative pb-1 font-inter text-[14px] font-medium leading-[21px] tracking-[-0.15px]"
               >
                 <span
@@ -81,10 +86,12 @@ export function CustomerDashboardHeader({
                     aria-hidden
                   />
                 ) : null}
+                {hint.description}
               </Link>
             );
           })}
         </nav>
+        {bubble}
 
         <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 md:gap-4">
           {headerAccessory}

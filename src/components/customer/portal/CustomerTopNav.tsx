@@ -1,5 +1,7 @@
 "use client";
 
+import { useHint } from "@/components/shared/Hint";
+import { CUSTOMER_MENU_HINTS } from "@/lib/menu-hints/customer";
 import Link from "next/link";
 import { CartButton } from "@/components/cart/CartButton";
 import { CustomerAvatar } from "@/components/customer/CustomerAvatar";
@@ -71,6 +73,7 @@ function SunMark() {
 
 export function CustomerTopNav({ active }: { active: CustomerPortalNavKey }) {
   const user = useAppSelector((s) => s.customerAuth.user);
+  const { bind, bubble } = useHint();
 
   return (
     <header className="w-full bg-[#0B1A2E] px-4 py-3 text-[#E6EDF7] sm:px-6">
@@ -94,16 +97,19 @@ export function CustomerTopNav({ active }: { active: CustomerPortalNavKey }) {
         >
           {TABS.map((tab) => {
             const on = tab.key === active;
+            const hint = bind(tab.key, tab.href ? CUSTOMER_MENU_HINTS[tab.key] : `${CUSTOMER_MENU_HINTS[tab.key] ?? ""} ${UNBUILT_TITLE}.`.trim(), undefined, true);
 
             if (!tab.href) {
               return (
                 <span
                   key={tab.key}
                   aria-disabled="true"
-                  title={UNBUILT_TITLE}
+                  tabIndex={0}
+                  {...hint.props}
                   className="flex h-10 shrink-0 cursor-help items-center rounded-[9px] px-3 text-[14px] font-medium text-[#8094AE]"
                 >
                   {tab.label}
+                  {hint.description}
                 </span>
               );
             }
@@ -114,6 +120,7 @@ export function CustomerTopNav({ active }: { active: CustomerPortalNavKey }) {
                 href={tab.href}
                 prefetch={false}
                 aria-current={on ? "page" : undefined}
+                {...hint.props}
                 className={
                   on
                     ? "flex h-10 shrink-0 items-center rounded-[9px] bg-[#1B3557] px-3 text-[14px] font-semibold text-white no-underline shadow-[inset_0_-3px_0_#F68A0A]"
@@ -121,10 +128,12 @@ export function CustomerTopNav({ active }: { active: CustomerPortalNavKey }) {
                 }
               >
                 {tab.label}
+                {hint.description}
               </Link>
             );
           })}
         </nav>
+        {bubble}
 
         <div className="flex shrink-0 items-center gap-2">
           <CartButton tone="dark" className="size-10" />

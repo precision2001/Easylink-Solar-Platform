@@ -1,5 +1,8 @@
 "use client";
 
+import { useHint } from "@/components/shared/Hint";
+import { OPERATIONS_MENU_HINTS } from "@/lib/menu-hints/operations";
+
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -368,6 +371,7 @@ function SidebarNav({
   const [foldedPref, toggleFold] = useMenuCollapsed("admin");
   const folded = desktop && foldedPref;
   const groups = orderGroups(GROUPS, useMenuOrder("admin"));
+  const { bind, bubble } = useHint();
   const { logout, pending } = usePortalLogout("admin");
   const owner = useOwner();
   // The signed-in staff member, never a fixed sample person.
@@ -482,18 +486,22 @@ function SidebarNav({
                 </span>
               ) : null;
 
+              const hint = bind(item.key, item.href ? OPERATIONS_MENU_HINTS[item.key] : `${OPERATIONS_MENU_HINTS[item.key] ?? ""} Not built yet.`.trim(), folded ? item.label : undefined);
+
               if (!item.href) {
                 return (
                   <span
                     key={item.key}
                     aria-disabled="true"
-                    title={folded ? `${item.label} · not built yet` : "Not built yet"}
+                    tabIndex={0}
+                    {...hint.props}
                     className={`flex min-h-9 cursor-default items-center gap-2.5 rounded-[9px] text-[14px] font-medium ${folded ? "w-11 justify-center" : "px-2.5"}`}
                     style={{ color: "#C3CFDF" }}
                   >
                     <GlitterIcon d={d} />
                     {folded ? null : <span className="flex-grow">{item.label}</span>}
                     {folded ? null : badge}
+                    {hint.description}
                   </span>
                 );
               }
@@ -504,7 +512,7 @@ function SidebarNav({
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   aria-label={folded ? item.label : undefined}
-                  title={folded ? item.label : undefined}
+                  {...hint.props}
                   className={`relative flex min-h-9 items-center gap-2.5 rounded-[9px] text-[14px] no-underline ${folded ? "w-11 justify-center" : "px-2.5"}`}
                   style={
                     isActive
@@ -519,6 +527,7 @@ function SidebarNav({
                     <span className="flex-grow">{item.label}</span>
                   )}
                   {badge}
+                  {hint.description}
                 </Link>
               );
             })}
@@ -574,6 +583,7 @@ function SidebarNav({
           "Sign out"
         )}
       </button>
+      {bubble}
     </nav>
   );
 }

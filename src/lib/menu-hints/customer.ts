@@ -1,0 +1,21 @@
+/** Customer portal menu: what each item is and what you can do there. Keyed by the menu item's key. */
+export const CUSTOMER_MENU_HINTS: Record<string, string> = {
+  dashboard: "Your project at a glance: where it's up to, what's next and anything waiting for you.",
+  designs: "Your solar design: panels on your roof, battery, and what you'll save. Compare options and leave notes for your installer.",
+  ar: "See the panels on a picture of your own home before you decide. Coming soon.",
+  pricing: "Your quote line by line: equipment, work, rebates already taken off, your deposit and ways to pay.",
+  works: "Extra work beyond panels and battery, such as a switchboard upgrade. You always see the price before you approve it.",
+  products: "Batteries, chargers and add-ons you can buy on their own.",
+  payments: "Every payment on your account: deposits, products you've bought and any charge from your installer.",
+  project: "Your installation step by step, with every document, photo and message from EasyLink and your installer.",
+  installer: "Who's installing your system, when, and how to reach them.",
+  messages: "Message EasyLink or your installer, and see their replies.",
+  voice: "Chat or talk with EasyLink AI any time about your design, rebates, payments or install date. A person is always one step away.",
+  coach: "Tips to get the most from your solar and battery, based on how you use power. Coming soon.",
+  maintenance: "Keep your system working well: cleaning, checks and repairs. Book a call back to arrange a technician.",
+  privacy: "What EasyLink holds about you, who can see it, and how we may contact you. Change any of it here.",
+  energy: "How much power your system makes and you use, and what it saves you.",
+  vpp: "Your battery in the virtual power plant: whether you've joined, and what it has earned you.",
+  book: "Book a free site visit or a call back at a time that suits you.",
+  profile: "Your name, contact details, address and sign-in.",
+};
