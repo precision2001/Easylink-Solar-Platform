@@ -22,7 +22,7 @@ export function portalOf(path: string): Portal | null {
 }
 
 export const norm = (s: string) =>
-  s.toLowerCase().replace(/\(\d+\)|\b\d+\b/g, "").replace(/\s+/g, " ").trim().replace(/^[\s:·-]+|[\s:·-]+$/g, "");
+  s.toLowerCase().replace(/[‘’]/g, "'").replace(/\(\d+\)|\b\d+\b/g, "").replace(/\s+/g, " ").trim().replace(/^[\s:·-]+|[\s:·-]+$/g, "");
 
 const O = OPERATIONS_MENU_HINTS, I = INSTALLER_MENU_HINTS, C = CUSTOMER_MENU_HINTS;
 
@@ -137,3 +137,25 @@ export function buttonHint(portal: Portal, key: string, greyed: boolean): string
 /** Added to tooltips inside an area labelled "Sample data": its buttons don't save anything yet. */
 export const SAMPLE_BUTTON_NOTE = "Sample data here for now, so this doesn't save anything yet.";
 export const SAMPLE_PAGE_NOTE = "This page shows sample data for now.";
+
+import { CUSTOMER_TERMS, INSTALLER_TERMS, JARGON, OPS_TERMS, SHARED_TERMS } from "./terms";
+
+const TERMS: Record<Portal, Record<string, string>> = { ops: OPS_TERMS, installer: INSTALLER_TERMS, customer: CUSTOMER_TERMS };
+
+/** AI level badges such as "Payouts · Shadow". */
+const LEVEL = /·\s*(shadow|recommends|decides)$/;
+
+/**
+ * Tooltip for a short label: a badge, table heading, number tile, field or switch label. `jargon` lets a label
+ * that doesn't match fall back to the meaning of a short form in it (for table headings, field labels and badges).
+ */
+export function termHint(portal: Portal, words: string, jargon: boolean): string | undefined {
+  const key = norm(words);
+  if (!key || key.length > 60) return undefined;
+  const exact = TERMS[portal][key] ?? SHARED_TERMS[key];
+  if (exact) return exact;
+  const level = key.match(LEVEL);
+  if (level) return SHARED_TERMS[level[1]!];
+  if (!jargon || key.length > 40) return undefined;
+  return JARGON.find(([r]) => r.test(key))?.[1];
+}

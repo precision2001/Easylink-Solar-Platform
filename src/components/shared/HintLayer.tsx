@@ -2,13 +2,28 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { SAMPLE_BUTTON_NOTE, SAMPLE_PAGE_NOTE, buttonHint, buttonKey, headingHint, pageHint, portalOf } from "@/lib/page-hints";
+import { SAMPLE_BUTTON_NOTE, SAMPLE_PAGE_NOTE, buttonHint, buttonKey, headingHint, pageHint, portalOf, termHint } from "@/lib/page-hints";
 
 type Shown = { text: string; x: number; y: number; below: boolean; itemTop: number; path: string };
 const WIDTH = 280;
 const GAP = 10;
 const AUTO = "data-hint-auto";
 const AUTO_BUTTON = "data-hint-button";
+const AUTO_TERM = "data-hint-term";
+const AUTO_FIELD = "data-hint-field";
+const SKIP_TERM = "nav, aside, button, a, h1, h2, h3, script, style, [data-no-hint], [role=button]";
+
+const setHint = (el: Element, marker: string, id: string, text: string) => {
+  if (el.getAttribute("data-hint") !== text) el.setAttribute("data-hint", text);
+  el.setAttribute(marker, "");
+  const own = el.getAttribute("aria-describedby");
+  if (!own || own.startsWith("page-hint-")) el.setAttribute("aria-describedby", id);
+};
+const clearHint = (el: Element, marker: string) => {
+  el.removeAttribute("data-hint");
+  el.removeAttribute(marker);
+  if (el.getAttribute("aria-describedby")?.startsWith("page-hint-")) el.removeAttribute("aria-describedby");
+};
 
 /** Areas a "Sample data" label covers: its section, or the whole page when it sits in the page header. */
 function sampleAreas(): Element[] {
@@ -110,6 +125,46 @@ export function HintLayer() {
         const own = el.getAttribute("aria-describedby");
         if (!own || own.startsWith("page-hint-b")) el.setAttribute("aria-describedby", id);
       });
+      // Short labels: badges, table headings, number tiles, field and switch labels, by their words.
+      const hinted = new Set<Element>();
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let k = 0;
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const words = node.nodeValue?.trim();
+        const el = node.parentElement;
+        if (!words || words.length > 60 || !el || hinted.has(el)) continue;
+        if (el.closest(SKIP_TERM) || el.getAttribute("title")) continue;
+        if (el.hasAttribute("data-hint") && !el.hasAttribute(AUTO_TERM)) continue;
+        const labelLike = el.closest("th, [role=columnheader], label, dt") !== null;
+        if (!labelLike && (el.textContent ?? "").trim() !== words) continue; // only labels that stand alone
+        const badge = /rounded/.test(typeof el.className === "string" ? el.className : "");
+        const text = termHint(portal, words, labelLike || badge);
+        if (!text) continue;
+        const id = `page-hint-t${k++}`;
+        found[id] = text;
+        setHint(el, AUTO_TERM, id, text);
+        hinted.add(el);
+      }
+      document.querySelectorAll(`[${AUTO_TERM}]`).forEach((el) => { if (!hinted.has(el)) clearHint(el, AUTO_TERM); });
+
+      // Form fields: the field shows its label's tooltip while it has focus.
+      const fields = new Set<Element>();
+      document.querySelectorAll("input:not([type=hidden]), select, textarea").forEach((f, i) => {
+        const input = f as HTMLInputElement;
+        if (input.closest("nav, aside, [data-no-hint]") || input.getAttribute("title")) return;
+        if (input.hasAttribute("data-hint") && !input.hasAttribute(AUTO_FIELD)) return;
+        const label = input.labels?.[0];
+        const first = label ? Array.from(label.childNodes).map((c) => (c.nodeType === Node.TEXT_NODE ? c.nodeValue : (c as HTMLElement).innerText ?? "")).join(" ").trim().split("\n")[0] : "";
+        const words = first || input.getAttribute("aria-label") || input.placeholder || "";
+        const text = termHint(portal, words, true);
+        if (!text) return;
+        const id = `page-hint-f${i}`;
+        found[id] = text;
+        setHint(input, AUTO_FIELD, id, text);
+        fields.add(input);
+      });
+      document.querySelectorAll(`[${AUTO_FIELD}]`).forEach((el) => { if (!fields.has(el)) clearHint(el, AUTO_FIELD); });
+
       setDescs((old) => (JSON.stringify(old) === JSON.stringify(found) ? old : found));
     };
     const soon = () => { if (!raf) raf = window.requestAnimationFrame(scan); };
@@ -151,7 +206,7 @@ export function HintLayer() {
       if (!finger) return;
       const el = target(e);
       // Only headings open on tap; a button or link does its own job.
-      if (el && el.hasAttribute(AUTO) && !(e.target as Element).closest("a, button, input, select, textarea, label")) {
+      if (el && (el.hasAttribute(AUTO) || el.hasAttribute(AUTO_TERM)) && !(e.target as Element).closest("a, button, input, select, textarea, label")) {
         if (current.current === el) hide(); else place(el);
         return;
       }
@@ -201,12 +256,13 @@ export function HintLayer() {
   if (!portal) return null;
   return (
     <>
-      <div hidden>
+      <div hidden data-no-hint>
         {Object.entries(descs).map(([id, text]) => <span key={id} id={id}>{text}</span>)}
       </div>
       {shown && shown.path === path ? (
         <div
           ref={box}
+          data-no-hint
           role="presentation"
           aria-hidden="true"
           className="pointer-events-none fixed z-[200] rounded-[10px] bg-[#0F2440] px-3 py-2 text-left font-inter text-[13px] font-normal normal-case leading-[1.45] tracking-normal text-[#E6EDF7] shadow-[0_8px_24px_rgba(4,12,28,0.35)] ring-1 ring-[#2A4466]"
