@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HintLayer } from "@/components/shared/HintLayer";
 import { DrillLayer } from "@/components/shared/DrillLayer";
+import { FileViewerLayer } from "@/components/shared/FileViewer";
 import { OpsDock } from "@/components/master-dashboard/OpsDock";
 import localFont from "next/font/local";
 import { EasylinkAiChatbot } from "@/components/ai-chat/EasylinkAiChatbot";
@@ -77,6 +78,7 @@ export default function RootLayout({
           <OpsDock />
           <HintLayer />
           <DrillLayer />
+          <FileViewerLayer />
           <AiEventCapture />
           <Suspense fallback={null}>
             <PublicVisitBeacon />

@@ -257,6 +257,25 @@ export type DesignProposalPricing = {
    * (energySimulation.ts) so existing designs keep their current behaviour.
    */
   gridRatePerKwh?: number;
+  /**
+   * The power bill added on the energy step (C02): typed or read by Easylink AI.
+   * Saved onto the lead with the design; the NMI and retailer feed the meter change.
+   */
+  powerBill?: DesignPowerBill | null;
+};
+
+export type DesignPowerBill = {
+  method: "manual" | "ai";
+  fileUrl: string | null;
+  fileName: string | null;
+  dailyKwh: number | null;
+  peakRate: number | null;
+  offPeakRate: number | null;
+  supplyCharge: number | null;
+  totalAmount: number | null;
+  billDays: number | null;
+  nmi: string | null;
+  retailer: string | null;
 };
 
 export type DesignProposalState = {

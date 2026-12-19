@@ -8,6 +8,8 @@ import { CopyBookingLinkButton } from "@/components/booking/CopyBookingLinkButto
 import { CustomerRecordView } from "@/components/contact-centre/CustomerRecord";
 import { JobAiChecks } from "@/components/installer/ai-checks/JobAiChecks";
 import { JobAiDecisions } from "@/components/installer/live/JobAiDecisions";
+import { PowerBillCard } from "@/components/power-bills/PowerBillCard";
+import { MeterChangePanel } from "@/components/power-bills/MeterChangePanel";
 
 /**
  * Installer Portal: one customer's full record (the same record EasyLink staff
@@ -44,6 +46,8 @@ export default function InstallerCustomerRecordPage({
         <JobAiDecisions leadId={leadId} />
         <JobPaperwork leadId={leadId} />
         <JobSubmissions leadId={leadId} />
+        <PowerBillCard portal="installer" leadId={leadId} />
+        <MeterChangePanel portal="installer" leadId={leadId} />
         <CustomerRecordView portal="installers" leadId={leadId} />
       </div>
     </div>

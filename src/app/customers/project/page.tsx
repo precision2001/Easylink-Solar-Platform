@@ -11,6 +11,7 @@ import { CustomerPreferences } from "@/components/customer/signing/CustomerPrefe
 import { ai, AiNotConnectedError, type RecordRef } from "@/lib/ai-platform/client";
 import { useAppSelector } from "@/lib/store/hooks";
 import { WhatsAppContact } from "@/components/whatsapp/WhatsAppContact";
+import { PowerBillCard } from "@/components/power-bills/PowerBillCard";
 
 /** "My Project": every file, message and step on the customer's install, from EasyLink and every installer assigned. */
 export default function CustomerProjectPage() {
@@ -42,6 +43,7 @@ export default function CustomerProjectPage() {
         {state === "none" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project will appear here once EasyLink has set it up.</div>}
         {state === "offline" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project files will appear here soon.</div>}
         <MyJob />
+        <PowerBillCard portal="customer" />
         <CustomerStcSigning />
         <CustomerHandover />
         <CustomerPreferences />
