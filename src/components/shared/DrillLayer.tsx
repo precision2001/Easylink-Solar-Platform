@@ -25,7 +25,7 @@ const kindName: Record<string, string> = {
   lead: "Job", quote: "Quote", payment: "Payment", payout: "Payout", rcti: "RCTI", call: "Call", document: "Document",
   "kit-order": "Kit order", "site-signoff": "Site sign-off", commissioning: "Commissioning", handover: "Handover pack",
   submission: "Submission", journey: "Journey", campaign: "Campaign", "installer-campaign": "Campaign", "partner-site": "Website",
-  org: "Installer business", user: "User", portal: "Portal",
+  org: "Installer business", user: "User", portal: "Portal", invoice: "Invoice",
 };
 
 async function getJson<T>(url: string): Promise<T> {
