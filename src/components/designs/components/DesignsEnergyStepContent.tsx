@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { SingleScrollBar } from "@/components/ui/SingleScrolllBar";
+import { DesignerBillPanel } from "./DesignerBillPanel";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import {
   type DesignBillPeriod,
@@ -906,6 +907,24 @@ export const DesignsEnergyStepContent = forwardRef<
                 onSupplyPhaseChange={(phase) => dispatch(mergeProposalData({ customer: { supplyPhase: phase } }))}
               />
             </div>
+
+            <DesignerBillPanel
+              saved={proposal.pricing.powerBill}
+              onApply={(bill) => {
+                // Bill total over its days gives the monthly bill; the peak rate is the grid rate.
+                if (bill.totalAmount && bill.billDays) {
+                  setCurrentMonthly(clampMonthlyBill(Math.round((bill.totalAmount / bill.billDays) * 30.42)));
+                }
+                dispatch(
+                  mergeProposalData({
+                    pricing: {
+                      powerBill: bill,
+                      ...(bill.peakRate ? { gridRatePerKwh: Math.round(bill.peakRate * 10) / 1000 } : {}),
+                    },
+                  }),
+                );
+              }}
+            />
 
             <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
               <EnergyMetricPill>

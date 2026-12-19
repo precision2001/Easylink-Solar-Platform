@@ -1,5 +1,6 @@
 "use client";
 
+import { openFileViewer } from "@/lib/files/viewer";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ai,
@@ -107,7 +108,7 @@ export function ProjectWorkspace({ portal, project, onChanged }: { portal: AiPor
   const openFile = async (id: string) => {
     try {
       const { url } = await ai.fileLink(portal, id);
-      window.open(url, "_blank", "noopener,noreferrer");
+      openFileViewer({ url });
       setTimeout(load, 800); // the open is now part of the history
     } catch (e) {
       setNote(e instanceof Error ? e.message : "Couldn't open the file");
@@ -804,7 +805,7 @@ export function PersonItems({ portal, userId = "me", title, intro }: { portal: A
   }, [portal, userId]);
   const openFile = async (id: string) => {
     const { url } = await ai.fileLink(portal, id);
-    window.open(url, "_blank", "noopener,noreferrer");
+    openFileViewer({ url });
   };
   return (
     <section aria-label={title} className="flex flex-col gap-3 rounded-[14px] border border-[#E3E8EF] bg-white p-4">

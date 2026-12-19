@@ -6,6 +6,8 @@ import { MasterDistSidebar } from "@/components/master-dashboard/MasterDistSideb
 import { CopyBookingLinkButton } from "@/components/booking/CopyBookingLinkButton";
 import { CustomerRecordView } from "@/components/contact-centre/CustomerRecord";
 import { SignalsPanel } from "@/components/master-dashboard/quotes-leads/LeadSignals";
+import { PowerBillCard } from "@/components/power-bills/PowerBillCard";
+import { MeterChangePanel } from "@/components/power-bills/MeterChangePanel";
 
 export default function MasterCustomerRecordPage({ params }: { params: Promise<{ leadId: string }> }) {
   const { leadId } = use(params);
@@ -29,6 +31,10 @@ export default function MasterCustomerRecordPage({ params }: { params: Promise<{
             <h2 className="m-0 font-source-sans text-[19px] font-bold text-[#0F172A]">Signals</h2>
             <SignalsPanel leadId={leadId} onSeen={() => {}} />
           </section>
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <PowerBillCard portal="admin" leadId={leadId} title="Power bill" />
+            <MeterChangePanel portal="admin" leadId={leadId} />
+          </div>
           <CustomerRecordView portal="admin" leadId={leadId} />
         </div>
       </main>

@@ -67,7 +67,8 @@ const TYPES: Record<string, string> = {
   ".webp": "image/webp", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8", ".zip": "application/zip",
   ".doc": "application/msword", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   ".xls": "application/vnd.ms-excel", ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ".mp4": "video/mp4", ".webm": "video/webm", ".mov": "video/quicktime", ".m4v": "video/mp4",
 };
 export const contentTypeFor = (name: string) => TYPES[path.extname(name).toLowerCase()] ?? "application/octet-stream";
-/** Shown in the browser: photos (not SVG) and PDFs. Everything else downloads. */
-export const showsInline = (name: string) => [".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp"].includes(path.extname(name).toLowerCase());
+/** Shown in the browser: photos (not SVG), PDFs and videos. Everything else downloads. */
+export const showsInline = (name: string) => [".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".webm", ".mov", ".m4v"].includes(path.extname(name).toLowerCase());
