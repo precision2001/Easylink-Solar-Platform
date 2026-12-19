@@ -16,3 +16,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ path: string[] 
   const qs = keep.toString();
   return forwardBackendJson(await backendAuthedFetch("admin", `/drill/${path.join("/")}${qs ? `?${qs}` : ""}`));
 }
+
+/** Saving sales settings (stage chances, quarter target). Staff only; checked again on the backend. */
+export async function PUT(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params;
+  if (path.join("/") !== "settings") return NextResponse.json({ message: "Not found." }, { status: 404 });
+  const body = await req.text();
+  if (body.length > 4000) return NextResponse.json({ message: "Too large." }, { status: 413 });
+  return forwardBackendJson(await backendAuthedFetch("admin", "/drill/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body }));
+}

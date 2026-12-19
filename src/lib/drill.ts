@@ -41,7 +41,7 @@ export type DrillNode = {
 /** Record kinds that open as their own level. */
 export const OPENABLE = new Set([
   "lead", "quote", "payment", "payout", "rcti", "call", "document", "kit-order", "site-signoff", "commissioning", "handover",
-  "submission", "journey", "campaign", "installer-campaign", "partner-site", "org", "user", "portal",
+  "submission", "journey", "campaign", "installer-campaign", "partner-site", "org", "user", "portal", "invoice",
 ]);
 
 export const DRILL_EVENT = "easylink:drill";

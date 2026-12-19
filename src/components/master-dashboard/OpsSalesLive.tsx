@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { DrillFigure } from "@/components/shared/DrillFigure";
 import type { DrillStart } from "@/lib/drill";
 import { useLive } from "@/components/installer/live/useLive";
+import { OpsMoreSections, type More } from "./OpsMoreSections";
+import { SalesSettingsDialog, type SalesSettings } from "./SalesSettingsDialog";
 
 /**
  * Operations Sales dashboard, top half, on real records. Every figure opens the
@@ -25,7 +27,9 @@ type Fig = {
 type Data = {
   month: string;
   figures: Record<string, Fig>;
-  series: { month: string; revenueCents: number; revenueIds: string[]; installs: number; installIds: string[] }[];
+  series: { month: string; revenueCents: number; revenueIds: string[]; installs: number; installIds: string[]; profitCents: number | null; profitIds: string[]; profitMissing: number }[];
+  more: More;
+  settings: SalesSettings;
 };
 
 const monthLabel = (ym: string) => new Date(`${ym}-15T00:00:00Z`).toLocaleDateString("en-AU", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -68,15 +72,22 @@ function lastMonths(n: number) {
 export function OpsSalesLive() {
   const months = useMemo(() => lastMonths(12), []);
   const [month, setMonth] = useState(months[0]!);
-  const [measure, setMeasure] = useState<"rev" | "ins">("rev");
-  const { data, error, settled } = useLive<Data>(`/api/admin/drill/ops-sales?month=${month}`);
+  const [measure, setMeasure] = useState<"rev" | "pro" | "ins">("rev");
+  const [editing, setEditing] = useState(false);
+  const [nonce, setNonce] = useState(0);
+  const { data, error, settled } = useLive<Data>(`/api/admin/drill/ops-sales?month=${month}&v=${nonce}`);
   const f = data?.figures ?? {};
   const F = ({ k, title, className = "" }: { k: string; title: string; className?: string }) => (
     <DrillFigure start={drillOf(title, f[k])} className={className}>{show(f[k])}</DrillFigure>
   );
 
   const series = data?.series ?? [];
-  const vals = series.map((s) => (measure === "rev" ? s.revenueCents : s.installs));
+  const vals = series.map((s) => (measure === "rev" ? s.revenueCents : measure === "pro" ? s.profitCents ?? 0 : s.installs));
+  const idsOf = (s: Data["series"][number]) => (measure === "rev" ? s.revenueIds : measure === "pro" ? s.profitIds : s.installIds);
+  const kindOf = measure === "ins" ? "lead" : "quote";
+  const lab = measure === "rev" ? "Revenue" : measure === "pro" ? "Profit" : "Installs";
+  const show$ = (n: number) => (measure === "ins" ? String(n) : k$(n));
+  const missingProfit = series.reduce((a, s) => a + (s.profitMissing ?? 0), 0);
   const max = Math.max(1, ...vals);
   const total = vals.reduce((a, b) => a + b, 0);
 
@@ -89,7 +100,7 @@ export function OpsSalesLive() {
         <span className="text-[12px] text-[#475569]">From live records · click any figure to see what it’s made of</span>
       </header>
 
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-8 pt-6">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-8 py-6 pb-14">
         <div className="flex flex-wrap items-end gap-2.5">
           <div className="flex-grow">
             <h1 className="m-0 font-source-sans text-[28px] font-bold text-[#0F172A]">Sales dashboard</h1>
@@ -101,7 +112,11 @@ export function OpsSalesLive() {
               {months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
             </select>
           </label>
+          <button type="button" onClick={() => setEditing(true)} className="h-10 rounded-[10px] border border-[#CBD5E1] bg-white px-3 text-[13px] font-semibold text-[#0F172A]" data-hint="Chance of closing for each stage, and the quarter target. Used by the weighted pipeline and the forecast. Every change is recorded.">
+            Sales settings
+          </button>
         </div>
+        {editing && data && <SalesSettingsDialog initial={data.settings} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); setNonce((n) => n + 1); }} />}
 
         {error && <p className="rounded-xl bg-[#FEE2E2] px-4 py-3 text-[13px] text-[#7F1D1D]">{error}</p>}
         {!settled && <p className="text-[13px] text-[#5A6478]">Loading…</p>}
@@ -143,7 +158,7 @@ export function OpsSalesLive() {
 
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {([
-                ["pipelineUnweighted", "Pipeline value", f.pipelineWeighted?.missing ? "Weighted: needs stage chances" : ""],
+                ["pipelineWeighted", "Pipeline value · weighted", ""],
                 ["conversion", "Conversion rate", f.conversion?.num && f.conversion.den ? `${f.conversion.num.ids.length} of ${f.conversion.den.ids.length} leads in ${short(month)}` : ""],
                 ["avgCycle", "Average cycle", f.cycleDelta?.value != null ? `${f.cycleDelta.value <= 0 ? "▼" : "▲"} ${Math.abs(Math.round(f.cycleDelta.value))} days vs last quarter` : "No installs last quarter to compare"],
                 ["avgSystem", "Average system size", "All installed jobs"],
@@ -156,7 +171,7 @@ export function OpsSalesLive() {
                   <span className="text-[12px] font-semibold text-[#475569]">{l}</span>
                   <strong className="font-source-sans text-[26px] text-[#0F172A]"><F k={k} title={l} /></strong>
                   <span className="text-[12px] font-semibold text-[#475569]">
-                    {k === "proposalsOut" ? <><F k="viewedToday" title="Proposals opened today" /> opened today</> : s}
+                    {k === "proposalsOut" ? <><F k="viewedToday" title="Proposals opened today" /> opened today</> : k === "pipelineWeighted" ? <><F k="pipelineUnweighted" title="Pipeline value, unweighted" /> unweighted{data.settings.suggested ? " · suggested chances" : ""}</> : s}
                   </span>
                 </div>
               ))}
@@ -166,7 +181,7 @@ export function OpsSalesLive() {
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 className="m-0 flex-grow text-[16px] font-bold text-[#0F172A]">Monthly performance</h2>
                 <div role="group" aria-label="Measure" className="flex gap-1 rounded-[10px] bg-[#F1F5F9] p-1">
-                  {([["rev", "Revenue"], ["ins", "Installs"]] as const).map(([v, l]) => (
+                  {([["rev", "Revenue"], ["pro", "Profit"], ["ins", "Installs"]] as const).map(([v, l]) => (
                     <button key={v} type="button" aria-pressed={measure === v} onClick={() => setMeasure(v)}
                       className="h-[34px] rounded-[8px] px-3 text-[13px] font-semibold" style={{ background: measure === v ? "#0B1A2E" : "transparent", color: measure === v ? "#FFFFFF" : "#475569" }}>
                       {l}
@@ -176,20 +191,20 @@ export function OpsSalesLive() {
               </div>
               <div className="flex items-baseline gap-2.5">
                 <strong className="font-source-sans text-[28px] text-[#0F172A]">
-                  <DrillFigure start={{ type: "figure", title: measure === "rev" ? "Revenue, 6 months" : "Installs, 6 months", value: measure === "rev" ? k$(total) : String(total), formula: measure === "rev" ? "Quotes accepted in the six months shown, what the customer pays (inc GST)." : "Installations completed in the six months shown.", tabs: [{ label: "Records", kind: measure === "rev" ? "quote" : "lead", ids: series.flatMap((s) => (measure === "rev" ? s.revenueIds : s.installIds)) }] }}>
-                    {measure === "rev" ? k$(total) : total}
+                  <DrillFigure start={{ type: "figure", title: `${lab}, 6 months`, value: show$(total), formula: measure === "rev" ? "Quotes accepted in the six months shown, what the customer pays (inc GST)." : measure === "pro" ? "Profit saved from Deal financials on quotes accepted in the six months shown." : "Installations completed in the six months shown.", tabs: [{ label: "Records", kind: kindOf, ids: series.flatMap(idsOf) }], missing: measure === "pro" && missingProfit ? `${missingProfit} accepted quote${missingProfit === 1 ? "" : "s"} not saved yet; they are saved every 30 minutes.` : undefined }}>
+                    {show$(total)}
                   </DrillFigure>
                 </strong>
-                <span className="text-[13px] text-[#475569]">{measure === "rev" ? "accepted quotes" : "installs"}, {series[0] ? short(series[0].month) : ""}–{short(month)}, inc GST</span>
+                <span className="text-[13px] text-[#475569]">{measure === "rev" ? "accepted quotes, inc GST" : measure === "pro" ? "profit saved on accepted quotes, ex GST" : "installs"}, {series[0] ? short(series[0].month) : ""}–{short(month)}</span>
               </div>
               <div className="flex h-[230px] items-end gap-4 border-b border-[#CBD5E1] px-2">
                 {series.map((s, i) => (
                   <div key={s.month} className="flex h-full flex-1 flex-col items-center justify-end gap-0.5">
                     <DrillFigure
                       className="text-[12px] font-semibold text-[#334155]"
-                      start={{ type: "figure", title: `${measure === "rev" ? "Revenue" : "Installs"}, ${monthLabel(s.month)}`, value: measure === "rev" ? k$(s.revenueCents) : String(s.installs), formula: measure === "rev" ? "Quotes accepted this month." : "Installations completed this month.", tabs: [{ label: "Records", kind: measure === "rev" ? "quote" : "lead", ids: measure === "rev" ? s.revenueIds : s.installIds }] }}
+                      start={{ type: "figure", title: `${lab}, ${monthLabel(s.month)}`, value: show$(vals[i]!), formula: measure === "rev" ? "Quotes accepted this month." : measure === "pro" ? "Profit saved on quotes accepted this month." : "Installations completed this month.", tabs: [{ label: "Records", kind: kindOf, ids: idsOf(s) }], missing: measure === "pro" && s.profitMissing ? `${s.profitMissing} accepted this month not saved yet.` : undefined }}
                     >
-                      {measure === "rev" ? k$(vals[i]!) : vals[i]}
+                      {show$(vals[i]!)}
                     </DrillFigure>
                     <span className="w-full max-w-[44px] rounded-t-[4px] bg-[#F68A0A]" style={{ height: `${Math.max(3, Math.round((vals[i]! / max) * 180))}px` }} />
                   </div>
@@ -199,7 +214,7 @@ export function OpsSalesLive() {
                 {series.map((s) => <span key={s.month} className="flex-1 text-center text-[12px] text-[#5B6B80]">{short(s.month)}</span>)}
               </div>
             </section>
-            <p className="m-0 text-[12px] text-[#5B6B80]">Profit by month and the weighted pipeline need data that isn’t saved yet: profit per job when a quote is accepted, and a chance of closing for each stage. Net profit above is worked out live from Deal financials.</p>
+            <OpsMoreSections more={data.more} monthName={monthLabel(month)} />
           </>
         )}
       </div>
