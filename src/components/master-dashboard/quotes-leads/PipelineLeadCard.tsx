@@ -1,7 +1,7 @@
 "use client";
 
 import { initials, personName, type PipelineLead } from "@/lib/admin/leads-pipeline";
-import { pipelineCardModel, suburbLine, type PipelineCardMetric } from "@/lib/admin/pipeline-card";
+import { cardValue, pipelineCardModel, quoteCount, suburbLine, type PipelineCardMetric } from "@/lib/admin/pipeline-card";
 import { ProjectCard, readPhase, type CardFaceSize, type ProjectCardMetric, type ProjectCardView } from "@/components/pipeline/ProjectCard";
 
 function iconFor(m: PipelineCardMetric): ProjectCardMetric["icon"] {
@@ -11,29 +11,31 @@ function iconFor(m: PipelineCardMetric): ProjectCardMetric["icon"] {
 }
 
 /**
- * Three figures with no repeats: size, value or system, then rating, Intent or
- * the number of quotes (the model falls back to value for its first figure,
- * which would show the value twice).
+ * Three figures, matching the customer record: system size (or battery), the
+ * selected quote (or "from" several options, or the estimate), and every quote
+ * on the lead.
  */
 function cardMetrics(lead: PipelineLead, metrics: PipelineCardMetric[]): ProjectCardMetric[] {
-  const [first, capacity, third] = metrics;
-  const out: ProjectCardMetric[] = [];
-  if (capacity) out.push({ key: capacity.key, label: capacity.label, value: capacity.value, icon: iconFor(capacity) });
-  if (third) out.push({ key: third.key, label: third.label, value: third.value, icon: iconFor(third) });
-  if (first && first.label !== "Value") {
-    out.push({ key: first.key, label: first.label, value: first.value, icon: iconFor(first) });
-  } else {
-    const quotes = lead.openQuotes?.count ?? lead.quotes?.total ?? null;
-    out.push({ key: "quotes", label: "Quotes", value: quotes == null ? "—" : String(quotes), icon: "money" });
-  }
-  return out;
+  const capacity = metrics[1];
+  const money = cardValue(lead);
+  const n = quoteCount(lead);
+  return [
+    capacity
+      ? { key: capacity.key, label: capacity.label, value: capacity.value, icon: iconFor(capacity) }
+      : { key: "capacity", label: "Capacity", value: "—", icon: "sun" },
+    { key: "value", label: money.label, value: money.value, icon: "money" },
+    { key: "quotes", label: n === 1 ? "Quote" : "Quotes", value: n == null ? "—" : `${n} in all`, icon: "money" },
+  ];
 }
 
 /** One live lead as the shared EasyLink project card's view. */
-export function leadCardView(lead: PipelineLead, opts: { busy?: boolean; menuSpace?: boolean } = {}): ProjectCardView {
+export function leadCardView(
+  lead: PipelineLead,
+  opts: { busy?: boolean; menuSpace?: boolean; href?: string } = {},
+): ProjectCardView {
   const model = pipelineCardModel(lead);
   return {
-    href: `/master/customers/${lead.id}`,
+    href: opts.href ?? `/master/customers/${lead.id}`,
     type: model.type,
     typeLabel: model.typeLabel,
     customerName: model.customerName,

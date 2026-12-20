@@ -135,7 +135,42 @@ export function addressParts(address: string | null | undefined): {
       postcode: m[3] ?? postcode,
     };
   }
+  // No state written: "27 Bowman Avenue Castle Hill 2154". The suburb is the words
+  // after the street type and before the postcode; the state comes from the postcode.
+  const flat = parts.join(" ").replace(/\s+/g, " ").trim();
+  const pc = /^(.*?)\s+(\d{4})$/.exec(flat);
+  if (pc) {
+    const before = pc[1]!.split(" ");
+    let start = -1;
+    before.forEach((w, i) => {
+      if (STREET_TYPES.has(w.toLowerCase().replace(/[.,]/g, ""))) start = i;
+    });
+    const words = start >= 0 ? before.slice(start + 1) : parts.length > 1 ? parts[parts.length - 1]!.replace(/\s*\d{4}$/, "").split(" ") : [];
+    const suburb = words.join(" ").trim();
+    if (suburb) return { suburb, state: stateFromPostcode(pc[2]!), postcode: pc[2]! };
+  }
   return none;
+}
+
+const STREET_TYPES = new Set([
+  "street", "st", "road", "rd", "avenue", "ave", "av", "drive", "dr", "place", "pl", "court", "ct", "crescent", "cres",
+  "close", "cl", "lane", "ln", "way", "parade", "pde", "highway", "hwy", "boulevard", "blvd", "circuit", "cct", "terrace",
+  "tce", "grove", "gr", "square", "sq", "esplanade", "esp", "parkway", "pkwy", "rise", "row", "walk", "loop", "track",
+]);
+
+/** Australia Post postcode ranges → state (null when outside them). */
+export function stateFromPostcode(pc: string): string | null {
+  const n = Number(pc);
+  if (!Number.isInteger(n)) return null;
+  if ((n >= 200 && n <= 299) || (n >= 2600 && n <= 2618) || (n >= 2900 && n <= 2920)) return "ACT";
+  if ((n >= 1000 && n <= 2599) || (n >= 2619 && n <= 2899) || (n >= 2921 && n <= 2999)) return "NSW";
+  if ((n >= 3000 && n <= 3999) || (n >= 8000 && n <= 8999)) return "VIC";
+  if ((n >= 4000 && n <= 4999) || (n >= 9000 && n <= 9999)) return "QLD";
+  if (n >= 5000 && n <= 5999) return "SA";
+  if (n >= 6000 && n <= 6999) return "WA";
+  if (n >= 7000 && n <= 7999) return "TAS";
+  if (n >= 800 && n <= 999) return "NT";
+  return null;
 }
 
 /** "Colyton NSW 2760"; null when the address has no suburb. */
@@ -202,14 +237,37 @@ function keywordType(text: string): PipelineProjectType | null {
   return null;
 }
 
+const positive = (n: unknown): number | null => (typeof n === "number" && Number.isFinite(n) && n > 0 ? n : null);
+
+/** System size: the selected quote's, else the roof design's (as on the customer record). */
 export function systemKwOf(lead: PipelineLead): number | null {
-  const kw = lead.roofDesign?.systemKw;
-  return typeof kw === "number" && Number.isFinite(kw) && kw > 0 ? kw : null;
+  return positive(lead.selectedQuote?.systemKw) ?? positive(lead.roofDesign?.systemKw);
 }
 
+/** Battery size: the selected quote's, else one recorded on the lead. */
 export function batteryKwhOf(lead: PipelineLead): number | null {
-  const kwh = lead.batteryKwh;
-  return typeof kwh === "number" && Number.isFinite(kwh) && kwh > 0 ? kwh : null;
+  return positive(lead.selectedQuote?.batteryKwh) ?? positive(lead.batteryKwh);
+}
+
+/**
+ * The money figure on a card, matching the customer record's quote chip:
+ * the selected quote (accepted, or the only open one), "from" the lowest of
+ * several open options, else the lead's estimate.
+ */
+export function cardValue(lead: PipelineLead): { label: string; value: string; marker: "selected" | "from" | "estimate" | null } {
+  const sq = lead.selectedQuote;
+  if (sq && sq.totalCents > 0) {
+    const value = moneyLabel(sq.totalCents / 100);
+    if (!sq.accepted && sq.options > 1) return { label: `From · ${sq.options} options`, value, marker: "from" };
+    return { label: sq.accepted ? "Selected quote · accepted" : "Selected quote", value, marker: "selected" };
+  }
+  const est = moneyLabel(lead.estimatedValue);
+  return est ? { label: "Estimate", value: est, marker: "estimate" } : { label: "Value", value: "—", marker: null };
+}
+
+/** Every quote on the lead (open, accepted and past), as the record counts them. */
+export function quoteCount(lead: PipelineLead): number | null {
+  return lead.quotes?.total ?? lead.openQuotes?.count ?? null;
 }
 
 /** Choose the card variant from live lead fields, then size, then keywords. */
