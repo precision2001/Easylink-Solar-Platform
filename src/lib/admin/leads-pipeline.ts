@@ -112,6 +112,17 @@ export type PipelineLead = {
   design?: LeadDesignShare | null;
   /** What is new on this lead for the person looking, and its Intent. Absent until the server sends it. */
   signals?: SignalSummary | null;
+  /** Optional classification when the backend sends it (residential, apartments, commercial, farm, battery…). */
+  projectType?: string | null;
+  propertyType?: string | null;
+  property?: string | null;
+  /** Battery size in kWh when the lead or its design records one. */
+  batteryKwh?: number | null;
+  /** Customer or job rating on a 0–5 scale, when recorded. */
+  rating?: number | null;
+  reviewCount?: number | null;
+  /** True when the customer has a drone-cleaning membership. */
+  droneCleaning?: boolean | null;
 };
 
 /** Automatic roof design (platform designer) for the lead's address. */
