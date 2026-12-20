@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PipelineLead } from "./leads-pipeline";
-import { pipelineCardModel, pipelineProjectType } from "./pipeline-card";
+import { addressParts, pipelineCardModel, pipelineProjectType, stageCard, suburbLine } from "./pipeline-card";
 
 const NOW = new Date("2026-11-02T00:00:00Z");
 
@@ -188,5 +188,29 @@ describe("pipelineCardModel", () => {
     const model = pipelineCardModel(lead({ estimatedValue: null, roofDesign: null }), NOW);
     expect(model.metrics[1]?.value).toBe("—");
     expect(model.ratingLabel).toBe("—");
+  });
+});
+
+describe("card address, stage colour and status", () => {
+  it("reads suburb, state and postcode from the lead's address", () => {
+    expect(addressParts("25 Gilbert Street, Colyton NSW 2760, Australia")).toEqual({ suburb: "Colyton", state: "NSW", postcode: "2760" });
+    expect(addressParts("4 Bay Rd, Sandy Bay, TAS 7005")).toEqual({ suburb: "Sandy Bay", state: "TAS", postcode: "7005" });
+    expect(addressParts("9 Elm St, Docklands VIC, 3008")).toEqual({ suburb: "Docklands", state: "VIC", postcode: "3008" });
+    expect(addressParts("12 King St, Belconnen ACT")).toEqual({ suburb: "Belconnen", state: "ACT", postcode: null });
+    expect(addressParts("Somewhere without a state")).toEqual({ suburb: null, state: null, postcode: null });
+    expect(addressParts(null)).toEqual({ suburb: null, state: null, postcode: null });
+    expect(suburbLine(addressParts("1 A St, Parramatta NSW 2150, Australia"))).toBe("Parramatta NSW 2150");
+  });
+
+  it("colours the card by sales stage", () => {
+    expect(stageCard("NEW_LEAD")).toEqual({ stageIndex: 0, stageLabel: "New lead", accent: "#94A3B8" });
+    expect(stageCard("PROPOSAL_SENT")).toMatchObject({ stageIndex: 4, accent: "#FFD23F" });
+    expect(stageCard("PAYMENT_COMPLETED")).toMatchObject({ stageIndex: 7, accent: "#4ADE80" });
+  });
+
+  it("puts suburb, postcode, stage and status on the live model", () => {
+    const model = pipelineCardModel(lead({ address: "25 Gilbert Street, Colyton NSW 2760, Australia", stage: "INSTALLING" }), NOW);
+    expect(model).toMatchObject({ suburb: "Colyton", state: "NSW", postcode: "2760", stageIndex: 6, stageLabel: "Installing" });
+    expect(pipelineCardModel(lead({ nextAction: null }), NOW).status).toEqual({ tone: "late", label: "No next action" });
   });
 });

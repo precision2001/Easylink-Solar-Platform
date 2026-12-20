@@ -1,0 +1,335 @@
+/* EasyLink pipeline card. --accent is the sales stage colour, set on .card. */
+
+.card {
+  --accent: #ffd23f;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px;
+  border-radius: 22px;
+  font-family: Inter, "Source Sans 3", system-ui, sans-serif;
+  color: #f4f6fb;
+  text-decoration: none;
+  background: linear-gradient(160deg, #13213d 0%, #0b1428 55%, #08101f 100%);
+  border: 2px solid var(--accent);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent),
+    0 0 26px color-mix(in srgb, var(--accent) 35%, transparent),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent),
+    0 0 36px color-mix(in srgb, var(--accent) 55%, transparent),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.card:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.hero {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.picture {
+  position: relative;
+  flex: none;
+  width: 42%;
+  max-width: 170px;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 60%, transparent 100%);
+}
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+.kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.title {
+  font-family: "Source Sans 3", Inter, sans-serif;
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.1;
+  color: #ffffff;
+}
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+}
+.lineIcon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+}
+.customer {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+.place {
+  font-size: 14px;
+  color: #dce3f0;
+  overflow-wrap: anywhere;
+}
+.missing {
+  color: #8a96ad;
+  font-style: italic;
+}
+
+.pill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-family: "Source Sans 3", Inter, sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pillMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  font-size: 11px;
+}
+.pill_late {
+  color: #1a0b05;
+  background: linear-gradient(180deg, #ff9a7a 0%, #ff6a45 100%);
+}
+.pill_late .pillMark {
+  background: #1a0b05;
+  color: #ff8a66;
+}
+.pill_soon {
+  color: #1a1205;
+  background: linear-gradient(180deg, #ffc35c 0%, #f59e0b 100%);
+}
+.pill_soon .pillMark {
+  background: #1a1205;
+  color: #ffc35c;
+}
+.pill_ok {
+  color: #38d6e8;
+  background: rgba(56, 214, 232, 0.08);
+  border: 1.5px solid #38d6e8;
+}
+.pill_ok .pillMark {
+  background: #38d6e8;
+  color: #0a1222;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  min-width: 0;
+  text-align: center;
+}
+.metric + .metric {
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+.metricIcon {
+  color: var(--accent);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 70%, transparent));
+}
+.metricLabel {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #dce3f0;
+}
+.metricValue {
+  max-width: 100%;
+  font-family: "Source Sans 3", Inter, sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.1;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.addon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.addonIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.addonCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.addonTitle {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.addonText {
+  font-size: 12px;
+  color: #dce3f0;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dots {
+  display: flex;
+  gap: 4px;
+}
+.dot {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.dotOn {
+  background: var(--accent);
+}
+.dotNow {
+  box-shadow: 0 0 9px var(--accent);
+}
+.footRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.footCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.stage {
+  font-size: 11px;
+  color: #a9b4c8;
+}
+.next {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f4f6fb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.due {
+  font-size: 12px;
+  color: #c9d2e3;
+}
+.dueLate {
+  color: #ff9b80;
+  font-weight: 600;
+}
+.owner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0a1222;
+  background: var(--accent);
+}
+.ownerEmpty {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.3);
+}
+.busy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: rgba(8, 16, 31, 0.7);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+  .card:hover {
+    transform: none;
+  }
+}
+.headingMenu {
+  padding-right: 26px;
+}
