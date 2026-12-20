@@ -4,6 +4,7 @@ import {
   type DesignOptions,
 } from "@/lib/customers/design-options";
 import type { ProjectJourney } from "@/lib/project-journey";
+import { savingsFor } from "@/lib/power-bills/portalSavings";
 
 /**
  * Banner and KPI figures for the customer dashboard, derived only from data the
@@ -94,7 +95,7 @@ export function buildCustomerDashboardSummary(input: {
 
   const kw = formatKw(design?.kw);
   const output = formatKwh(design?.annualOutputKwh);
-  const savings = formatSavings(design?.estimatedSavings);
+  const savings = formatSavings(savingsFor(design) || design?.estimatedSavings);
   const afterStc = positive(design?.priceAfterStc) ? design.priceAfterStc : null;
   const listPrice = positive(design?.price) ? design.price : null;
   const price = afterStc ?? listPrice;

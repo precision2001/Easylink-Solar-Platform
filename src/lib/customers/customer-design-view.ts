@@ -24,6 +24,7 @@ import {
   NO_VALUE,
   productType,
 } from "@/lib/designs/product-specs";
+import { savingsFor, savingsFromBill } from "@/lib/power-bills/portalSavings";
 
 const STATUS_RANK: Record<CustomerDesign["status"], number> = {
   COMPLETED: 0,
@@ -155,9 +156,11 @@ export function buildDesignSpecs(design: CustomerDesign): SpecLine[] {
 export function buildPerformanceEstimates(design: CustomerDesign): SpecLine[] {
   const annual = annualOutputKwh(design);
   const daily = annual ? annual / 365 : undefined;
-  const savings = design.estimatedSavings;
+  const savings = savingsFor(design);
   const equipmentCost = designProductsTotal(design);
-  const payback = paybackLabel(equipmentCost, savings) || "—";
+  // On the power bill, payback was worked out at the quoted price with the proposal's model.
+  const billPayback = savingsFromBill(design) ? design.billProfile?.paybackYears : null;
+  const payback = billPayback != null ? `${billPayback.toFixed(1)} yrs` : paybackLabel(equipmentCost, savings) || "—";
 
   return [
     { label: "Daily Output", value: daily ? `${formatNumber(daily)} kWh` : "—" },
@@ -385,7 +388,7 @@ export function buildComparisonTable(
     {
       feature: "Savings",
       values: mapValues((design) =>
-        formatCurrency(design.estimatedSavings, "/yr"),
+        formatCurrency(savingsFor(design) || design.estimatedSavings, "/yr"),
       ),
     },
     {
@@ -412,6 +415,7 @@ export function formatDesignUpdatedAt(iso: string) {
 }
 
 export function formatSavingsLabel(design: CustomerDesign) {
+  if (savingsFromBill(design)) return `Savings on your power bill: ${formatCurrency(savingsFor(design), "/yr")}`;
   if (typeof design.estimatedSavings !== "number") {
     return "Estimated savings unavailable";
   }

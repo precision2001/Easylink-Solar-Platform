@@ -10,6 +10,7 @@ import { designMapScreenshotUrl } from "@/lib/designs/map-screenshot";
 import { designStaticMapUrl } from "@/lib/designs/static-map";
 import type { InstallerCustomerDesign } from "@/lib/installers/designs";
 import type { InstallerCustomerSummary } from "@/lib/installers/customers";
+import { savingsFor, savingsFromBill } from "@/lib/power-bills/portalSavings";
 
 /**
  * The installer already has this customer's name/email/phone from
@@ -156,7 +157,7 @@ function buildSolarDesignRows(design?: InstallerCustomerDesign | null) {
     numberFromRecord(design.solarData, "yearlyEnergyDcKwh") ??
     numberFromRecord(design.solarData, "annualOutputKwh");
 
-  const estimatedSavings = formatCurrency(design.estimatedSavings);
+  const estimatedSavings = formatCurrency(savingsFor(design) || design.estimatedSavings);
 
   return {
     designSpecs: [
@@ -197,7 +198,7 @@ function buildSolarDesignRows(design?: InstallerCustomerDesign | null) {
       },
       {
         label: "Estimated Savings",
-        value: formatCurrency(design.estimatedSavings),
+        value: formatCurrency(savingsFor(design) || design.estimatedSavings),
       },
       {
         label: "Design Status",
@@ -218,7 +219,7 @@ function buildSolarDesignRows(design?: InstallerCustomerDesign | null) {
       savings:
         estimatedSavings === "-"
           ? "Estimated savings: -"
-          : `Estimated savings: ${estimatedSavings}/yr`,
+          : `${savingsFromBill(design) ? "Savings on the customer's bill" : "Estimated savings"}: ${estimatedSavings}/yr`,
     },
   };
 }

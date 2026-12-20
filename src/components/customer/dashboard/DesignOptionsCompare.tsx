@@ -4,6 +4,7 @@ import {
   formatOptionPrice,
   type DesignOptionCard,
 } from "@/lib/customers/design-options";
+import { savingsFor, savingsFromBill } from "@/lib/power-bills/portalSavings";
 
 /**
  * The four design options side by side (job journey, stage 1): equipment,
@@ -35,7 +36,7 @@ const ROWS: Row[] = [
     value: (o) => (o.batteryKwh && o.batteryKwh > 0 ? `${num(o.batteryKwh, "kWh", 1)}${o.batteryModel ? ` · ${o.batteryModel}` : ""}` : o.batteryKwh === 0 ? "No battery" : null),
   },
   { label: "Yearly output", value: (o) => num(o.annualOutputKwh, "kWh") },
-  { label: "Estimated savings", value: (o) => (o.estimatedSavings > 0 ? `${formatOptionPrice(o.estimatedSavings)}/yr` : null) },
+  { label: "Estimated savings", value: (o) => (savingsFor(o) > 0 ? `${formatOptionPrice(savingsFor(o))}/yr${savingsFromBill(o) ? " (your bill)" : ""}` : null) },
   { label: "Price before STCs", value: (o) => money(o.price) },
   { label: "STC discount", hint: "Federal small-scale certificates, applied at point of sale", value: (o) => (o.stcDiscount ? `−${formatOptionPrice(o.stcDiscount)}${o.stcCount ? ` (${o.stcCount} STCs)` : ""}` : null) },
   { label: "Your price", hint: "After STC discount, GST included", value: (o) => money(o.priceAfterStc ?? (o.price && o.stcDiscount ? o.price - o.stcDiscount : null)), strong: true },
@@ -43,7 +44,7 @@ const ROWS: Row[] = [
     label: "Payback",
     value: (o) => {
       const p = o.priceAfterStc ?? (o.price && o.stcDiscount ? o.price - o.stcDiscount : null);
-      return p && o.estimatedSavings > 0 ? `${(p / o.estimatedSavings).toFixed(1)} years` : null;
+      return p && savingsFor(o) > 0 ? `${(p / savingsFor(o)).toFixed(1)} years` : null;
     },
   },
 ];

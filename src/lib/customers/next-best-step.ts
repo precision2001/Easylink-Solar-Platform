@@ -2,6 +2,7 @@ import { formatOptionPrice, type DesignOptions } from "@/lib/customers/design-op
 import { selectedDesignOption } from "@/lib/customers/dashboard-summary";
 import type { ProjectJourney } from "@/lib/project-journey";
 import { balanceCents, formatCents, formatQuoteDate, isDepositDue, isOpen, quoteVersionLabel, sortQuotes, type Quote } from "@/lib/quotes";
+import { savingsFor, savingsFromBill } from "@/lib/power-bills/portalSavings";
 
 /**
  * What the customer should do next, and what's worth telling them, worked out
@@ -132,12 +133,12 @@ export function insightsFor(options: DesignOptions | null): Insight[] {
   const out: Insight[] = [];
   const price = positive(design.priceAfterStc) ? design.priceAfterStc : positive(design.price) ? design.price : null;
 
-  if (price && positive(design.estimatedSavings)) {
-    const years = price / design.estimatedSavings;
+  if (price && positive(savingsFor(design))) {
+    const years = price / savingsFor(design);
     if (years > 0 && years < 30) {
       out.push({
         icon: "dollar",
-        text: `At ${formatOptionPrice(design.estimatedSavings)} a year in savings, ${design.title} pays for itself in about ${years.toFixed(1)} years.`,
+        text: `At ${formatOptionPrice(savingsFor(design))} a year in savings${savingsFromBill(design) ? " on your power bill" : ""}, ${design.title} pays for itself in about ${years.toFixed(1)} years.`,
       });
     }
   }
@@ -156,12 +157,12 @@ export function insightsFor(options: DesignOptions | null): Insight[] {
   }
   if (options && options.options.length > 1) {
     const better = options.options
-      .filter((o) => o.key !== design.key && positive(o.estimatedSavings) && o.estimatedSavings > (design.estimatedSavings ?? 0))
-      .sort((a, b) => b.estimatedSavings - a.estimatedSavings)[0];
+      .filter((o) => o.key !== design.key && positive(savingsFor(o)) && savingsFor(o) > savingsFor(design))
+      .sort((a, b) => savingsFor(b) - savingsFor(a))[0];
     if (better && !options.locked) {
       out.push({
         icon: "battery",
-        text: `${better.title} would save about ${formatOptionPrice(better.estimatedSavings - (design.estimatedSavings ?? 0))} more a year. Worth a look before you commit.`,
+        text: `${better.title} would save about ${formatOptionPrice(savingsFor(better) - savingsFor(design))} more a year. Worth a look before you commit.`,
       });
     }
   }

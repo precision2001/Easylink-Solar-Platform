@@ -1,4 +1,5 @@
 import { fetchWithCustomerSession } from "@/lib/customers/customer-fetch-client";
+import { type BillProfile } from "@/lib/power-bills/portalSavings";
 
 export type CustomerDesignProduct = {
   id: string;
@@ -28,6 +29,9 @@ export type CustomerDesign = {
   annualSunlight?: number | null;
   panelCount?: number | null;
   estimatedSavings?: number | null;
+  /** Savings on the customer's real use from their power bill ($ a year); portals prefer it. */
+  billSavings?: number | null;
+  billProfile?: BillProfile | null;
   status: "DRAFT" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED";
   /**
    * Server-computed: the one design that represents this customer. The
