@@ -1,0 +1,237 @@
+/* Focus lanes (Pipeline v2): every stage on screen; one open lane of big, clear
+   cards; the other stages as slim lanes of picture tokens. */
+
+.board {
+  --gap: 8px;
+  display: flex;
+  gap: var(--gap);
+  height: max(600px, calc(100dvh - 150px));
+}
+.rail {
+  display: none;
+}
+
+.slim {
+  --accent: #94a3b8;
+  flex: none;
+  width: 78px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px 6px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: #edf1f6;
+  border-top: 4px solid var(--accent);
+}
+.slimHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 2px 0 6px;
+  border: 0;
+  border-bottom: 1px solid #cbd5e1;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 8px 8px 0 0;
+  font-family: inherit;
+}
+.slimHead:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+.slimHead:focus-visible,
+.openHead:focus-visible,
+.railTile:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #0a1222;
+  font-family: "Source Sans 3", Inter, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+}
+.slimLabel {
+  min-height: 26px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: #1e293b;
+}
+.slimCount {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  color: #0f172a;
+}
+.slimValue {
+  font-size: 10.5px;
+  color: #5b6b80;
+}
+.late {
+  border-radius: 999px;
+  padding: 2px 7px;
+  background: #e0533a;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.tokens {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 0 4px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.more {
+  border: 0;
+  background: transparent;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.empty {
+  font-size: 11px;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.open {
+  --accent: #ffd23f;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 10px 0;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 22%, #edf1f6) 0%, #edf1f6 130px);
+  border-top: 4px solid var(--accent);
+}
+.openHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px 0;
+  border-radius: 8px;
+  outline: none;
+}
+.openTitle {
+  flex: 1;
+  min-width: 0;
+  font-family: "Source Sans 3", Inter, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.openMeta {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+}
+.openList {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr));
+  align-content: start;
+  gap: 12px;
+  padding: 4px 4px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.drop {
+  background: #fff3df;
+  box-shadow: 0 0 0 2px #f68a0a;
+}
+
+/* Phone and small tablet: stage tiles across the top, one open lane below. */
+@media (max-width: 899px) {
+  .board {
+    height: max(540px, calc(100dvh - 210px));
+  }
+  .slim {
+    display: none;
+  }
+  .rail {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 4px;
+    scrollbar-width: none;
+  }
+  .openList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.railTile {
+  --accent: #94a3b8;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 82px;
+  min-height: 44px;
+  padding: 7px 11px;
+  border-radius: 14px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.railTile[aria-pressed="true"] {
+  border-color: transparent;
+  background: #0b1428;
+  color: #ffffff;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.railName {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.railDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.railCount {
+  font-size: 17px;
+  font-weight: 800;
+}
+.railLate {
+  margin-left: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #e0533a;
+}

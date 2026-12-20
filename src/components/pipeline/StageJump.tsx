@@ -40,16 +40,16 @@ export function StageJump({
   );
 }
 
-export type CardSize = "full" | "small";
+export type CardSize = "focus" | "full" | "small";
 const SIZE_KEY = "easylink.pipeline.cardSize";
 
-let memorySize: CardSize = "full";
+let memorySize: CardSize = "focus";
 const sizeListeners = new Set<() => void>();
 
 function readSize(): CardSize {
   try {
     const saved = window.localStorage.getItem(SIZE_KEY);
-    return saved === "small" ? "small" : saved === "full" ? "full" : memorySize;
+    return saved === "small" || saved === "full" || saved === "focus" ? saved : memorySize;
   } catch {
     return memorySize; // storage blocked: the choice lasts until the page closes
   }
@@ -64,9 +64,9 @@ function subscribeSize(onChange: () => void) {
   };
 }
 
-/** Full cards (3 rows) or small cards (8 rows), remembered on this device. */
+/** Focus lanes (default), full cards (3 rows) or small cards (8 rows), remembered on this device. */
 export function useCardSize(): [CardSize, (size: CardSize) => void] {
-  const size = useSyncExternalStore(subscribeSize, readSize, () => "full" as CardSize);
+  const size = useSyncExternalStore(subscribeSize, readSize, () => "focus" as CardSize);
   const choose = (next: CardSize) => {
     memorySize = next;
     try {
@@ -81,7 +81,15 @@ export function useCardSize(): [CardSize, (size: CardSize) => void] {
 
 export function CardSizeToggle({ size, onChange }: { size: CardSize; onChange: (size: CardSize) => void }) {
   return (
-    <span className={s.sizeToggle} role="group" aria-label="Card size">
+    <span className={s.sizeToggle} role="group" aria-label="Board view">
+      <button type="button" className={s.sizeButton} aria-pressed={size === "focus"} onClick={() => onChange("focus")}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M3 4v16M6.5 4v16" />
+          <rect x="9.5" y="4" width="8" height="16" rx="2" />
+          <path d="M21 4v16" />
+        </svg>
+        Focus lanes
+      </button>
       <button type="button" className={s.sizeButton} aria-pressed={size === "full"} onClick={() => onChange("full")}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <rect x="4" y="3" width="16" height="8" rx="2" />

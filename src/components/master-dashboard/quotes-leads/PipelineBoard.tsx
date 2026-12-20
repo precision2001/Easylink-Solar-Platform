@@ -2,9 +2,11 @@
 
 import { toast } from "react-toastify";
 import { copyLeadBookingLink } from "@/lib/booking/copy-link-client";
-import { useEffect, useRef, useState } from "react";
-import { PipelineLeadCard } from "@/components/master-dashboard/quotes-leads/PipelineLeadCard";
-import { CardSizeToggle, StageJump, stageBoard, stageColumnId, useCardSize, type CardSize } from "@/components/pipeline/StageJump";
+import { useEffect, useRef, useState, type HTMLAttributes } from "react";
+import { PipelineLeadCard, leadCardView } from "@/components/master-dashboard/quotes-leads/PipelineLeadCard";
+import type { CardFaceSize } from "@/components/pipeline/ProjectCard";
+import { FocusLanes, type FocusLane } from "@/components/pipeline/FocusLanes";
+import { CardSizeToggle, StageJump, stageBoard, stageColumnId, useCardSize } from "@/components/pipeline/StageJump";
 import { STAGE_ACCENT } from "@/lib/admin/pipeline-card";
 import {
   LEAD_STAGES,
@@ -156,7 +158,7 @@ function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
   );
 }
 
-function Card({ lead, moves, size }: { lead: PipelineLead; moves?: BoardMoves; size: CardSize }) {
+function Card({ lead, moves, size }: { lead: PipelineLead; moves?: BoardMoves; size: CardFaceSize }) {
   const busy = moves?.busy.has(lead.id) ?? false;
   return (
     <div
@@ -203,6 +205,27 @@ export function PipelineBoard({
 }) {
   const [dropOn, setDropOn] = useState<LeadStage | null>(null);
   const [size, setSize] = useCardSize();
+  const dropProps = (stage: LeadStage): HTMLAttributes<HTMLElement> =>
+    moves
+      ? {
+          onDragOver: (e) => {
+            if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            if (dropOn !== stage) setDropOn(stage);
+          },
+          onDragLeave: (e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropOn(null);
+          },
+          onDrop: (e) => {
+            e.preventDefault();
+            setDropOn(null);
+            const id = e.dataTransfer.getData(DRAG_TYPE);
+            const lead = (columns ?? []).flatMap((c) => c.cards).find((l) => l.id === id);
+            if (lead && lead.stage !== stage) moves.onMove(lead, stage);
+          },
+        }
+      : {};
   return (
     <section aria-labelledby="board-title" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -225,12 +248,39 @@ export function PipelineBoard({
           {error}
         </p>
       ) : null}
-      {columns ? (
+      {size === "focus" && columns ? (
+        <FocusLanes
+          boardId="ops-pipeline"
+          lanes={columns.map((col, i): FocusLane => {
+            const items = col.cards.map((lead) => ({ id: lead.id, view: leadCardView(lead), lead }));
+            return {
+              key: col.stage,
+              n: i + 1,
+              label: col.label,
+              count: col.count,
+              valueText: col.value ? compactAud(col.value) : null,
+              accent: STAGE_ACCENT[col.stage],
+              lateCount: items.filter((it) => it.view.status?.tone === "late").length,
+              items,
+              more: Math.max(0, col.count - col.cards.length),
+              onMore: () => onSelect(col.stage),
+            };
+          })}
+          renderCard={(lane, item) => {
+            const lead = (item as { lead?: PipelineLead }).lead;
+            return lead ? <Card lead={lead} moves={moves} size="lane" /> : null;
+          }}
+          laneProps={(key) => dropProps(key as LeadStage)}
+          isDropTarget={(key) => dropOn === key}
+        />
+      ) : null}
+      {size !== "focus" && columns ? (
         <StageJump
           boardId="ops-pipeline"
           stages={columns.map((c) => ({ key: c.stage, label: c.label, count: c.count, accent: STAGE_ACCENT[c.stage] }))}
         />
       ) : null}
+      {size !== "focus" || !columns ? (
       <div className={stageBoard.board}>
           {(columns ?? []).map((col) => {
             const active = selected === col.stage;
@@ -303,7 +353,7 @@ export function PipelineBoard({
                 {col.cards.length ? (
                   <div className={`${stageBoard.list} ${size === "small" ? stageBoard.listSmall : ""}`}>
                     {col.cards.map((lead) => (
-                      <Card key={lead.id} lead={lead} moves={moves} size={size} />
+                      <Card key={lead.id} lead={lead} moves={moves} size={size === "small" ? "small" : "full"} />
                     ))}
                   </div>
                 ) : null}
@@ -330,6 +380,7 @@ export function PipelineBoard({
               ))
             : null}
       </div>
+      ) : null}
     </section>
   );
 }
