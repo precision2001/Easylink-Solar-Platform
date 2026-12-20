@@ -4815,13 +4815,64 @@ html:has(.svc-page) {
   animation-play-state: paused;
 }
 
+/* Ops dock gems (Chats, Action needed): drawn as the EasyLink AI badge and
+   reuse its glow and bob above. Stars twinkle, the edge glows, and an urgent
+   gem's status light pulses red. */
+@keyframes ops-gem-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ops-gem-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.ops-gem-svg {
+  filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.75)) drop-shadow(0 6px 14px rgba(15, 23, 42, 0.45));
+  transition: transform 0.2s ease;
+}
+
+.ops-gem:hover .ops-gem-svg,
+.ops-gem:focus-visible .ops-gem-svg {
+  transform: scale(1.06);
+}
+
+.ops-gem:focus-visible .ops-gem-svg {
+  filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 8px rgba(125, 211, 252, 1));
+}
+
+.ops-gem-star {
+  animation: ops-gem-twinkle 2.8s ease-in-out infinite;
+}
+
+.ops-gem-dot-pulse {
+  animation: ops-gem-dot-pulse 1.1s ease-in-out infinite;
+}
+
+.ops-gem-alert .ai-bot-glow {
+  animation-duration: 1.3s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html:has(.svc-page) {
     scroll-behavior: auto;
   }
 
   .ai-bot-glow,
-  .ai-bot-bob {
+  .ai-bot-bob,
+  .ops-gem-star,
+  .ops-gem-dot-pulse {
     animation: none !important;
   }
 

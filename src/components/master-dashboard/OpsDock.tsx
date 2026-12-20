@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { GEM_H, OpsDockGem } from "./OpsDockGem";
 
 /** Loaded only when the chats panel opens, so other pages don't carry it. */
 const WebChatOps = dynamic(() => import("./WebChatOps").then((m) => m.WebChatOps), { ssr: false });
@@ -20,6 +21,20 @@ export function OpsDock() {
   const onOps = pathname.startsWith("/master");
   const [items, setItems] = useState<Item[] | null>(null);
   const [open, setOpen] = useState<"actions" | "chats" | null>(null);
+  // Where the gem that opened the panel sits, so the panel opens beside it.
+  const [anchor, setAnchor] = useState<DOMRect | null>(null);
+
+  const toggle = (which: "actions" | "chats", rect: DOMRect) => {
+    setAnchor(rect);
+    setOpen((o) => (o === which ? null : which));
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   const load = useCallback(async () => {
     const [ops, ai] = await Promise.all([
@@ -49,27 +64,35 @@ export function OpsDock() {
 
   return (
     <>
-      <div className="fixed bottom-5 left-5 z-[110] flex flex-col gap-2" aria-label="Waiting on EasyLink">
-        <button
-          type="button"
-          onClick={() => setOpen(open === "chats" ? null : "chats")}
-          aria-expanded={open === "chats"}
-          className={`flex items-center gap-2 rounded-full px-4 py-3 text-[15px] font-extrabold shadow-xl ring-2 ring-white ${chats ? "animate-pulse bg-[#DC2626] text-white" : "bg-[#0F172A] text-white"}`}
-        >
-          <span aria-hidden>💬</span> Chats{chats ? ` · ${chats} waiting` : ""}
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpen(open === "actions" ? null : "actions")}
-          aria-expanded={open === "actions"}
-          className={`flex items-center gap-2 rounded-full px-4 py-3 text-[15px] font-extrabold shadow-xl ring-2 ring-white ${urgent ? "bg-[#DC2626] text-white" : total ? "bg-[#F59E0B] text-[#111827]" : "bg-[#16A34A] text-white"}`}
-        >
-          <span aria-hidden>{total ? "⚠" : "✓"}</span> {total ? `Action needed · ${total}` : "Nothing waiting"}
-        </button>
+      <div aria-label="Waiting on EasyLink" role="group">
+        <OpsDockGem
+          storageKey="easylink-ops-gem-chats"
+          defaultLeft={20}
+          defaultBottom={20 + GEM_H + 12}
+          icon="chat"
+          label="CHATS"
+          value={String(chats)}
+          tone={chats ? "alert" : "idle"}
+          ariaLabel={chats ? `Chats, ${chats} waiting` : "Chats"}
+          expanded={open === "chats"}
+          onActivate={(r) => toggle("chats", r)}
+        />
+        <OpsDockGem
+          storageKey="easylink-ops-gem-actions"
+          defaultLeft={20}
+          defaultBottom={20}
+          icon={total ? "warning" : "check"}
+          label={total ? "ACTION" : "ALL CLEAR"}
+          value={total ? String(total) : "0"}
+          tone={urgent ? "alert" : total ? "warn" : "ok"}
+          ariaLabel={total ? `Action needed, ${total}${urgent ? `, ${urgent} urgent` : ""}` : "Nothing waiting"}
+          expanded={open === "actions"}
+          onActivate={(r) => toggle("actions", r)}
+        />
       </div>
 
       {open && (
-        <div role="dialog" aria-label={open === "chats" ? "Website & WhatsApp chats" : "Action needed"} className="fixed bottom-32 left-5 z-[110] max-h-[calc(100vh-10rem)] w-[min(960px,calc(100vw-2.5rem))] overflow-y-auto rounded-2xl border border-[#CBD5E1] bg-white shadow-2xl">
+        <div role="dialog" aria-label={open === "chats" ? "Website & WhatsApp chats" : "Action needed"} style={panelStyle(anchor)} className="fixed z-[110] overflow-y-auto rounded-2xl border border-[#CBD5E1] bg-white shadow-2xl">
           <div className="sticky top-0 flex items-center justify-between border-b border-[#E3E8EF] bg-white px-4 py-2.5">
             <strong className="text-[16px]">{open === "chats" ? "Website & WhatsApp chats" : "Action needed"}</strong>
             <button type="button" onClick={() => setOpen(null)} className="rounded-lg px-2 py-1 text-[20px] leading-none" aria-label="Close">×</button>
@@ -93,4 +116,33 @@ export function OpsDock() {
       )}
     </>
   );
+}
+
+/**
+ * Open the panel beside the gem: to its right when the gem is on the left half
+ * of the screen, to its left otherwise; bottom-aligned with the gem, and kept
+ * on screen. Falls back to the old bottom-left spot before a gem is known.
+ */
+function panelStyle(a: DOMRect | null): React.CSSProperties {
+  const M = 12;
+  if (!a || typeof window === "undefined") {
+    return { left: 20, bottom: 20 + GEM_H * 2 + 24, width: "min(960px, calc(100vw - 2.5rem))", maxHeight: "calc(100vh - 16rem)" };
+  }
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const height = Math.min(vh - 2 * M, 720);
+  const onLeft = a.left + a.width / 2 < vw / 2;
+  const room = onLeft ? vw - a.right - 2 * M : a.left - 2 * M;
+  // Not enough room beside the gem (phones): use the full width instead.
+  if (room < 360) {
+    const width = vw - 2 * M;
+    const openUp = a.top + a.height / 2 > vh / 2;
+    return openUp
+      ? { left: M, bottom: vh - a.top + M, width, maxHeight: Math.max(200, a.top - 2 * M) }
+      : { left: M, top: a.bottom + M, width, maxHeight: Math.max(200, vh - a.bottom - 2 * M) };
+  }
+  const width = Math.min(960, room);
+  const left = onLeft ? a.right + M : a.left - M - width;
+  const top = Math.min(Math.max(M, a.bottom - height), vh - height - M);
+  return { left, top, width, maxHeight: height };
 }
