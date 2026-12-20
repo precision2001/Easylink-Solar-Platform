@@ -125,6 +125,21 @@ export type PipelineLead = {
   droneCleaning?: boolean | null;
   /** Electricity supply at the site (single or three phase), when the backend sends it. */
   supplyPhase?: string | null;
+  /**
+   * The quote the customer record shows: the accepted one, else the open one
+   * (lowest total when there are several options). From the backend's board.
+   */
+  selectedQuote?: SelectedQuote | null;
+};
+
+export type SelectedQuote = {
+  status: string;
+  accepted: boolean;
+  /** How many open options the pick came from (1 when accepted or a single quote). */
+  options: number;
+  totalCents: number;
+  systemKw: number | null;
+  batteryKwh: number | null;
 };
 
 /** Automatic roof design (platform designer) for the lead's address. */

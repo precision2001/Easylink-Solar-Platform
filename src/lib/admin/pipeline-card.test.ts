@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PipelineLead } from "./leads-pipeline";
-import { addressParts, pipelineCardModel, pipelineProjectType, stageCard, suburbLine } from "./pipeline-card";
+import { addressParts, cardValue, pipelineCardModel, pipelineProjectType, quoteCount, stageCard, stateFromPostcode, suburbLine } from "./pipeline-card";
 
 const NOW = new Date("2026-11-02T00:00:00Z");
 
@@ -212,5 +212,25 @@ describe("card address, stage colour and status", () => {
     const model = pipelineCardModel(lead({ address: "25 Gilbert Street, Colyton NSW 2760, Australia", stage: "INSTALLING" }), NOW);
     expect(model).toMatchObject({ suburb: "Colyton", state: "NSW", postcode: "2760", stageIndex: 6, stageLabel: "Installing" });
     expect(pipelineCardModel(lead({ nextAction: null }), NOW).status).toEqual({ tone: "late", label: "No next action" });
+  });
+});
+
+describe("linked to the customer record", () => {
+  it("reads addresses with a postcode but no state or commas", () => {
+    expect(addressParts("27 Bowman Avenue Castle Hill 2154")).toEqual({ suburb: "Castle Hill", state: "NSW", postcode: "2154" });
+    expect(addressParts("5 Lake Rd Joondalup 6027")).toEqual({ suburb: "Joondalup", state: "WA", postcode: "6027" });
+    expect(addressParts("12 King St, Belconnen 2617")).toEqual({ suburb: "Belconnen", state: "ACT", postcode: "2617" });
+    expect(stateFromPostcode("3008")).toBe("VIC");
+    expect(stateFromPostcode("0870")).toBe("NT");
+  });
+
+  it("shows the selected quote, options or the estimate, and every quote", () => {
+    const sq = { status: "SENT", accepted: false, options: 1, totalCents: 1_520_000, systemKw: 16.3, batteryKwh: null };
+    expect(cardValue(lead({ selectedQuote: sq, estimatedValue: 5118 }))).toMatchObject({ label: "Selected quote", value: "$15,200" });
+    expect(cardValue(lead({ selectedQuote: { ...sq, accepted: true } })).label).toBe("Selected quote · accepted");
+    expect(cardValue(lead({ selectedQuote: { ...sq, options: 3 } })).label).toBe("From · 3 options");
+    expect(cardValue(lead({ selectedQuote: null, estimatedValue: 5118 }))).toMatchObject({ label: "Estimate", value: "$5,118" });
+    expect(quoteCount(lead({ quotes: { total: 4, acceptedCents: null }, openQuotes: { count: 1, fromCents: 1_520_000 } }))).toBe(4);
+    expect(pipelineCardModel(lead({ selectedQuote: sq, roofDesign: null }), NOW).metrics[1]?.value).toBe("16.3 kW");
   });
 });
