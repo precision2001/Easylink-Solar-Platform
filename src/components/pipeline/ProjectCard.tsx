@@ -53,7 +53,21 @@ export type ProjectCardView = {
   menuSpace?: boolean;
   /** Electricity supply at the site, when the lead records it. */
   supplyPhase?: "single" | "three" | null;
+  /** System size and battery, when the lead records them. */
+  systemKw?: number | null;
+  batteryKwh?: number | null;
 };
+
+/** "6.6 kW · 13.5 kWh", "6.6 kW", "13.5 kWh battery", or null when neither is known. */
+export function sizeLine(kw: number | null | undefined, kwh: number | null | undefined, tight = false): string | null {
+  const sp = tight ? "" : " ";
+  const k = typeof kw === "number" && kw > 0 ? (kw >= 1000 ? `${+(kw / 1000).toFixed(2)}${sp}MW` : `${+kw.toFixed(1)}${sp}kW`) : null;
+  const b = typeof kwh === "number" && kwh > 0 ? `${+kwh.toFixed(1)}${sp}kWh` : null;
+  if (k && b) return `${k} · ${b}`;
+  if (k) return k;
+  if (b) return tight ? b : `${b} battery`;
+  return null;
+}
 
 /** "single", "three", "1", "3", "SINGLE_PHASE"… → the card's wording; anything else is unknown. */
 export function readPhase(raw: unknown): "single" | "three" | null {
@@ -184,6 +198,11 @@ function SmallFace({ view }: { view: ProjectCardView }) {
     <>
       <span className={s.thumb}>
         <Image src={pic.src} alt="" fill sizes="48px" draggable={false} style={{ objectFit: pic.fit }} />
+        {view.status ? (
+          <span className={`${s.smallMark} ${s.thumbMark} ${s[`pill_${view.status.tone}`]}`} title={view.status.label}>
+            {view.status.tone === "late" ? "!" : view.status.tone === "soon" ? "…" : "✓"}
+          </span>
+        ) : null}
       </span>
       <span className={s.smallText}>
         {view.customerName ? (
@@ -199,15 +218,25 @@ function SmallFace({ view }: { view: ProjectCardView }) {
         ) : (
           <span className={`${s.smallPlace} ${s.missing}`}>No suburb or postcode</span>
         )}
+        {(() => {
+          const size = sizeLine(view.systemKw, view.batteryKwh, true);
+          return size ? (
+            <span className={s.smallSize}>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" />
+              </svg>
+              {size}
+            </span>
+          ) : (
+            <span className={`${s.smallSize} ${s.missing}`}>No system size yet</span>
+          );
+        })()}
       </span>
-      <span className={s.smallSide}>
-        {view.status ? (
-          <span className={`${s.smallMark} ${s[`pill_${view.status.tone}`]}`} title={view.status.label}>
-            {view.status.tone === "late" ? "!" : view.status.tone === "soon" ? "…" : "✓"}
-          </span>
-        ) : null}
-        {money ? <span className={s.smallValue}>{money.value}</span> : null}
-      </span>
+      {money ? (
+        <span className={s.smallSide}>
+          <span className={s.smallValue}>{money.value}</span>
+        </span>
+      ) : null}
     </>
   );
 }

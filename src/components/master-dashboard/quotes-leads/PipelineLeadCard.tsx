@@ -53,6 +53,8 @@ export function leadCardView(lead: PipelineLead, opts: { busy?: boolean; menuSpa
     busy: opts.busy ?? false,
     menuSpace: opts.menuSpace ?? false,
     supplyPhase: readPhase(lead.supplyPhase),
+    systemKw: model.systemKw,
+    batteryKwh: model.batteryKwh,
   };
 }
 

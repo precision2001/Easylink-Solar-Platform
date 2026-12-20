@@ -94,10 +94,10 @@
   color: #5b6b80;
 }
 
-/* Small cards: slim rows, at least eight per column on screen (the board is
-   never under 540px tall), about fourteen on a laptop. */
+/* Small cards: three-line rows (customer, suburb, system size), at least eight
+   per column on screen (the board is never under 540px tall). */
 .listSmall {
-  grid-auto-rows: 44px;
+  grid-auto-rows: 58px;
   gap: 4px;
 }
 

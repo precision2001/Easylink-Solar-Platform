@@ -32,6 +32,8 @@ export type FocusLane = {
   onMore?: () => void;
 };
 
+/** Deal rows shown in a column at rest; the rest are behind "+N more" (opens the column). */
+const REST_ROWS = 8;
 const PHONE = "(max-width: 899px)";
 const MOUSE = "(hover: hover) and (pointer: fine)";
 function media(query: string) {
@@ -256,14 +258,14 @@ export function FocusLanes({
                 {l.lateCount ? <span className={s.late}>{l.lateCount} late</span> : null}
               </button>
               <div className={s.rows}>
-                {l.items.map((item) => (
+                {l.items.slice(0, REST_ROWS).map((item) => (
                   <div key={item.id} className="relative h-full min-h-0">
                     {renderCard(l, item, "small")}
                   </div>
                 ))}
-                {l.more > 0 ? (
-                  <button type="button" className={s.more} onClick={() => setOpenKey(l.key)}>
-                    +{l.more} more
+                {l.count > Math.min(l.items.length, REST_ROWS) ? (
+                  <button type="button" className={s.more} onClick={() => setOpenKey(l.key)} style={{ gridRow: 9 }}>
+                    +{l.count - Math.min(l.items.length, REST_ROWS)} more
                   </button>
                 ) : null}
                 {!l.count ? <span className={s.empty}>No deals</span> : null}
