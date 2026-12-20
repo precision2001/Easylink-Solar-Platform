@@ -4,6 +4,8 @@ import { customerRecordHref } from "@/components/contact-centre/api";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ProjectCard } from "@/components/pipeline/ProjectCard";
+import { CardSizeToggle, StageJump, stageBoard, stageColumnId, useCardSize } from "@/components/pipeline/StageJump";
+import { STAGE_ACCENT } from "@/lib/admin/pipeline-card";
 import { installerCardView } from "@/components/installer/pipeline/installerCardView";
 import {
   fetchInstallerLeads,
@@ -50,6 +52,7 @@ function systemLabel(lead: InstallerLeadSummary) {
 }
 
 export function InstallerPipelineStatusBoard() {
+  const [cardSize, setCardSize] = useCardSize();
   const [leads, setLeads] = useState<InstallerLeadSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<"table" | "board">("table");
@@ -273,8 +276,20 @@ export function InstallerPipelineStatusBoard() {
           </table>
         </section>
       ) : (
-        <section aria-label="Board" className="overflow-x-auto">
-          <div className="grid min-w-[2720px] grid-cols-8 gap-4">
+        <section aria-label="Board" className="flex flex-col gap-2">
+          <div className="flex justify-end">
+            <CardSizeToggle size={cardSize} onChange={setCardSize} />
+          </div>
+          <StageJump
+            boardId="installer-pipeline"
+            stages={STAGES.map((stage) => ({
+              key: stage,
+              label: PIPELINE_STAGE_LABEL[stage],
+              count: shown.filter((lead) => installerLeadStage(lead) === stage).length,
+              accent: STAGE_ACCENT[stage],
+            }))}
+          />
+          <div className={stageBoard.board}>
             {STAGES.map((stage) => {
               const items = shown.filter(
                 (lead) => installerLeadStage(lead) === stage,
@@ -282,17 +297,29 @@ export function InstallerPipelineStatusBoard() {
               return (
                 <div
                   key={stage}
-                  className="flex min-h-[240px] flex-col gap-3 rounded-xl bg-[#EEF2F6] p-3"
+                  id={stageColumnId("installer-pipeline", stage)}
+                  className={`${stageBoard.column} bg-[#EEF2F6]`}
                 >
-                  <span className="text-[12px] font-bold text-[#334155]">
-                    {PIPELINE_STAGE_LABEL[stage]} · {items.length}
+                  <span className="flex items-center gap-1.5 px-1 text-[12px] font-bold text-[#334155]">
+                    <span className="size-2 shrink-0 rounded-full" style={{ background: STAGE_ACCENT[stage] }} />
+                    <span className="min-w-0 flex-grow truncate" title={PIPELINE_STAGE_LABEL[stage]}>
+                      {PIPELINE_STAGE_LABEL[stage]}
+                    </span>
+                    <span className="rounded-full bg-white px-1.5 tabular-nums">{items.length}</span>
                   </span>
-                  {items.map((lead) => (
-                    <ProjectCard
-                      key={lead.id}
-                      view={installerCardView(lead, customerRecordHref("installers", lead.id))}
-                    />
-                  ))}
+                  {items.length ? (
+                    <div className={`${stageBoard.list} ${cardSize === "small" ? stageBoard.listSmall : ""}`}>
+                      {items.map((lead) => (
+                        <ProjectCard
+                          key={lead.id}
+                          size={cardSize}
+                          view={installerCardView(lead, customerRecordHref("installers", lead.id))}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="px-1 text-[12px] text-[#94A3B8]">No leads</span>
+                  )}
                 </div>
               );
             })}

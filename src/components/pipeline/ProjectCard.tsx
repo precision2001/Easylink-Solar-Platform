@@ -1,15 +1,24 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { PipelineProjectType } from "@/lib/admin/pipeline-card";
 import s from "./project-card.module.css";
 
 /**
  * The EasyLink pipeline card (design 21 Dec 2026, claude/pipeline-cards-design.md):
- * the project type sets the picture and title, the sales stage sets the colour.
- * Shared by the Operations and installer pipeline boards. Every value comes from
- * the caller; a missing value shows as a dash or a "not recorded" line.
+ * the project type sets the picture, the sales stage sets the colour.
+ * Compact, so a board shows all eight stages and three cards per column on
+ * one screen: the card fills the height its board row gives it, and the
+ * picture takes whatever height the text leaves. On a device with a mouse,
+ * hovering shows a 1.65× copy above the board (kept on screen, not clipped
+ * by the column's scroll). Every value comes from the caller; a missing
+ * value says so.
  */
+
+export const CARD_ZOOM = 1.65;
 
 export type ProjectCardMetric = {
   key: string;
@@ -44,182 +53,245 @@ export type ProjectCardView = {
   menuSpace?: boolean;
 };
 
-const PICTURE: Record<PipelineProjectType, { src: string; alt: string; fit: "cover" | "contain" }> = {
-  residential: { src: "/images/pipeline/residential.webp", alt: "House with solar panels", fit: "cover" },
-  commercial: { src: "/images/pipeline/commercial.webp", alt: "Office building with rooftop solar", fit: "cover" },
-  apartments: { src: "/images/pipeline/apartments.webp", alt: "Apartment buildings with rooftop solar", fit: "cover" },
-  farm: { src: "/images/pipeline/solar-farm.webp", alt: "Rows of panels on a solar farm", fit: "cover" },
-  solarBattery: { src: "/images/pipeline/solar-battery.webp", alt: "Solar panel with a battery", fit: "contain" },
-  battery: { src: "/images/pipeline/home-battery.webp", alt: "House with a home battery", fit: "contain" },
+const PICTURE: Record<PipelineProjectType, { src: string; fit: "cover" | "contain" }> = {
+  residential: { src: "/images/pipeline/residential.webp", fit: "cover" },
+  commercial: { src: "/images/pipeline/commercial.webp", fit: "cover" },
+  apartments: { src: "/images/pipeline/apartments.webp", fit: "cover" },
+  farm: { src: "/images/pipeline/solar-farm.webp", fit: "cover" },
+  solarBattery: { src: "/images/pipeline/solar-battery.webp", fit: "contain" },
+  battery: { src: "/images/pipeline/home-battery.webp", fit: "contain" },
 };
 
-const KICKER: Record<PipelineProjectType, string> = {
+const SHORT_TYPE: Record<PipelineProjectType, string> = {
   residential: "Residential",
   commercial: "Commercial",
-  apartments: "Apartments · strata",
-  farm: "Utility scale",
-  solarBattery: "Upgrade",
-  battery: "Battery only",
+  apartments: "Apartments",
+  farm: "Solar farm",
+  solarBattery: "Solar + battery",
+  battery: "Home battery",
 };
 
-function Icon({ name }: { name: ProjectCardMetric["icon"] }) {
-  const paths: Record<ProjectCardMetric["icon"], ReactNode> = {
-    sun: (
-      <>
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
-      </>
-    ),
-    battery: (
-      <>
-        <rect x="7" y="4.5" width="10" height="17" rx="2.2" />
-        <path d="M10 2.5h4M13 8.5l-2.6 4.5h3.2L11 17.5" />
-      </>
-    ),
-    money: (
-      <>
-        <path d="M12 2.5 4.5 5.5v6c0 5 3.3 8.4 7.5 10 4.2-1.6 7.5-5 7.5-10v-6z" />
-        <path d="M14.5 9.3c-.5-1-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2 0 2.8 5 1.3 5 4 0 1.2-1.1 2-2.5 2-1.2 0-2.2-.5-2.7-1.5M12 6.3v1.5M12 16v1.5" />
-      </>
-    ),
-    star: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
-    gauge: (
-      <>
-        <path d="M4 17a8 8 0 1 1 16 0" />
-        <path d="m12 17 4-5" />
-      </>
-    ),
-    bolt: <path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" />,
-  };
+/** Pill words short enough for a narrow card. */
+function pillWords(label: string): string {
+  return label === "No next action" ? "No action" : label;
+}
+
+function Pin(): ReactNode {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {paths[name]}
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" className={s.lineIcon}>
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+      <circle cx="12" cy="9.5" r="2.5" />
     </svg>
   );
 }
 
-export function ProjectCard({ view }: { view: ProjectCardView }) {
+function CardFace({ view }: { view: ProjectCardView }) {
   const pic = PICTURE[view.type];
-  const style = { "--accent": view.accent } as CSSProperties;
+  const figures = view.metrics.filter((m) => m.value && m.value !== "—").slice(0, 2);
+  const footLine = view.dueLate ? view.dueText : (view.nextTitle ?? view.dueText);
   return (
-    <Link
-      href={view.href}
-      draggable={false}
-      className={s.card}
-      style={style}
-      aria-label={`${view.customerName || "Customer"}, ${view.typeLabel}, ${view.stageLabel}${view.status ? `, ${view.status.label}` : ""}`}
-    >
-      <span className={s.hero}>
-        <span className={s.picture}>
-          <Image
-            src={pic.src}
-            alt={pic.alt}
-            fill
-            sizes="160px"
-            draggable={false}
-            style={{ objectFit: pic.fit }}
-          />
-        </span>
-        <span className={`${s.heading} ${view.menuSpace ? s.headingMenu : ""}`}>
-          <span className={s.kicker}>{KICKER[view.type]}</span>
-          <strong className={s.title}>{view.typeLabel}</strong>
-          {view.status ? (
-            <span className={`${s.pill} ${s[`pill_${view.status.tone}`]}`}>
-              {view.status.label}
-              <span className={s.pillMark} aria-hidden="true">
-                {view.status.tone === "late" ? "!" : view.status.tone === "soon" ? "…" : "✓"}
-              </span>
+    <>
+      <span className={s.picture}>
+        <Image src={pic.src} alt="" fill sizes="(max-width: 640px) 80vw, 360px" draggable={false} style={{ objectFit: pic.fit }} />
+        {view.status ? (
+          <span className={`${s.pill} ${s[`pill_${view.status.tone}`]}`}>
+            <span className={s.pillMark} aria-hidden="true">
+              {view.status.tone === "late" ? "!" : view.status.tone === "soon" ? "…" : "✓"}
             </span>
-          ) : null}
-        </span>
-      </span>
-
-      <span className={s.who}>
-        <span className={s.line}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className={s.lineIcon}>
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-          </svg>
-          {view.customerName ? (
-            <span className={s.customer}>{view.customerName}</span>
-          ) : (
-            <span className={s.missing}>Customer name not recorded</span>
-          )}
-        </span>
-        <span className={s.line}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className={s.lineIcon}>
-            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
-            <circle cx="12" cy="9.5" r="2.5" />
-          </svg>
-          {view.suburbLine ? (
-            <span className={s.place}>
-              {view.suburbLine}
-              {view.postcodeMissing ? <span className={s.missing}> · no postcode</span> : null}
-            </span>
-          ) : (
-            <span className={s.missing}>Suburb and postcode not recorded</span>
-          )}
-        </span>
-      </span>
-
-      {view.metrics.length ? (
-        <span className={s.metrics}>
-          {view.metrics.map((m) => (
-            <span key={m.key} className={s.metric}>
-              <span className={s.metricIcon}>
-                <Icon name={m.icon} />
-              </span>
-              <span className={s.metricLabel}>{m.label}</span>
-              <span className={s.metricValue}>{m.value}</span>
-            </span>
-          ))}
-        </span>
-      ) : null}
-
-      {view.addon ? (
-        <span className={s.addon}>
-          <span className={s.addonIcon} aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            {pillWords(view.status.label)}
+          </span>
+        ) : null}
+        {view.addon ? (
+          <span className={s.addon} title={`${view.addon.title}: ${view.addon.text}`}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <path d="M2.5 5.5h6M15.5 5.5h6M5.5 5.5V8M18.5 5.5V8" />
               <rect x="8" y="8" width="8" height="5" rx="2" />
-              <path d="M8 10.5H5.5M16 10.5h2.5M10 13l-1.5 3M14 13l1.5 3" />
+              <path d="M10 13l-1.5 3M14 13l1.5 3" />
             </svg>
+            <span className={s.srOnly}>{view.addon.title}</span>
           </span>
-          <span className={s.addonCopy}>
-            <span className={s.addonTitle}>{view.addon.title}</span>
-            <span className={s.addonText}>{view.addon.text}</span>
-          </span>
-        </span>
-      ) : null}
-
-      <span className={s.foot}>
-        <span className={s.dots} aria-hidden="true">
-          {Array.from({ length: 8 }, (_, i) => (
-            <span key={i} className={`${s.dot} ${i <= view.stageIndex ? s.dotOn : ""} ${i === view.stageIndex ? s.dotNow : ""}`} />
-          ))}
-        </span>
-        <span className={s.footRow}>
-          <span className={s.footCopy}>
-            <span className={s.stage}>
-              Stage {view.stageIndex + 1} of 8 · {view.stageLabel}
-            </span>
-            {view.nextTitle ? (
-              <span className={s.next} title={view.nextTitle}>
-                {view.nextTitle}
-              </span>
-            ) : null}
-            {view.dueText ? <span className={`${s.due} ${view.dueLate ? s.dueLate : ""}`}>{view.dueText}</span> : null}
-          </span>
-          {view.ownerInitials ? (
-            <span className={s.owner} title={view.ownerName ? `Owner: ${view.ownerName}` : "Owner"}>
-              {view.ownerInitials}
-            </span>
-          ) : (
-            <span className={s.ownerEmpty} title="No owner yet" />
-          )}
-        </span>
+        ) : null}
       </span>
-      {view.busy ? <span className={s.busy}>Moving…</span> : null}
-    </Link>
+
+      <span className={s.kickerRow}>
+        <span className={s.kicker}>{SHORT_TYPE[view.type]}</span>
+        {view.ownerInitials ? (
+          <span className={s.owner} title={view.ownerName ? `Owner: ${view.ownerName}` : "Owner"}>
+            {view.ownerInitials}
+          </span>
+        ) : (
+          <span className={s.ownerEmpty} title="No owner yet" />
+        )}
+      </span>
+
+      {view.customerName ? (
+        <strong className={s.customer}>{view.customerName}</strong>
+      ) : (
+        <span className={`${s.customer} ${s.missing}`}>No customer name</span>
+      )}
+      <span className={s.place}>
+        <Pin />
+        {view.suburbLine ? (
+          <span className={s.placeText}>
+            {view.suburbLine}
+            {view.postcodeMissing ? <span className={s.missing}> · no postcode</span> : null}
+          </span>
+        ) : (
+          <span className={`${s.placeText} ${s.missing}`}>No suburb or postcode</span>
+        )}
+      </span>
+
+      <span className={s.figures}>
+        {figures.length ? (
+          figures.map((m) => (
+            <span key={m.key} className={s.figure}>
+              <b>{m.value}</b> <span>{m.label.toLowerCase()}</span>
+            </span>
+          ))
+        ) : (
+          <span className={s.missing}>No figures yet</span>
+        )}
+      </span>
+
+      <span className={s.dots} aria-hidden="true">
+        {Array.from({ length: 8 }, (_, i) => (
+          <span key={i} className={`${s.dot} ${i <= view.stageIndex ? s.dotOn : ""} ${i === view.stageIndex ? s.dotNow : ""}`} />
+        ))}
+      </span>
+      <span className={s.stage}>
+        {view.stageIndex + 1}/8 · {view.stageLabel}
+      </span>
+      {footLine ? <span className={`${s.next} ${view.dueLate ? s.dueLate : ""}`}>{footLine}</span> : null}
+    </>
+  );
+}
+
+function SmallFace({ view }: { view: ProjectCardView }) {
+  const pic = PICTURE[view.type];
+  const money = view.metrics.find((m) => m.icon === "money" && m.value && m.value !== "—");
+  return (
+    <>
+      <span className={s.thumb}>
+        <Image src={pic.src} alt="" fill sizes="48px" draggable={false} style={{ objectFit: pic.fit }} />
+      </span>
+      <span className={s.smallText}>
+        {view.customerName ? (
+          <strong className={s.smallName}>{view.customerName}</strong>
+        ) : (
+          <span className={`${s.smallName} ${s.missing}`}>No customer name</span>
+        )}
+        {view.suburbLine ? (
+          <span className={s.smallPlace}>
+            {view.suburbLine}
+            {view.postcodeMissing ? <span className={s.missing}> · no postcode</span> : null}
+          </span>
+        ) : (
+          <span className={`${s.smallPlace} ${s.missing}`}>No suburb or postcode</span>
+        )}
+      </span>
+      <span className={s.smallSide}>
+        {view.status ? (
+          <span className={`${s.smallMark} ${s[`pill_${view.status.tone}`]}`} title={view.status.label}>
+            {view.status.tone === "late" ? "!" : view.status.tone === "soon" ? "…" : "✓"}
+          </span>
+        ) : null}
+        {money ? <span className={s.smallValue}>{money.value}</span> : null}
+      </span>
+    </>
+  );
+}
+
+type Zoom = { left: number; top: number; width: number; height: number };
+
+/** Where the 1.65× copy goes: centred on the card, pushed back inside the window. */
+function zoomBox(r: DOMRect, small: boolean): Zoom {
+  const pad = 8;
+  // A small card pops up as the full card, at the size a full card would have in that column.
+  const base = small ? { width: Math.max(r.width, 170), height: Math.max(r.width, 170) * 1.3 } : { width: r.width, height: r.height };
+  const w = base.width * CARD_ZOOM;
+  const h = base.height * CARD_ZOOM;
+  const clamp = (v: number, max: number) => Math.max(pad, Math.min(v, max - pad));
+  return {
+    left: clamp(r.left + r.width / 2 - w / 2, window.innerWidth - w),
+    top: clamp(r.top + r.height / 2 - h / 2, window.innerHeight - h),
+    width: base.width,
+    height: base.height,
+  };
+}
+
+export function ProjectCard({ view, size = "full" }: { view: ProjectCardView; size?: "full" | "small" }) {
+  const small = size === "small";
+  const ref = useRef<HTMLAnchorElement>(null);
+  const timer = useRef<number | null>(null);
+  const [zoom, setZoom] = useState<Zoom | null>(null);
+
+  useEffect(() => {
+    if (!zoom) return;
+    const hide = () => setZoom(null);
+    window.addEventListener("scroll", hide, true);
+    window.addEventListener("resize", hide);
+    window.addEventListener("dragstart", hide, true);
+    return () => {
+      window.removeEventListener("scroll", hide, true);
+      window.removeEventListener("resize", hide);
+      window.removeEventListener("dragstart", hide, true);
+    };
+  }, [zoom]);
+  useEffect(() => () => {
+    if (timer.current) window.clearTimeout(timer.current);
+  }, []);
+
+  const enter = () => {
+    // Only for a real mouse; touch screens tap straight through to the record.
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      const r = ref.current?.getBoundingClientRect();
+      if (r && r.width > 0) setZoom(zoomBox(r, small));
+    }, 220);
+  };
+  const leave = () => {
+    if (timer.current) window.clearTimeout(timer.current);
+    setZoom(null);
+  };
+
+  const style = { "--accent": view.accent } as CSSProperties;
+  return (
+    <>
+      <Link
+        ref={ref}
+        href={view.href}
+        draggable={false}
+        className={`${s.card} ${small ? s.small : ""} ${small && view.menuSpace ? s.smallMenu : ""} ${zoom ? s.cardLifted : ""}`}
+        style={style}
+        onMouseEnter={enter}
+        onMouseLeave={leave}
+        onMouseDown={leave}
+        aria-label={`${view.customerName || "Customer"}, ${view.typeLabel}${view.suburbLine ? `, ${view.suburbLine}` : ""}, ${view.stageLabel}${view.status ? `, ${view.status.label}` : ""}${view.dueText ? `, ${view.dueText}` : ""}`}
+      >
+        {small ? <SmallFace view={view} /> : <CardFace view={view} />}
+        {view.busy ? <span className={s.busy}>Moving…</span> : null}
+      </Link>
+      {zoom && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              aria-hidden="true"
+              inert
+              className={`${s.card} ${s.zoomed}`}
+              style={{
+                ...style,
+                left: zoom.left,
+                top: zoom.top,
+                width: zoom.width,
+                height: zoom.height,
+                transform: `scale(${CARD_ZOOM})`,
+              }}
+            >
+              <CardFace view={view} />
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }
