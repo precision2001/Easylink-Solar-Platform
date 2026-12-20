@@ -303,7 +303,7 @@ export function InstallerPipelineStatusBoard() {
                   more: 0,
                 };
               })}
-              renderCard={(_lane, item) => <ProjectCard view={item.view} size="lane" />}
+              renderCard={(_lane, item, face) => <ProjectCard view={item.view} size={face} />}
             />
           ) : null}
           {cardSize !== "focus" ? (

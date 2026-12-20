@@ -6,7 +6,7 @@ import {
   stageCard,
   suburbLine,
 } from "@/lib/admin/pipeline-card";
-import type { ProjectCardView } from "@/components/pipeline/ProjectCard";
+import { readPhase, type ProjectCardView } from "@/components/pipeline/ProjectCard";
 import { formatPersonName, type InstallerLeadSummary } from "@/lib/installers/leads";
 import { installerLeadStage } from "@/components/installer/pipeline/pipelineStages";
 
@@ -70,5 +70,6 @@ export function installerCardView(lead: InstallerLeadSummary, href: string): Pro
     dueLate: false,
     ownerInitials: owner ? initialsOf(owner) : null,
     ownerName: owner,
+    supplyPhase: readPhase((lead as { supplyPhase?: string | null }).supplyPhase),
   };
 }

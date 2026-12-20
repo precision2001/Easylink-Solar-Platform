@@ -11,10 +11,93 @@
   display: none;
 }
 
-.slim {
+/* Every column: equal at rest; widths ease when one opens or closes. */
+.lane {
   --accent: #94a3b8;
-  flex: none;
-  width: 78px;
+  flex: 1 1 0;
+  min-width: 0;
+  transition: flex-grow 0.25s ease, flex-basis 0.25s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lane {
+    transition: none;
+  }
+}
+
+/* At rest: header and slim deal rows. */
+.rest {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 6px 6px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: #edf1f6;
+  border-top: 4px solid var(--accent);
+  cursor: pointer;
+}
+.rest:hover {
+  box-shadow: 0 0 0 2px var(--accent), 0 8px 20px rgba(15, 23, 42, 0.1);
+}
+.restHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 2px 0 8px;
+  border: 0;
+  border-bottom: 1px solid #cbd5e1;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+.restHead:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.restLabel {
+  min-height: 30px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  color: #1e293b;
+}
+.restCount {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 11px;
+  color: #5b6b80;
+}
+.restCount b {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.rows {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 44px;
+  align-content: start;
+  gap: 6px;
+  padding: 2px;
+  margin: -2px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+.rows .more {
+  height: auto;
+}
+
+/* A column opened: slim lanes for the rest. */
+.slim {
+  flex: 0 0 78px;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -117,7 +200,6 @@
 }
 
 .open {
-  --accent: #ffd23f;
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;

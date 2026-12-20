@@ -80,7 +80,7 @@ function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
   const item =
     "block w-full rounded-[6px] px-2.5 py-1.5 text-left text-[12.5px] hover:bg-[#1a3050] disabled:cursor-default disabled:text-[#6a80a0] disabled:hover:bg-transparent";
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative" data-lane-menu>
       <button
         type="button"
         aria-haspopup="menu"
@@ -266,9 +266,9 @@ export function PipelineBoard({
               onMore: () => onSelect(col.stage),
             };
           })}
-          renderCard={(lane, item) => {
+          renderCard={(lane, item, face) => {
             const lead = (item as { lead?: PipelineLead }).lead;
-            return lead ? <Card lead={lead} moves={moves} size="lane" /> : null;
+            return lead ? <Card lead={lead} moves={moves} size={face} /> : null;
           }}
           laneProps={(key) => dropProps(key as LeadStage)}
           isDropTarget={(key) => dropOn === key}
