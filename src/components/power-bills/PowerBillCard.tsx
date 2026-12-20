@@ -141,7 +141,17 @@ export function PowerBillCard({ portal, leadId, title }: { portal: BillPortal; l
 
   const bill = state?.bill ?? null;
   const busy = step === "uploading" || step === "reading" || step === "saving";
-  const doneIdx = bill ? (bill.status === "saved" ? 3 : bill.status === "checked" ? 2 : bill.method === "ai" ? 1 : 0) : -1;
+  // Each step is green only when it really happened: a typed bill no AI read never shows "Read by AI",
+  // and "Saved to customer" needs figures on the bill.
+  const readByAi = !!bill && (bill.readByAi ?? bill.method === "ai");
+  const hasFigures = !!bill && FIELDS.some((f) => bill.figures[f.key] !== null);
+  const done = [
+    !!bill,
+    readByAi,
+    readByAi && (bill?.status === "saved" || bill?.status === "checked" || !!bill?.resolvedAt),
+    bill?.status === "saved" && hasFigures,
+  ];
+  const typedSomething = FIELDS.some((f) => figures[f.key] !== null && figures[f.key] !== "");
   const btnDark = "min-h-[44px] rounded-[10px] border-0 bg-[#0B1F4B] px-4 text-[14px] font-semibold text-white disabled:opacity-50";
   const btnLight = "min-h-[44px] rounded-[10px] border border-[#C9D2E6] bg-white px-4 text-[14px] font-semibold text-[#0B1F4B] disabled:opacity-50";
 
@@ -199,7 +209,7 @@ export function PowerBillCard({ portal, leadId, title }: { portal: BillPortal; l
           </div>
           <ol aria-label="Bill status" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
             {TRACK.map((t, i) => (
-              <li key={t} className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${i <= doneIdx ? "bg-[#E3F6EC] text-[#0A6B3D]" : "bg-[#EEF1F7] text-[#5B6B80]"}`}>{i + 1} · {t}</li>
+              <li key={t} className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${done[i] ? "bg-[#E3F6EC] text-[#0A6B3D]" : "bg-[#EEF1F7] text-[#5B6B80]"}`}>{i + 1} · {t}</li>
             ))}
           </ol>
         </>
@@ -217,7 +227,7 @@ export function PowerBillCard({ portal, leadId, title }: { portal: BillPortal; l
             <p className="m-0 text-[14px] text-[#334155]"><b>Check what we found.</b> Edit anything that looks wrong; nothing is saved until you confirm.</p>
           ) : (
             <div className="flex flex-wrap items-center gap-2 text-[14px] text-[#334155]">
-              <span>{file ? <>Attached: <b>{file.fileName}</b></> : "Attach the bill and type the figures. Easylink AI checks them against the bill after you save."}</span>
+              <span>{file ? <>Attached: <b>{file.fileName}</b></> : "Attach the bill and type the figures. After you save, Easylink AI checks them against the bill and fills any you left blank."}</span>
               <button type="button" className={btnLight} onClick={() => { setMode("manual"); pick.current?.click(); }}>{file ? "Replace file" : "Attach bill"}</button>
             </div>
           )}
@@ -226,7 +236,7 @@ export function PowerBillCard({ portal, leadId, title }: { portal: BillPortal; l
           )}
           <BillFieldsForm figures={figures} onChange={setFigures} unclear={step === "review" ? unclear : []} />
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={btnDark} onClick={() => void save()} disabled={!jobId}>{step === "review" ? "Looks right, save" : "Save"}</button>
+            <button type="button" className={btnDark} onClick={() => void save()} disabled={!jobId || (!file && !typedSomething)} title={!file && !typedSomething ? "Attach the bill or type at least one figure" : undefined}>{step === "review" ? "Looks right, save" : "Save"}</button>
             <button type="button" className={btnLight} onClick={() => setStep("idle")}>Cancel</button>
             {step === "review" && <button type="button" className="border-0 bg-transparent text-[13px] font-semibold text-[#1F4FD8] underline" onClick={() => setStep("manual")}>Type them yourself instead</button>}
           </div>

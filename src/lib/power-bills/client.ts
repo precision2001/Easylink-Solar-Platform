@@ -20,6 +20,8 @@ export type PowerBill = {
   fileName: string | null;
   mimeType: string | null;
   status: "added" | "read" | "checked" | "saved";
+  /** Easylink AI read this bill (chosen, or the check on a typed bill ran). Missing from older servers. */
+  readByAi?: boolean;
   figures: BillFigures;
   mismatches: Mismatch[];
   resolvedAt: string | null;
