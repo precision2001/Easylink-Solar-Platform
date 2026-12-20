@@ -3,6 +3,8 @@
 import { customerRecordHref } from "@/components/contact-centre/api";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { ProjectCard } from "@/components/pipeline/ProjectCard";
+import { installerCardView } from "@/components/installer/pipeline/installerCardView";
 import {
   fetchInstallerLeads,
   formatPersonName,
@@ -272,7 +274,7 @@ export function InstallerPipelineStatusBoard() {
         </section>
       ) : (
         <section aria-label="Board" className="overflow-x-auto">
-          <div className="grid min-w-[1360px] grid-cols-8 gap-2.5">
+          <div className="grid min-w-[2720px] grid-cols-8 gap-4">
             {STAGES.map((stage) => {
               const items = shown.filter(
                 (lead) => installerLeadStage(lead) === stage,
@@ -280,32 +282,16 @@ export function InstallerPipelineStatusBoard() {
               return (
                 <div
                   key={stage}
-                  className="flex min-h-[240px] flex-col gap-2 rounded-xl bg-[#EEF2F6] p-2.5"
+                  className="flex min-h-[240px] flex-col gap-3 rounded-xl bg-[#EEF2F6] p-3"
                 >
                   <span className="text-[12px] font-bold text-[#334155]">
                     {PIPELINE_STAGE_LABEL[stage]} · {items.length}
                   </span>
                   {items.map((lead) => (
-                    <div
+                    <ProjectCard
                       key={lead.id}
-                      className="flex flex-col gap-1 rounded-[10px] border border-[#E3E8EF] bg-white p-2.5"
-                    >
-                      <Link
-                        href={customerRecordHref("installers", lead.id)}
-                        title="Open customer record"
-                        className="text-[13px] text-[#0F172A] no-underline hover:text-[#1565C0] hover:underline"
-                      >
-                        <strong>{lead.customerName}</strong>
-                      </Link>
-                      <span className="text-[12px] text-[#5B6B80]">
-                        {systemLabel(lead)}
-                      </span>
-                      {lead.assignedTo ? (
-                        <span className="text-[11px] font-bold text-[#475569]">
-                          {formatPersonName(lead.assignedTo)}
-                        </span>
-                      ) : null}
-                    </div>
+                      view={installerCardView(lead, customerRecordHref("installers", lead.id))}
+                    />
                   ))}
                 </div>
               );

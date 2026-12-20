@@ -8,8 +8,11 @@ import {
   aud,
   compactAud,
   describeDue,
+  LEAD_STAGES,
+  LEAD_STAGE_LABEL,
   leadUrgency,
   suburbOf,
+  type LeadStage,
   type PipelineLead,
 } from "@/lib/admin/leads-pipeline";
 
@@ -56,7 +59,90 @@ export type PipelineCardModel = {
   ratingHint: string;
   droneCleaning: boolean;
   metrics: PipelineCardMetric[];
+  /** Suburb, state and postcode read from the lead's address; null when the address doesn't hold them. */
+  suburb: string | null;
+  state: string | null;
+  postcode: string | null;
+  /** 0–7 position of the lead's sales stage, its label, and the card colour for that stage. */
+  stageIndex: number;
+  stageLabel: string;
+  accent: string;
+  /** Pill shown on the card: late (overdue or no next action), soon, or on track. */
+  status: { tone: "late" | "soon" | "ok"; label: string };
 };
+
+/**
+ * Card colour by sales stage, cool to warm to done (design 21 Dec 2026,
+ * claude/pipeline-cards-design.md). The stage name and progress dots always
+ * show as well, so colour is never the only cue.
+ */
+export const STAGE_ACCENT: Record<LeadStage, string> = {
+  NEW_LEAD: "#94A3B8",
+  APPOINTMENT: "#60A5FA",
+  SITE_ASSESSMENT: "#22D3EE",
+  DESIGNING: "#A78BFA",
+  PROPOSAL_SENT: "#FFD23F",
+  DEPOSIT_PAID: "#F5A524",
+  INSTALLING: "#FF8A4C",
+  PAYMENT_COMPLETED: "#4ADE80",
+};
+
+export function stageCard(stage: LeadStage): { stageIndex: number; stageLabel: string; accent: string } {
+  const i = LEAD_STAGES.indexOf(stage);
+  return {
+    stageIndex: i < 0 ? 0 : i,
+    stageLabel: LEAD_STAGE_LABEL[stage] ?? LEAD_STAGE_LABEL.NEW_LEAD,
+    accent: STAGE_ACCENT[stage] ?? STAGE_ACCENT.NEW_LEAD,
+  };
+}
+
+const STATES = "NSW|VIC|QLD|SA|WA|TAS|ACT|NT";
+const LOCALITY = new RegExp(`^(.*?)[\\s,]*\\b(${STATES})\\b[\\s,]*(\\d{4})?$`, "i");
+
+/**
+ * Suburb, state and postcode from an Australian address such as
+ * "25 Gilbert Street, Colyton NSW 2760, Australia". Parts the address
+ * doesn't hold come back null; nothing is guessed.
+ */
+export function addressParts(address: string | null | undefined): {
+  suburb: string | null;
+  state: string | null;
+  postcode: string | null;
+} {
+  const none = { suburb: null, state: null, postcode: null };
+  if (!address) return none;
+  const parts = address
+    .split(",")
+    .map((p) => p.trim())
+    .filter((p) => p && !/^australia$/i.test(p));
+  for (let i = parts.length - 1; i >= 0; i--) {
+    let part = parts[i]!;
+    let postcode: string | null = null;
+    // A postcode on its own after the state ("Colyton NSW, 2760").
+    if (/^\d{4}$/.test(part) && i > 0) {
+      postcode = part;
+      part = parts[--i]!;
+    }
+    const m = LOCALITY.exec(part);
+    if (!m) continue;
+    let suburb = m[1]?.trim() || null;
+    // "Colyton, NSW 2760": the suburb is the part before.
+    if (!suburb && i > 0) suburb = parts[i - 1]!;
+    // A street left in the same part ("12 Main St Colyton NSW") can't be split safely, so keep the whole.
+    return {
+      suburb: suburb || null,
+      state: m[2]!.toUpperCase(),
+      postcode: m[3] ?? postcode,
+    };
+  }
+  return none;
+}
+
+/** "Colyton NSW 2760"; null when the address has no suburb. */
+export function suburbLine(parts: { suburb: string | null; state: string | null; postcode: string | null }): string | null {
+  if (!parts.suburb) return null;
+  return [parts.suburb, parts.state, parts.postcode].filter(Boolean).join(" ");
+}
 
 const TYPE_ALIASES: Record<string, PipelineProjectType> = {
   residential: "residential",
@@ -257,5 +343,13 @@ export function pipelineCardModel(lead: PipelineLead, now = new Date()): Pipelin
     ratingHint: rating.hint,
     droneCleaning: lead.droneCleaning === true,
     metrics,
+    ...addressParts(lead.address),
+    ...stageCard(lead.stage),
+    status:
+      tone === "late"
+        ? { tone: "late", label: overdueLabel === "NO ACTION" ? "No next action" : "Overdue" }
+        : tone === "soon"
+          ? { tone: "soon", label: "Due soon" }
+          : { tone: "ok", label: lead.status === "LOST" ? "Lost" : "On track" },
   };
 }

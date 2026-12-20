@@ -141,9 +141,9 @@ function Card({ lead, moves }: { lead: PipelineLead; moves?: BoardMoves }) {
       }}
       className={`relative ${moves && !busy ? "cursor-grab active:cursor-grabbing" : ""} ${busy ? "opacity-60" : ""}`}
     >
-      <PipelineLeadCard lead={lead} busy={busy} />
+      <PipelineLeadCard lead={lead} busy={busy} menuSpace={!!moves} />
       {moves ? (
-        <div className="absolute bottom-2 right-2 z-10">
+        <div className="absolute right-3 top-3 z-10">
           <CardMenu lead={lead} moves={moves} />
         </div>
       ) : null}
@@ -191,8 +191,8 @@ export function PipelineBoard({
       ) : null}
       <div className="-mx-1 overflow-x-auto px-1 pb-1">
         <div
-          className="grid min-w-[1960px] gap-3"
-          style={{ gridTemplateColumns: "repeat(8, minmax(232px, 1fr))" }}
+          className="grid min-w-[2720px] gap-4"
+          style={{ gridTemplateColumns: "repeat(8, minmax(326px, 1fr))" }}
         >
           {(columns ?? []).map((col) => {
             const active = selected === col.stage;
