@@ -34,15 +34,18 @@ export function PipelineLeadCard({
   lead,
   busy = false,
   menuSpace = false,
+  size = "full",
 }: {
   lead: PipelineLead;
   busy?: boolean;
   /** Leave room in the top-right corner for the board's move menu. */
   menuSpace?: boolean;
+  size?: "full" | "small";
 }) {
   const model = pipelineCardModel(lead);
   return (
     <ProjectCard
+      size={size}
       view={{
         href: `/master/customers/${lead.id}`,
         type: model.type,

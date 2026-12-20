@@ -1,136 +1,98 @@
-/* EasyLink pipeline card. --accent is the sales stage colour, set on .card. */
+/* EasyLink pipeline card, compact. --accent is the sales stage colour, set on .card.
+   The card fills its board row (height: 100%); the picture takes the height left over. */
 
 .card {
   --accent: #ffd23f;
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 3px;
   box-sizing: border-box;
   width: 100%;
-  padding: 16px;
-  border-radius: 22px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 7px 8px 8px;
+  border-radius: 14px;
+  overflow: hidden;
   font-family: Inter, "Source Sans 3", system-ui, sans-serif;
   color: #f4f6fb;
   text-decoration: none;
   background: linear-gradient(160deg, #13213d 0%, #0b1428 55%, #08101f 100%);
-  border: 2px solid var(--accent);
+  border: 1.5px solid var(--accent);
   box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent),
-    0 0 26px color-mix(in srgb, var(--accent) 35%, transparent),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
-}
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent),
-    0 0 36px color-mix(in srgb, var(--accent) 55%, transparent),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent),
+    0 0 14px color-mix(in srgb, var(--accent) 32%, transparent);
 }
 .card:focus-visible {
-  outline: 3px solid #ffffff;
-  outline-offset: 3px;
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+.cardLifted {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 0 20px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
-.hero {
-  display: flex;
-  gap: 12px;
-  align-items: center;
+/* The 1.65x copy shown on hover, above everything; clicks pass through. */
+.zoomed {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  transform-origin: top left;
+  box-shadow:
+    0 18px 40px rgba(2, 6, 23, 0.55),
+    0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 0 26px color-mix(in srgb, var(--accent) 60%, transparent);
+  animation: zoomIn 0.14s ease-out;
 }
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+  }
+}
+
 .picture {
   position: relative;
-  flex: none;
-  width: 42%;
-  max-width: 170px;
-  aspect-ratio: 4 / 3;
-  border-radius: 14px;
+  flex: 1 1 0;
+  min-height: 30px;
+  margin: -1px -2px 3px;
+  border-radius: 10px;
   overflow: hidden;
-  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 60%, transparent 100%);
-  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 60%, transparent 100%);
+  background: radial-gradient(ellipse at 50% 55%, #1b2c52 0%, #0b1428 75%);
 }
-.heading {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-  flex: 1;
-}
-.kicker {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.title {
-  font-family: "Source Sans 3", Inter, sans-serif;
-  font-weight: 800;
-  font-size: 19px;
-  line-height: 1.1;
-  color: #ffffff;
-}
-.line {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  min-width: 0;
-  font-size: 13px;
-}
-.lineIcon {
-  flex: none;
-  margin-top: 2px;
-  color: var(--accent);
-}
-.who {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.035);
-}
-.customer {
-  font-size: 15px;
-  font-weight: 700;
-  color: #ffffff;
-  overflow-wrap: anywhere;
-}
-.place {
-  font-size: 14px;
-  color: #dce3f0;
-  overflow-wrap: anywhere;
-}
-.missing {
-  color: #8a96ad;
-  font-style: italic;
+.picture img {
+  -webkit-mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, #000 62%, transparent 100%);
 }
 
 .pill {
-  align-self: flex-start;
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 3px;
-  padding: 5px 10px;
-  border-radius: 10px;
-  font-family: "Source Sans 3", Inter, sans-serif;
+  gap: 4px;
+  max-width: calc(100% - 10px);
+  padding: 2px 7px 2px 3px;
+  border-radius: 999px;
+  font-size: 10px;
   font-weight: 800;
-  font-size: 13px;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.3px;
   text-transform: uppercase;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .pillMark {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 17px;
-  height: 17px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
-  font-size: 11px;
+  font-size: 9px;
 }
 .pill_late {
   color: #1a0b05;
@@ -149,187 +111,262 @@
   color: #ffc35c;
 }
 .pill_ok {
-  color: #38d6e8;
-  background: rgba(56, 214, 232, 0.08);
-  border: 1.5px solid #38d6e8;
+  color: #0a1222;
+  background: #38d6e8;
 }
 .pill_ok .pillMark {
-  background: #38d6e8;
-  color: #0a1222;
+  background: #0a1222;
+  color: #38d6e8;
 }
 
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.025);
-}
-.metric {
+.addon {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 10px 4px;
-  min-width: 0;
-  text-align: center;
-}
-.metric + .metric {
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
-}
-.metricIcon {
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
   color: var(--accent);
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 70%, transparent));
+  background: rgba(8, 16, 31, 0.8);
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
 }
-.metricLabel {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: #dce3f0;
+
+.kickerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 18px;
 }
-.metricValue {
-  max-width: 100%;
-  font-family: "Source Sans 3", Inter, sans-serif;
+.kicker {
+  min-width: 0;
+  font-size: 9.5px;
   font-weight: 800;
-  font-size: 17px;
-  line-height: 1.1;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.owner,
+.ownerEmpty {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.owner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #0a1222;
+  background: var(--accent);
+}
+.ownerEmpty {
+  border: 1.2px dashed rgba(255, 255, 255, 0.35);
+}
+
+.customer {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
   color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-.addon {
+.place {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.025);
-}
-.addonIcon {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  color: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-}
-.addonCopy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
-}
-.addonTitle {
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  line-height: 1.25;
+}
+.lineIcon {
+  flex: none;
   color: var(--accent);
 }
-.addonText {
-  font-size: 12px;
+.placeText {
+  min-width: 0;
   color: #dce3f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.missing {
+  color: #8a96ad;
+  font-style: italic;
+  font-weight: 400;
 }
 
-.foot {
+.figures {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  max-height: 15px;
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 15px;
+  color: #a9b4c8;
 }
+.figure {
+  white-space: nowrap;
+}
+.figure b {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
 .dots {
   display: flex;
-  gap: 4px;
+  gap: 2px;
+  margin-top: 2px;
 }
 .dot {
   flex: 1;
-  height: 5px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.12);
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
 }
 .dotOn {
   background: var(--accent);
 }
 .dotNow {
-  box-shadow: 0 0 9px var(--accent);
-}
-.footRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-.footCopy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  box-shadow: 0 0 6px var(--accent);
 }
 .stage {
-  font-size: 11px;
+  font-size: 10px;
   color: #a9b4c8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .next {
-  font-size: 13px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #f4f6fb;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.due {
-  font-size: 12px;
-  color: #c9d2e3;
-}
 .dueLate {
   color: #ff9b80;
-  font-weight: 600;
 }
-.owner {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 700;
-  color: #0a1222;
-  background: var(--accent);
-}
-.ownerEmpty {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1.5px dashed rgba(255, 255, 255, 0.3);
-}
+
 .busy {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 20px;
   background: rgba(8, 16, 31, 0.7);
   font-weight: 700;
 }
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
-    transition: none;
-  }
-  .card:hover {
-    transform: none;
+  .zoomed {
+    animation: none;
   }
 }
-.headingMenu {
-  padding-right: 26px;
+
+/* Small card: one row, eight or more per column. */
+.small {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 10px;
+  border-width: 1.5px;
+  border-left-width: 4px;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.thumb {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 32px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #0b1428;
+}
+.smallText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+.smallName {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.smallPlace {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: #dce3f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.smallSide {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.smallMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.smallValue {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.small {
+  container-type: inline-size;
+}
+@container (max-width: 175px) {
+  .smallValue {
+    display: none;
+  }
+  .thumb {
+    width: 24px;
+    height: 26px;
+  }
+}
+/* Touch screens always show the move menu on a small card, so keep room for it. */
+@media (hover: none) {
+  .smallMenu {
+    padding-right: 32px;
+  }
 }

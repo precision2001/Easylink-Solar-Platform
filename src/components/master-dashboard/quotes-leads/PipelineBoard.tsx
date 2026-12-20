@@ -4,6 +4,8 @@ import { toast } from "react-toastify";
 import { copyLeadBookingLink } from "@/lib/booking/copy-link-client";
 import { useEffect, useRef, useState } from "react";
 import { PipelineLeadCard } from "@/components/master-dashboard/quotes-leads/PipelineLeadCard";
+import { CardSizeToggle, StageJump, stageBoard, stageColumnId, useCardSize, type CardSize } from "@/components/pipeline/StageJump";
+import { STAGE_ACCENT } from "@/lib/admin/pipeline-card";
 import {
   LEAD_STAGES,
   LEAD_STAGE_LABEL,
@@ -39,7 +41,23 @@ const DRAG_TYPE = "application/x-easylink-lead";
 
 function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
   const [open, setOpen] = useState(false);
+  // The menu floats over the page (fixed), so a column's own scroll can't clip it.
+  const [at, setAt] = useState<{ top: number; left: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    // Scrolling the menu itself keeps it open; any other scroll closes it.
+    const shut = (e: Event) => {
+      if (e.target instanceof Node && ref.current?.contains(e.target)) return;
+      setOpen(false);
+    };
+    window.addEventListener("resize", shut);
+    window.addEventListener("scroll", shut, true);
+    return () => {
+      window.removeEventListener("resize", shut);
+      window.removeEventListener("scroll", shut, true);
+    };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
@@ -67,15 +85,23 @@ function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
         aria-expanded={open}
         aria-label={`Move ${lead.customerName}`}
         disabled={moves.busy.has(lead.id)}
-        onClick={() => setOpen((o) => !o)}
-        className="flex size-[28px] items-center justify-center rounded-[6px] text-[16px] font-bold leading-none text-[#8aa0c0] hover:bg-[#1a3050] disabled:opacity-40"
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setAt({
+            top: Math.min(r.bottom + 4, window.innerHeight - 380),
+            left: Math.max(8, Math.min(r.right - 196, window.innerWidth - 204)),
+          });
+          setOpen((o) => !o);
+        }}
+        className="flex size-[26px] items-center justify-center rounded-[7px] bg-[#08101f]/75 text-[16px] font-bold leading-none text-[#c9d6ea] hover:bg-[#1a3050] disabled:opacity-40"
       >
         ⋯
       </button>
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-[30px] z-20 w-[196px] rounded-[10px] border border-[#1CB0E2]/40 bg-[#0a1628] p-1 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
+          style={at ? { top: Math.max(8, at.top), left: at.left } : undefined}
+          className="fixed z-[1100] max-h-[372px] w-[196px] overflow-y-auto rounded-[10px] border border-[#1CB0E2]/40 bg-[#0a1628] p-1 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
         >
           <button
             type="button"
@@ -130,7 +156,7 @@ function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
   );
 }
 
-function Card({ lead, moves }: { lead: PipelineLead; moves?: BoardMoves }) {
+function Card({ lead, moves, size }: { lead: PipelineLead; moves?: BoardMoves; size: CardSize }) {
   const busy = moves?.busy.has(lead.id) ?? false;
   return (
     <div
@@ -139,11 +165,17 @@ function Card({ lead, moves }: { lead: PipelineLead; moves?: BoardMoves }) {
         e.dataTransfer.setData(DRAG_TYPE, lead.id);
         e.dataTransfer.effectAllowed = "move";
       }}
-      className={`relative ${moves && !busy ? "cursor-grab active:cursor-grabbing" : ""} ${busy ? "opacity-60" : ""}`}
+      className={`group relative h-full min-h-0 ${moves && !busy ? "cursor-grab active:cursor-grabbing" : ""} ${busy ? "opacity-60" : ""}`}
     >
-      <PipelineLeadCard lead={lead} busy={busy} menuSpace={!!moves} />
+      <PipelineLeadCard lead={lead} busy={busy} menuSpace={!!moves} size={size} />
       {moves ? (
-        <div className="absolute right-3 top-3 z-10">
+        <div
+          className={`absolute z-10 ${
+            size === "small"
+              ? "right-1 top-1/2 -translate-y-1/2 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+              : "right-1.5 top-1.5"
+          }`}
+        >
           <CardMenu lead={lead} moves={moves} />
         </div>
       ) : null}
@@ -170,6 +202,7 @@ export function PipelineBoard({
   onSelect: (stage: LeadStage | null) => void;
 }) {
   const [dropOn, setDropOn] = useState<LeadStage | null>(null);
+  const [size, setSize] = useCardSize();
   return (
     <section aria-labelledby="board-title" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -180,6 +213,9 @@ export function PipelineBoard({
           Pipeline
         </h2>
         <p className="m-0 text-[12.5px] text-[#5B6B80]">{hint}</p>
+        <span className="ml-auto">
+          <CardSizeToggle size={size} onChange={setSize} />
+        </span>
       </div>
       {error ? (
         <p
@@ -189,17 +225,20 @@ export function PipelineBoard({
           {error}
         </p>
       ) : null}
-      <div className="-mx-1 overflow-x-auto px-1 pb-1">
-        <div
-          className="grid min-w-[2720px] gap-4"
-          style={{ gridTemplateColumns: "repeat(8, minmax(326px, 1fr))" }}
-        >
+      {columns ? (
+        <StageJump
+          boardId="ops-pipeline"
+          stages={columns.map((c) => ({ key: c.stage, label: c.label, count: c.count, accent: STAGE_ACCENT[c.stage] }))}
+        />
+      ) : null}
+      <div className={stageBoard.board}>
           {(columns ?? []).map((col) => {
             const active = selected === col.stage;
             const empty = col.count === 0;
             return (
               <div
                 key={col.stage}
+                id={stageColumnId("ops-pipeline", col.stage)}
                 onDragOver={
                   moves
                     ? (e) => {
@@ -231,7 +270,7 @@ export function PipelineBoard({
                       }
                     : undefined
                 }
-                className={`flex min-h-[280px] flex-col gap-2.5 rounded-[12px] p-2.5 transition-colors ${
+                className={`${stageBoard.column} transition-colors ${
                   dropOn === col.stage
                     ? "bg-[#FFF3DF] ring-2 ring-[#F68A0A]"
                     : active
@@ -250,7 +289,7 @@ export function PipelineBoard({
                       className="size-2 shrink-0 rounded-full"
                       style={{ background: STAGE_DOT[col.stage] }}
                     />
-                    <span className="flex-grow text-[12.5px] font-bold text-[#1E293B]">
+                    <span className="min-w-0 flex-grow truncate text-[12.5px] font-bold text-[#1E293B]" title={col.label}>
                       {col.label}
                     </span>
                     <span className="rounded-full bg-white px-1.5 text-[11.5px] font-bold tabular-nums text-[#334155]">
@@ -261,9 +300,13 @@ export function PipelineBoard({
                     {compactAud(col.value)}
                   </span>
                 </button>
-                {col.cards.map((lead) => (
-                  <Card key={lead.id} lead={lead} moves={moves} />
-                ))}
+                {col.cards.length ? (
+                  <div className={`${stageBoard.list} ${size === "small" ? stageBoard.listSmall : ""}`}>
+                    {col.cards.map((lead) => (
+                      <Card key={lead.id} lead={lead} moves={moves} size={size} />
+                    ))}
+                  </div>
+                ) : null}
                 {col.count > col.cards.length ? (
                   <button
                     type="button"
@@ -283,13 +326,9 @@ export function PipelineBoard({
           })}
           {columns === null && !error
             ? Array.from({ length: 8 }, (_, i) => (
-                <div
-                  key={i}
-                  className="min-h-[280px] animate-pulse rounded-[12px] bg-[#EDF1F6]"
-                />
+                <div key={i} className={`${stageBoard.column} animate-pulse bg-[#EDF1F6]`} />
               ))
             : null}
-        </div>
       </div>
     </section>
   );
