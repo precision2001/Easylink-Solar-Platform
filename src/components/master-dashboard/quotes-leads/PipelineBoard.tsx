@@ -76,14 +76,14 @@ function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
         aria-label={`Move ${lead.customerName}`}
         disabled={moves.busy.has(lead.id)}
         onClick={() => setOpen((o) => !o)}
-        className="flex size-[24px] items-center justify-center rounded-[6px] text-[15px] font-bold leading-none text-[#8aa0c0] hover:bg-[#1a3050] disabled:opacity-40"
+        className="flex size-[28px] items-center justify-center rounded-[6px] text-[16px] font-bold leading-none text-[#8aa0c0] hover:bg-[#1a3050] disabled:opacity-40"
       >
         ⋯
       </button>
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-[26px] z-20 w-[196px] rounded-[10px] border border-[#1CB0E2]/40 bg-[#0a1628] p-1 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
+          className="absolute right-0 top-[30px] z-20 w-[196px] rounded-[10px] border border-[#1CB0E2]/40 bg-[#0a1628] p-1 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
         >
           <button
             type="button"
@@ -154,6 +154,7 @@ function Card({ lead, moves }: { lead: PipelineLead; moves?: BoardMoves }) {
   const busy = moves?.busy.has(lead.id) ?? false;
   const icon = projectIcon(lead);
   const hasDrone = true; // placeholder until membership data is on the lead
+  const kw = lead.roofDesign?.systemKw;
   return (
     <div
       draggable={Boolean(moves) && !busy}
@@ -166,7 +167,7 @@ function Card({ lead, moves }: { lead: PipelineLead; moves?: BoardMoves }) {
       <Link
         href={`/master/customers/${lead.id}`}
         draggable={false}
-        className="group relative flex flex-col gap-1.5 overflow-hidden rounded-[14px] border-2 border-transparent bg-gradient-to-b from-[#141e30] to-[#0a1220] py-2.5 pl-3 pr-2.5 text-[#e8f0ff] no-underline shadow-[0_0_15px_rgba(255,225,53,0.15),inset_0_1px_0_rgba(255,255,255,0.05)] transition-all hover:shadow-[0_0_25px_rgba(255,225,53,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFE135]"
+        className="group relative flex min-h-[148px] flex-col gap-2 overflow-hidden rounded-[16px] border-2 border-transparent bg-gradient-to-b from-[#141e30] to-[#0a1220] py-3 pl-3.5 pr-3 text-[#e8f0ff] no-underline shadow-[0_0_20px_rgba(255,225,53,0.2),inset_0_1px_0_rgba(255,255,255,0.06)] transition-all hover:shadow-[0_0_30px_rgba(255,225,53,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFE135]"
         style={{
           backgroundImage: "linear-gradient(#141e30, #0a1220), linear-gradient(135deg, #FFE135, #FFB300)",
           backgroundOrigin: "border-box",
@@ -175,65 +176,68 @@ function Card({ lead, moves }: { lead: PipelineLead; moves?: BoardMoves }) {
       >
         <span
           aria-hidden="true"
-          className="absolute inset-y-0 left-0 w-[3px]"
+          className="absolute inset-y-0 left-0 w-[4px]"
           style={{ background: TONE_RAIL[tone] }}
         />
-        <span className="flex items-start gap-2">
-          <span className="text-[18px] leading-none">{icon}</span>
-          <strong className="min-w-0 flex-grow truncate text-[13px] leading-[1.35]">
+        <span className="flex items-start gap-2.5">
+          <span className="text-[22px] leading-none drop-shadow-[0_0_8px_rgba(255,225,53,0.6)]">{icon}</span>
+          <strong className="min-w-0 flex-grow truncate text-[14.5px] font-semibold leading-[1.35]">
             {lead.customerName}
           </strong>
           {hasDrone ? (
-            <span title="Drone cleaning membership" className="text-[14px]">🛩️</span>
+            <span title="Drone cleaning membership" className="text-[16px] drop-shadow-[0_0_6px_rgba(28,176,226,0.7)]">🛩️</span>
           ) : null}
           {lead.owner ? (
             <span
               title={`Owner: ${personName(lead.owner)}`}
-              className="flex size-[20px] shrink-0 items-center justify-center rounded-full bg-[#1a3050] text-[9.5px] font-bold text-[#a8d4ff] border border-[#1CB0E2]/40"
+              className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-[#1a3050] text-[10px] font-bold text-[#a8d4ff] border border-[#1CB0E2]/50"
             >
               {initials(lead.owner)}
             </span>
           ) : (
             <span
               title="No owner yet"
-              className="size-[20px] shrink-0 rounded-full border border-dashed border-[#3a5070]"
+              className="size-[22px] shrink-0 rounded-full border border-dashed border-[#3a5070]"
             />
           )}
         </span>
         {where ? (
-          <span className="truncate text-[12px] text-[#8aa0c0]">{where}</span>
+          <span className="truncate text-[13px] text-[#a0b4d0]">{where}</span>
+        ) : null}
+        {kw ? (
+          <span className="text-[12.5px] font-medium text-[#FFE135]">{kw} kW</span>
         ) : null}
         {next ? (
-          <span className="flex min-w-0 flex-col gap-1">
+          <span className="flex min-w-0 flex-col gap-1.5">
             <span
-              className="truncate text-[12px] text-[#c0d0e8]"
+              className="truncate text-[13px] text-[#c0d0e8]"
               title={next.title}
             >
               {next.title}
             </span>
             <span
-              className="w-fit rounded-[6px] px-1.5 py-[2px] text-[11.5px] font-semibold"
-              style={{ background: chip.bg === "#FEE2E2" ? "rgba(255,80,60,0.2)" : chip.bg, color: chip.fg }}
+              className="w-fit rounded-[8px] px-2 py-[3px] text-[12px] font-semibold"
+              style={{ background: chip.bg === "#FEE2E2" ? "rgba(255,80,60,0.25)" : chip.bg, color: chip.fg }}
             >
               {describeDue(next.dueAt).text}
             </span>
           </span>
         ) : (
           <span
-            className="w-fit rounded-[6px] px-1.5 py-[2px] text-[11.5px] font-semibold"
-            style={{ background: "rgba(255,80,60,0.15)", color: "#ff8a70" }}
+            className="w-fit rounded-[8px] px-2 py-[3px] text-[12px] font-semibold"
+            style={{ background: "rgba(255,80,60,0.2)", color: "#ff8a70" }}
           >
             No next action
           </span>
         )}
         {busy ? (
-          <span className="text-[11.5px] font-semibold text-[#FFE135]">
+          <span className="text-[12px] font-semibold text-[#FFE135]">
             Moving…
           </span>
         ) : null}
       </Link>
       {moves ? (
-        <div className="absolute bottom-1.5 right-1.5">
+        <div className="absolute bottom-2 right-2">
           <CardMenu lead={lead} moves={moves} />
         </div>
       ) : null}
@@ -281,8 +285,8 @@ export function PipelineBoard({
       ) : null}
       <div className="-mx-1 overflow-x-auto px-1 pb-1">
         <div
-          className="grid min-w-[1440px] gap-2.5"
-          style={{ gridTemplateColumns: "repeat(8, minmax(168px, 1fr))" }}
+          className="grid min-w-[1800px] gap-3"
+          style={{ gridTemplateColumns: "repeat(8, minmax(210px, 1fr))" }}
         >
           {(columns ?? []).map((col) => {
             const active = selected === col.stage;
@@ -321,7 +325,7 @@ export function PipelineBoard({
                       }
                     : undefined
                 }
-                className={`flex min-h-[200px] flex-col gap-2 rounded-[12px] p-2 transition-colors ${
+                className={`flex min-h-[240px] flex-col gap-2.5 rounded-[12px] p-2.5 transition-colors ${
                   dropOn === col.stage
                     ? "bg-[#FFF3DF] ring-2 ring-[#F68A0A]"
                     : active
@@ -375,7 +379,7 @@ export function PipelineBoard({
             ? Array.from({ length: 8 }, (_, i) => (
                 <div
                   key={i}
-                  className="min-h-[200px] animate-pulse rounded-[12px] bg-[#EDF1F6]"
+                  className="min-h-[240px] animate-pulse rounded-[12px] bg-[#EDF1F6]"
                 />
               ))
             : null}
