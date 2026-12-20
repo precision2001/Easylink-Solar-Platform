@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { openFileViewer } from "@/lib/files/viewer";
+import { EnergyProfilePanel } from "@/components/power-bills/EnergyProfilePanel";
+import type { QuotedSystem } from "@/lib/power-bills/energyProfile";
 import {
   EMPTY_FIGURES, FIELDS, loadBill, nmiLooksValid, readBill, resolveBill, saveBill, uploadBill,
   type BillField, type BillFigures, type BillPortal, type PowerBill,
@@ -59,7 +61,7 @@ export function BillFieldsForm({ figures, onChange, unclear = [] }: { figures: B
 }
 
 export function PowerBillCard({ portal, leadId, title }: { portal: BillPortal; leadId?: string | null; title?: string }) {
-  const [state, setState] = useState<{ leadId: string | null; readingOn: boolean; bill: PowerBill | null } | null>(null);
+  const [state, setState] = useState<{ leadId: string | null; readingOn: boolean; bill: PowerBill | null; system?: QuotedSystem | null } | null>(null);
   const [step, setStep] = useState<Step>("idle");
   const [mode, setMode] = useState<"ai" | "manual">("ai");
   const [file, setFile] = useState<{ url: string; fileName: string } | null>(null);
@@ -190,6 +192,7 @@ export function PowerBillCard({ portal, leadId, title }: { portal: BillPortal; l
               {portal === "customer" ? "We use it to size your system and to arrange your new meter after install." : "Needed for sizing and for the meter change request (NMI and retailer)."}
             </p>
           )}
+          {bill && <EnergyProfilePanel bill={bill.figures} system={state.system} forCustomer={portal === "customer"} />}
           {bill && bill.mismatches.length > 0 && !bill.resolvedAt && (
             <div className="flex flex-col gap-1.5 rounded-[10px] bg-[#FFF1F4] p-3 text-[13.5px]">
               {bill.mismatches.map((m) => (

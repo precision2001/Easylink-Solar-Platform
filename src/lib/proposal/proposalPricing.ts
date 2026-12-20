@@ -50,6 +50,13 @@ export type SavingsOptions = {
    * credited again.
    */
   batteryOnly?: boolean;
+  /**
+   * Yearly use read off the customer's power bill (kWh). When set it is used
+   * as is, instead of being worked back from the dollar bill.
+   */
+  annualConsumptionKwh?: number;
+  /** Supply charge from the bill, $/day. */
+  supplyPerDay?: number;
 };
 
 /** Products picked on the equipment step (catalogue product ids). */
@@ -260,7 +267,10 @@ export function estimateSavings(
   const mode: BatteryMode = options.mode ?? "self-consumption";
   const batteryOnly = options.batteryOnly === true;
   const annualBill = Math.max(0, monthlyBill) * 12;
-  const consumption = Math.max(0, annualBill - TARIFF_DEFAULTS.supplyPerDay * 365) / rate;
+  const supply = options.supplyPerDay && options.supplyPerDay > 0 ? options.supplyPerDay : TARIFF_DEFAULTS.supplyPerDay;
+  const consumption = options.annualConsumptionKwh && options.annualConsumptionKwh > 0
+    ? options.annualConsumptionKwh
+    : Math.max(0, annualBill - supply * 365) / rate;
   const generation = Math.max(0, arrayKw) * SOLAR_YIELD_KWH_PER_KW_YEAR;
   const battery = Math.max(0, batteryKwh);
 

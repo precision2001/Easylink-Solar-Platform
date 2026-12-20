@@ -1,3 +1,4 @@
+import type { QuotedSystem } from "@/lib/power-bills/energyProfile";
 /** Browser side of power bills (C02, C68 to C70): upload, Easylink AI read, save. */
 export type BillFigures = {
   dailyKwh: number | null;
@@ -58,7 +59,7 @@ export async function readBill(fileUrl: string): Promise<{ figures: BillFigures;
   return json(await fetch("/api/power-bills/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fileUrl }), credentials: "include" }));
 }
 
-export async function loadBill(portal: BillPortal, leadId?: string | null): Promise<{ leadId: string | null; readingOn: boolean; bill: PowerBill | null }> {
+export async function loadBill(portal: BillPortal, leadId?: string | null): Promise<{ leadId: string | null; readingOn: boolean; bill: PowerBill | null; system?: QuotedSystem | null }> {
   const path = portal === "customer" && !leadId ? "mine" : `jobs/${leadId}`;
   return json(await fetch(`/api/power-bills/${portal}/${path}`, { credentials: "include", cache: "no-store" }));
 }
