@@ -51,7 +51,18 @@ export type ProjectCardView = {
   busy?: boolean;
   /** Keep the top-right corner clear for a menu button placed over the card. */
   menuSpace?: boolean;
+  /** Electricity supply at the site, when the lead records it. */
+  supplyPhase?: "single" | "three" | null;
 };
+
+/** "single", "three", "1", "3", "SINGLE_PHASE"… → the card's wording; anything else is unknown. */
+export function readPhase(raw: unknown): "single" | "three" | null {
+  if (typeof raw !== "string" && typeof raw !== "number") return null;
+  const v = String(raw).toLowerCase();
+  if (v === "1" || v.startsWith("single") || v.startsWith("1-") || v.startsWith("1 ")) return "single";
+  if (v === "3" || v.startsWith("three") || v.startsWith("3-") || v.startsWith("3 ")) return "three";
+  return null;
+}
 
 const PICTURE: Record<PipelineProjectType, { src: string; fit: "cover" | "contain" }> = {
   residential: { src: "/images/pipeline/residential.webp", fit: "cover" },
@@ -265,6 +276,16 @@ function LaneFace({ view }: { view: ProjectCardView }) {
               </span>
             ) : (
               <span className={s.missing}>No suburb or postcode</span>
+            )}
+          </span>
+          <span className={s.lanePlace}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={s.lineIcon}>
+              <path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" />
+            </svg>
+            {view.supplyPhase ? (
+              <span>{view.supplyPhase === "single" ? "Single phase" : "Three phase"}</span>
+            ) : (
+              <span className={s.missing}>Phase not recorded</span>
             )}
           </span>
           {view.status ? (

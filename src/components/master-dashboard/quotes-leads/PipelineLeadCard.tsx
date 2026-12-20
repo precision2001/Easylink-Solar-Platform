@@ -2,7 +2,7 @@
 
 import { initials, personName, type PipelineLead } from "@/lib/admin/leads-pipeline";
 import { pipelineCardModel, suburbLine, type PipelineCardMetric } from "@/lib/admin/pipeline-card";
-import { ProjectCard, type CardFaceSize, type ProjectCardMetric, type ProjectCardView } from "@/components/pipeline/ProjectCard";
+import { ProjectCard, readPhase, type CardFaceSize, type ProjectCardMetric, type ProjectCardView } from "@/components/pipeline/ProjectCard";
 
 function iconFor(m: PipelineCardMetric): ProjectCardMetric["icon"] {
   if (m.key === "rating") return m.label === "Intent" ? "gauge" : m.label === "Value" ? "money" : "star";
@@ -52,6 +52,7 @@ export function leadCardView(lead: PipelineLead, opts: { busy?: boolean; menuSpa
     ownerName: lead.owner ? personName(lead.owner) : null,
     busy: opts.busy ?? false,
     menuSpace: opts.menuSpace ?? false,
+    supplyPhase: readPhase(lead.supplyPhase),
   };
 }
 

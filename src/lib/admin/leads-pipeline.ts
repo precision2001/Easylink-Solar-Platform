@@ -123,6 +123,8 @@ export type PipelineLead = {
   reviewCount?: number | null;
   /** True when the customer has a drone-cleaning membership. */
   droneCleaning?: boolean | null;
+  /** Electricity supply at the site (single or three phase), when the backend sends it. */
+  supplyPhase?: string | null;
 };
 
 /** Automatic roof design (platform designer) for the lead's address. */
