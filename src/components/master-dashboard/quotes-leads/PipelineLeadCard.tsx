@@ -2,7 +2,7 @@
 
 import { initials, personName, type PipelineLead } from "@/lib/admin/leads-pipeline";
 import { pipelineCardModel, suburbLine, type PipelineCardMetric } from "@/lib/admin/pipeline-card";
-import { ProjectCard, type ProjectCardMetric } from "@/components/pipeline/ProjectCard";
+import { ProjectCard, type CardFaceSize, type ProjectCardMetric, type ProjectCardView } from "@/components/pipeline/ProjectCard";
 
 function iconFor(m: PipelineCardMetric): ProjectCardMetric["icon"] {
   if (m.key === "rating") return m.label === "Intent" ? "gauge" : m.label === "Value" ? "money" : "star";
@@ -29,6 +29,32 @@ function cardMetrics(lead: PipelineLead, metrics: PipelineCardMetric[]): Project
   return out;
 }
 
+/** One live lead as the shared EasyLink project card's view. */
+export function leadCardView(lead: PipelineLead, opts: { busy?: boolean; menuSpace?: boolean } = {}): ProjectCardView {
+  const model = pipelineCardModel(lead);
+  return {
+    href: `/master/customers/${lead.id}`,
+    type: model.type,
+    typeLabel: model.typeLabel,
+    customerName: model.customerName,
+    suburbLine: suburbLine(model),
+    postcodeMissing: !!model.suburb && !model.postcode,
+    stageIndex: model.stageIndex,
+    stageLabel: model.stageLabel,
+    accent: model.accent,
+    status: model.status,
+    metrics: cardMetrics(lead, model.metrics),
+    addon: model.droneCleaning ? { title: "Drone cleaning membership", text: "On this customer's account" } : null,
+    nextTitle: model.nextTitle,
+    dueText: model.dueText,
+    dueLate: model.overdue,
+    ownerInitials: lead.owner ? initials(lead.owner) : null,
+    ownerName: lead.owner ? personName(lead.owner) : null,
+    busy: opts.busy ?? false,
+    menuSpace: opts.menuSpace ?? false,
+  };
+}
+
 /** Operations pipeline card: one live lead on the shared EasyLink project card. */
 export function PipelineLeadCard({
   lead,
@@ -40,35 +66,7 @@ export function PipelineLeadCard({
   busy?: boolean;
   /** Leave room in the top-right corner for the board's move menu. */
   menuSpace?: boolean;
-  size?: "full" | "small";
+  size?: CardFaceSize;
 }) {
-  const model = pipelineCardModel(lead);
-  return (
-    <ProjectCard
-      size={size}
-      view={{
-        href: `/master/customers/${lead.id}`,
-        type: model.type,
-        typeLabel: model.typeLabel,
-        customerName: model.customerName,
-        suburbLine: suburbLine(model),
-        postcodeMissing: !!model.suburb && !model.postcode,
-        stageIndex: model.stageIndex,
-        stageLabel: model.stageLabel,
-        accent: model.accent,
-        status: model.status,
-        metrics: cardMetrics(lead, model.metrics),
-        addon: model.droneCleaning
-          ? { title: "Drone cleaning membership", text: "On this customer's account" }
-          : null,
-        nextTitle: model.nextTitle,
-        dueText: model.dueText,
-        dueLate: model.overdue,
-        ownerInitials: lead.owner ? initials(lead.owner) : null,
-        ownerName: lead.owner ? personName(lead.owner) : null,
-        busy,
-        menuSpace,
-      }}
-    />
-  );
+  return <ProjectCard size={size} view={leadCardView(lead, { busy, menuSpace })} />;
 }

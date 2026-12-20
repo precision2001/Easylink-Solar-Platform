@@ -201,13 +201,154 @@ function SmallFace({ view }: { view: ProjectCardView }) {
   );
 }
 
-type Zoom = { left: number; top: number; width: number; height: number };
+const STAT_ICON: Record<ProjectCardMetric["icon"], ReactNode> = {
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
+    </>
+  ),
+  battery: (
+    <>
+      <rect x="7" y="4.5" width="10" height="17" rx="2.2" />
+      <path d="M10 2.5h4M13 8.5l-2.6 4.5h3.2L11 17.5" />
+    </>
+  ),
+  money: (
+    <>
+      <path d="M12 2.5 4.5 5.5v6c0 5 3.3 8.4 7.5 10 4.2-1.6 7.5-5 7.5-10v-6z" />
+      <path d="M14.5 9.3c-.5-1-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2 0 2.8 5 1.3 5 4 0 1.2-1.1 2-2.5 2-1.2 0-2.2-.5-2.7-1.5M12 6.3v1.5M12 16v1.5" />
+    </>
+  ),
+  star: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
+  gauge: (
+    <>
+      <path d="M4 17a8 8 0 1 1 16 0" />
+      <path d="m12 17 4-5" />
+    </>
+  ),
+  bolt: <path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" />,
+};
+
+const LANE_KICKER: Record<PipelineProjectType, string> = {
+  residential: "Residential solar",
+  commercial: "Commercial solar",
+  apartments: "Apartment solar",
+  farm: "Solar farm",
+  solarBattery: "Solar + battery",
+  battery: "Home battery",
+};
+
+/** The big, clear card in an open Focus lane (design: Pipeline v2, Focus lanes). */
+function LaneFace({ view }: { view: ProjectCardView }) {
+  const pic = PICTURE[view.type];
+  const figures = view.metrics.slice(0, 3);
+  return (
+    <>
+      <span className={s.laneHero}>
+        <span className={s.laneArt}>
+          <Image src={pic.src} alt="" fill sizes="200px" draggable={false} style={{ objectFit: pic.fit }} />
+        </span>
+        <span className={`${s.laneHead} ${view.menuSpace ? s.laneHeadMenu : ""}`}>
+          <span className={s.laneKicker}>{LANE_KICKER[view.type]}</span>
+          {view.customerName ? (
+            <strong className={s.laneName}>{view.customerName}</strong>
+          ) : (
+            <span className={`${s.laneName} ${s.missing}`}>No customer name</span>
+          )}
+          <span className={s.lanePlace}>
+            <Pin />
+            {view.suburbLine ? (
+              <span>
+                {view.suburbLine}
+                {view.postcodeMissing ? <span className={s.missing}> · no postcode</span> : null}
+              </span>
+            ) : (
+              <span className={s.missing}>No suburb or postcode</span>
+            )}
+          </span>
+          {view.status ? (
+            <span className={`${s.lanePill} ${s[`pill_${view.status.tone}`]}`}>
+              <span className={s.lanePillMark} aria-hidden="true">
+                {view.status.tone === "late" ? "!" : view.status.tone === "soon" ? "…" : "✓"}
+              </span>
+              {pillWords(view.status.label)}
+            </span>
+          ) : null}
+        </span>
+      </span>
+      {figures.length ? (
+        <span className={s.laneStats}>
+          {figures.map((m) => (
+            <span key={m.key} className={s.laneStat}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={s.laneStatIcon}>
+                {STAT_ICON[m.icon]}
+              </svg>
+              <span className={s.laneStatLabel}>{m.label}</span>
+              <span className={s.laneStatValue}>{m.value}</span>
+            </span>
+          ))}
+        </span>
+      ) : null}
+      {view.addon ? (
+        <span className={s.laneAddon}>
+          <span className={s.laneAddonTitle}>{view.addon.title}</span> · {view.addon.text}
+        </span>
+      ) : null}
+      <span className={s.laneFoot}>
+        <span className={s.laneDots} aria-hidden="true">
+          {Array.from({ length: 8 }, (_, i) => (
+            <span key={i} className={`${s.dot} ${i <= view.stageIndex ? s.dotOn : ""} ${i === view.stageIndex ? s.dotNow : ""}`} />
+          ))}
+        </span>
+        <span className={s.laneFootRow}>
+          <span className={s.laneFootCopy}>
+            <span className={s.laneStage}>
+              Stage {view.stageIndex + 1} of 8 · {view.stageLabel}
+            </span>
+            {view.nextTitle ? <span className={s.laneNext}>{view.nextTitle}</span> : null}
+            {view.dueText ? <span className={`${s.laneDue} ${view.dueLate ? s.dueLate : ""}`}>{view.dueText}</span> : null}
+          </span>
+          {view.ownerInitials ? (
+            <span className={s.laneOwner} title={view.ownerName ? `Owner: ${view.ownerName}` : "Owner"}>
+              {view.ownerInitials}
+            </span>
+          ) : (
+            <span className={s.laneOwnerEmpty} title="No owner yet" />
+          )}
+        </span>
+      </span>
+    </>
+  );
+}
+
+/** One deal in a slim Focus lane: its picture, a red ! when late, and a short name. */
+function TokenFace({ view }: { view: ProjectCardView }) {
+  const pic = PICTURE[view.type];
+  const short = view.customerName ? view.customerName.split(/\s+/).slice(0, 2).map((w, i) => (i ? `${w[0]}.` : w)).join(" ") : "No name";
+  return (
+    <>
+      <span className={s.tokenPic}>
+        <Image src={pic.src} alt="" fill sizes="64px" draggable={false} style={{ objectFit: pic.fit }} />
+        {view.status?.tone === "late" ? <span className={s.tokenLate} aria-hidden="true">!</span> : null}
+      </span>
+      <span className={s.tokenName}>{short}</span>
+    </>
+  );
+}
+
+type Zoom = { left: number; top: number; width: number; height: number | null };
 
 /** Where the 1.65× copy goes: centred on the card, pushed back inside the window. */
-function zoomBox(r: DOMRect, small: boolean): Zoom {
+function zoomBox(r: DOMRect, size: CardFaceSize): Zoom {
   const pad = 8;
-  // A small card pops up as the full card, at the size a full card would have in that column.
-  const base = small ? { width: Math.max(r.width, 170), height: Math.max(r.width, 170) * 1.3 } : { width: r.width, height: r.height };
+  // A small card pops up as the full card; a token pops up as the clear lane card.
+  const base =
+    size === "token"
+      ? { width: 300, height: 330 }
+      : size === "small"
+        ? { width: Math.max(r.width, 170), height: Math.max(r.width, 170) * 1.3 }
+        : { width: r.width, height: r.height };
   const w = base.width * CARD_ZOOM;
   const h = base.height * CARD_ZOOM;
   const clamp = (v: number, max: number) => Math.max(pad, Math.min(v, max - pad));
@@ -215,11 +356,13 @@ function zoomBox(r: DOMRect, small: boolean): Zoom {
     left: clamp(r.left + r.width / 2 - w / 2, window.innerWidth - w),
     top: clamp(r.top + r.height / 2 - h / 2, window.innerHeight - h),
     width: base.width,
-    height: base.height,
+    height: size === "token" ? null : base.height,
   };
 }
 
-export function ProjectCard({ view, size = "full" }: { view: ProjectCardView; size?: "full" | "small" }) {
+export type CardFaceSize = "full" | "small" | "lane" | "token";
+
+export function ProjectCard({ view, size = "full" }: { view: ProjectCardView; size?: CardFaceSize }) {
   const small = size === "small";
   const ref = useRef<HTMLAnchorElement>(null);
   const timer = useRef<number | null>(null);
@@ -244,10 +387,11 @@ export function ProjectCard({ view, size = "full" }: { view: ProjectCardView; si
   const enter = () => {
     // Only for a real mouse; touch screens tap straight through to the record.
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (size === "lane") return; // already full size
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       const r = ref.current?.getBoundingClientRect();
-      if (r && r.width > 0) setZoom(zoomBox(r, small));
+      if (r && r.width > 0) setZoom(zoomBox(r, size));
     }, 220);
   };
   const leave = () => {
@@ -262,14 +406,26 @@ export function ProjectCard({ view, size = "full" }: { view: ProjectCardView; si
         ref={ref}
         href={view.href}
         draggable={false}
-        className={`${s.card} ${small ? s.small : ""} ${small && view.menuSpace ? s.smallMenu : ""} ${zoom ? s.cardLifted : ""}`}
+        className={
+          size === "token"
+            ? `${s.token} ${zoom ? s.tokenLifted : ""}`
+            : `${s.card} ${small ? s.small : ""} ${size === "lane" ? s.lane : ""} ${small && view.menuSpace ? s.smallMenu : ""} ${zoom ? s.cardLifted : ""}`
+        }
         style={style}
         onMouseEnter={enter}
         onMouseLeave={leave}
         onMouseDown={leave}
         aria-label={`${view.customerName || "Customer"}, ${view.typeLabel}${view.suburbLine ? `, ${view.suburbLine}` : ""}, ${view.stageLabel}${view.status ? `, ${view.status.label}` : ""}${view.dueText ? `, ${view.dueText}` : ""}`}
       >
-        {small ? <SmallFace view={view} /> : <CardFace view={view} />}
+        {size === "token" ? (
+          <TokenFace view={view} />
+        ) : size === "lane" ? (
+          <LaneFace view={view} />
+        ) : small ? (
+          <SmallFace view={view} />
+        ) : (
+          <CardFace view={view} />
+        )}
         {view.busy ? <span className={s.busy}>Moving…</span> : null}
       </Link>
       {zoom && typeof document !== "undefined"
@@ -277,17 +433,17 @@ export function ProjectCard({ view, size = "full" }: { view: ProjectCardView; si
             <div
               aria-hidden="true"
               inert
-              className={`${s.card} ${s.zoomed}`}
+              className={`${s.card} ${size === "token" ? s.lane : ""} ${s.zoomed}`}
               style={{
                 ...style,
                 left: zoom.left,
                 top: zoom.top,
                 width: zoom.width,
-                height: zoom.height,
+                height: zoom.height ?? "auto",
                 transform: `scale(${CARD_ZOOM})`,
               }}
             >
-              <CardFace view={view} />
+              {size === "token" ? <LaneFace view={view} /> : <CardFace view={view} />}
             </div>,
             document.body,
           )
