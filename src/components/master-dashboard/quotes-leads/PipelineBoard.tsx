@@ -66,7 +66,7 @@ function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
     };
   }, [open]);
   const item =
-    "block w-full rounded-[6px] px-2.5 py-1.5 text-left text-[12.5px] hover:bg-[#F1F5F9] disabled:cursor-default disabled:text-[#94A3B8] disabled:hover:bg-transparent";
+    "block w-full rounded-[6px] px-2.5 py-1.5 text-left text-[12.5px] hover:bg-[#1a3050] disabled:cursor-default disabled:text-[#6a80a0] disabled:hover:bg-transparent";
   return (
     <div ref={ref} className="relative">
       <button
@@ -76,19 +76,19 @@ function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
         aria-label={`Move ${lead.customerName}`}
         disabled={moves.busy.has(lead.id)}
         onClick={() => setOpen((o) => !o)}
-        className="flex size-[24px] items-center justify-center rounded-[6px] text-[15px] font-bold leading-none text-[#5B6B80] hover:bg-[#F1F5F9] disabled:opacity-40"
+        className="flex size-[24px] items-center justify-center rounded-[6px] text-[15px] font-bold leading-none text-[#8aa0c0] hover:bg-[#1a3050] disabled:opacity-40"
       >
         ⋯
       </button>
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-[26px] z-20 w-[196px] rounded-[10px] border border-[#E3E8EF] bg-white p-1 shadow-[0_8px_24px_rgba(15,23,42,0.16)]"
+          className="absolute right-0 top-[26px] z-20 w-[196px] rounded-[10px] border border-[#1CB0E2]/40 bg-[#0a1628] p-1 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
         >
           <button
             type="button"
             role="menuitem"
-            className={`${item} font-semibold text-[#7A3E00]`}
+            className={`${item} font-semibold text-[#FFE135]`}
             onClick={() => {
               setOpen(false);
               moves.onAiPlace(lead);
@@ -99,7 +99,7 @@ function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
           <button
             type="button"
             role="menuitem"
-            className={`${item} text-[#0F172A]`}
+            className={`${item} text-[#e8f0ff]`}
             onClick={() => {
               setOpen(false);
               void copyLeadBookingLink("admin", lead.id)
@@ -109,8 +109,8 @@ function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
           >
             Copy booking link
           </button>
-          <div className="my-1 border-t border-[#EEF2F6]" />
-          <span className="block px-2.5 pb-0.5 pt-1 text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">
+          <div className="my-1 border-t border-[#1CB0E2]/20" />
+          <span className="block px-2.5 pb-0.5 pt-1 text-[11px] font-semibold uppercase tracking-wide text-[#6a80a0]">
             Move to
           </span>
           {LEAD_STAGES.map((st) => (
@@ -119,7 +119,7 @@ function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
               type="button"
               role="menuitem"
               disabled={st === lead.stage}
-              className={`${item} flex items-center gap-2 text-[#0F172A]`}
+              className={`${item} flex items-center gap-2 text-[#e8f0ff]`}
               onClick={() => {
                 setOpen(false);
                 moves.onMove(lead, st);
@@ -138,14 +138,22 @@ function CardMenu({ lead, moves }: { lead: PipelineLead; moves: BoardMoves }) {
   );
 }
 
+function projectIcon(lead: PipelineLead) {
+  const kw = lead.roofDesign?.systemKw ?? (lead.estimatedValue ? lead.estimatedValue / 4000 : 0);
+  if (kw > 100) return "🌾"; // farm
+  if (kw > 20) return "🏢"; // commercial/apartment
+  if (lead.roofDesign?.systemKw || lead.estimatedValue) return "🏠"; // residential
+  return "⚡"; // battery or general
+}
+
 function Card({ lead, moves }: { lead: PipelineLead; moves?: BoardMoves }) {
   const tone = leadUrgency(lead);
   const chip = TONE_CHIP[tone];
-  const where = [suburbOf(lead.address), aud(lead.estimatedValue)]
-    .filter(Boolean)
-    .join(" · ");
+  const where = suburbOf(lead.address);
   const next = lead.nextAction;
   const busy = moves?.busy.has(lead.id) ?? false;
+  const icon = projectIcon(lead);
+  const hasDrone = true; // placeholder until membership data is on the lead
   return (
     <div
       draggable={Boolean(moves) && !busy}
@@ -158,7 +166,12 @@ function Card({ lead, moves }: { lead: PipelineLead; moves?: BoardMoves }) {
       <Link
         href={`/master/customers/${lead.id}`}
         draggable={false}
-        className="group relative flex flex-col gap-1.5 overflow-hidden rounded-[10px] border border-[#E3E8EF] bg-white py-2.5 pl-3 pr-2.5 text-[#0F172A] no-underline shadow-[0_1px_0_rgba(15,23,42,0.04)] transition-colors hover:border-[#94A3B8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+        className="group relative flex flex-col gap-1.5 overflow-hidden rounded-[14px] border-2 border-transparent bg-gradient-to-b from-[#141e30] to-[#0a1220] py-2.5 pl-3 pr-2.5 text-[#e8f0ff] no-underline shadow-[0_0_15px_rgba(255,225,53,0.15),inset_0_1px_0_rgba(255,255,255,0.05)] transition-all hover:shadow-[0_0_25px_rgba(255,225,53,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFE135]"
+        style={{
+          backgroundImage: "linear-gradient(#141e30, #0a1220), linear-gradient(135deg, #FFE135, #FFB300)",
+          backgroundOrigin: "border-box",
+          backgroundClip: "padding-box, border-box",
+        }}
       >
         <span
           aria-hidden="true"
@@ -166,37 +179,41 @@ function Card({ lead, moves }: { lead: PipelineLead; moves?: BoardMoves }) {
           style={{ background: TONE_RAIL[tone] }}
         />
         <span className="flex items-start gap-2">
+          <span className="text-[18px] leading-none">{icon}</span>
           <strong className="min-w-0 flex-grow truncate text-[13px] leading-[1.35]">
             {lead.customerName}
           </strong>
+          {hasDrone ? (
+            <span title="Drone cleaning membership" className="text-[14px]">🛩️</span>
+          ) : null}
           {lead.owner ? (
             <span
               title={`Owner: ${personName(lead.owner)}`}
-              className="flex size-[20px] shrink-0 items-center justify-center rounded-full bg-[#0B1A2E] text-[9.5px] font-bold text-white"
+              className="flex size-[20px] shrink-0 items-center justify-center rounded-full bg-[#1a3050] text-[9.5px] font-bold text-[#a8d4ff] border border-[#1CB0E2]/40"
             >
               {initials(lead.owner)}
             </span>
           ) : (
             <span
               title="No owner yet"
-              className="size-[20px] shrink-0 rounded-full border border-dashed border-[#CBD5E1]"
+              className="size-[20px] shrink-0 rounded-full border border-dashed border-[#3a5070]"
             />
           )}
         </span>
         {where ? (
-          <span className="truncate text-[12px] text-[#5B6B80]">{where}</span>
+          <span className="truncate text-[12px] text-[#8aa0c0]">{where}</span>
         ) : null}
         {next ? (
           <span className="flex min-w-0 flex-col gap-1">
             <span
-              className="truncate text-[12px] text-[#334155]"
+              className="truncate text-[12px] text-[#c0d0e8]"
               title={next.title}
             >
               {next.title}
             </span>
             <span
               className="w-fit rounded-[6px] px-1.5 py-[2px] text-[11.5px] font-semibold"
-              style={{ background: chip.bg, color: chip.fg }}
+              style={{ background: chip.bg === "#FEE2E2" ? "rgba(255,80,60,0.2)" : chip.bg, color: chip.fg }}
             >
               {describeDue(next.dueAt).text}
             </span>
@@ -204,13 +221,13 @@ function Card({ lead, moves }: { lead: PipelineLead; moves?: BoardMoves }) {
         ) : (
           <span
             className="w-fit rounded-[6px] px-1.5 py-[2px] text-[11.5px] font-semibold"
-            style={{ background: chip.bg, color: chip.fg }}
+            style={{ background: "rgba(255,80,60,0.15)", color: "#ff8a70" }}
           >
             No next action
           </span>
         )}
         {busy ? (
-          <span className="text-[11.5px] font-semibold text-[#7A3E00]">
+          <span className="text-[11.5px] font-semibold text-[#FFE135]">
             Moving…
           </span>
         ) : null}
