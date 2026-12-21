@@ -1,5 +1,6 @@
 import { fetchWithInstallerSession } from "@/lib/installers/installer-fetch-client";
 import type { DesignShareResult } from "@/lib/designs/send-to-customer";
+import { type BillProfile } from "@/lib/power-bills/portalSavings";
 
 export type InstallerDesignProduct = {
   id: string;
@@ -32,6 +33,8 @@ export type InstallerCustomerDesign = {
   annualSunlight?: number | null;
   panelCount?: number | null;
   estimatedSavings?: number | null;
+  billSavings?: number | null;
+  billProfile?: BillProfile | null;
   status: "DRAFT" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED";
   solarData?: unknown;
   wizardData?: unknown;
@@ -116,6 +119,8 @@ export async function updateInstallerDesign(
     address?: string | null;
     panelCount?: number | null;
     estimatedSavings?: number | null;
+  billSavings?: number | null;
+  billProfile?: BillProfile | null;
     status?: InstallerCustomerDesign["status"];
   },
   init?: RequestInit,

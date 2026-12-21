@@ -14,6 +14,7 @@ import { EMPTY_VALUE, selectedDesignOption } from "@/lib/customers/dashboard-sum
 import { insightsFor, nextBestStep } from "@/lib/customers/next-best-step";
 import { fetchMyQuotes, type Quote } from "@/lib/quotes";
 import { useAppSelector } from "@/lib/store/hooks";
+import { savingsFor, savingsFromBill } from "@/lib/power-bills/portalSavings";
 
 /** Before a project exists, show where the customer is in the buying journey. */
 const PRE_PROJECT_STEPS = [
@@ -165,7 +166,7 @@ export default function CustomerDashboardPage() {
                   value={design.batteryKwh && design.batteryKwh > 0 ? `${design.batteryKwh} kWh` : "None yet"}
                   hint={design.batteryModel ?? (design.batteryKwh ? "Model at quote" : "Can be added later")}
                 />
-                <Stat label="Est. savings" value={design.estimatedSavings > 0 ? `${formatOptionPrice(design.estimatedSavings)}/yr` : EMPTY_VALUE} hint="first year" tone="good" />
+                <Stat label="Est. savings" value={savingsFor(design) > 0 ? `${formatOptionPrice(savingsFor(design))}/yr` : EMPTY_VALUE} hint={savingsFromBill(design) ? "first year, on your power bill" : "first year"} tone="good" />
                 <Stat label="Your price" value={price > 0 ? formatOptionPrice(price) : EMPTY_VALUE} hint={design.priceAfterStc ? "after STCs, incl. GST" : "incl. GST"} />
               </div>
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-semibold">

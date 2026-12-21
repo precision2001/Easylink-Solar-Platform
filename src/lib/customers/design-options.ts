@@ -13,6 +13,8 @@ export type DesignOptionCard = {
   panelCount: number;
   price: number;
   estimatedSavings: number;
+  /** Savings on the customer's real use from their power bill, when known. */
+  billSavings?: number | null;
   annualOutputKwh: number;
   imageSrc: string;
   isCustom: boolean;

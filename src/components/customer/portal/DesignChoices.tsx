@@ -6,6 +6,7 @@ import { askEasylinkAi } from "@/components/ai-chat/EasylinkAiChatbot";
 import { PortalIcon } from "@/components/customer/portal/PortalIcon";
 import { ButtonLink, EmptyNote, Skeleton } from "@/components/customer/portal/PortalParts";
 import { formatOptionPrice, type DesignOptions } from "@/lib/customers/design-options";
+import { savingsFor } from "@/lib/power-bills/portalSavings";
 
 /**
  * The customer's systems side by side (approved "three options" layout): the
@@ -100,7 +101,7 @@ export function DesignChoices({
                 <div className="grid grid-cols-2 gap-2 px-5 pt-3">
                   <div className="rounded-[12px] bg-[#ECFDF3] px-3 py-2.5">
                     <div className="text-[12px] text-[#166534]">Savings / yr</div>
-                    <div className="text-[18px] font-extrabold tabular-nums text-[#14532D]">{o.estimatedSavings > 0 ? formatOptionPrice(o.estimatedSavings) : "—"}</div>
+                    <div className="text-[18px] font-extrabold tabular-nums text-[#14532D]">{savingsFor(o) > 0 ? formatOptionPrice(savingsFor(o)) : "—"}</div>
                   </div>
                   <div className="rounded-[12px] bg-[#F4F6FA] px-3 py-2.5">
                     <div className="text-[12px] text-[#5B6B80]">{o.priceAfterStc ? "After STCs" : "Price"}</div>

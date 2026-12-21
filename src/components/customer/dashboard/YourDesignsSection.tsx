@@ -14,6 +14,7 @@ import {
   formatOptionPrice,
   type DesignOptionCard as DesignOptionCardData,
 } from "@/lib/customers/design-options";
+import { savingsFor } from "@/lib/power-bills/portalSavings";
 
 type Props = {
   options: readonly DesignOptionCardData[];
@@ -139,7 +140,7 @@ export function YourDesignsSection({
                 kw: formatKw(opt.kw),
                 panels: opt.panelCount > 0 ? `${opt.panelCount} panels` : "—",
                 price: formatOptionPrice(opt.price),
-                savingsPerYr: formatSavings(opt.estimatedSavings),
+                savingsPerYr: formatSavings(savingsFor(opt)),
                 outputKwh: formatOutput(opt.annualOutputKwh),
                 imageSrc: opt.imageSrc,
                 equipment: [opt.batteryKwh ? `${opt.batteryKwh} kWh battery` : opt.batteryKwh === 0 ? "No battery" : null, opt.inverterModel ?? null].filter(Boolean).join(" · ") || undefined,
