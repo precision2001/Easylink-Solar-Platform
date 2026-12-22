@@ -33,7 +33,8 @@ export type FocusLane = {
 };
 
 /** Deal rows shown in a column at rest; the rest are behind "+N more" (opens the column). */
-const REST_ROWS = 8;
+/** Cards per column on load: whole cards, sized so three fill the column. */
+const REST_ROWS = 3;
 const PHONE = "(max-width: 899px)";
 const MOUSE = "(hover: hover) and (pointer: fine)";
 function media(query: string) {
@@ -260,11 +261,11 @@ export function FocusLanes({
               <div className={s.rows}>
                 {l.items.slice(0, REST_ROWS).map((item) => (
                   <div key={item.id} className="relative h-full min-h-0">
-                    {renderCard(l, item, "small")}
+                    {renderCard(l, item, "full")}
                   </div>
                 ))}
                 {l.count > Math.min(l.items.length, REST_ROWS) ? (
-                  <button type="button" className={s.more} onClick={() => setOpenKey(l.key)} style={{ gridRow: 9 }}>
+                  <button type="button" className={s.more} onClick={() => setOpenKey(l.key)} style={{ gridRow: REST_ROWS + 1 }}>
                     +{l.count - Math.min(l.items.length, REST_ROWS)} more
                   </button>
                 ) : null}

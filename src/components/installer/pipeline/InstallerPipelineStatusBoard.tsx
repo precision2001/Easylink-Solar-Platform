@@ -279,7 +279,7 @@ export function InstallerPipelineStatusBoard() {
       ) : (
         <section aria-label="Board" className="flex flex-col gap-2">
           <div className="flex justify-end">
-            <CardSizeToggle size={cardSize === "small" ? "small" : "full"} onChange={setCardSize} />
+            <CardSizeToggle size="full" onChange={setCardSize} />
           </div>
           {cardSize === "focus" ? (
             <FocusLanes
