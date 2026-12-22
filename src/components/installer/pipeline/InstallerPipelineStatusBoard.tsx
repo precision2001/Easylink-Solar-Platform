@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ProjectCard } from "@/components/pipeline/ProjectCard";
 import { FocusLanes, type FocusLane } from "@/components/pipeline/FocusLanes";
+import { StageRail, type RailLane } from "@/components/pipeline/StageRail";
 import { CardSizeToggle, StageJump, stageBoard, stageColumnId, useCardSize } from "@/components/pipeline/StageJump";
 import { STAGE_ACCENT } from "@/lib/admin/pipeline-card";
 import { installerCardView } from "@/components/installer/pipeline/installerCardView";
@@ -279,7 +280,7 @@ export function InstallerPipelineStatusBoard() {
       ) : (
         <section aria-label="Board" className="flex flex-col gap-2">
           <div className="flex justify-end">
-            <CardSizeToggle size="full" onChange={setCardSize} />
+            <CardSizeToggle size={cardSize} onChange={setCardSize} />
           </div>
           {cardSize === "focus" ? (
             <FocusLanes
@@ -306,7 +307,36 @@ export function InstallerPipelineStatusBoard() {
               renderCard={(_lane, item, face) => <ProjectCard view={item.view} size={face} />}
             />
           ) : null}
-          {cardSize !== "focus" ? (
+          {cardSize === "rail" ? (
+            <StageRail
+              lanes={STAGES.map((stage, i): RailLane => {
+                const inStage = shown.filter((lead) => installerLeadStage(lead) === stage);
+                const value = inStage.reduce((sum, lead) => sum + (typeof lead.estimatedValue === "number" ? lead.estimatedValue : 0), 0);
+                return {
+                  key: stage,
+                  n: i + 1,
+                  label: PIPELINE_STAGE_LABEL[stage],
+                  count: inStage.length,
+                  valueText: value ? `$${value >= 1000 ? `${Math.round(value / 1000)}k` : value}` : null,
+                  accent: STAGE_ACCENT[stage],
+                  items: inStage.map((lead) => {
+                    const view = installerCardView(lead, customerRecordHref("installers", lead.id));
+                    const owner = lead.assignedTo ? `${lead.assignedTo.firstName ?? ""} ${lead.assignedTo.lastName ?? ""}`.trim() || lead.assignedTo.email : null;
+                    return {
+                      id: lead.id,
+                      view,
+                      date: lead.createdAt ? new Date(lead.createdAt) : null,
+                      ownerKey: lead.assignedTo?.id ?? null,
+                      ownerName: owner,
+                      value: typeof lead.estimatedValue === "number" ? lead.estimatedValue : 0,
+                      search: [lead.customerName, view.suburbLine, view.typeLabel, owner].filter(Boolean).join(" ").toLowerCase(),
+                    };
+                  }),
+                };
+              })}
+            />
+          ) : null}
+          {cardSize !== "focus" && cardSize !== "rail" ? (
           <StageJump
             boardId="installer-pipeline"
             stages={STAGES.map((stage) => ({
@@ -317,7 +347,7 @@ export function InstallerPipelineStatusBoard() {
             }))}
           />
           ) : null}
-          {cardSize !== "focus" ? (
+          {cardSize !== "focus" && cardSize !== "rail" ? (
           <div className={stageBoard.board}>
             {STAGES.map((stage) => {
               const items = shown.filter(

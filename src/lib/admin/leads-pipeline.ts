@@ -201,9 +201,10 @@ export async function fetchPipelineMeta(): Promise<PipelineMeta> {
   return json(await fetch("/api/admin/leads/pipeline/meta", { cache: "no-store" }), "Could not load the pipeline.");
 }
 
+/** Up to 120 open cards per stage, so the stage rail can search and group a whole stage. */
 export async function fetchBoard(): Promise<{ columns: BoardColumn[]; summary: PipelineSummary }> {
   return json(
-    await fetch("/api/admin/leads/pipeline/board", { cache: "no-store" }),
+    await fetch("/api/admin/leads/pipeline/board?perStage=120", { cache: "no-store" }),
     "Could not load the pipeline board.",
   );
 }

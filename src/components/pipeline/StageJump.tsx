@@ -40,7 +40,7 @@ export function StageJump({
   );
 }
 
-export type CardSize = "focus" | "full" | "small";
+export type CardSize = "focus" | "full" | "small" | "rail";
 const SIZE_KEY = "easylink.pipeline.cardSize";
 
 let memorySize: CardSize = "focus";
@@ -49,7 +49,7 @@ const sizeListeners = new Set<() => void>();
 function readSize(): CardSize {
   try {
     const saved = window.localStorage.getItem(SIZE_KEY);
-    return saved === "small" || saved === "full" || saved === "focus" ? saved : memorySize;
+    return saved === "small" || saved === "full" || saved === "focus" || saved === "rail" ? saved : memorySize;
   } catch {
     return memorySize; // storage blocked: the choice lasts until the page closes
   }
@@ -64,7 +64,7 @@ function subscribeSize(onChange: () => void) {
   };
 }
 
-/** Focus lanes (default, 3 cards per column), full cards (2) or small cards (4), remembered on this device. */
+/** Focus lanes (default, 3 cards per column), full cards (2), small cards (4) or the stage rail, remembered on this device. */
 export function useCardSize(): [CardSize, (size: CardSize) => void] {
   const size = useSyncExternalStore(subscribeSize, readSize, () => "focus" as CardSize);
   const choose = (next: CardSize) => {
@@ -102,6 +102,15 @@ export function CardSizeToggle({ size, onChange }: { size: CardSize; onChange: (
           <path d="M4 5h16M4 10h16M4 15h16M4 20h16" />
         </svg>
         Small cards
+      </button>
+      <button type="button" className={s.sizeButton} aria-pressed={size === "rail"} onClick={() => onChange("rail")}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M5 3v18" />
+          <rect x="8" y="3" width="13" height="5" rx="1.5" />
+          <rect x="8" y="10" width="13" height="5" rx="1.5" />
+          <rect x="8" y="17" width="13" height="4" rx="1.5" />
+        </svg>
+        Stage rail
       </button>
     </span>
   );
