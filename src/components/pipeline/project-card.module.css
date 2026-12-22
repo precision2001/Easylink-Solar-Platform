@@ -701,3 +701,174 @@
     height: 32px;
   }
 }
+
+/* ---------- White look (23 Dec 2026) ----------
+   White card, hairline border, soft shadow. The stage colour stays as a thin top bar,
+   the progress dots and the owner circle; text in the stage colour uses a darker
+   shade of it so it reads on white. Lateness shows once, on the bottom line. */
+.card {
+  --ink: color-mix(in srgb, var(--accent) 52%, #0f172a);
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #e4e7ec;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.05),
+    0 6px 18px -6px rgba(16, 24, 40, 0.14);
+}
+.card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: var(--accent);
+  z-index: 1;
+}
+.cardLifted {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 10px 26px -8px rgba(16, 24, 40, 0.28);
+}
+.zoomed {
+  box-shadow:
+    0 22px 48px -10px rgba(16, 24, 40, 0.35),
+    0 0 0 1px #e4e7ec;
+}
+.picture {
+  margin: 2px 0 4px;
+}
+.addon {
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.kicker,
+.laneKicker,
+.laneAddonTitle {
+  color: var(--ink);
+}
+.owner,
+.laneOwner {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 16%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, #ffffff);
+}
+.ownerEmpty,
+.laneOwnerEmpty {
+  border-color: #cbd5e1;
+}
+.customer,
+.smallName,
+.laneName,
+.figure b,
+.smallValue,
+.laneStatValue,
+.laneNext {
+  color: #0f172a;
+}
+.customer {
+  letter-spacing: -0.2px;
+}
+.lineIcon {
+  color: #94a3b8;
+}
+.placeText,
+.smallPlace,
+.lanePlace,
+.laneAddon {
+  color: #64748b;
+}
+.figures,
+.laneStatLabel {
+  color: #64748b;
+}
+.missing,
+.smallSize.missing {
+  color: #94a3b8;
+}
+.dot {
+  background: #e5e7eb;
+}
+.dot.dotOn {
+  background: var(--accent);
+}
+.dotNow {
+  box-shadow: none;
+}
+.stage,
+.laneStage {
+  color: #475569;
+}
+.next,
+.laneDue {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #334155;
+}
+.next {
+  display: block;
+}
+.dueLate,
+.laneDue.dueLate {
+  color: #b42318;
+}
+.dueSoon,
+.laneDue.dueSoon {
+  color: #b45309;
+}
+.next.dueLate::before,
+.next.dueSoon::before,
+.laneDue.dueLate::before,
+.laneDue.dueSoon::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  vertical-align: 1px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, currentColor 18%, transparent);
+}
+.laneDue.dueLate::before,
+.laneDue.dueSoon::before {
+  margin-right: 0;
+}
+.busy {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.8);
+}
+.small {
+  border-width: 1px;
+  border-left: 4px solid var(--accent);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+}
+.small::before {
+  display: none;
+}
+.smallSize {
+  color: var(--ink);
+}
+.thumbMark {
+  border-color: #ffffff;
+}
+.lane {
+  border-width: 1px;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.05),
+    0 10px 28px -8px rgba(16, 24, 40, 0.16);
+}
+.laneStats {
+  border-color: #eef0f3;
+  background: #f8fafc;
+}
+.laneStat + .laneStat {
+  border-left-color: #eef0f3;
+}
+.laneStatIcon {
+  color: var(--ink);
+  filter: none;
+}
