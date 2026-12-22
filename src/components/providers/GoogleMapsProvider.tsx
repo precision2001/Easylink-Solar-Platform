@@ -17,13 +17,16 @@ const GoogleMapsContext = createContext<GoogleMapsContextValue>({
 });
 
 export function GoogleMapsProvider({
+  apiKey,
   children,
 }: {
+  /** From `getBrowserMapsKey()` in a server component. */
+  apiKey: string;
   children: React.ReactNode;
 }) {
   const { isLoaded, loadError } = useJsApiLoader({
     id: GOOGLE_MAPS_LOADER_ID,
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "",
+    googleMapsApiKey: apiKey,
     libraries: GOOGLE_MAPS_LIBRARIES,
   });
 

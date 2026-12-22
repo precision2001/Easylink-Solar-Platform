@@ -227,9 +227,11 @@ function buildSolarDesignRows(design?: InstallerCustomerDesign | null) {
 export function InstallerHomeSolarDesignCard({
   design,
   customer,
+  mapsKey,
 }: {
   design?: InstallerCustomerDesign | null;
   customer?: InstallerCustomerSummary | null;
+  mapsKey: string;
 }) {
   const sd = buildSolarDesignRows(design);
   const [sending, setSending] = useState(false);
@@ -294,7 +296,7 @@ export function InstallerHomeSolarDesignCard({
           <div className="relative aspect-373/174 w-full overflow-hidden rounded-[9.89px] bg-cream-200">
             {design ? (
               <DesignMapPreviewImage
-                src={designMapScreenshotUrl(design) ?? designStaticMapUrl(design)}
+                src={designMapScreenshotUrl(design) ?? designStaticMapUrl(design, mapsKey)}
                 defaultSrc={INSTALLER_SOLAR_DESIGN_PREVIEW_URL}
                 alt="Solar roof design preview"
                 sizes="(max-width: 1024px) 100vw, 375px"

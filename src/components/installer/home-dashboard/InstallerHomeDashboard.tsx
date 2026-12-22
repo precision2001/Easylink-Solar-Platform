@@ -193,7 +193,10 @@ function buildFinance(
 
 export function InstallerHomeDashboard({
   activeSubTab,
+  mapsKey,
 }: {
+  /** From `getBrowserMapsKey()` in the page. */
+  mapsKey: string;
   activeSubTab: Exclude<InstallerDashboardSubTab, "schedule">;
 }) {
   return (
@@ -215,6 +218,7 @@ export function InstallerHomeDashboard({
           </div>
         ) : homePanel ? (
           <InstallerHomeDetail
+            mapsKey={mapsKey}
             selectedCustomerId={selectedCustomerId}
             selectedCustomer={selectedCustomer}
             homePanel={homePanel}
@@ -229,7 +233,9 @@ function InstallerHomeDetail({
   selectedCustomerId,
   selectedCustomer,
   homePanel,
+  mapsKey,
 }: {
+  mapsKey: string;
   selectedCustomerId: string;
   selectedCustomer: InstallerDashboardShellContext["selectedCustomer"];
   homePanel: InstallerHomePanelState;
@@ -265,7 +271,7 @@ function InstallerHomeDetail({
         </div>
       ) : null}
 
-      <InstallerHomeSolarDesignCard design={design} customer={customerForDisplay} />
+      <InstallerHomeSolarDesignCard design={design} customer={customerForDisplay} mapsKey={mapsKey} />
 
       {!loading ? (
         <InstallerHomeQuotesCard leadId={homePanel.lead?.id ?? null} design={design} customer={customerForDisplay} customerId={selectedCustomerId} />
