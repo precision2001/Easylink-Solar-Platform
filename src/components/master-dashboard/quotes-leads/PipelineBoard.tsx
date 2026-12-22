@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type HTMLAttributes } from "react";
 import { PipelineLeadCard, leadCardView } from "@/components/master-dashboard/quotes-leads/PipelineLeadCard";
 import type { CardFaceSize } from "@/components/pipeline/ProjectCard";
 import { FocusLanes, type FocusLane } from "@/components/pipeline/FocusLanes";
+import { StageRail, type RailLane } from "@/components/pipeline/StageRail";
 import { CardSizeToggle, StageJump, stageBoard, stageColumnId, useCardSize } from "@/components/pipeline/StageJump";
 import { STAGE_ACCENT } from "@/lib/admin/pipeline-card";
 import {
@@ -274,13 +275,50 @@ export function PipelineBoard({
           isDropTarget={(key) => dropOn === key}
         />
       ) : null}
-      {size !== "focus" && columns ? (
+      {size === "rail" && columns ? (
+        <StageRail
+          lanes={columns.map((col, i): RailLane => ({
+            key: col.stage,
+            n: i + 1,
+            label: col.label,
+            count: col.count,
+            valueText: col.value ? compactAud(col.value) : null,
+            accent: STAGE_ACCENT[col.stage],
+            onMore: () => onSelect(col.stage),
+            items: col.cards.map((lead) => {
+              const view = leadCardView(lead);
+              const owner = lead.owner ? `${lead.owner.firstName} ${lead.owner.lastName}`.trim() : null;
+              return {
+                id: lead.id,
+                view,
+                date: lead.createdAt ? new Date(lead.createdAt) : null,
+                ownerKey: lead.owner?.id ?? null,
+                ownerName: owner,
+                value: lead.selectedQuote ? lead.selectedQuote.totalCents / 100 : (lead.estimatedValue ?? 0),
+                search: [lead.customerName, view.suburbLine, lead.address, view.typeLabel, owner, lead.source].filter(Boolean).join(" ").toLowerCase(),
+              };
+            }),
+          }))}
+          onMove={
+            moves
+              ? (ids, to) => {
+                  const all = columns.flatMap((c) => c.cards);
+                  ids.forEach((id) => {
+                    const lead = all.find((l) => l.id === id);
+                    if (lead && lead.stage !== to) moves.onMove(lead, to as LeadStage);
+                  });
+                }
+              : undefined
+          }
+        />
+      ) : null}
+      {size !== "focus" && size !== "rail" && columns ? (
         <StageJump
           boardId="ops-pipeline"
           stages={columns.map((c) => ({ key: c.stage, label: c.label, count: c.count, accent: STAGE_ACCENT[c.stage] }))}
         />
       ) : null}
-      {size !== "focus" || !columns ? (
+      {(size !== "focus" && size !== "rail") || !columns ? (
       <div className={stageBoard.board}>
           {(columns ?? []).map((col) => {
             const active = selected === col.stage;

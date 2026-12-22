@@ -406,7 +406,8 @@ function zoomBox(r: DOMRect, size: CardFaceSize): Zoom {
 
 export type CardFaceSize = "full" | "small" | "lane" | "token";
 
-export function ProjectCard({ view, size = "full" }: { view: ProjectCardView; size?: CardFaceSize }) {
+/** zoom={false} turns off the 1.65× hover copy (the stage rail already shows cards full size). */
+export function ProjectCard({ view, size = "full", zoom: canZoom = true }: { view: ProjectCardView; size?: CardFaceSize; zoom?: boolean }) {
   const small = size === "small";
   const ref = useRef<HTMLAnchorElement>(null);
   const timer = useRef<number | null>(null);
@@ -431,7 +432,7 @@ export function ProjectCard({ view, size = "full" }: { view: ProjectCardView; si
   const enter = () => {
     // Only for a real mouse; touch screens tap straight through to the record.
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    if (size === "lane") return; // already full size
+    if (size === "lane" || !canZoom) return; // already full size
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       const r = ref.current?.getBoundingClientRect();
