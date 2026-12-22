@@ -377,6 +377,12 @@ function resolveActive(pathname: string | null): string {
   return hit ? hit[1] : "overview";
 }
 
+/** The menu name of the page at this address, for the top bar. */
+export function installerPageLabel(pathname: string | null): string {
+  const key = resolveActive(pathname);
+  return buildGroups(true).flatMap((g) => g.items).find((i) => i.key === key)?.label ?? "Home";
+}
+
 const TIER_LABEL: Record<NonNullable<Props["tier"]>, { label: string; bg: string; fg: string }> = {
   starter: { label: "Standard", bg: "#E2E8F0", fg: "#334155" },
   professional: { label: "Pro", bg: "#7EC8F7", fg: "#0B2540" },
