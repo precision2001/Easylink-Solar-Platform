@@ -227,6 +227,18 @@ export async function updateLeadPipeline(id: string, patch: PipelinePatch) {
   );
 }
 
+/** Saves (or clears, with null) the lead's project type: residential, apartments, commercial, farm, battery or solarBattery. */
+export async function updateLeadProjectType(id: string, projectType: string | null) {
+  return json(
+    await fetch(`/api/admin/leads/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ projectType }),
+    }),
+    "Could not save the project type.",
+  );
+}
+
 /** Everything that has happened on a lead, with its Intent and next best step. */
 export async function fetchLeadSignals(id: string): Promise<LeadSignals> {
   return json(await fetch(`/api/admin/leads/${encodeURIComponent(id)}/signals`, { cache: "no-store" }), "Could not load this lead's signals.");

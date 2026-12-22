@@ -24,6 +24,12 @@ const lead = (over: Partial<PipelineLead> = {}): PipelineLead => ({
 });
 
 describe("pipelineProjectType", () => {
+  it("uses every value the record picker saves", () => {
+    for (const t of ["residential", "apartments", "commercial", "farm", "battery", "solarBattery"] as const) {
+      expect(pipelineProjectType(lead({ projectType: t, source: "Commercial website" }))).toBe(t);
+    }
+  });
+
   it("uses an explicit project or property type when the lead has one", () => {
     expect(pipelineProjectType(lead({ projectType: "Apartment Complex Solar" }))).toBe("apartments");
     expect(pipelineProjectType(lead({ propertyType: "commercial" }))).toBe("commercial");
