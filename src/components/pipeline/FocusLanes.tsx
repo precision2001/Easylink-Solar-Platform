@@ -50,8 +50,9 @@ function media(query: string) {
 const phoneMedia = media(PHONE);
 
 /**
- * Focus lanes (Pipeline v3, design on the pipeline cards canvas):
- * - At rest every stage column is the same width and lists its deals as slim rows.
+ * Focus lanes (Pipeline v3, design on the pipeline cards canvas). Since 23 Dec 2026
+ * the stages run top to bottom on a computer, one band each, like the stage rail:
+ * - At rest every band shows its first three cards in a row.
  * - Clicking a column opens it: it grows to full-card width (big, clear cards)
  *   and the other stages shrink to slim lanes of picture tokens.
  * - When the mouse leaves the open column, all columns ease back to equal.
@@ -103,10 +104,10 @@ export function FocusLanes({
   };
   const keys = (e: KeyboardEvent) => {
     if (e.key === "Escape") setOpenKey(null);
-    else if (e.key === "ArrowRight" && shownKey) {
+    else if ((e.key === "ArrowRight" || e.key === "ArrowDown") && shownKey) {
       e.preventDefault();
       step(1);
-    } else if (e.key === "ArrowLeft" && shownKey) {
+    } else if ((e.key === "ArrowLeft" || e.key === "ArrowUp") && shownKey) {
       e.preventDefault();
       step(-1);
     }
@@ -190,7 +191,7 @@ export function FocusLanes({
                   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(t.clientY - from.y) * 1.5) step(dx < 0 ? 1 : -1);
                 }}
               >
-                <div className={s.openHead} tabIndex={0} onKeyDown={keys} aria-label={`${l.label}. Escape closes it; left and right arrows open the next stage.`}>
+                <div className={s.openHead} tabIndex={0} onKeyDown={keys} aria-label={`${l.label}. Escape closes it; arrow keys open the next or previous stage.`}>
                   <span className={s.num}>{l.n}</span>
                   <span className={s.openTitle}>{l.label}</span>
                   <span className={s.openMeta}>{meta}</span>

@@ -11,8 +11,7 @@ export function stageColumnId(boardId: string, stage: string): string {
 }
 
 /**
- * Stage buttons above the board on tablets and phones (hidden on a computer,
- * where every stage is already on screen): tap one to bring its column into view.
+ * Stage buttons above the board: tap one to scroll to that stage's band.
  */
 export function StageJump({
   boardId,
@@ -25,7 +24,7 @@ export function StageJump({
     const el = document.getElementById(stageColumnId(boardId, key));
     if (!el) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: still ? "auto" : "smooth", inline: "start", block: "nearest" });
+    el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
   };
   return (
     <nav className={s.jump} aria-label="Go to a stage">
@@ -41,9 +40,10 @@ export function StageJump({
 }
 
 export type CardSize = "focus" | "full" | "small" | "rail";
-const SIZE_KEY = "easylink.pipeline.cardSize";
+// New key (23 Dec 2026) so everyone starts on the stage rail, the new default.
+const SIZE_KEY = "easylink.pipeline.view";
 
-let memorySize: CardSize = "focus";
+let memorySize: CardSize = "rail";
 const sizeListeners = new Set<() => void>();
 
 function readSize(): CardSize {
@@ -64,9 +64,9 @@ function subscribeSize(onChange: () => void) {
   };
 }
 
-/** Focus lanes (default, 3 cards per column), full cards (2), small cards (4) or the stage rail, remembered on this device. */
+/** Stage rail (default), focus lanes, full cards or small cards, remembered on this device. */
 export function useCardSize(): [CardSize, (size: CardSize) => void] {
-  const size = useSyncExternalStore(subscribeSize, readSize, () => "focus" as CardSize);
+  const size = useSyncExternalStore(subscribeSize, readSize, () => "rail" as CardSize);
   const choose = (next: CardSize) => {
     memorySize = next;
     try {
@@ -82,6 +82,15 @@ export function useCardSize(): [CardSize, (size: CardSize) => void] {
 export function CardSizeToggle({ size, onChange }: { size: CardSize; onChange: (size: CardSize) => void }) {
   return (
     <span className={s.sizeToggle} role="group" aria-label="Board view">
+      <button type="button" className={s.sizeButton} aria-pressed={size === "rail"} onClick={() => onChange("rail")}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M5 3v18" />
+          <rect x="8" y="3" width="13" height="5" rx="1.5" />
+          <rect x="8" y="10" width="13" height="5" rx="1.5" />
+          <rect x="8" y="17" width="13" height="4" rx="1.5" />
+        </svg>
+        Stage rail
+      </button>
       <button type="button" className={s.sizeButton} aria-pressed={size === "focus"} onClick={() => onChange("focus")}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M3 4v16M6.5 4v16" />
@@ -102,15 +111,6 @@ export function CardSizeToggle({ size, onChange }: { size: CardSize; onChange: (
           <path d="M4 5h16M4 10h16M4 15h16M4 20h16" />
         </svg>
         Small cards
-      </button>
-      <button type="button" className={s.sizeButton} aria-pressed={size === "rail"} onClick={() => onChange("rail")}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M5 3v18" />
-          <rect x="8" y="3" width="13" height="5" rx="1.5" />
-          <rect x="8" y="10" width="13" height="5" rx="1.5" />
-          <rect x="8" y="17" width="13" height="4" rx="1.5" />
-        </svg>
-        Stage rail
       </button>
     </span>
   );
