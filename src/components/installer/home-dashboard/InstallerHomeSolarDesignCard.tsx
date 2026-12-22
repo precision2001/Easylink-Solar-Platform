@@ -59,11 +59,11 @@ function ExternalLinkGlyph({ className }: { className?: string }) {
 function SolarSpecRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-h-[19.875px] min-w-0 items-center justify-between gap-3 font-dm-sans">
-      <span className="shrink-0 text-[13.25px] leading-[19.875px] text-warm-gray">
+      <span className="shrink-0 text-[13px] leading-[19.875px] text-warm-gray">
         {label}
       </span>
       <span
-        className="min-w-0 truncate text-right text-[13.25px] font-medium leading-[19.875px] text-warm-ink"
+        className="min-w-0 truncate text-right text-[13px] font-medium leading-[19.875px] text-warm-ink"
         title={value}
       >
         {value}
@@ -246,27 +246,24 @@ export function InstallerHomeSolarDesignCard({
   return (
     <section
       data-node-id="3:8616"
-      className="overflow-hidden rounded-[11px] border border-warm-border bg-cream-50"
+      className="overflow-hidden rounded-[14px] border border-warm-border bg-white"
     >
-      {/* Header strip: left yellow rule + amber wash (Figma 3:8617) */}
-      <header className="flex min-h-[43px] items-center justify-between gap-3 border-b border-warm-border bg-linear-to-b from-[rgba(245,159,10,0.15)] to-transparent py-2 pl-[17px] pr-[17px] border-l-[2.3px] border-l-yellow-lemon">
+      <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#EEF2F6] px-[18px] py-2">
         <div className="flex min-w-0 items-center gap-[10px]">
           <Icon name="Sun" className="size-[17.65px] shrink-0 text-warm-ink" />
-          <span className="truncate font-inter text-[13.25px] font-bold uppercase leading-[19.875px] tracking-[0.33px] text-warm-ink">
-            Solar Design
-          </span>
+          <h3 className="m-0 truncate text-[16px] font-bold text-warm-ink">Solar design</h3>
         </div>
         <Link
           href={designerHref(customer ?? null, design?.id)}
           prefetch={false}
-          className="inline-flex shrink-0 items-center gap-[6px] font-dm-sans text-[11px] font-semibold leading-[16.56px] text-[#333333] hover:opacity-80"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-[13px] font-semibold text-warm-ink no-underline hover:bg-cream-50"
         >
           Open Designer
-          <ExternalLinkGlyph className="size-[13.24px] shrink-0 text-[#333333]" />
+          <ExternalLinkGlyph className="size-[13.24px] shrink-0" />
         </Link>
       </header>
       {design?.id && shareDesign ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-warm-border px-[17px] py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-warm-border px-[18px] py-2">
           <span className="font-dm-sans text-[12px] font-medium text-warm-gray">Customer&rsquo;s copy</span>
           <span className="block w-[200px] max-w-full">
             <DesignShareBadge design={shareDesign} onSend={() => setSending(true)} />
@@ -288,7 +285,7 @@ export function InstallerHomeSolarDesignCard({
       ) : null}
 
       {/* Three-column body (Figma 3:8636): image | specs | performance */}
-      <div className="grid gap-[17px] px-[17px] pt-[17px] lg:grid-cols-[minmax(0,375px)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-[17px] lg:gap-y-0">
+      <div className="grid gap-[17px] px-[18px] pt-[17px] lg:grid-cols-[minmax(0,375px)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-[17px] lg:gap-y-0">
         {/* Image frame: golden border (3:8705–3:8706) */}
         <div className="flex shrink-0 flex-col overflow-hidden rounded-[11px] border-[1.157px] border-amber-soft p-[1.157px] lg:max-w-[375px]">
           <div className="relative aspect-373/174 w-full overflow-hidden rounded-[9.89px] bg-cream-200">
@@ -309,7 +306,7 @@ export function InstallerHomeSolarDesignCard({
         </div>
 
         <div className="flex min-w-0 flex-col gap-[8.825px] pt-0 lg:max-w-[360px]">
-          <h4 className="font-inter text-[12.146px] font-semibold leading-[18.22px] text-warm-ink">
+          <h4 className="m-0 text-[13px] font-bold text-warm-ink">
             Design Specifications
           </h4>
           <div className="flex min-w-0 flex-col gap-[4.413px] overflow-hidden">
@@ -324,7 +321,7 @@ export function InstallerHomeSolarDesignCard({
         </div>
 
         <div className="flex min-w-0 flex-col gap-[8.825px] pt-0 lg:max-w-[360px]">
-          <h4 className="font-inter text-[12.146px] font-semibold leading-[18.22px] text-warm-ink">
+          <h4 className="m-0 text-[13px] font-bold text-warm-ink">
             Performance Estimates
           </h4>
           <div className="flex min-w-0 flex-col gap-[4.413px] overflow-hidden">
@@ -340,7 +337,7 @@ export function InstallerHomeSolarDesignCard({
       </div>
 
       {/* Footer row (Figma 3:8707) */}
-      <footer className="mx-[17px] mt-[17px] mb-[14px] flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-warm-border pt-[10px]">
+      <footer className="mx-[18px] mt-[17px] mb-[14px] flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-warm-border pt-[10px]">
         <div className="flex min-w-0 flex-wrap items-center gap-x-[22px] gap-y-2">
           <span className="inline-flex items-center gap-[10px]">
             <span
@@ -348,18 +345,18 @@ export function InstallerHomeSolarDesignCard({
               aria-hidden
             />
             <span
-              className="truncate font-dm-sans text-[11px] font-medium leading-[16.56px] text-warm-gray"
+              className="truncate text-[12px] font-medium leading-[16.56px] text-warm-gray"
               title={sd.footer.status}
             >
               {sd.footer.status}
             </span>
           </span>
-          <span className="font-dm-sans text-[11px] leading-[16.56px] text-[rgba(124,115,106,0.6)]">
+          <span className="text-[12px] leading-[16.56px] text-warm-gray">
             {sd.footer.updated}
           </span>
         </div>
         <span
-          className="min-w-0 truncate bg-linear-to-br from-brand-blue to-brand-teal bg-clip-text font-dm-sans text-[11px] font-semibold leading-[16.56px] text-transparent"
+          className="min-w-0 truncate text-[12px] font-semibold leading-[16.56px] text-[#166534]"
           title={sd.footer.savings}
         >
           {sd.footer.savings}

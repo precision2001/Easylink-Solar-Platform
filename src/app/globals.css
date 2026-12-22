@@ -3,6 +3,78 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Shared palette. The installer portal swaps these for the Operations
+     portal palette (see `data-portal-look` below). */
+  --el-brand-blue: #2094f3;
+  --el-brand-teal: #17cfcf;
+  --el-yellow-lemon: #ffef62;
+  --el-orange-amber: #f78d00;
+  --el-warm-border: #dfd5c3;
+  --el-warm-gray: #7c736a;
+  --el-warm-ink: #2a2622;
+  --el-cream-50: #fcfbf8;
+  --el-navy-800: #09234a;
+  --el-navy-900: #081f43;
+  --el-warm-black: #1c1a17;
+  --el-cream-100: #f0ebe2;
+  --el-cream-150: #f5f0e8;
+  --el-cream-200: #f5f0e0;
+  --el-cream-300: #ede8de;
+  --el-brown-muted: #38332e;
+  --el-sky-wash: #e8f6fd;
+  --el-amber-soft: #f0c775;
+  --el-surface-50: #f8fafc;
+}
+
+/*
+ * Installer portal = same look as the Operations portal. InstallerChrome puts
+ * `data-portal-look="ops"` on the page, and every older installer component
+ * that uses the palette names (cream, warm, lemon to amber) picks up the
+ * Operations slate, white and orange. Set on `body` so dialogs drawn outside
+ * the page (portals) match too. Other portals and the website are unchanged.
+ */
+body:has([data-portal-look="ops"]) {
+  --el-brand-blue: #1565c0;
+  --el-brand-teal: #1565c0;
+  --el-yellow-lemon: #f68a0a;
+  --el-orange-amber: #f68a0a;
+  --el-warm-border: #e3e8ef;
+  --el-warm-gray: #5b6b80;
+  --el-warm-ink: #0f172a;
+  --el-cream-50: #f8fafc;
+  --el-navy-800: #0b1a2e;
+  --el-navy-900: #13263f;
+  --el-warm-black: #3b1d00;
+  --el-cream-100: #f1f5f9;
+  --el-cream-150: #f1f5f9;
+  --el-cream-200: #f1f5f9;
+  --el-cream-300: #e3e8ef;
+  --el-brown-muted: #334155;
+  --el-sky-wash: #eef7fe;
+  --el-amber-soft: #e3e8ef;
+  --el-surface-50: #f4f6fa;
+  /* Plain CSS that reads the colour names directly (the calendar). */
+  --color-brand-blue: var(--el-brand-blue);
+  --color-brand-teal: var(--el-brand-teal);
+  --color-yellow-lemon: var(--el-yellow-lemon);
+  --color-orange-amber: var(--el-orange-amber);
+  --color-warm-border: var(--el-warm-border);
+  --color-warm-gray: var(--el-warm-gray);
+  --color-warm-ink: var(--el-warm-ink);
+  --color-cream-50: var(--el-cream-50);
+  --color-navy-800: var(--el-navy-800);
+  --color-navy-900: var(--el-navy-900);
+  --color-warm-black: var(--el-warm-black);
+  --color-cream-100: var(--el-cream-100);
+  --color-cream-150: var(--el-cream-150);
+  --color-cream-200: var(--el-cream-200);
+  --color-cream-300: var(--el-cream-300);
+  --color-brown-muted: var(--el-brown-muted);
+  --color-sky-wash: var(--el-sky-wash);
+  --color-amber-soft: var(--el-amber-soft);
+  --color-surface-50: var(--el-surface-50);
+  --font-dm-sans: var(--font-inter);
 }
 
 @theme inline {
@@ -32,8 +104,8 @@
   --color-faint: #f1f5f9; /* used for filled selects */
   --color-border-soft: #e1e7ef;
 
-  --color-brand-blue: #2094f3;
-  --color-brand-teal: #17cfcf;
+  --color-brand-blue: var(--el-brand-blue);
+  --color-brand-teal: var(--el-brand-teal);
   --color-brand-cyan: #05afd1;
   --color-brand-sky: #0acef5;
 
@@ -41,8 +113,8 @@
   --color-gold-2: #ffc105;
 
   /* Warm yellow → orange pair (gradients, accents) */
-  --color-yellow-lemon: #ffef62;
-  --color-orange-amber: #f78d00;
+  --color-yellow-lemon: var(--el-yellow-lemon);
+  --color-orange-amber: var(--el-orange-amber);
 
   /* Auth (login/signup) screen tokens */
   --color-auth-outline: #5474eb;
@@ -66,25 +138,25 @@
   --color-progress-fill-mid: #f5c026;
 
   /* Customer portal & marketing — named by hue (avoid raw hex in components) */
-  --color-warm-border: #dfd5c3;
-  --color-warm-gray: #7c736a;
-  --color-warm-ink: #2a2622;
-  --color-cream-50: #fcfbf8;
-  --color-navy-800: #09234a;
+  --color-warm-border: var(--el-warm-border);
+  --color-warm-gray: var(--el-warm-gray);
+  --color-warm-ink: var(--el-warm-ink);
+  --color-cream-50: var(--el-cream-50);
+  --color-navy-800: var(--el-navy-800);
   /* Installer portal sidebar (Figma Installer Portal Dashboard) */
   --color-installer-sidebar: #0b1e3f;
   --color-success: #16a34a;
-  --color-warm-black: #1c1a17;
-  --color-cream-100: #f0ebe2;
+  --color-warm-black: var(--el-warm-black);
+  --color-cream-100: var(--el-cream-100);
   --color-slate-ink: #0f1729;
-  --color-cream-300: #ede8de;
+  --color-cream-300: var(--el-cream-300);
   --color-mint-soft: #dcf5e0;
-  --color-cream-150: #f5f0e8;
+  --color-cream-150: var(--el-cream-150);
   --color-coral: #ff3c3c;
-  --color-navy-900: #081f43;
+  --color-navy-900: var(--el-navy-900);
   --color-success-bright: #16a249;
   --color-blue-slate: #304566;
-  --color-brown-muted: #38332e;
+  --color-brown-muted: var(--el-brown-muted);
   --color-slate-muted: #62748e;
   --color-dusk: #6f6c90;
   --color-blue-tint: #e8f0fe;
@@ -99,10 +171,10 @@
   --color-leaf: #22c55e;
   --color-stone-warm: #c4b8a8;
   --color-cream-400: #e8dfc4;
-  --color-sky-wash: #e8f6fd;
+  --color-sky-wash: var(--el-sky-wash);
   --color-google-red: #ea4335;
   --color-danger: #ef4444;
-  --color-amber-soft: #f0c775;
+  --color-amber-soft: var(--el-amber-soft);
   --color-neutral-mist: #f3f3f3;
 
   /* Customer portal (Figma Final Designs 1725:*) */
@@ -145,14 +217,14 @@
   --color-lead-marketplace-field-label: #6b7280;
   --color-lead-marketplace-filter-label: #374151;
   --color-flame: #f54900;
-  --color-cream-200: #f5f0e0;
+  --color-cream-200: var(--el-cream-200);
   --color-cream-225: #f5f2ec;
   --color-solar-gold: #f8c532;
   --color-frost: #fbfcfd;
   --color-blush: #fce8e6;
   --color-tangerine: #ff9913;
   --color-amber-hot: #f59f0a;
-  --color-surface-50: #f8fafc;
+  --color-surface-50: var(--el-surface-50);
   --color-ocean: #0284c5;
   --color-slate-800: #1e293b;
   --color-violet-accent: #7967c4;

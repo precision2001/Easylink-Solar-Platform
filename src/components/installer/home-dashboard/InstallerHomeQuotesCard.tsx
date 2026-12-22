@@ -30,17 +30,17 @@ export function InstallerHomeQuotesCard({
   const name = [customer?.firstName, customer?.lastName].filter(Boolean).join(" ") || "this customer";
 
   return (
-    <section aria-labelledby="installer-quotes-title" className="mt-5 overflow-hidden rounded-[11px] border border-warm-border bg-cream-50">
-      <header className="flex min-h-[43px] items-center justify-between gap-3 border-b border-l-[2.3px] border-warm-border border-l-[#F68A0A] bg-linear-to-b from-[rgba(246,138,10,0.12)] to-transparent py-2 pl-[17px] pr-[17px]">
+    <section aria-labelledby="installer-quotes-title" className="mt-4 overflow-hidden rounded-[14px] border border-warm-border bg-white">
+      <header className="flex min-h-14 items-center justify-between gap-3 border-b border-[#EEF2F6] px-[18px] py-2">
         <div className="flex min-w-0 items-center gap-[10px]">
           <Icon name="FileText" className="size-[17px] shrink-0 text-warm-ink" />
-          <h3 id="installer-quotes-title" className="m-0 truncate font-inter text-[13.25px] font-bold uppercase leading-[19.875px] tracking-[0.33px] text-warm-ink">
+          <h3 id="installer-quotes-title" className="m-0 truncate text-[16px] font-bold text-warm-ink">
             Quotes
           </h3>
         </div>
-        <span className="hidden truncate font-dm-sans text-[11px] text-warm-gray sm:inline">Prices inc GST · STCs applied</span>
+        <span className="hidden truncate text-[12px] text-warm-gray sm:inline">Prices inc GST · STCs applied</span>
       </header>
-      <div className="bg-white/60 p-[17px]">
+      <div className="p-[18px]">
         {leadId || realCustomerId ? (
           <StaffQuotesPanel
             key={leadId ?? realCustomerId ?? ""}

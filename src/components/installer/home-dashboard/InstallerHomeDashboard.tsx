@@ -201,13 +201,13 @@ export function InstallerHomeDashboard({
       activeSubTab={activeSubTab}
       homePanelEnabled={activeSubTab === "detail"}
     >
-      {({ selectedCustomerId, selectedCustomer, homePanel, customersLoading }) =>
+      {({ selectedCustomerId, selectedCustomer, homePanel, customersLoading, openAppointment }) =>
         activeSubTab === "pipeline" ? (
           <InstallerHomePipelineStatus />
         ) : customersLoading ? (
           <p className="font-dm-sans text-sm text-warm-gray">Loading customers…</p>
         ) : !selectedCustomer ? (
-          <div className="rounded-xl border border-dashed border-warm-border bg-white px-5 py-8">
+          <div className="rounded-[14px] border border-dashed border-warm-border bg-white px-5 py-8">
             <h2 className="m-0 font-inter text-[18px] font-semibold text-warm-ink">No customers yet</h2>
             <p className="m-0 mt-2 max-w-[520px] font-dm-sans text-sm text-warm-gray">
               Register a customer to see their solar design, quotes and jobs here.
@@ -218,6 +218,7 @@ export function InstallerHomeDashboard({
             selectedCustomerId={selectedCustomerId}
             selectedCustomer={selectedCustomer}
             homePanel={homePanel}
+            onAddAppointment={openAppointment}
           />
         ) : null
       }
@@ -229,10 +230,12 @@ function InstallerHomeDetail({
   selectedCustomerId,
   selectedCustomer,
   homePanel,
+  onAddAppointment,
 }: {
   selectedCustomerId: string;
   selectedCustomer: InstallerDashboardShellContext["selectedCustomer"];
   homePanel: InstallerHomePanelState;
+  onAddAppointment: () => void;
 }) {
   // Customer profile and design both come from the single installer-home-panel
   // request already made by the shell — no separate fetch here.
@@ -256,7 +259,7 @@ function InstallerHomeDetail({
   return (
     <>
       {loading || error || !design ? (
-        <div className="mb-3 rounded-lg border border-warm-border bg-cream-50 px-4 py-3 font-dm-sans text-sm text-warm-gray">
+        <div className="mb-4 rounded-[14px] border border-warm-border bg-white px-[18px] py-3 text-[13px] text-warm-gray">
           {loading
             ? "Loading selected customer solar design..."
             : error
@@ -290,16 +293,16 @@ function InstallerHomeDetail({
           />
 
           {/* Finance strip */}
-          <section className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-warm-border bg-warm-border md:grid-cols-3 xl:grid-cols-6">
+          <section className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-warm-border bg-warm-border md:grid-cols-3 xl:grid-cols-6">
             {finance.map((cell) => (
               <div
                 key={cell.label}
                 className="bg-white px-3 py-3 text-center md:py-4"
               >
-                <p className="font-inter text-[11px] font-medium uppercase tracking-wide text-warm-gray md:text-xs">
+                <p className="m-0 text-[12px] font-semibold text-warm-gray">
                   {cell.label}
                 </p>
-                <p className="mt-2 font-inter text-sm font-semibold text-warm-ink md:text-[15px]">
+                <p className="m-0 mt-1 text-[15px] font-bold text-warm-ink">
                   {cell.value}
                 </p>
               </div>
@@ -309,13 +312,14 @@ function InstallerHomeDetail({
           <InstallerHomeCustomerCommunication customerId={selectedCustomerId} />
 
           {/* Bottom panels */}
-          <div className="mt-6 space-y-6 pb-10">
+          <div className="mt-4 grid items-start gap-4 pb-10 xl:grid-cols-2">
             <InstallerHomeAppointmentsPanel
               nodeId="3:9097"
               customerId={selectedCustomerId}
               appointments={homePanel.appointments}
               loading={homePanel.loading}
               loadError={homePanel.loadError}
+              onAdd={onAddAppointment}
             />
             <InstallerHomeCustomerPanels panel={homePanel} />
           </div>
