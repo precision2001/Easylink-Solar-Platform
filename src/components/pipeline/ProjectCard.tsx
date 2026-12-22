@@ -110,22 +110,20 @@ function Pin(): ReactNode {
   );
 }
 
+/** The status in words when a card has no due line of its own ("No action"); nothing when on track. */
+function statusWords(view: ProjectCardView): string | null {
+  return view.status && view.status.tone !== "ok" ? pillWords(view.status.label) : null;
+}
+
 function CardFace({ view }: { view: ProjectCardView }) {
   const pic = PICTURE[view.type];
   const figures = view.metrics.filter((m) => m.value && m.value !== "—").slice(0, 2);
-  const footLine = view.dueLate ? view.dueText : (view.nextTitle ?? view.dueText);
+  const footLine = view.dueLate ? view.dueText : (view.nextTitle ?? view.dueText ?? statusWords(view));
+  const footTone = view.dueLate || (!view.nextTitle && !view.dueText && view.status?.tone === "late") ? s.dueLate : !view.nextTitle && view.status?.tone === "soon" ? s.dueSoon : "";
   return (
     <>
       <span className={s.picture}>
         <Image src={pic.src} alt="" fill sizes="(max-width: 640px) 80vw, 360px" draggable={false} style={{ objectFit: pic.fit }} />
-        {view.status ? (
-          <span className={`${s.pill} ${s[`pill_${view.status.tone}`]}`}>
-            <span className={s.pillMark} aria-hidden="true">
-              {view.status.tone === "late" ? "!" : view.status.tone === "soon" ? "…" : "✓"}
-            </span>
-            {pillWords(view.status.label)}
-          </span>
-        ) : null}
         {view.addon ? (
           <span className={s.addon} title={`${view.addon.title}: ${view.addon.text}`}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -186,7 +184,7 @@ function CardFace({ view }: { view: ProjectCardView }) {
       <span className={s.stage}>
         {view.stageIndex + 1}/8 · {view.stageLabel}
       </span>
-      {footLine ? <span className={`${s.next} ${view.dueLate ? s.dueLate : ""}`}>{footLine}</span> : null}
+      {footLine ? <span className={`${s.next} ${footTone}`}>{footLine}</span> : null}
     </>
   );
 }
@@ -317,14 +315,6 @@ function LaneFace({ view }: { view: ProjectCardView }) {
               <span className={s.missing}>Phase not recorded</span>
             )}
           </span>
-          {view.status ? (
-            <span className={`${s.lanePill} ${s[`pill_${view.status.tone}`]}`}>
-              <span className={s.lanePillMark} aria-hidden="true">
-                {view.status.tone === "late" ? "!" : view.status.tone === "soon" ? "…" : "✓"}
-              </span>
-              {pillWords(view.status.label)}
-            </span>
-          ) : null}
         </span>
       </span>
       {figures.length ? (
@@ -357,7 +347,11 @@ function LaneFace({ view }: { view: ProjectCardView }) {
               Stage {view.stageIndex + 1} of 8 · {view.stageLabel}
             </span>
             {view.nextTitle ? <span className={s.laneNext}>{view.nextTitle}</span> : null}
-            {view.dueText ? <span className={`${s.laneDue} ${view.dueLate ? s.dueLate : ""}`}>{view.dueText}</span> : null}
+            {view.dueText ? (
+              <span className={`${s.laneDue} ${view.dueLate ? s.dueLate : view.status?.tone === "soon" ? s.dueSoon : ""}`}>{view.dueText}</span>
+            ) : statusWords(view) ? (
+              <span className={`${s.laneDue} ${view.status?.tone === "late" ? s.dueLate : s.dueSoon}`}>{statusWords(view)}</span>
+            ) : null}
           </span>
           {view.ownerInitials ? (
             <span className={s.laneOwner} title={view.ownerName ? `Owner: ${view.ownerName}` : "Owner"}>
