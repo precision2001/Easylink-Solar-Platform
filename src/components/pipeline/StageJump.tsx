@@ -64,7 +64,7 @@ function subscribeSize(onChange: () => void) {
   };
 }
 
-/** Focus lanes (default), full cards (3 rows) or small cards (8 rows), remembered on this device. */
+/** Focus lanes (default, 3 cards per column), full cards (2) or small cards (4), remembered on this device. */
 export function useCardSize(): [CardSize, (size: CardSize) => void] {
   const size = useSyncExternalStore(subscribeSize, readSize, () => "focus" as CardSize);
   const choose = (next: CardSize) => {

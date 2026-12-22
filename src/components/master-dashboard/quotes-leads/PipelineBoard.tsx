@@ -353,7 +353,7 @@ export function PipelineBoard({
                 {col.cards.length ? (
                   <div className={`${stageBoard.list} ${size === "small" ? stageBoard.listSmall : ""}`}>
                     {col.cards.map((lead) => (
-                      <Card key={lead.id} lead={lead} moves={moves} size={size === "small" ? "small" : "full"} />
+                      <Card key={lead.id} lead={lead} moves={moves} size="full" />
                     ))}
                   </div>
                 ) : null}
