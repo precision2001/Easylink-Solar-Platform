@@ -266,7 +266,7 @@ export function useAdminDialler() {
         }
 
         const data = unwrapApiData<DialResponse>(payload);
-        const url = resolveLiveKitServerUrl(data?.url);
+        const url = await resolveLiveKitServerUrl(data?.url);
 
         if (!data?.token || !data?.roomName) {
           throw new Error("Unexpected response from the calling service.");
@@ -338,12 +338,13 @@ export function useAdminDialler() {
     async (t: { transferId: string; roomName: string; callerNumber: string; token: string; url?: string | null }) => {
       if (state !== "idle") return;
       setError(null);
-      const url = resolveLiveKitServerUrl(t.url);
+      setState("dialling"); // Before the wait, so a second click can't join twice.
+      const url = await resolveLiveKitServerUrl(t.url);
       if (!url) {
         setError("Calling server URL is not configured. Set NEXT_PUBLIC_LIVEKIT_URL.");
+        setState("idle");
         return;
       }
-      setState("dialling");
       try {
         const room = new Room();
         roomRef.current = room;

@@ -9,6 +9,8 @@
  * battery it would refuse.
  */
 
+import { getBrowserSettings } from "@/lib/public/browserSettings";
+
 export type AfterpayConfig = {
   configured: boolean;
   /** Minor units (cents). Null means Afterpay did not state a bound. */
@@ -21,11 +23,6 @@ export type AfterpayConfig = {
 
 const UNAVAILABLE: AfterpayConfig = { configured: false, min: null, max: null, pricePercent: 0, priceFixedMinor: 0 };
 
-function backendBaseUrl(): string | null {
-  const url = process.env.NEXT_PUBLIC_BACKEND_API_BASE_URL;
-  return url ? url.replace(/\/$/, "") : null;
-}
-
 /**
  * Shared across every caller on the page: a catalogue renders many cards and
  * they all want the same answer, so the request is made once per page load.
@@ -35,10 +32,14 @@ let inFlight: Promise<AfterpayConfig> | null = null;
 export function fetchAfterpayConfig(): Promise<AfterpayConfig> {
   if (inFlight) return inFlight;
 
-  const base = backendBaseUrl();
-  if (!base) return Promise.resolve(UNAVAILABLE);
-
-  inFlight = fetch(`${base}/payments/afterpay/config`)
+  inFlight = getBrowserSettings()
+    .then(({ backendApiBaseUrl }) => {
+      if (!backendApiBaseUrl) {
+        inFlight = null; // Settings didn't load: ask again next time.
+        throw new Error("Backend address unavailable");
+      }
+      return fetch(`${backendApiBaseUrl}/payments/afterpay/config`);
+    })
     .then(async (res) => {
       if (!res.ok) return UNAVAILABLE;
       const json = (await res.json().catch(() => ({}))) as {
@@ -67,10 +68,14 @@ let zipInFlight: Promise<AfterpayConfig> | null = null;
 export function fetchZipConfig(): Promise<AfterpayConfig> {
   if (zipInFlight) return zipInFlight;
 
-  const base = backendBaseUrl();
-  if (!base) return Promise.resolve(UNAVAILABLE);
-
-  zipInFlight = fetch(`${base}/payments/zip/config`)
+  zipInFlight = getBrowserSettings()
+    .then(({ backendApiBaseUrl }) => {
+      if (!backendApiBaseUrl) {
+        zipInFlight = null; // Settings didn't load: ask again next time.
+        throw new Error("Backend address unavailable");
+      }
+      return fetch(`${backendApiBaseUrl}/payments/zip/config`);
+    })
     .then(async (res) => {
       if (!res.ok) return UNAVAILABLE;
       const json = (await res.json().catch(() => ({}))) as { data?: Partial<AfterpayConfig> };

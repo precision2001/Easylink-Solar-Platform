@@ -7,6 +7,8 @@
  * tier's real price itself.
  */
 
+import { getBrowserSettings } from "@/lib/public/browserSettings";
+
 export type AdQuoteTierId = "starter" | "business";
 
 export type AdQuotePaymentStatus =
@@ -41,14 +43,12 @@ type ApiEnvelope<T> = {
   data?: T;
 };
 
-function backendBaseUrl(): string {
-  const url = process.env.NEXT_PUBLIC_BACKEND_API_BASE_URL;
-  if (!url) {
-    throw new Error(
-      "NEXT_PUBLIC_BACKEND_API_BASE_URL is not configured for this site.",
-    );
+async function backendBaseUrl(): Promise<string> {
+  const { backendApiBaseUrl } = await getBrowserSettings();
+  if (!backendApiBaseUrl) {
+    throw new Error("Checkout is unavailable right now. Please try again shortly.");
   }
-  return url.replace(/\/$/, "");
+  return backendApiBaseUrl;
 }
 
 async function readEnvelope<T>(res: Response, fallback: string): Promise<T> {
@@ -97,7 +97,7 @@ export type AdQuoteTiers = {
  * from the backend that actually charges the amount.
  */
 export async function fetchAdQuoteTiers(): Promise<AdQuoteTiers> {
-  const res = await fetch(`${backendBaseUrl()}/payments/ad-quote/tiers`);
+  const res = await fetch(`${await backendBaseUrl()}/payments/ad-quote/tiers`);
   return readEnvelope<AdQuoteTiers>(res, "Could not load payment options");
 }
 
@@ -107,7 +107,7 @@ export async function createAdQuoteCheckout(input: {
   googleIdToken: string;
   paymentMethod?: AdQuotePaymentMethod;
 }): Promise<AdQuoteCheckoutSession> {
-  const res = await fetch(`${backendBaseUrl()}/payments/ad-quote/checkout`, {
+  const res = await fetch(`${await backendBaseUrl()}/payments/ad-quote/checkout`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...input, site: "main" }),
@@ -130,7 +130,7 @@ export async function refreshAdQuotePayment(
   paymentId: string,
 ): Promise<AdQuotePayment> {
   const res = await fetch(
-    `${backendBaseUrl()}/payments/ad-quote/${encodeURIComponent(paymentId)}/refresh`,
+    `${await backendBaseUrl()}/payments/ad-quote/${encodeURIComponent(paymentId)}/refresh`,
     { method: "POST" },
   );
   return readEnvelope<AdQuotePayment>(res, "Could not refresh payment");
