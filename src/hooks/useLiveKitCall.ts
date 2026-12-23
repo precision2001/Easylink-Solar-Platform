@@ -166,7 +166,7 @@ export function useLiveKitCall({
         url?: string | null;
       }>(payload);
 
-      const url = resolveLiveKitServerUrl(data?.url);
+      const url = await resolveLiveKitServerUrl(data?.url);
       if (!url) {
         throw new Error(
           "LiveKit server URL is not configured. Set NEXT_PUBLIC_LIVEKIT_URL.",
