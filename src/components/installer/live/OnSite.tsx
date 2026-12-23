@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { JobPaperwork } from "@/components/installer/job-paperwork/JobPaperwork";
+import { uploadInstallerCustomerDocument } from "@/lib/installers/customer-documents";
+import { SLOT_TO_DOC } from "@/lib/installers/site-documents";
 import { State } from "./Shell";
 import { useLive } from "./useLive";
 
@@ -142,11 +144,7 @@ function Photos({ job, onChange }: { job: Job; onChange: () => void }) {
     setErr(null);
     try {
       for (const file of Array.from(files)) {
-        const fd = new FormData();
-        fd.set("file", file);
-        fd.set("slot", slot);
-        fd.set("leadId", job.leadId);
-        await call(`/api/installers/customers/${encodeURIComponent(job.customerId)}/documents`, { method: "POST", body: fd });
+        await uploadInstallerCustomerDocument(job.customerId, file, { leadId: job.leadId, type: SLOT_TO_DOC[slot], slot });
         setDone((d) => ({ ...d, [slot]: (d[slot] ?? 0) + 1 }));
       }
       onChange();

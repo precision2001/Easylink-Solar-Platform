@@ -36,7 +36,10 @@ export type InstallerLeadSummary = {
   assignedTo?: InstallerLeadAssignee | null;
   createdAt?: string;
   updatedAt?: string;
-  design?: { id: string; title?: string | null; status?: string | null } | null;
+  /** `userId` (the linked customer account) comes with one lead, not the list. */
+  design?: { id: string; title?: string | null; status?: string | null; userId?: string | null } | null;
+  source?: string | null;
+  projectType?: string | null;
   /** Intent score (0–100) and new signals since you last looked. */
   signals?: {
     newCount: number;
@@ -236,6 +239,11 @@ export async function patchInstallerLead(
     status: InstallerLeadStatus;
     notes: string;
     customerName: string;
+    customerEmail: string;
+    customerPhone: string;
+    address: string;
+    source: string;
+    projectType: string | null;
     projectPhase: string;
   }>,
 ) {
@@ -304,4 +312,52 @@ export async function fetchAssignableUsersForLeads(): Promise<AssignableUser[]> 
 
   inflightAssignableFetches.set(ASSIGNABLE_URL, promise);
   return promise;
+}
+
+export type NewLeadInput = {
+  customerName: string;
+  customerPhone?: string;
+  customerEmail?: string;
+  address?: string;
+  source?: string;
+  projectType?: string;
+  notes?: string;
+};
+
+/** Adds a lead that belongs to the signed-in installer. */
+export async function createInstallerLead(body: NewLeadInput): Promise<InstallerLeadSummary> {
+  const res = await fetchWithInstallerSession("/api/installers/leads", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const json = (await res.json().catch(() => ({}))) as ApiEnvelope<InstallerLeadSummary>;
+  if (!res.ok || !json.data) throw new Error(json.message || "The lead didn't save");
+  recentLeadResults.clear();
+  return json.data;
+}
+
+/** Gives a lead its customer account, so documents and quotes can be filed. */
+export async function linkLeadCustomer(id: string, email: string): Promise<{ customerId: string }> {
+  const res = await fetchWithInstallerSession(`/api/installers/leads/${encodeURIComponent(id)}/customer-account`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  const json = (await res.json().catch(() => ({}))) as ApiEnvelope<{ customerId: string }>;
+  if (!res.ok || !json.data) throw new Error(json.message || "The customer account wasn't set up");
+  return json.data;
+}
+
+/** Every open lead for this installer, page by page (100 is the server's largest page). */
+export async function fetchAllInstallerLeads(max = 1000): Promise<{ leads: InstallerLeadSummary[]; total: number }> {
+  const all: InstallerLeadSummary[] = [];
+  let total = 0;
+  for (let page = 1; all.length < max; page++) {
+    const r = await fetchInstallerLeads({ page, limit: 100 });
+    all.push(...r.leads);
+    total = r.meta?.total ?? all.length;
+    if (!r.leads.length || page >= (r.meta?.totalPages ?? 1)) break;
+  }
+  return { leads: all, total };
 }

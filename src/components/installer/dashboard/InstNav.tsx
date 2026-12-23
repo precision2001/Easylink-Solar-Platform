@@ -82,19 +82,15 @@ function buildGroups(elite: boolean): NavGroup[] {
     {
       title: "",
       items: [
-        { key: "overview", label: "Home", icon: "home", href: "/installers/dashboard/home" },
-        {
-          key: "schedule",
-          label: "Schedule",
-          icon: "calendar",
-          href: "/installers/dashboard/schedule",
-        },
-        {
-          key: "onsite",
-          label: "On site",
-          icon: "check",
-          href: "/installers/dashboard/on-site",
-        },
+        // The daily run: everything an installer does most days, in the order they do it.
+        { key: "today", label: "Today", icon: "check", href: "/installers/dashboard/today" },
+        { key: "leads", label: "Leads", icon: "users", href: "/installers/dashboard/leads" },
+        { key: "customers", label: "Customers & sites", icon: "home", href: "/installers/dashboard/customers" },
+        { key: "quotes", label: "Quotes", icon: "receipt", href: "/installers/dashboard/quotes" },
+        { key: "schedule", label: "Schedule", icon: "calendar", href: "/installers/dashboard/schedule" },
+        { key: "onsite", label: "On site", icon: "box", href: "/installers/dashboard/on-site" },
+        { key: "crew", label: "Crew", icon: "users", href: "/installers/dashboard/crew" },
+        { key: "messages", label: "Messages", icon: "chat", href: "/installers/dashboard/messages" },
         {
           key: "bookinglink",
           label: "Booking link",
@@ -112,16 +108,8 @@ function buildGroups(elite: boolean): NavGroup[] {
     {
       title: "Sales & customers",
       items: [
+        { key: "overview", label: "Home dashboard", icon: "gauge", href: "/installers/dashboard/home" },
         { key: "sales", label: "Sales dashboard", icon: "gauge", href: "/installers/dashboard/sales" },
-        {
-          key: "customers",
-          label: "Customers",
-          icon: "users",
-          href: "/installers/dashboard/customers",
-        },
-        { key: "leads", label: "Leads", icon: "users", href: "/installers/dashboard/leads" },
-        { key: "quotes", label: "Quotes", icon: "receipt", href: "/installers/dashboard/quotes" },
-        { key: "messages", label: "Messages", icon: "chat", href: "/installers/dashboard/messages" },
         {
           key: "pipeline",
           label: "Pipeline",
@@ -207,12 +195,6 @@ function buildGroups(elite: boolean): NavGroup[] {
           label: "Service areas",
           icon: "map",
           href: "/installers/dashboard/service-areas",
-        },
-        {
-          key: "crew",
-          label: "Crew & accreditations",
-          icon: "users",
-          href: "/installers/dashboard/crew",
         },
         { key: "activity", label: "Activity log", icon: "receipt", href: "/installers/dashboard/activity" },
         {
@@ -363,6 +345,7 @@ const ROUTE_KEYS: [string, string][] = [
   ["/installers/dashboard/campaigns", "campaigns"],
   ["/installers/dashboard/ai-agents", "ai"],
   ["/installers/dashboard/plan", "plan"],
+  ["/installers/dashboard/today", "today"],
   ["/installers/dashboard/home", "overview"],
   ["/installers/dashboard/overview", "overview"],
   ["/installers/dashboard/schedule", "schedule"],

@@ -57,7 +57,7 @@ const PAGES: Record<Portal, Record<string, string | undefined>> = {
     "/master/products-pricing": "The products EasyLink sells and their prices, as customers and installers see them.",
   },
   installer: {
-    "/installers/dashboard": I.overview, "/installers/dashboard/home": I.overview, "/installers/dashboard/schedule": I.schedule,
+    "/installers/dashboard": I.today, "/installers/dashboard/today": I.today, "/installers/dashboard/home": I.overview, "/installers/dashboard/schedule": I.schedule,
     "/installers/dashboard/on-site": I.onsite, "/installers/dashboard/booking-link": I.bookinglink, "/installers/dashboard/ai-assistant": I.aiAssist,
     "/installers/dashboard/sales": I.sales, "/installers/dashboard/customers": I.customers, "/installers/dashboard/leads": I.leads,
     "/installers/dashboard/quotes": I.quotes, "/installers/dashboard/messages": I.messages, "/installers/dashboard/pipeline-status": I.pipeline,

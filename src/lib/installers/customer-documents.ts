@@ -1,5 +1,6 @@
 import { fetchWithInstallerSession } from "@/lib/installers/installer-fetch-client";
 import { compressImageForUpload } from "@/lib/images/compress-browser";
+import { documentFileName } from "@/lib/installers/site-documents";
 
 export type InstallerCustomerDocument = {
   id: string;
@@ -9,6 +10,11 @@ export type InstallerCustomerDocument = {
   mimeType: string;
   sizeBytes: number;
   url: string;
+  leadId?: string | null;
+  aiLabels?: unknown;
+  /** confirmed | needs_review once EasyLink AI has checked it. */
+  reviewState?: string | null;
+  aiIssues?: unknown;
   createdAt: string;
 };
 
@@ -36,10 +42,15 @@ export async function fetchInstallerCustomerDocuments(
 export async function uploadInstallerCustomerDocument(
   customerId: string,
   file: File,
+  /** The job it belongs to, and which document it is (site-documents.ts). */
+  filing?: { leadId?: string; type?: string; slot?: string },
 ): Promise<InstallerCustomerDocument> {
   const formData = new FormData();
   // Images are shrunk before upload (lib/images/policy.ts); other files untouched.
-  formData.set("file", await compressImageForUpload(file));
+  const small = await compressImageForUpload(file);
+  formData.set("file", small, filing?.type ? documentFileName(filing.type, small.name) : small.name);
+  if (filing?.leadId) formData.set("leadId", filing.leadId);
+  if (filing?.slot ?? filing?.type) formData.set("slot", (filing.slot ?? filing.type)!);
 
   const res = await fetchWithInstallerSession(
     `/api/installers/customers/${encodeURIComponent(customerId)}/documents`,
