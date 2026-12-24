@@ -34,7 +34,7 @@ const STATE: Record<string, string> = {
 };
 const day = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "Australia/Sydney" }) : "No expiry";
-const input = "h-10 rounded-lg border border-[#CBD5E1] px-3 text-[14px]";
+const input = "h-10 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[14px]";
 const btn = "h-10 rounded-lg px-4 text-[13.5px] font-bold disabled:opacity-40";
 
 async function call(url: string, method: string, body?: unknown): Promise<Org> {
@@ -82,7 +82,7 @@ export function InstallerTeam() {
       <div>
         <div className="text-[12px] font-extrabold uppercase tracking-[.14em] text-[#5A6478]">Installer account</div>
         <h1 className="m-0 mt-1 text-[28px] font-bold tracking-tight">Crew &amp; accreditations</h1>
-        <p className="m-0 mt-1 text-[13.5px] text-[#39445A]">Your business, your team and everyone&apos;s licences. Expiring ones are flagged 60 days ahead.</p>
+        <p className="m-0 mt-1 text-[13.5px] text-[#39445A]">Add your crew, keep everyone&apos;s licences up to date, and check your business details. Expiring licences are flagged 60 days ahead.</p>
       </div>
       {error && <p className="rounded-xl bg-[#FEE2E2] px-4 py-3 text-[13px] text-[#7F1D1D]">{error}</p>}
       {!org && !error && <p className="text-[13px] text-[#5A6478]">Loading…</p>}
@@ -102,46 +102,45 @@ export function InstallerTeam() {
 
       {org && (
         <section className="rounded-2xl border border-[#DCE2EE] bg-white p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="m-0 text-[16px] font-bold">Business</h2>
-            {org.organisation.abn && (
-              <span className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-extrabold ${org.organisation.abnValid ? STATE.valid : STATE.expired}`}>
-                ABN {org.organisation.abnValid ? "checks out" : "doesn't check out"}
-              </span>
-            )}
-          </div>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            {(
-              [
-                ["name", "Business name"],
-                ["abn", "ABN"],
-                ["phone", "Phone"],
-                ["email", "Email"],
-                ["address", "Address"],
-              ] as const
-            ).map(([k, label]) => (
-              <label key={k} className="flex flex-col gap-1 text-[12.5px] text-[#5A6478]">
-                {label}
-                <input className={input} value={biz[k]} disabled={!owner} onChange={(e) => setBiz({ ...biz, [k]: e.target.value })} />
-              </label>
-            ))}
-          </div>
+          <h2 className="m-0 text-[18px] font-bold">Team</h2>
           {owner && (
-            <button
-              type="button"
-              disabled={busy}
-              className={`${btn} mt-3 bg-[#F68A0A] text-[#1A1208]`}
-              onClick={() => void run(() => call("/api/installers/org/me", "PUT", { ...biz, abn: biz.abn || null }))}
+            <form
+              id="add-person"
+              className="mt-3 scroll-mt-20 rounded-xl bg-[#F4F6FA] p-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run(() => call("/api/installers/org/me/members", "POST", { ...invite, phone: invite.phone || null })).then((done) => {
+                  if (done) setInvite({ name: "", email: "", phone: "", role: "crew" });
+                });
+              }}
             >
-              Save business details
-            </button>
+              <h3 className="m-0 text-[15px] font-bold">Add a person</h3>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#334155]">Name
+                  <input className={input} required minLength={2} value={invite.name} onChange={(e) => setInvite({ ...invite, name: e.target.value })} />
+                </label>
+                <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#334155]">Email
+                  <input className={input} type="email" required value={invite.email} onChange={(e) => setInvite({ ...invite, email: e.target.value })} />
+                </label>
+                <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#334155]">Mobile
+                  <input className={input} type="tel" value={invite.phone} onChange={(e) => setInvite({ ...invite, phone: e.target.value })} />
+                </label>
+                <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#334155]">Job
+                  <select className={input} value={invite.role} onChange={(e) => setInvite({ ...invite, role: e.target.value })}>
+                    {["crew", "electrician", "sales"].map((r) => (
+                      <option key={r} value={r}>{ROLE[r]}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <button type="submit" disabled={busy || invite.name.trim().length < 2 || !invite.email.includes("@")} className={`${btn} bg-[#F68A0A] text-[#1A1208]`}>
+                  Add to team
+                </button>
+                <span className="text-[13px] text-[#5A6478]">No email is sent yet. Tell them to sign in to the installer portal with this email, then add their licences below.</span>
+              </div>
+            </form>
           )}
-        </section>
-      )}
-
-      {org && (
-        <section className="rounded-2xl border border-[#DCE2EE] bg-white p-4">
-          <h2 className="m-0 text-[16px] font-bold">Team</h2>
           <ul className="m-0 mt-3 flex list-none flex-col gap-3 p-0">
             {org.members.map((m) => (
               <li key={m.id} className="rounded-xl border border-[#EEF1F7] p-3">
@@ -238,38 +237,47 @@ export function InstallerTeam() {
               </li>
             ))}
           </ul>
-
+        </section>
+      )}
+      {org && (
+        <section className="rounded-2xl border border-[#DCE2EE] bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="m-0 text-[16px] font-bold">Business</h2>
+            {org.organisation.abn && (
+              <span className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-extrabold ${org.organisation.abnValid ? STATE.valid : STATE.expired}`}>
+                ABN {org.organisation.abnValid ? "checks out" : "doesn't check out"}
+              </span>
+            )}
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {(
+              [
+                ["name", "Business name"],
+                ["abn", "ABN"],
+                ["phone", "Phone"],
+                ["email", "Email"],
+                ["address", "Address"],
+              ] as const
+            ).map(([k, label]) => (
+              <label key={k} className="flex flex-col gap-1 text-[12.5px] text-[#5A6478]">
+                {label}
+                <input className={input} value={biz[k]} disabled={!owner} onChange={(e) => setBiz({ ...biz, [k]: e.target.value })} />
+              </label>
+            ))}
+          </div>
           {owner && (
-            <div className="mt-4 rounded-xl bg-[#F8FAFD] p-3">
-              <b className="text-[14px]">Add someone to your team</b>
-              <div className="mt-2 flex flex-wrap items-end gap-2">
-                <input className={input} placeholder="Name" value={invite.name} onChange={(e) => setInvite({ ...invite, name: e.target.value })} />
-                <input className={input} placeholder="Email" type="email" value={invite.email} onChange={(e) => setInvite({ ...invite, email: e.target.value })} />
-                <input className={input} placeholder="Phone (optional)" value={invite.phone} onChange={(e) => setInvite({ ...invite, phone: e.target.value })} />
-                <select className={input} value={invite.role} onChange={(e) => setInvite({ ...invite, role: e.target.value })}>
-                  {["sales", "electrician", "crew"].map((r) => (
-                    <option key={r} value={r}>{ROLE[r]}</option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  disabled={busy || invite.name.trim().length < 2 || !invite.email.includes("@")}
-                  className={`${btn} bg-[#F68A0A] text-[#1A1208]`}
-                  onClick={async () => {
-                    const done = await run(() => call("/api/installers/org/me/members", "POST", { ...invite, phone: invite.phone || null }));
-                    if (done) setInvite({ name: "", email: "", phone: "", role: "crew" });
-                  }}
-                >
-                  Add to team
-                </button>
-              </div>
-              <p className="m-0 mt-2 text-[12px] text-[#5A6478]">
-                They join your business when they sign in to the installer portal with this email. No email is sent from here yet.
-              </p>
-            </div>
+            <button
+              type="button"
+              disabled={busy}
+              className={`${btn} mt-3 bg-[#F68A0A] text-[#1A1208]`}
+              onClick={() => void run(() => call("/api/installers/org/me", "PUT", { ...biz, abn: biz.abn || null }))}
+            >
+              Save business details
+            </button>
           )}
         </section>
       )}
+
     </div>
   );
 }

@@ -36,7 +36,7 @@ import { DesignTopBar } from "@/components/modules/DesignTopBar";
 
 type Mode = "signin" | "signup";
 
-const INSTALLER_HOME = "/installers/dashboard/home";
+const INSTALLER_HOME = "/installers/dashboard/today";
 
 function safeInstallerFrom(from: string | null): string {
   if (!from) return INSTALLER_HOME;

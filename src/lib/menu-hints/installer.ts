@@ -1,6 +1,7 @@
 /** Installer portal menu: what each item is and what you can do there. Keyed by the menu item's key. */
 export const INSTALLER_MENU_HINTS: Record<string, string> = {
-  overview: "Your day at a glance: jobs, leads and anything waiting for you. Start here each morning.",
+  today: "Start here each morning: what is booked, who to call, and which sites need something from you.",
+  overview: "The customer dashboard: one customer's design, equipment, tasks and messages on a single page.",
   schedule: "Your calendar of site visits, installs and call backs. See what's booked and when your crews are out.",
   onsite: "Install-day paperwork for your crew: sign the SWMS and site risk assessment before work starts.",
   bookinglink: "Your own link where customers book a free site visit or call back. New bookings appear in your Schedule.",

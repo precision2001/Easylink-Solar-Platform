@@ -1,10 +1,14 @@
 "use client";
 
+import { AddLeadModal } from "@/components/installer/daily/AddLeadModal";
+import { secondary } from "@/components/installer/daily/ui";
+import { phoneFmt } from "@/components/contact-centre/api";
+import { dialable, recordHref } from "@/lib/installers/daily-work";
+import { useRouter } from "next/navigation";
 import { LeadRoofDesign } from "@/components/installer/leads/LeadRoofDesign";
 import { SignalMasterPanel } from "@/components/master-dashboard/quotes-leads/SignalMasterPanel";
 import { CopyBookingLinkButton } from "@/components/booking/CopyBookingLinkButton";
 import Link from "next/link";
-import { customerRecordHref } from "@/components/contact-centre/api";
 import classNames from "classnames";
 import { formatDistanceToNow } from "date-fns";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -22,6 +26,7 @@ import {
   patchInstallerLead,
   type AssignableUser,
 } from "@/lib/installers/leads";
+import { isLeadStage, LEAD_STAGE_LABEL } from "@/lib/admin/leads-pipeline";
 import { useAppSelector } from "@/lib/store/hooks";
 
 const PAGE_SIZE = 15;
@@ -56,6 +61,8 @@ export function InstallerLeadsWorkspace() {
   const currentUserId = useAppSelector((s) => s.installerAuth.user?.id);
   const isAdmin = role === "ADMIN";
 
+  const router = useRouter();
+  const [adding, setAdding] = useState(false);
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<InstallerLeadStatus | "">(
     "",
@@ -296,10 +303,10 @@ export function InstallerLeadsWorkspace() {
               Leads
             </h2>
             <p className="mt-1 font-dm-sans text-xs text-warm-gray">
-              Filter and manage assigned leads. Changes sync to the server after
-              you save.
+              Click a lead to call them, change its status or open their record.
             </p>
           </div>
+          <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => void refreshList({ force: true })}
@@ -309,6 +316,14 @@ export function InstallerLeadsWorkspace() {
           >
             Refresh
           </button>
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className="min-h-11 rounded-[9px] bg-[#F68A0A] px-4 text-[14.5px] font-bold text-[#3B1D00] hover:bg-[#FF9A1F]"
+            >
+              Add lead
+            </button>
+          </div>
         </div>
       </div>
 
@@ -343,7 +358,7 @@ export function InstallerLeadsWorkspace() {
               setPage(1);
               setSearchInput(e.target.value);
             }}
-            placeholder="Name, email, address…"
+            placeholder="Name, phone, email or address"
             autoComplete="off"
             className="h-10 rounded-lg border border-warm-border bg-white px-3 text-sm text-warm-ink outline-none placeholder:text-warm-gray/70 focus:border-brand-blue"
           />
@@ -395,6 +410,7 @@ export function InstallerLeadsWorkspace() {
               <thead>
                 <tr className="border-b border-warm-border bg-cream-50 font-dm-sans text-[11px] font-bold uppercase tracking-wide text-warm-gray">
                   <th className="px-3 py-2 md:px-4">Customer</th>
+                  <th className="px-3 py-2 md:px-4">Stage</th>
                   <th className="px-3 py-2 md:px-4">Status</th>
                   <th className="hidden px-3 py-2 sm:table-cell md:px-4">
                     Assigned
@@ -446,11 +462,19 @@ export function InstallerLeadsWorkspace() {
                             {row.signals.reasons.slice(0, 2).map((r) => r.text).join(" · ")}
                           </span>
                         ) : null}
+                        {row.customerPhone ? (
+                          <span className="mt-0.5 block text-xs font-medium text-warm-ink">
+                            {phoneFmt(row.customerPhone)}
+                          </span>
+                        ) : null}
                         {row.customerEmail ? (
                           <span className="mt-0.5 block truncate text-xs text-warm-gray">
                             {row.customerEmail}
                           </span>
                         ) : null}
+                      </td>
+                      <td className="px-3 py-2.5 text-xs font-semibold text-warm-ink md:px-4">
+                        {LEAD_STAGE_LABEL[isLeadStage(row.stage) ? row.stage : "NEW_LEAD"]}
                       </td>
                       <td className="px-3 py-2.5 md:px-4">
                         <StatusBadge status={row.status} />
@@ -527,11 +551,24 @@ export function InstallerLeadsWorkspace() {
                   {detail.customerName}
                 </h3>
                 <Link
-                  href={customerRecordHref("installers", detail.id)}
+                  href={recordHref(detail.id)}
                   className="mt-1 inline-block font-inter text-sm font-semibold text-[#1565C0] no-underline hover:underline"
                 >
                   Open customer record →
                 </Link>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {dialable(detail.customerPhone) ? (
+                    <a className={secondary} href={`tel:${dialable(detail.customerPhone)}`}>
+                      Call {phoneFmt(detail.customerPhone)}
+                    </a>
+                  ) : null}
+                  <Link className={secondary} href={recordHref(detail.id, "details")}>
+                    Edit details
+                  </Link>
+                  <Link className={secondary} href={recordHref(detail.id, "documents")}>
+                    Documents
+                  </Link>
+                </div>
                 <div className="mt-2">
                   <CopyBookingLinkButton portal="installer" leadId={detail.id} />
                 </div>
@@ -633,6 +670,12 @@ export function InstallerLeadsWorkspace() {
           ) : null}
         </aside>
       </div>
+      {adding ? (
+        <AddLeadModal
+          onClose={() => setAdding(false)}
+          onAdded={(id) => router.push(recordHref(id))}
+        />
+      ) : null}
     </section>
   );
 }
