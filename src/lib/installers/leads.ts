@@ -40,6 +40,8 @@ export type InstallerLeadSummary = {
   design?: { id: string; title?: string | null; status?: string | null; userId?: string | null } | null;
   source?: string | null;
   projectType?: string | null;
+  /** Why the server thinks this enquiry may be spam, if it does. */
+  spamSuggestion?: string[] | null;
   /** Intent score (0–100) and new signals since you last looked. */
   signals?: {
     newCount: number;

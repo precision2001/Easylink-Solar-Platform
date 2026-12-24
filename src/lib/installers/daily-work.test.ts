@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { asRecordTab, daysQuiet, dialable, groupWork, recordHref, splitName, WORK_LISTS } from "./daily-work";
+import { asRecordTab, daysLate, daysQuiet, dialable, doubledUp, groupWork, recordHref, splitName, WORK_LISTS } from "./daily-work";
 import { DOC_TYPES, documentFileName, documentKeyOf, shortFileName, SLOT_TO_DOC, docType, sortDocuments } from "./site-documents";
 
 const lead = (id: string, stage: string | null, updatedAt: string, status = "NEW") => ({ id, stage, status, updatedAt, createdAt: updatedAt });
 
 describe("daily work", () => {
-  it("puts each lead in one list, longest left first, and leaves out lost ones", () => {
+  it("puts each lead in one list, newest new leads first, and leaves out lost ones", () => {
     const g = groupWork([
       lead("a", "NEW_LEAD", "2026-12-20T00:00:00Z"),
       lead("b", "NEW_LEAD", "2026-12-01T00:00:00Z"),
@@ -14,9 +14,22 @@ describe("daily work", () => {
       lead("e", "NEW_LEAD", "2026-11-01T00:00:00Z", "LOST"),
       lead("f", "PAYMENT_COMPLETED", "2026-11-01T00:00:00Z"),
     ]);
-    expect(g.NEW_LEAD!.map((l) => l.id)).toEqual(["b", "c", "a"]);
+    expect(g.NEW_LEAD!.map((l) => l.id)).toEqual(["a", "c", "b"]);
+    const q = groupWork([lead("n", "DESIGNING", "2026-12-20T00:00:00Z"), lead("o", "DESIGNING", "2026-12-01T00:00:00Z")]);
+    expect(q.DESIGNING!.map((l) => l.id)).toEqual(["o", "n"]);
     expect(g.INSTALLING!.map((l) => l.id)).toEqual(["d"]);
     expect(Object.values(g).flat()).toHaveLength(4);
+  });
+  it("spots one customer entered twice, however the number was typed", () => {
+    const l = (id: string, customerPhone: string | null, customerEmail: string | null = null, status = "NEW") => ({ id, status, customerPhone, customerEmail });
+    const d = doubledUp([l("a", "0491 570 006"), l("b", "+61491570006"), l("c", "0491 570 156"), l("d", null, "A@example.com"), l("e", null, "a@example.com "), l("f", "unknown"), l("g", "unknown"), l("h", "0491570156", null, "LOST")]);
+    expect(Object.fromEntries(d)).toEqual({ a: "b", b: "a", d: "e", e: "d" });
+  });
+  it("counts days late from the due time", () => {
+    const now = Date.parse("2026-12-25T00:00:00Z");
+    expect(daysLate("2026-12-22T00:00:00Z", now)).toBe(3);
+    expect(daysLate("2026-12-26T00:00:00Z", now)).toBe(0);
+    expect(daysLate("not a date", now)).toBe(0);
   });
   it("counts whole quiet days and never goes negative", () => {
     const l = lead("a", null, "2026-12-20T00:00:00Z");

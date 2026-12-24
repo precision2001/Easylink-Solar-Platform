@@ -26,6 +26,7 @@ import {
   patchInstallerLead,
   type AssignableUser,
 } from "@/lib/installers/leads";
+import { isLeadStage, LEAD_STAGE_LABEL } from "@/lib/admin/leads-pipeline";
 import { useAppSelector } from "@/lib/store/hooks";
 
 const PAGE_SIZE = 15;
@@ -409,6 +410,7 @@ export function InstallerLeadsWorkspace() {
               <thead>
                 <tr className="border-b border-warm-border bg-cream-50 font-dm-sans text-[11px] font-bold uppercase tracking-wide text-warm-gray">
                   <th className="px-3 py-2 md:px-4">Customer</th>
+                  <th className="px-3 py-2 md:px-4">Stage</th>
                   <th className="px-3 py-2 md:px-4">Status</th>
                   <th className="hidden px-3 py-2 sm:table-cell md:px-4">
                     Assigned
@@ -470,6 +472,9 @@ export function InstallerLeadsWorkspace() {
                             {row.customerEmail}
                           </span>
                         ) : null}
+                      </td>
+                      <td className="px-3 py-2.5 text-xs font-semibold text-warm-ink md:px-4">
+                        {LEAD_STAGE_LABEL[isLeadStage(row.stage) ? row.stage : "NEW_LEAD"]}
                       </td>
                       <td className="px-3 py-2.5 md:px-4">
                         <StatusBadge status={row.status} />

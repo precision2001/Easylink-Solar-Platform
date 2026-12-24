@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { cc, when, type FollowUp } from "@/components/contact-centre/api";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { cc, phoneFmt, when, type FollowUp } from "@/components/contact-centre/api";
 import { useLive } from "@/components/installer/live/useLive";
 import { Modal } from "@/components/jobs/ui";
 import { fetchInstallerAppointments, type InstallerAppointment } from "@/lib/installers/appointments";
-import { daysQuiet, dialable, groupWork, recordHref, WORK_LISTS } from "@/lib/installers/daily-work";
+import { daysLate, daysQuiet, dialable, doubledUp, groupWork, recordHref, WORK_LISTS } from "@/lib/installers/daily-work";
 import { fetchAllInstallerLeads, fetchInstallerLeads, type InstallerLeadSummary } from "@/lib/installers/leads";
 import { AddLeadModal } from "./AddLeadModal";
 import { Panel, field, primary, secondary } from "./ui";
@@ -15,6 +15,8 @@ import { Panel, field, primary, secondary } from "./ui";
 const PAGE = 12;
 const TZ = "Australia/Sydney";
 const dayKey = (d: Date | string) => new Date(d).toLocaleDateString("en-CA", { timeZone: TZ });
+const dateLabel = () => new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", timeZone: TZ });
+const noChange = () => () => {};
 const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", timeZone: TZ });
 const quiet = (n: number) => (n === 0 ? "Today" : n === 1 ? "1 day ago" : `${n} days ago`);
 
@@ -31,6 +33,9 @@ export function TodayPage() {
   const [page, setPage] = useState(0);
   const [adding, setAdding] = useState(false);
   const [finding, setFinding] = useState(false);
+  // Set in the browser: this page is built ahead of time, so a date worked out then would be the build day.
+  const today = useSyncExternalStore(noChange, dateLabel, () => "");
+  const [allTasks, setAllTasks] = useState(false);
   const [visits, setVisits] = useState<InstallerAppointment[] | null>(null);
   const [tasks, setTasks] = useState<FollowUp[] | null>(null);
   const overview = useLive<Overview>("/api/installers/reports/overview");
@@ -38,7 +43,7 @@ export function TodayPage() {
 
   const loadTasks = useCallback(() => {
     // The server lists every open follow-up; keep the ones due by the end of today.
-    cc("installers").followUps({ status: "OPEN" }).then(
+    cc("installers").followUps({ status: "OPEN", pageSize: 100 }).then(
       (r) => setTasks(r.tasks.filter((t) => t.status === "OPEN" && dayKey(t.dueAt) <= dayKey(new Date()))),
       () => setTasks([]),
     );
@@ -58,6 +63,7 @@ export function TodayPage() {
   }, [loadTasks]);
 
   const work = useMemo(() => groupWork(leads ?? []), [leads]);
+  const doubles = useMemo(() => doubledUp(leads ?? []), [leads]);
   const list = WORK_LISTS.find((w) => w.stage === stage) ?? WORK_LISTS.find((w) => work[w.stage]!.length) ?? WORK_LISTS[0]!;
   const rows = work[list.stage]!;
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
@@ -77,7 +83,7 @@ export function TodayPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="m-0 font-source-sans text-[32px] font-bold leading-tight">Today</h1>
-            <p className="m-0 mt-0.5 text-[15px] text-[#475569]">{new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", timeZone: TZ })}</p>
+            <p className="m-0 mt-0.5 text-[15px] text-[#475569]">{today || "\u00a0"}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={primary} onClick={() => setAdding(true)}>Add lead</button>
@@ -96,7 +102,7 @@ export function TodayPage() {
         ) : null}
 
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_330px]">
-          <Panel title="Your work" note={leads && total > leads.length ? `Showing the newest ${leads.length} of ${total} leads.` : "The ones left longest come first."}>
+          <Panel title="Your work" note={leads && total > leads.length ? `Showing the newest ${leads.length} of ${total} leads.` : "New leads show the newest first. Other lists show the ones left longest first."}>
             {error ? <p role="alert" className="m-0 text-[14px] text-[#B42318]">{error}</p> : !leads ? <p className="m-0 text-[14px] text-[#5B6B80]">Loading…</p> : (
               <>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Work lists">
@@ -119,10 +125,12 @@ export function TodayPage() {
                         <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[#EEF2F6] py-2.5">
                           <div className="min-w-0 flex-[1_1_220px]" data-clarity-mask="true">
                             <Link href={recordHref(l.id, list.tab)} className="text-[15px] font-bold text-[#0B4A7A] no-underline hover:underline">{l.customerName}</Link>
-                            <span className="block text-[13.5px] text-[#5B6B80]">{l.address || "No address yet"}</span>
+                            <span className="block text-[13.5px] text-[#5B6B80]">{[l.address || "No address yet", l.address ? null : phone ? phoneFmt(l.customerPhone!) : l.customerEmail].filter(Boolean).join(" · ")}</span>
+                            {l.spamSuggestion?.length ? <span className="mt-1 mr-1.5 inline-block rounded-[6px] bg-[#FEF3C7] px-1.5 py-0.5 text-[12.5px] font-semibold text-[#92400E]" title={l.spamSuggestion.join(", ")}>Looks like spam</span> : null}
+                            {doubles.has(l.id) ? <Link href={recordHref(doubles.get(l.id)!)} title="Open the other entry" className="mt-1 inline-block rounded-[6px] bg-[#EEF1F7] px-1.5 py-0.5 text-[12.5px] font-semibold text-[#39445A] no-underline hover:underline">Entered more than once</Link> : null}
                           </div>
                           <span className="text-[13px] text-[#5B6B80]">{quiet(daysQuiet(l))}</span>
-                          {phone ? <a className={secondary} href={`tel:${phone}`} aria-label={`Call ${l.customerName}`}>Call</a> : null}
+                          {phone ? <a className={secondary} href={`tel:${phone}`} aria-label={`Call ${l.customerName}`}>Call</a> : l.customerEmail ? <a className={secondary} href={`mailto:${l.customerEmail}`} aria-label={`Email ${l.customerName}`}>Email</a> : null}
                           <Link className={secondary} href={recordHref(l.id, list.tab)} aria-label={`Open ${l.customerName}`}>Open</Link>
                         </li>
                       );
@@ -153,17 +161,18 @@ export function TodayPage() {
                 </ul>
               )}
             </Panel>
-            <Panel title="Follow-ups due">
+            <Panel title={tasks?.length ? `Follow-ups due (${tasks.length})` : "Follow-ups due"}>
               {!tasks ? <p className="m-0 text-[14px] text-[#5B6B80]">Loading…</p> : tasks.length === 0 ? <p className="m-0 text-[14px] text-[#5B6B80]">None due. Book one from a customer&apos;s record.</p> : (
                 <ul className="m-0 list-none p-0">
-                  {tasks.slice(0, 8).map((t) => (
+                  {(allTasks ? tasks : tasks.slice(0, 8)).map((t) => (
                     <li key={t.id} className="flex items-center gap-2 border-t border-[#EEF2F6] py-2.5 text-[14px]">
-                      <span className="min-w-0 flex-1">{t.leadId ? <Link href={recordHref(t.leadId)} className="font-semibold text-[#0B4A7A]">{t.customer?.name ?? t.title}</Link> : <b>{t.title}</b>}<span className="block text-[13px] text-[#5B6B80]">{t.title}, {when(t.dueAt)}</span></span>
+                      <span className="min-w-0 flex-1">{t.leadId ? <Link href={recordHref(t.leadId)} className="font-semibold text-[#0B4A7A]">{t.customer?.name ?? t.title}</Link> : <b>{t.title}</b>}<span className="block text-[13px] text-[#5B6B80]">{t.title}, {daysLate(t.dueAt) ? <b className="font-semibold text-[#B42318]">{daysLate(t.dueAt)} day{daysLate(t.dueAt) === 1 ? "" : "s"} late</b> : when(t.dueAt)}</span></span>
                       <button type="button" className={secondary} onClick={() => void cc("installers").setFollowUp(t.id, { status: "DONE" }).then(loadTasks, loadTasks)} aria-label={`Done: ${t.title}`}>Done</button>
                     </li>
                   ))}
                 </ul>
               )}
+              {tasks && tasks.length > 8 ? <button type="button" className={`${secondary} mt-3`} onClick={() => setAllTasks(!allTasks)}>{allTasks ? "Show fewer" : `Show all ${tasks.length}`}</button> : null}
             </Panel>
             <Panel title="Installs in progress" aside={<Link href="/installers/dashboard/on-site" className="text-[14px] font-semibold text-[#0B4A7A]">On site</Link>}>
               {onSite.error ? <p className="m-0 text-[14px] text-[#5B6B80]">{onSite.error}</p> : !onSite.data ? <p className="m-0 text-[14px] text-[#5B6B80]">Loading…</p> : onSite.data.length === 0 ? <p className="m-0 text-[14px] text-[#5B6B80]">No installs in progress.</p> : (
