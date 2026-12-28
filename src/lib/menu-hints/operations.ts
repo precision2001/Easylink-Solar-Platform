@@ -5,7 +5,7 @@ export const OPERATIONS_MENU_HINTS: Record<string, string> = {
   quotes: "Every quote and lead, in the same eight stages installers use. Open one to work it.",
   pipeline: "All leads by stage as cards. Drag a card to move it, or let the AI place cards from each customer's record.",
   signals: "Who is on the website now, what they just did, and how likely they are to buy.",
-  insights: "Session recordings and heatmaps of the website, to see where visitors get stuck.",
+  insights: "Website and portal visits from Microsoft Clarity: sessions, rage and dead clicks, scroll depth and top pages. Recordings mask all text and typed details.",
   dispatch: "Send a won lead to matched installers; the first to accept gets it. Or assign your own crew directly.",
   easylinkContainer: "Leads, bookings and sales held by EasyLink. They stay here until you nominate an installer.",
   bookingLink: "The public booking page where customers book a free site visit or call back, and the rules for it.",

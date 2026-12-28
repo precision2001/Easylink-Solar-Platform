@@ -20,6 +20,9 @@ export async function GET() {
     backendApiBaseUrl: setting("NEXT_PUBLIC_BACKEND_API_BASE_URL").replace(/\/$/, ""),
     googleClientId: setting("NEXT_PUBLIC_GOOGLE_CLIENT_ID"),
     livekitUrl: setting("NEXT_PUBLIC_LIVEKIT_URL"),
+    // Clarity project IDs are public (they appear in the page's script tag); the stats tokens are not and stay on the backend.
+    clarityWebsiteId: setting("CLARITY_WEBSITE_ID") || setting("NEXT_PUBLIC_CLARITY_PROJECT_ID"),
+    clarityPortalsId: setting("CLARITY_PORTALS_ID"),
   };
   return NextResponse.json(settings, { headers: { "Cache-Control": "no-store" } });
 }

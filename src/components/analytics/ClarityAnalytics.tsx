@@ -1,28 +1,42 @@
-import Script from "next/script";
+"use client";
+
+import { useEffect } from "react";
+import { getBrowserSettings } from "@/lib/public/browserSettings";
 
 /**
- * Microsoft Clarity (session recordings + heatmaps). Only loads in
- * production, and only when a project ID is configured, so local/staging
- * traffic never pollutes the client's dashboard.
+ * Microsoft Clarity (recordings, heatmaps and the stats on Ops › Insights · Clarity).
  *
- * Project-wide masking is left OFF (Clarity dashboard default) — instead,
- * sensitive elements are masked individually with `data-clarity-mask="true"`
- * wherever customer/installer personal data appears: name, email, phone,
- * address, and payment fields, whether as form inputs or read-only display
- * text. Search the codebase for `data-clarity-mask` to see everything
- * currently covered.
+ * - Masking: the root layout's <body data-clarity-mask="true"> masks every word and every typed
+ *   value on every page, so recordings show layout, clicks and scrolling only, never a customer's
+ *   name, address, bill, quote or message. Individual `data-clarity-mask` tags remain as a second layer.
+ * - Projects: the public website records into CLARITY_WEBSITE_ID; the Ops, installer and customer
+ *   portals into CLARITY_PORTALS_ID (none set: no recording there). IDs are read from the server's
+ *   .env at page load (the build server has none).
+ * - Only in production, and once per page load.
  */
-export function ClarityAnalytics() {
-  const projectId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
-  if (process.env.NODE_ENV !== "production" || !projectId) return null;
+const PORTAL = /^\/(master|installers|customers|crew|admin)(\/|$)/;
+let started = false;
 
-  return (
-    <Script id="microsoft-clarity" strategy="afterInteractive">
-      {`(function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-      })(window,document,"clarity","script","${projectId}");`}
-    </Script>
-  );
+export function ClarityAnalytics() {
+  useEffect(() => {
+    if (started || process.env.NODE_ENV !== "production") return;
+    started = true;
+    // Same as the site's own tracking (privacy policy): no recording for Do Not Track or Global Privacy Control.
+    const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+    if (nav.doNotTrack === "1" || nav.globalPrivacyControl === true) return;
+    const portal = PORTAL.test(window.location.pathname);
+    void getBrowserSettings().then((s) => {
+      const id = (portal ? s.clarityPortalsId : s.clarityWebsiteId).trim();
+      if (!/^[a-z0-9]{6,20}$/i.test(id)) return;
+      if (!document.body.hasAttribute("data-clarity-mask")) document.body.setAttribute("data-clarity-mask", "true");
+      const w = window as unknown as { clarity?: ((...a: unknown[]) => void) & { q?: unknown[][] } };
+      w.clarity = w.clarity || Object.assign((...a: unknown[]) => { (w.clarity!.q = w.clarity!.q || []).push(a); }, {});
+      const t = document.createElement("script");
+      t.async = true;
+      t.src = `https://www.clarity.ms/tag/${id}`;
+      document.head.appendChild(t);
+      w.clarity("set", "area", portal ? "portals" : "website");
+    });
+  }, []);
+  return null;
 }

@@ -11,9 +11,13 @@ export type BrowserSettings = {
   backendApiBaseUrl: string;
   googleClientId: string;
   livekitUrl: string;
+  /** Microsoft Clarity project for the public website. Empty: no recording. */
+  clarityWebsiteId: string;
+  /** Microsoft Clarity project for the Ops, installer and customer portals. Empty: no recording there. */
+  clarityPortalsId: string;
 };
 
-const EMPTY: BrowserSettings = { backendApiBaseUrl: "", googleClientId: "", livekitUrl: "" };
+const EMPTY: BrowserSettings = { backendApiBaseUrl: "", googleClientId: "", livekitUrl: "", clarityWebsiteId: "", clarityPortalsId: "" };
 
 /** One request per page load, shared by every caller. */
 let inFlight: Promise<BrowserSettings> | null = null;
