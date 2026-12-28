@@ -391,7 +391,7 @@ export const BLUETTI_EP2000_APP_CTA_SECTION = {
 } as const;
 
 export type DesignsPropertyType = {
-  id: "residential" | "commercial" | "apartments";
+  id: "residential" | "commercial" | "apartments" | "farm" | "solarBattery" | "battery";
   label: string;
   imageSrc: string;
   imageAlt: string;
@@ -415,6 +415,25 @@ export const DESIGNS_PROPERTY_TYPES: DesignsPropertyType[] = [
     label: "Apartments",
     imageSrc: "/images/home/solar-panel-design-3.png",
     imageAlt: "Apartment rooftop solar installation",
+  },
+  // Second row (23 Dec 2026), with the same pictures as the pipeline cards.
+  {
+    id: "farm",
+    label: "Solar Farm",
+    imageSrc: "/images/pipeline/solar-farm.webp",
+    imageAlt: "Rows of solar panels across a field",
+  },
+  {
+    id: "solarBattery",
+    label: "Solar & Battery Extension",
+    imageSrc: "/images/pipeline/solar-battery.webp",
+    imageAlt: "Solar panel with a battery",
+  },
+  {
+    id: "battery",
+    label: "Battery Only",
+    imageSrc: "/images/pipeline/home-battery.webp",
+    imageAlt: "House with a home battery",
   },
 ];
 

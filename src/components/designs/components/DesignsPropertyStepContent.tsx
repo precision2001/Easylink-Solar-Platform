@@ -44,7 +44,7 @@ export const DesignsPropertyStepContent = forwardRef<
   return (
     <div className="relative z-10 mx-auto flex w-full max-w-[1446px] flex-1 flex-col gap-[36px] px-4 pt-10 sm:px-8 sm:pt-12 lg:px-[81px] lg:pt-[37px]">
       <DesignsHeadlineBanner />
-      <div className="flex w-full max-w-[1278px] flex-col items-center gap-10 lg:flex-row lg:items-start lg:justify-between lg:gap-[29px]">
+      <div className="grid w-full max-w-[1278px] grid-cols-1 justify-items-center gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-[29px] lg:gap-y-[18px]">
         {DESIGNS_PROPERTY_TYPES.map((propertyType) => (
           <DesignsPropertyTypeCard
             key={propertyType.id}
