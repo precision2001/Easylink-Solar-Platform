@@ -14,6 +14,7 @@ import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, typ
 import { Icon, type IconName } from "@/components/master-dashboard/quotes-leads/icons";
 import { RoofDesignCell, RoofDesignViewer, useAutoRoofDesigns } from "@/components/master-dashboard/quotes-leads/RoofDesign";
 import { STAGE_DOT } from "@/components/master-dashboard/quotes-leads/PipelineBoard";
+import { PIPELINE_PROJECT_LABEL, PIPELINE_PROJECT_TYPES, pipelineProjectType } from "@/lib/admin/pipeline-card";
 import { QuotesDrawer } from "@/components/master-dashboard/quotes-leads/QuotesDrawer";
 import { LeadQuotesButton, LeadQuotesMenuList } from "@/components/master-dashboard/quotes-leads/LeadQuotes";
 import {
@@ -28,6 +29,7 @@ import {
   personName,
   sourceKind,
   updateLeadPipeline,
+  updateLeadProjectType,
   type LeadStage,
   type PipelineLead,
   type PipelineMeta,
@@ -842,6 +844,24 @@ export function LeadsWorkspace({
                         ) : (
                           <RowValue caption="Sales owner">{personName(l.owner) || "—"}</RowValue>
                         )}
+                        {editable ? (
+                          <RowSelect
+                            caption={l.projectType ? "Project type" : "Project type (guess)"}
+                            label={`Project type for ${l.customerName}`}
+                            value={l.projectType ?? ""}
+                            disabled={busy}
+                            dashed={!l.projectType}
+                            onChange={(v) => void act(l, () => updateLeadProjectType(l.id, v || null))}
+                            lead={<Icon name="sun" size={16} className={l.projectType ? "text-[#0F172A]" : "text-[#D97706]"} />}
+                          >
+                            <option value="">{l.projectType ? `Clear (guess: ${PIPELINE_PROJECT_LABEL[pipelineProjectType({ ...l, projectType: null })]})` : PIPELINE_PROJECT_LABEL[pipelineProjectType(l)]}</option>
+                            {PIPELINE_PROJECT_TYPES.map((t) => (
+                              <option key={t} value={t}>
+                                {PIPELINE_PROJECT_LABEL[t]}
+                              </option>
+                            ))}
+                          </RowSelect>
+                        ) : null}
                         {(l.openQuotes?.count ?? 0) > 0 || (l.quotes?.total ?? 0) > 0 ? (
                           <QuoteOptionsChip
                             asRow

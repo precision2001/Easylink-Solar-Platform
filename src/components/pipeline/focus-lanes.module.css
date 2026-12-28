@@ -319,3 +319,103 @@
   font-weight: 700;
   color: #e0533a;
 }
+
+/* ---------- Top to bottom (23 Dec 2026): stages as bands, like the stage rail ----------
+   At rest each band shows its first three cards in a row; opening a band shows all
+   of its cards; the other bands shrink to a strip of picture tokens. Phones keep
+   the stage tiles and one open stage above. */
+@media (min-width: 900px) {
+  .board {
+    flex-direction: column;
+    height: auto;
+  }
+  .lane {
+    flex: none;
+  }
+  .rest,
+  .slim,
+  .open {
+    border-top: 0;
+    border-left: 5px solid var(--accent);
+  }
+  .rest {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+    padding: 10px;
+  }
+  .restHead {
+    flex: 0 0 170px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 2px 12px 2px 2px;
+    border-bottom: 0;
+    border-right: 1px solid #cbd5e1;
+  }
+  .restLabel {
+    min-height: 0;
+    font-size: 14px;
+    text-align: left;
+  }
+  .rows {
+    flex: 1 1 0;
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    height: 320px;
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .rows > div {
+    flex: 0 0 232px;
+  }
+  .rows .more {
+    flex: none;
+    align-self: center;
+    font-size: 13px;
+  }
+  .slim {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  .slimHead {
+    flex: none;
+    flex-direction: row;
+    width: auto;
+    gap: 8px;
+    padding: 4px 12px 4px 4px;
+    border-bottom: 0;
+    border-right: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  .slimLabel {
+    min-height: 0;
+    font-size: 12.5px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .tokens {
+    flex: 1 1 0;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 4px 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .tokens > * {
+    flex: none;
+    width: 66px;
+  }
+  .open {
+    flex: none;
+    padding: 12px 12px 4px;
+  }
+  .openList {
+    flex: none;
+    overflow: visible;
+  }
+}

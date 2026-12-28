@@ -46,8 +46,11 @@ function designPin(design: DesignLike): string | null {
  * Returns null when there's nothing to centre on, or no key configured, which
  * leaves the caller's own placeholder in place.
  */
-export function designStaticMapUrl(design: DesignLike): string | null {
-  const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+export function designStaticMapUrl(
+  design: DesignLike,
+  /** From `getBrowserMapsKey()` in a server component. */
+  key: string | null | undefined,
+): string | null {
   if (!key) return null;
 
   const center = designPin(design) ?? design?.address?.trim();
