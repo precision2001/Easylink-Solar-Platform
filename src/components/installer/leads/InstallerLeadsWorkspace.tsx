@@ -286,16 +286,16 @@ export function InstallerLeadsWorkspace() {
 
   return (
     <section
-      className="rounded-[11px] border border-warm-border bg-white shadow-sm"
+      className="overflow-hidden rounded-[14px] border border-warm-border bg-white"
       aria-label="Leads"
     >
-      <div className="border-b border-warm-border bg-cream-50 px-4 py-3 md:px-5">
+      <div className="border-b border-[#EEF2F6] px-4 py-3.5 md:px-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-inter text-base font-bold uppercase tracking-wide text-warm-ink">
+            <h2 className="m-0 text-[16px] font-bold text-warm-ink">
               Leads
             </h2>
-            <p className="mt-1 font-dm-sans text-xs text-warm-gray">
+            <p className="m-0 mt-1 text-[13px] text-warm-gray">
               Filter and manage assigned leads. Changes sync to the server after
               you save.
             </p>
@@ -304,7 +304,7 @@ export function InstallerLeadsWorkspace() {
             type="button"
             onClick={() => void refreshList({ force: true })}
             disabled={listLoading}
-            className="shrink-0 rounded-md border border-warm-border bg-white px-2 py-1 font-dm-sans text-[10px] font-semibold text-navy-800 shadow-sm hover:bg-cream-50 disabled:opacity-50"
+            className="h-9 shrink-0 rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-[13px] font-semibold text-warm-ink hover:bg-cream-50 disabled:opacity-50"
             aria-label="Refresh leads list"
           >
             Refresh

@@ -70,7 +70,7 @@ const SOURCE_META: Record<
   },
   file: {
     title: "Import customers",
-    headerClass: "bg-linear-to-b from-[#2094F3] to-[#17CFCF] text-white",
+    headerClass: "bg-[#0B1A2E] text-white",
   },
 };
 

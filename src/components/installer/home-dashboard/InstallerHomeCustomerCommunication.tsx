@@ -79,7 +79,7 @@ export function InstallerHomeCustomerCommunication({ customerId }: Props) {
     !chat.conversationReady;
 
   return (
-    <section className="mt-6 overflow-hidden rounded-[11.042px] border-[1.157px] border-warm-border bg-cream-50">
+    <section className="mt-4 overflow-hidden rounded-[14px] border border-warm-border bg-white">
       <LiveKitCallOverlay
         callState={chat.voiceCall.callState}
         peerName={chat.activeContactName}
@@ -101,15 +101,13 @@ export function InstallerHomeCustomerCommunication({ customerId }: Props) {
         onPeerJoined={chat.voiceCall.onPeerJoined}
         registerMediaControls={chat.voiceCall.registerMediaControls}
       />
-      <div className="flex min-h-[43.06px] items-center border-l-[2.315px] border-yellow-lemon bg-linear-to-b from-[rgba(245,159,10,0.15)] to-transparent pl-[19.966px] pr-[17.65px]">
-        <span className="font-inter text-[13.25px] font-bold uppercase leading-[19.875px] tracking-[0.3313px] text-warm-ink">
-          Customer Communication
-        </span>
+      <div className="flex min-h-14 items-center border-b border-[#EEF2F6] px-[18px]">
+        <h3 className="m-0 text-[16px] font-bold text-warm-ink">Customer messages</h3>
       </div>
 
-      <div className="min-h-[110.409px] max-h-[min(280px,40vh)] overflow-y-auto overflow-x-hidden bg-cream-50 px-[17.65px] py-4">
+      <div className="min-h-[110.409px] max-h-[min(280px,40vh)] overflow-y-auto overflow-x-hidden bg-white px-[18px] py-4">
         {threadEmptyMessage ? (
-          <p className="text-center font-dm-sans text-xs text-warm-gray">
+          <p className="text-center text-[13px] text-warm-gray">
             {threadEmptyMessage}
           </p>
         ) : (

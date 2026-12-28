@@ -189,11 +189,11 @@ function specRowsFor(key: ProductCardKey, item: InstallerDesignProduct): Equipme
 function EquipmentSpecRow({ label, value }: EquipmentRow) {
   return (
     <div className="flex min-h-[19.875px] min-w-0 items-start justify-between gap-2 font-dm-sans">
-      <span className="shrink-0 text-[13.25px] leading-[19.875px] text-warm-gray">
+      <span className="shrink-0 text-[13px] leading-[19.875px] text-warm-gray">
         {label}
       </span>
       <span
-        className="min-w-0 truncate text-right text-[13.25px] font-medium leading-[19.875px] text-warm-ink"
+        className="min-w-0 truncate text-right text-[13px] font-medium leading-[19.875px] text-warm-ink"
         title={value}
       >
         {value}
@@ -212,12 +212,12 @@ function CardShell({
   children: ReactNode;
 }) {
   return (
-    <div className="relative min-w-0 overflow-hidden rounded-[11px] border-[1.157px] border-warm-border bg-cream-50 p-[13.24px]">
+    <div className="relative min-w-0 overflow-hidden rounded-[14px] border border-warm-border bg-white p-4">
       <div className="flex items-center gap-[8.825px] pr-[52px]">
-        <span className="flex size-[30.907px] shrink-0 items-center justify-center rounded-[8.833px] bg-linear-to-b from-yellow-lemon to-orange-amber text-warm-ink [&_svg]:size-[15.445px]">
+        <span className="flex size-[30.907px] shrink-0 items-center justify-center rounded-[9px] bg-[#FFE7C2] text-[#3B1D00] [&_svg]:size-[15.445px]">
           {icon}
         </span>
-        <h4 className="min-w-0 truncate font-inter text-[13.25px] font-bold uppercase leading-[19.875px] tracking-[0.33px] text-warm-ink">
+        <h4 className="m-0 min-w-0 truncate text-[15px] font-bold text-warm-ink">
           {title}
         </h4>
       </div>
@@ -246,10 +246,10 @@ function ProductEquipmentCard({
   const photo = productImage(item?.product);
   return (
     <CardShell title={title} icon={icon}>
-      <div className="absolute right-[13.24px] top-[8.83px]">
+      <div className="absolute right-3 top-3.5">
         <button
           type="button"
-          className="flex size-[22.082px] items-center justify-center rounded-[4.417px] text-danger hover:bg-black/5 disabled:opacity-50"
+          className="flex size-8 items-center justify-center rounded-[4.417px] text-danger hover:bg-black/5 disabled:opacity-50"
           aria-label={`Remove ${title}`}
           disabled={disabled}
           onClick={onRemove}
@@ -281,11 +281,11 @@ function ProductEquipmentCard({
             aria-label="Decrease quantity"
             disabled={disabled || item.quantity <= 1}
             onClick={() => onChangeQuantity(item.quantity - 1)}
-            className="flex size-6 items-center justify-center rounded-md border border-warm-border text-warm-ink hover:bg-white disabled:opacity-40"
+            className="flex size-8 items-center justify-center rounded-md border border-warm-border text-warm-ink hover:bg-white disabled:opacity-40"
           >
             −
           </button>
-          <span className="w-5 text-center font-dm-sans text-[13px] font-semibold text-warm-ink">
+          <span className="w-6 text-center font-dm-sans text-[13px] font-semibold text-warm-ink">
             {item.quantity}
           </span>
           <button
@@ -293,7 +293,7 @@ function ProductEquipmentCard({
             aria-label="Increase quantity"
             disabled={disabled}
             onClick={() => onChangeQuantity(item.quantity + 1)}
-            className="flex size-6 items-center justify-center rounded-md border border-warm-border text-warm-ink hover:bg-white disabled:opacity-40"
+            className="flex size-8 items-center justify-center rounded-md border border-warm-border text-warm-ink hover:bg-white disabled:opacity-40"
           >
             +
           </button>
@@ -319,12 +319,12 @@ function AddProductTile({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="flex min-h-[100px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-[11px] border border-dashed border-warm-border bg-white text-warm-gray hover:bg-cream-50 disabled:cursor-not-allowed disabled:opacity-50"
+      className="flex min-h-[100px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-[14px] border border-dashed border-[#CBD5E1] bg-white text-warm-gray hover:bg-cream-50 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span className="flex size-[26px] items-center justify-center rounded-full border border-warm-border [&_svg]:size-3">
         {icon}
       </span>
-      <span className="font-dm-sans text-[12px] font-medium">+ Add {title}</span>
+      <span className="text-[13px] font-semibold">+ Add {title}</span>
     </button>
   );
 }
@@ -695,10 +695,10 @@ function SiteDetailsCard({
 }) {
   return (
     <CardShell title={title} icon={icon}>
-      <div className="absolute right-[13.24px] top-[8.83px] flex gap-[4.413px]">
+      <div className="absolute right-3 top-3.5 flex gap-[4.413px]">
         <button
           type="button"
-          className="flex size-[22.082px] items-center justify-center rounded-[4.417px] text-warm-gray hover:bg-black/5 disabled:opacity-50"
+          className="flex size-8 items-center justify-center rounded-[4.417px] text-warm-gray hover:bg-black/5 disabled:opacity-50"
           aria-label={`Edit ${title}`}
           disabled={disabled || deleting}
           onClick={onEdit}
@@ -707,7 +707,7 @@ function SiteDetailsCard({
         </button>
         <button
           type="button"
-          className="flex size-[22.082px] items-center justify-center rounded-[4.417px] text-danger hover:bg-black/5 disabled:opacity-50"
+          className="flex size-8 items-center justify-center rounded-[4.417px] text-danger hover:bg-black/5 disabled:opacity-50"
           aria-label={`Delete ${title}`}
           disabled={disabled || deleting}
           onClick={onDelete}
@@ -927,7 +927,7 @@ export function InstallerHomeEquipmentSection({
     : null;
 
   return (
-    <section className="mt-5 space-y-4">
+    <section className="mt-4 space-y-4">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {PRODUCT_CARD_CONFIG.flatMap((cfg) => {
           const items = productsByCategory(design?.products, cfg.categorySubstring);

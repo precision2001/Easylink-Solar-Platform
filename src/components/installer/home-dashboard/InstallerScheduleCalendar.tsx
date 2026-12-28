@@ -403,11 +403,11 @@ export function InstallerScheduleCalendar() {
   return (
     <div className="space-y-4">
       <section
-        className="installer-schedule-cal overflow-hidden rounded-xl border border-warm-border bg-white p-4 shadow-sm md:p-5"
+        className="installer-schedule-cal overflow-hidden rounded-[14px] border border-warm-border bg-white p-4 md:p-5"
         aria-label="Project schedule calendar"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="font-inter text-base font-semibold text-warm-ink">
+          <h2 className="m-0 text-[16px] font-bold text-warm-ink">
             Live Appointment Calendar
           </h2>
           <button
@@ -418,7 +418,7 @@ export function InstallerScheduleCalendar() {
                 new Date(Date.now() + INSTALLER_SCHEDULE_DEFAULTS.createDurationMs),
               )
             }
-            className="inline-flex items-center gap-2 rounded-lg bg-linear-to-b from-yellow-lemon to-orange-amber px-3 py-1.5 font-inter text-xs font-semibold text-warm-black"
+            className="inline-flex h-9 items-center gap-2 rounded-[9px] bg-[#F68A0A] px-3.5 text-[13px] font-bold text-[#3B1D00]"
           >
             <Icon name="Plus" className="size-4" />
             New appointment

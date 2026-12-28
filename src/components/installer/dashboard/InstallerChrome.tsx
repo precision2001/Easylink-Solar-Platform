@@ -8,7 +8,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 import { CartButton } from "@/components/cart/CartButton";
 import { DashboardNotificationBell } from "@/components/dashboard/DashboardNotificationBell";
-import { InstNav } from "@/components/installer/dashboard/InstNav";
+import { InstNav, installerPageLabel } from "@/components/installer/dashboard/InstNav";
 import { previewNoticeFor } from "@/components/installer/dashboard/previewScreens";
 import { GettingStarted } from "@/components/installer/dashboard/GettingStarted";
 
@@ -55,7 +55,7 @@ export function InstallerChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <InsideChrome.Provider value>
-      <div className="flex min-h-screen flex-col text-warm-ink lg:flex-row">
+      <div data-portal-look="ops" className="flex min-h-screen flex-col bg-[#F4F6FA] text-warm-ink lg:flex-row">
         <aside className="sticky top-0 hidden h-screen w-62 shrink-0 overflow-y-auto lg:block">
           <InstNav desktop />
         </aside>
@@ -94,7 +94,7 @@ export function InstallerChrome({ children }: { children: React.ReactNode }) {
           </div>
         ) : null}
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="group/page flex min-w-0 flex-1 flex-col">
           {/*
             Top bar. Phones and tablets: menu, logo, cart, notifications.
             Large screens: just cart and notifications (the sidebar has the
@@ -125,6 +125,14 @@ export function InstallerChrome({ children }: { children: React.ReactNode }) {
               </span>
               <span className="truncate font-source-sans text-[17px] font-bold">EasyLink Solar</span>
             </Link>
+            {/* Where you are, as in the Operations portal. Pages that draw their own breadcrumb keep theirs. */}
+            <nav
+              aria-label="Portal page"
+              className="hidden min-w-0 truncate text-[13px] text-[#5B6B80] lg:block group-has-[nav[aria-label=Breadcrumb]]/page:lg:hidden"
+            >
+              Installer portal <span aria-hidden="true">/</span>{" "}
+              <span className="font-semibold text-[#0F172A]">{installerPageLabel(pathname)}</span>
+            </nav>
             <span className="flex-1" />
             <CartButton />
             <DashboardNotificationBell mode="installer" />
