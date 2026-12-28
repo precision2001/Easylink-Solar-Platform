@@ -125,9 +125,9 @@ export function DesignsWorldStage({ mode, selectedId, onSelect, onUnavailable }:
 
   return (
     <>
-      <canvas ref={canvasRef} aria-hidden className="absolute inset-0 z-[1] block h-full w-full bg-[radial-gradient(110%_80%_at_50%_45%,#0a1d45,#020714_72%)]" />
+      <canvas ref={canvasRef} aria-hidden className="absolute inset-0 z-[1] block h-full w-full" />
       {/* Keeps the welcome's words readable over the flight. */}
-      <div aria-hidden className={`pointer-events-none absolute inset-0 z-[2] transition-opacity duration-1000 motion-reduce:transition-none max-lg:bg-[linear-gradient(rgba(2,7,20,0.94)_38%,rgba(2,7,20,0)_72%)] lg:bg-[linear-gradient(90deg,rgba(2,7,20,0.94)_18%,rgba(2,7,20,0)_58%)] ${mode === "tour" ? "opacity-100" : "opacity-0"}`} />
+      <div aria-hidden className={`pointer-events-none absolute inset-0 z-[2] transition-opacity duration-1000 motion-reduce:transition-none max-lg:bg-[linear-gradient(rgba(255,210,20,0.95)_38%,rgba(255,200,10,0)_70%)] lg:bg-[linear-gradient(90deg,rgba(255,203,8,0.95)_24%,rgba(255,196,5,0)_52%)] ${mode === "tour" ? "opacity-100" : "opacity-0"}`} />
       <div ref={stageRef} className="pointer-events-none absolute inset-x-0 bottom-[146px] top-[158px] sm:bottom-[150px] lg:top-[104px]" />
       {loaded < 100 ? (
         <p role="status" className={`absolute z-10 whitespace-nowrap rounded-full bg-[#030c22]/90 px-5 py-2.5 font-source-sans text-[16px] font-semibold text-white ${mode === "pick" ? "left-1/2 top-1/2 -translate-x-1/2" : "bottom-[150px] right-6"}`}>
@@ -151,7 +151,7 @@ export function DesignsWorldStage({ mode, selectedId, onSelect, onUnavailable }:
               onFocus={() => worldRef.current?.hover(index)}
               onBlur={() => worldRef.current?.hover(-1)}
               className={`absolute left-1/2 top-1/2 z-10 min-h-11 w-max max-w-[150px] -translate-x-1/2 rounded-full px-2.5 py-1.5 text-center font-source-sans text-[15px] font-bold leading-[1.1] transition-colors duration-300 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#7fe3ff] md:max-w-[170px] md:text-[18px] lg:max-w-none lg:px-4 lg:text-[20px] ${
-                selected ? "bg-design-next text-[#14181f]" : "bg-[#030c22]/80 text-white"
+                selected ? "bg-[#0b1736] text-design-next" : "bg-white/95 text-[#0b1736]"
               }`}
             >
               {type.label}

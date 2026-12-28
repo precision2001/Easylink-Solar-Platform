@@ -15,10 +15,10 @@ type DesignsPropertyStepContentProps = {
 export function DesignsPropertyStepContent({ selectedId, onSelect, world }: DesignsPropertyStepContentProps) {
   const selected = DESIGNS_PROPERTY_TYPES.find((type) => type.id === selectedId) ?? DESIGNS_PROPERTY_TYPES[0];
   const heading = (
-    <div className="pointer-events-none relative z-10 px-4 text-center font-source-sans text-white [text-shadow:0_2px_18px_#020714] sm:px-[150px] lg:absolute lg:inset-x-0 lg:top-4 lg:z-20 lg:px-[260px]">
+    <div className="pointer-events-none relative z-10 px-4 text-center font-source-sans text-[#0b1736] sm:px-[150px] lg:absolute lg:inset-x-0 lg:top-4 lg:z-20 lg:px-[260px]">
       <h1 className="text-balance text-[clamp(24px,3.1vw,42px)] font-black leading-[1.1]">Let&apos;s Design Your Solar And Battery System</h1>
-      <p aria-live="polite" className="mt-1 text-balance text-[15px] leading-[1.35] text-white/90 sm:text-[17px]">
-        <strong className="font-bold text-design-next">{selected.label}:</strong> {selected.description}
+      <p aria-live="polite" className="mt-1 text-balance text-[15px] leading-[1.35] sm:text-[17px]">
+        <strong className="font-bold text-[#0b1736]">{selected.label}:</strong> {selected.description}
       </p>
     </div>
   );
@@ -38,7 +38,7 @@ export function DesignsPropertyStepContent({ selectedId, onSelect, world }: Desi
               type="button"
               aria-pressed={on}
               onClick={() => onSelect(type.id)}
-              className={`dz-panel flex flex-col items-center gap-2 p-3 transition focus-visible:outline-3 focus-visible:outline-[#7fe3ff] ${on ? "ring-2 ring-design-next" : ""}`}
+              className={`dz-panel flex flex-col items-center gap-2 p-3 transition focus-visible:outline-3 focus-visible:outline-[#7fe3ff] ${on ? "ring-4 ring-white" : ""}`}
             >
               <Image src={siteStill(type.id, on ? "day" : "night")} alt="" width={420} height={300} unoptimized className="h-[clamp(90px,20vh,190px)] w-full object-contain" />
               <span className={`rounded-full px-3 py-1 font-source-sans text-[16px] font-bold leading-tight ${on ? "bg-design-next text-[#14181f]" : "text-white"}`}>{type.label}</span>
