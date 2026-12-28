@@ -295,15 +295,15 @@ export function InstallerHomeTasksPanel({
   return (
     <>
       <section
-        className="overflow-hidden rounded-[11.042px] border-[1.157px] border-warm-border bg-cream-50"
+        className="overflow-hidden rounded-[14px] border border-warm-border bg-white"
         data-node-id={nodeId}
       >
-        <div className="flex h-[39.733px] items-center justify-between border-l-[2.315px] border-yellow-lemon bg-linear-to-b from-[rgba(245,159,10,0.15)] to-transparent pl-[17.65px] pr-[17.65px]">
+        <div className="flex min-h-14 items-center justify-between gap-3 border-b border-[#EEF2F6] px-[18px] py-2">
           <div className="flex min-w-0 items-center gap-[8.83px]">
             <span className="shrink-0 text-warm-ink [&_svg]:size-[17.651px]">
               <IconCheckSquare />
             </span>
-            <h3 className="truncate font-inter text-[13.25px] font-bold uppercase leading-[19.875px] tracking-[0.3313px] text-warm-ink">
+            <h3 className="m-0 truncate text-[16px] font-bold text-warm-ink">
               Tasks
             </h3>
           </div>
@@ -311,7 +311,7 @@ export function InstallerHomeTasksPanel({
             type="button"
             onClick={openCreateModal}
             disabled={addDisabled}
-            className="inline-flex h-[24.288px] min-w-[61.453px] shrink-0 items-center gap-[8px] rounded-[6.625px] bg-linear-to-b from-yellow-lemon to-orange-amber px-[11.03px] font-dm-sans text-[9.938px] font-bold uppercase leading-[14.906px] tracking-[0.3313px] text-warm-black hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-[13px] font-semibold text-warm-ink hover:bg-cream-50 disabled:cursor-not-allowed disabled:opacity-50"
             style={{ fontVariationSettings: "'opsz' 14" }}
           >
             <IconPanelPlus className="size-[13.238px] shrink-0" />
@@ -319,21 +319,21 @@ export function InstallerHomeTasksPanel({
           </button>
         </div>
 
-        <div className="min-h-[72.864px] px-[17.65px] py-3">
+        <div className="min-h-[72.864px] px-[18px] py-3">
           {!selectedCustomerId ? (
-            <p className="py-4 text-center font-dm-sans text-[13.25px] text-warm-gray">
+            <p className="py-4 text-center text-[13px] text-warm-gray">
               Select a customer to view tasks.
             </p>
           ) : loading ? (
-            <p className="py-4 text-center font-dm-sans text-[13.25px] text-warm-gray">
+            <p className="py-4 text-center text-[13px] text-warm-gray">
               Loading tasks…
             </p>
           ) : displayError ? (
-            <p className="py-4 text-center font-dm-sans text-[13.25px] text-red-600">
+            <p className="py-4 text-center text-[13px] text-red-600">
               {displayError}
             </p>
           ) : tasks.length === 0 ? (
-            <p className="py-4 text-center font-dm-sans text-[13.25px] text-warm-gray">
+            <p className="py-4 text-center text-[13px] text-warm-gray">
               No tasks assigned
             </p>
           ) : (

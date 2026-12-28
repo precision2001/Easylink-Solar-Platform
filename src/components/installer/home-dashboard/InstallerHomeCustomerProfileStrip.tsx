@@ -72,15 +72,15 @@ function ProfileDetailField({
         className,
       )}
     >
-      <span className="mt-0.5 shrink-0 text-warm-black [&_svg]:size-[17.651px]">
+      <span className="mt-0.5 shrink-0 text-warm-gray [&_svg]:size-[17.651px]">
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="font-dm-sans text-[11.042px] font-normal uppercase leading-[16.56px] tracking-[0.552px] text-warm-black/60">
+        <p className="m-0 text-[12px] font-semibold text-warm-gray">
           {label}
         </p>
         <p
-          className="font-dm-sans text-[13.25px] font-semibold leading-[19.875px] text-warm-black"
+          className="m-0 break-words text-[14px] font-semibold text-warm-ink"
           {...(mask ? { "data-clarity-mask": "true" } : {})}
         >
           {value}
@@ -575,25 +575,25 @@ export function InstallerHomeCustomerProfileStrip({
   return (
     <>
       <section
-        className="mt-6 overflow-hidden rounded-[11px] bg-linear-to-b from-yellow-lemon to-orange-amber px-[17px] py-[20px] md:px-[21px]"
+        className="mt-4 overflow-hidden rounded-[14px] border border-warm-border bg-white p-[18px]"
         data-node-id="3:8907"
       >
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-[26.5px]">
           <div className="flex shrink-0 items-start gap-[16.5px]">
-            <div className="flex size-[52.99px] shrink-0 items-center justify-center rounded-full bg-warm-black/20">
+            <div className="flex size-[52.99px] shrink-0 items-center justify-center rounded-full bg-[#FFE7C2] text-[#3B1D00]">
               <Icon
                 name="User"
-                className="size-[26.49px] text-warm-black"
+                className="size-[26.49px]"
               />
             </div>
             <div className="min-w-0 pt-[2px]">
               <h2
-                className="font-inter text-[19.875px] font-bold leading-[29.81px] text-warm-black"
+                className="m-0 font-source-sans text-[20px] font-bold leading-[28px] text-warm-ink"
                 data-clarity-mask="true"
               >
                 {profile.name}
               </h2>
-              <p className="font-dm-sans text-[13.25px] font-medium leading-[19.875px] text-warm-black/70">
+              <p className="font-dm-sans text-[13.25px] font-medium leading-[19.875px] text-warm-gray">
                 {profile.ref}
               </p>
             </div>
@@ -601,30 +601,30 @@ export function InstallerHomeCustomerProfileStrip({
 
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-[26.5px] gap-y-5">
             <ProfileDetailField
-              icon={<Icon name="Phone" className="text-warm-black" />}
+              icon={<Icon name="Phone" />}
               label="Phone"
               value={profile.phone}
               mask
             />
             <ProfileDetailField
-              icon={<Icon name="Mail" className="text-warm-black" />}
+              icon={<Icon name="Mail" />}
               label="Email"
               value={profile.email}
               className="min-w-0 max-w-[min(100%,280px)]"
               mask
             />
             <ProfileDetailField
-              icon={<IconBuilding className="text-warm-black" />}
+              icon={<IconBuilding />}
               label="Type"
               value={profile.type}
             />
             <ProfileDetailField
-              icon={<Icon name="Dollar" className="text-warm-black" />}
+              icon={<Icon name="Dollar" />}
               label="Sale Price"
               value={profile.salePrice}
             />
             <ProfileDetailField
-              icon={<Icon name="Dollar" className="text-warm-black" />}
+              icon={<Icon name="Dollar" />}
               label="Profit"
               value={profile.profit}
             />
@@ -633,7 +633,7 @@ export function InstallerHomeCustomerProfileStrip({
           <div className="flex shrink-0 items-center gap-[9.89px]">
             <button
               type="button"
-              className="inline-flex h-[30.907px] items-center gap-2 rounded-[8.833px] bg-warm-black/15 pl-[13.24px] pr-[14px] font-dm-sans text-[13.25px] font-semibold leading-[19.875px] text-warm-black hover:bg-warm-black/25 disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-2 rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-[13px] font-semibold text-warm-ink hover:bg-cream-50 disabled:opacity-50"
               onClick={() => {
                 setSaveError(null);
                 setEditOpen(true);
@@ -645,12 +645,12 @@ export function InstallerHomeCustomerProfileStrip({
             </button>
             <button
               type="button"
-              className="inline-flex h-[30.907px] items-center gap-2 rounded-[8.833px] bg-linear-to-br from-brand-blue to-brand-teal pl-[13.24px] pr-[16px] font-dm-sans text-[13.25px] font-semibold leading-[19.875px] text-white hover:opacity-95 disabled:opacity-60"
+              className="inline-flex h-9 items-center gap-2 rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-[13px] font-semibold text-warm-ink hover:bg-cream-50 disabled:opacity-60"
               disabled={!selectedCustomerId || uploading}
               onClick={() => fileInputRef.current?.click()}
             >
-              <ProfileUploadIcon className="size-[15.445px] shrink-0 text-white" />
-              {uploading ? "Uploading…" : "Upload"}
+              <ProfileUploadIcon className="size-[15.445px] shrink-0" />
+              {uploading ? "Uploading…" : "Upload document"}
             </button>
             <input
               ref={fileInputRef}
@@ -665,14 +665,14 @@ export function InstallerHomeCustomerProfileStrip({
         </div>
 
         {(uploadError || documentsError || documentsLoading || documents.length > 0) && (
-          <div className="mt-4 border-t border-warm-black/15 pt-3">
+          <div className="mt-4 border-t border-[#EEF2F6] pt-3">
             {uploadError ? (
               <p className="mb-2 font-dm-sans text-xs text-red-800">{uploadError}</p>
             ) : null}
             {documentsError ? (
               <p className="font-dm-sans text-xs text-red-800">{documentsError}</p>
             ) : documentsLoading ? (
-              <p className="font-dm-sans text-xs text-warm-black/70">
+              <p className="font-dm-sans text-xs text-warm-gray">
                 Loading documents…
               </p>
             ) : (
@@ -680,26 +680,26 @@ export function InstallerHomeCustomerProfileStrip({
                 {documents.map((doc) => (
                   <li
                     key={doc.id}
-                    className="flex min-w-0 items-center justify-between gap-3 rounded-lg bg-warm-black/10 px-3 py-2"
+                    className="flex min-w-0 items-center justify-between gap-3 rounded-lg bg-cream-50 px-3 py-2"
                   >
                     <div className="min-w-0 flex-1">
                       <a
                         href={doc.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="truncate font-dm-sans text-sm font-semibold text-warm-black hover:underline"
+                        className="truncate font-dm-sans text-sm font-semibold text-warm-ink hover:underline"
                         title={doc.fileName}
                       >
                         {doc.fileName}
                       </a>
-                      <p className="font-dm-sans text-[11px] text-warm-black/60">
+                      <p className="font-dm-sans text-[11px] text-warm-gray">
                         {formatDocumentSize(doc.sizeBytes)}
                         <AiLabelChip label={aiLabels.get(doc.id)} />
                       </p>
                     </div>
                     <button
                       type="button"
-                      className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-warm-black/70 hover:bg-warm-black/10 disabled:opacity-50"
+                      className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-warm-gray hover:bg-[#E3E8EF] disabled:opacity-50"
                       aria-label={`Delete ${doc.fileName}`}
                       disabled={deletingId === doc.id}
                       onClick={() => void handleDeleteDocument(doc)}
