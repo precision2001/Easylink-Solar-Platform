@@ -1,95 +1,86 @@
 import Icon from "../../ui/Icons";
-import { DesignsHeroProgressBar } from "./DesignsHeroProgressBar";
 
 type DesignsHeroFooterProps = {
-  className?: string;
+  /** The steps in order; the sun sits on the current one. */
+  steps: string[];
+  current: number;
   onBack?: () => void;
   onNext?: () => void;
-  /** Screen 13 (3:4064) omits the Next button. */
   showBack?: boolean;
   showNext?: boolean;
-  fillPercent?: number;
   /** Label for the last step's button (default "Finish"). */
   finishLabel?: string;
   /** True while Finish (the last step's `onNext`) is persisting the design. */
   finishing?: boolean;
-  /** The proposal screen's slate look: a thin rule for the bar (buttons keep their colours). */
-  slate?: boolean;
   /** A button centred between Back and Finish (the proposal's Download your proposal). */
   centre?: { label: string; onClick: () => void } | null;
 };
 
-/**
- * Progress bar (1278px max) aligned with 81px inset; optional Next CTA.
- */
+/** The day's journey: a line from dawn to a finished design, with Back and Next under it. */
 export function DesignsHeroFooter({
-  className,
+  steps,
+  current,
   onBack,
   onNext,
-  fillPercent = 10,
   finishLabel = "Finish",
   showBack = false,
   showNext = false,
   finishing = false,
-  slate = false,
   centre = null,
 }: DesignsHeroFooterProps) {
+  const last = steps.length - 1;
+  const onLast = current === last;
+  const at = `${(current / last) * 100}%`;
   return (
-    <div
-      className={`relative z-10 mt-auto w-full pb-8 sm:pb-2 ${className ?? ""}`}
-    >
-      <div className="mx-auto w-full max-w-[1446px] px-4 sm:px-8 lg:px-[81px]">
-        {slate ? (
-          <div className="h-px w-full bg-white/20" />
-        ) : (
-          <DesignsHeroProgressBar fillPercent={fillPercent} />
-        )}
+    <div className="relative z-20 mt-auto w-full bg-[linear-gradient(rgba(2,7,20,0),rgba(2,7,20,0.82)_45%)] pb-7 pt-3">
+      <a href="/3d/installation-types/credits.txt" target="_blank" rel="noreferrer" className="absolute bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 font-source-sans text-[12px] text-white/70 underline-offset-2 hover:underline">
+        3D credits
+      </a>
+      <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-8 lg:px-12">
+        <p className="mb-2 text-center font-source-sans text-[14px] font-semibold text-white md:hidden">
+          Step {current + 1} of {steps.length} · {steps[current]}
+        </p>
+        <div className="px-3 md:px-9">
+          <div className="relative h-[6px] rounded-full bg-white/20" role="progressbar" aria-label="Design progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={current + 1} aria-valuetext={steps[current]}>
+            <div className="h-full rounded-full bg-[linear-gradient(90deg,#4b6cb7,#f79009_55%,#fde047)] transition-[width] duration-1000 ease-in-out motion-reduce:transition-none" style={{ width: at }} />
+            <span aria-hidden className="dz-sun absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-1000 ease-in-out motion-reduce:transition-none" style={{ left: at }} />
+          </div>
+          <ol aria-hidden className="relative mt-2 hidden h-5 md:block">
+            {steps.map((step, index) => (
+              <li
+                key={step}
+                className={`absolute -translate-x-1/2 whitespace-nowrap font-source-sans text-[13px] leading-5 ${index === current ? "font-bold text-design-next" : index < current ? "text-white" : "text-white/60"}`}
+                style={{ left: `${(index / last) * 100}%` }}
+              >
+                {step}
+              </li>
+            ))}
+          </ol>
+        </div>
         {(showBack || showNext) && (
-          <div className={`mt-2 flex items-center justify-between ${centre ? "flex-wrap gap-2 sm:flex-nowrap sm:gap-4" : "gap-4"}`}>
+          <div className={`mt-2 flex items-center justify-between gap-3 ${centre ? "flex-wrap sm:flex-nowrap" : ""}`}>
             <div className="flex-1">
               {showBack && (
-                <button
-                  type="button"
-                  onClick={onBack}
-                  className="inline-flex min-h-12 min-w-[157px] items-center justify-center gap-[14px] rounded-xl bg-design-next font-source-sans text-[18px] font-semibold uppercase leading-6 text-black shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)] transition hover:brightness-95"
-                >
-                  <Icon
-                    name="ArrowRight"
-                    className="size-6 rotate-180 transform"
-                  />
+                <button type="button" onClick={onBack} className="dz-panel inline-flex min-h-12 w-full min-w-[120px] max-w-[190px] items-center justify-center gap-3 !rounded-2xl font-source-sans text-[18px] font-semibold text-white transition hover:border-white/60 focus-visible:outline-3 focus-visible:outline-[#7fe3ff]">
+                  <Icon name="ArrowRight" className="size-6 rotate-180" />
                   Back
                 </button>
               )}
             </div>
-
             {centre ? (
-              <button
-                type="button"
-                onClick={centre.onClick}
-                className="order-first inline-flex min-h-12 w-full basis-full items-center sm:order-none sm:max-w-[478px] sm:shrink sm:basis-auto justify-center rounded-xl bg-[linear-gradient(90deg,#22D3EE_0%,#1E9BEF_100%)] px-4 font-source-sans text-[clamp(14px,1.6vw,18px)] font-semibold uppercase leading-6 tracking-[0.9px] text-[#0B1E3F] shadow-[0px_0px_30px_0px_rgba(32,148,243,0.45)] ring-1 ring-white/40 transition hover:brightness-110"
-              >
+              <button type="button" onClick={centre.onClick} className="order-first min-h-12 w-full basis-full rounded-2xl border border-[#7fe3ff]/60 bg-[#0c4a7a] px-6 font-source-sans text-[17px] font-semibold text-white transition hover:bg-[#0f5a94] sm:order-none sm:w-auto sm:basis-auto">
                 {centre.label}
               </button>
             ) : null}
-
             <div className="flex flex-1 justify-end">
               <button
                 type="button"
                 onClick={onNext}
-                disabled={fillPercent === 100 && finishing}
-                className={`inline-flex min-h-12 min-w-[157px] items-center justify-center gap-[14px] rounded-xl font-source-sans text-[18px] font-semibold uppercase leading-6 shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-70 ${fillPercent === 100 ? "text-white bg-design-accent-cyan" : "text-black bg-design-next"} ${
-                  showNext ? "" : "invisible pointer-events-none"
-                }`}
+                disabled={onLast && finishing}
+                className={`inline-flex min-h-12 w-full min-w-[120px] max-w-[190px] items-center justify-center gap-3 rounded-2xl bg-design-next font-source-sans text-[18px] font-bold text-[#14181f] shadow-[0_8px_34px_rgba(253,190,40,0.32)] transition hover:brightness-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#7fe3ff] disabled:cursor-not-allowed disabled:opacity-70 ${showNext ? "" : "pointer-events-none invisible"}`}
               >
-                {fillPercent === 100
-                  ? finishing
-                    ? "Saving…"
-                    : finishLabel
-                  : "Next"}
-                <Icon
-                  name="ArrowRight"
-                  className={`size-6 ${fillPercent === 100 ? "text-white" : "text-black"}`}
-                />
+                {onLast ? (finishing ? "Saving…" : finishLabel) : "Next"}
+                <Icon name="ArrowRight" className="size-6" />
               </button>
             </div>
           </div>

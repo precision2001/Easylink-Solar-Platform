@@ -110,7 +110,7 @@ export function ExistingSystemTick({
       ? `We can see about ${detected.panelCount} panels on this roof: tick to use them`
       : "I already have solar panels on this roof";
   return (
-    <label className="flex h-[56px] w-full cursor-pointer items-center justify-between gap-[10px] rounded-[12px] border-2 border-yellow-lemon bg-white px-[12px] pl-[14px]">
+    <label className="flex h-[56px] w-full cursor-pointer items-center justify-between gap-[10px] rounded-[12px] border border-[#8ecdff]/40 bg-white px-[12px] pl-[14px]">
       <span className="flex min-w-0 items-center gap-[12px]">
         <input
           type="checkbox"
@@ -428,7 +428,7 @@ export function ExistingEnergyPreview({
   const combined = value.inverterType !== "hybrid" && value.inverterKwAc > 0 ? value.inverterKwAc + 5 : 0;
 
   return (
-    <div className="flex w-full flex-col gap-[12px] rounded-[12px] bg-[linear-gradient(160deg,rgba(120,62,8,0.55),rgba(80,40,4,0.62))] px-[16px] py-[14px] font-inter text-[#FFF7D6] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_0_0_1px_rgba(255,232,102,0.45),0_8px_24px_rgba(59,29,0,0.25)] backdrop-blur-[10px]">
+    <div className="flex w-full flex-col gap-[12px] rounded-[12px] bg-[linear-gradient(160deg,rgba(24,52,104,0.9),rgba(8,20,50,0.95))] px-[16px] py-[14px] font-inter text-[#FFF7D6] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_0_0_1px_rgba(255,232,102,0.45),0_8px_24px_rgba(59,29,0,0.25)] backdrop-blur-[10px]">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="m-0 text-[14px] font-semibold text-yellow-lemon">Carried into your energy step</h3>
         <span className="text-[12px] text-[#FDE68A]">{value.batteryOnly ? "no new solar design" : "plus the new panels"}</span>

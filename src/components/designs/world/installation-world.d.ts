@@ -10,8 +10,13 @@ export type InstallationWorld = {
   ready: Promise<unknown>;
   select: (index: number) => void;
   hover: (index: number) => void;
-  /** Fly in to the chosen site (true) or back out (false). */
-  dive: (into: boolean) => void;
+  /**
+   * Fly in to the chosen site (true) or back out (false). `side` moves the site off
+   * centre, as a share of the screen: { x: 0.2, y: 0 } puts it 20% to the right.
+   */
+  dive: (into: boolean, side?: { x: number; y: number }) => void;
+  /** Start close to the chosen site, without the flight. */
+  jump: (side: { x: number; y: number }) => void;
   step: (seconds: number) => void;
   destroy: () => void;
 };

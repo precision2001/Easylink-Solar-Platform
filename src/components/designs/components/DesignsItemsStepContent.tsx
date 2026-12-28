@@ -44,7 +44,6 @@ import {
   useBatteryOptions,
   type BatteryOptions,
 } from "@/lib/batteries/batteryOptions";
-import "./designs-add-title.css";
 
 const SECTION_CATEGORY: Record<EquipmentCategoryKey, BuilderProductCategory> = {
   solarPanel: "Solar Panel",
@@ -177,69 +176,28 @@ function DesignsItemProductSummary({
   const [ratingRow, qtyRow] = rightCol.slice(0, 2);
 
   return (
-    <div className="relative h-[160px] w-full shrink-0 overflow-clip rounded-[10px] border-2 border-solid border-design-accent-cyan bg-linear-to-r from-yellow-lemon to-orange-amber">
-      {/* Fixed-width Figma columns (67 image + 119 + 111) overflowed once cards
-          got narrower than ~330px in the 5-column layout — leftCol/rightCol now
-          flex to the available width instead, with ellipsis absorbing the rest. */}
-      <div className="absolute inset-0 flex items-center justify-between gap-2 px-3">
-        <div className="relative flex h-[99px] w-[50px] shrink-0 items-center justify-center overflow-hidden">
+    <div className="relative h-[160px] w-full shrink-0 overflow-clip rounded-[16px] border border-design-next/70 bg-[#0d2450]">
+      <div className="absolute inset-0 flex items-center gap-3 px-3">
+        <div className="relative flex h-[112px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white">
           {photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- compressed library thumbnail
-            <img
-              src={photoUrl}
-              alt=""
-              loading="lazy"
-              className="h-full w-full rounded-md bg-white/70 object-contain p-0.5"
-            />
+            <img src={photoUrl} alt="" loading="lazy" className="h-full w-full object-contain p-1" />
           ) : image ? (
-            <Image
-              src={image.src}
-              alt=""
-              width={image.width}
-              height={image.height}
-              className="h-full w-full object-contain object-left"
-              unoptimized
-            />
+            <Image src={image.src} alt="" width={image.width} height={image.height} className="h-full w-full object-contain p-1" unoptimized />
           ) : iconName ? (
-            <Icon name={iconName} className="size-10 text-white" />
+            <Icon name={iconName} className="size-10 text-[#0B1F4B]" />
           ) : null}
         </div>
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <div className="flex h-[93px] min-w-0 flex-1 flex-col justify-center gap-[14px] leading-0">
-            {leftCol.map((row) => (
-              <p
-                key={row.label}
-                title={`${row.label} ${row.value}`}
-                className="w-full min-w-0 truncate font-inter text-[10px] font-medium not-italic tracking-[-0.1504px] text-[#382bd6]"
-              >
-                <span className="leading-normal">{row.label} </span>
-                <span className="leading-normal text-[#121212]">
-                  {row.value}
-                </span>
-              </p>
-            ))}
-          </div>
-          <div className="flex w-[70px] shrink-0 flex-col items-end justify-center gap-[33px] leading-0">
-            <div className="flex h-[42px] w-full flex-col items-end gap-[14px] font-inter text-[10px] font-medium not-italic tracking-[-0.1504px] text-[#382bd6]">
-              {ratingRow ? (
-                <p className="w-full min-w-0 truncate text-right" title={`${ratingRow.label} ${ratingRow.value}`}>
-                  <span className="leading-normal">{ratingRow.label} </span>
-                  <span className="leading-normal text-[#020202]">
-                    {ratingRow.value}
-                  </span>
-                </p>
-              ) : null}
-              {qtyRow ? (
-                <p className="w-full min-w-0 truncate text-right" title={`${qtyRow.label} ${qtyRow.value}`}>
-                  <span className="leading-normal">{qtyRow.label} </span>
-                  <span className="leading-normal text-[#020202]">
-                    {qtyRow.value}
-                  </span>
-                </p>
-              ) : null}
-            </div>
-          </div>
-        </div>
+        <dl className="m-0 flex min-w-0 flex-1 flex-col gap-1.5 pr-5 font-source-sans text-[13.5px] leading-tight">
+          {[...leftCol, ratingRow, qtyRow].map((row) =>
+            row ? (
+              <div key={row.label} className="min-w-0 truncate" title={`${row.label} ${row.value}`}>
+                <dt className="inline text-white/70">{row.label} </dt>
+                <dd className="m-0 inline font-semibold text-white">{row.value}</dd>
+              </div>
+            ) : null,
+          )}
+        </dl>
       </div>
       {onRemove ? (
         <button
@@ -357,6 +315,21 @@ function DesignsItemsStack({
   );
 }
 
+/** The category's own picture at the head of its card. */
+function CategoryPicture({ category }: { category: EquipmentCategoryKey }) {
+  const image = SECTION_IMAGE[category];
+  const iconName = SECTION_ICON[category];
+  return (
+    <span aria-hidden className="flex size-[72px] shrink-0 items-center justify-center rounded-[16px] bg-[radial-gradient(circle_at_50%_30%,#ffffff,#cfe3fb)] p-2">
+      {image ? (
+        <Image src={image.src} alt="" width={image.width} height={image.height} className="h-full w-full object-contain" unoptimized />
+      ) : iconName ? (
+        <Icon name={iconName} className="size-10 text-[#0B1F4B]" />
+      ) : null}
+    </span>
+  );
+}
+
 function DesignsItemsGradientCard({
   category,
   firstSelectId,
@@ -398,31 +371,21 @@ function DesignsItemsGradientCard({
   const title = SECTION_TITLE[category];
 
   return (
-    <div className="relative z-10 h-full w-full min-w-0 overflow-hidden rounded-[24px] p-[3px] xl:rounded-[30px]">
-      {/* Animated cycling border: an oversized spinning conic-gradient, clipped to a
-          3px ring by the opaque card content covering everything but the padding gap. */}
-      <span
-        aria-hidden
-        className="absolute inset-[-80%] motion-reduce:animate-none [animation:rainbow-trace-spin_5s_linear_infinite]"
-        style={{
-          backgroundImage:
-            "conic-gradient(from 0deg, #FFEF62, #6BD6FF, #6BFF78, #BF61FF, #E7D95D, #FFEF62)",
-        }}
-      />
-      <div className="relative z-20 flex h-full min-h-[300px] w-full shrink-0 flex-col rounded-[22px] bg-linear-to-r from-[#FFEF62] to-[#F78D00] xl:min-h-[353.565px] xl:rounded-[27px]">
+    <div className={`dz-panel dz-rise relative h-full w-full min-w-0 ${entries.length > 0 ? "!border-design-next/70" : ""}`}>
+      <div className="relative flex h-full min-h-[300px] w-full flex-col">
         {entries.length > 0 ? (
           <span
-            className="absolute right-3 top-3 z-30 rounded-full border border-[#FF7A1A]/60 bg-[#2a1000]/40 px-2 py-0.5 font-inter text-[11px] font-semibold text-[#FF7A1A]"
-            style={{ textShadow: "0 0 8px rgba(255, 122, 26, 0.8)" }}
+            className="absolute right-4 top-4 z-30 rounded-full bg-design-next px-2.5 py-0.5 font-source-sans text-[13px] font-bold text-[#14181f]"
           >
             {entries.length} Selected
           </span>
         ) : null}
         <div className="flex w-full flex-col gap-[14px] px-4 pb-5 pt-5 xl:px-[20px] xl:pb-[22px] xl:pt-[20px]">
           <div className="flex w-full flex-col gap-[16px]">
-            <div className="flex w-full flex-col items-center gap-2">
-              <h2 className="designs-section-title text-center font-source-sans text-[19px] font-bold capitalize leading-normal tracking-[0.167px] xl:text-[20px]">
-                {title}
+            <div className="flex w-full items-end gap-3">
+              <CategoryPicture category={category} />
+              <h2 className="dz-title pb-1 text-[21px]">
+                {title.replace("Select ", "")}
               </h2>
             </div>
             <div className="flex w-full flex-col gap-[8px]">
@@ -443,19 +406,16 @@ function DesignsItemsGradientCard({
                 options={modelOptions}
               />
               {hint ? (
-                <p className="font-inter text-[12px] font-medium leading-snug text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]">{hint}</p>
+                <p className="font-source-sans text-[14px] leading-snug text-white/85">{hint}</p>
               ) : null}
               <button
                 type="button"
                 onClick={onAdd}
                 disabled={!draftSize}
                 aria-label={`+ Add ${title.replace("Select ", "")}`}
-                className="designs-add-title flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-[10px] border-2 border-dashed px-2 py-2 text-center font-inter text-[13px] font-semibold"
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-design-next px-2 text-center font-source-sans text-[16px] font-bold text-[#14181f] transition hover:brightness-105 focus-visible:outline-3 focus-visible:outline-[#7fe3ff] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/65"
               >
-                <svg className="designs-add-title__ring" aria-hidden="true" focusable="false">
-                  <rect />
-                </svg>
-                <span className="designs-add-title__plus">+</span>
+                <span aria-hidden>+</span>
                 <span>Add {title.replace("Select ", "")}</span>
               </button>
             </div>
@@ -688,13 +648,13 @@ export const DesignsItemsStepContent = forwardRef<
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10"
       />
-      <div className="relative z-10 mx-auto flex w-full max-w-[1446px] flex-1 flex-col px-4 pt-8 sm:px-8 sm:pt-10 lg:px-[81px] lg:pt-[37px]">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 py-4 sm:px-8 lg:px-12">
         {batteryOnly ? (
-          <p className="mb-4 w-full rounded-[10px] bg-white/80 px-4 py-2 text-center font-inter text-[12px] font-medium text-ink">
+          <p className="dz-card mb-4 w-full px-4 py-3 text-center font-source-sans text-[16px] text-white">
             Battery for your existing solar: your panels stay, so pick the battery (and an inverter only if you want to choose one).
           </p>
         ) : null}
-        <div className={`grid w-full grid-cols-1 items-stretch gap-6 sm:grid-cols-2 xl:gap-4 ${batteryOnly ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
+        <div className={`grid w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 ${batteryOnly ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
         {EQUIPMENT_CATEGORY_KEYS.filter((key) => !(batteryOnly && key === "solarPanel")).map((key) => {
           const { brandOptions, modelOptions } = optionsFor(key);
           return (

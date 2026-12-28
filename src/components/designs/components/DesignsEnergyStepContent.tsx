@@ -116,112 +116,92 @@ function Icon({ name, className }: { name: IconName; className?: string }) {
 
 function SectionHeading({
   icon,
-  accentClassName,
   title,
   subtitle,
 }: {
   icon: IconName;
-  accentClassName: string;
   title: string;
   subtitle?: string;
 }) {
   return (
-    <div className="flex items-start gap-1.5">
-      <span
-        className={`flex size-[22px] shrink-0 items-center justify-center rounded-[6px] ${accentClassName}`}
-      >
-        <Icon name={icon} className="size-[13px] text-white" />
+    <div className="flex items-start gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-design-next">
+        <Icon name={icon} className="size-5 text-[#14181f]" />
       </span>
       <div className="min-w-0">
-        <h3 className="font-source-sans text-[13px] font-bold leading-tight text-white">
-          {title}
-        </h3>
-        {subtitle ? (
-          <p className="mt-0.5 font-inter text-[9.5px] leading-tight text-white/50">
-            {subtitle}
-          </p>
-        ) : null}
+        <h3 className="dz-title text-[19px]">{title}</h3>
+        {subtitle ? <p className="dz-note mt-0.5 font-source-sans text-[14px] leading-snug">{subtitle}</p> : null}
       </div>
     </div>
   );
 }
 
-function EnergyMetricPill({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
+/** The answer to the whole step: how much of the home runs without the grid. */
+function GridFreeDial({ percent }: { percent: number | null }) {
+  const R = 78;
+  const length = 2 * Math.PI * R;
+  const share = Math.min(100, Math.max(0, percent ?? 0)) / 100;
   return (
-    <div
-      className={`inline-flex h-[24px] items-center justify-center rounded-[4px] bg-[linear-gradient(126deg,#2094F3_0%,#17CFCF_100%)] px-3 font-source-sans text-[12px] font-bold leading-4 text-white ${className ?? ""}`}
-    >
-      {children}
+    <div className="relative mx-auto size-[168px] shrink-0">
+      <svg viewBox="0 0 186 186" className="size-full -rotate-90" aria-hidden>
+        <defs>
+          <linearGradient id="dz-dial" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#F79009" />
+            <stop offset="1" stopColor="#FDE047" />
+          </linearGradient>
+        </defs>
+        <circle cx="93" cy="93" r={R} fill="none" stroke="rgba(142,190,255,0.16)" strokeWidth="15" />
+        <circle cx="93" cy="93" r={R} fill="none" stroke="url(#dz-dial)" strokeWidth="15" strokeLinecap="round" strokeDasharray={`${length * share} ${length}`} className="transition-[stroke-dasharray] duration-700 motion-reduce:transition-none" />
+      </svg>
+      <p className="absolute inset-0 m-0 flex flex-col items-center justify-center text-center font-source-sans text-white">
+        <strong className="text-[48px] font-black leading-none tabular-nums">{percent == null ? "—" : `${percent.toFixed(0)}%`}</strong>
+        <span className="mt-1 text-[16px] font-semibold text-white/85">Grid-free</span>
+      </p>
     </div>
   );
 }
 
 function EnergyBreakdownChart({ monthlySolarPct }: { monthlySolarPct: number[] }) {
   return (
-    <div className="flex h-full min-h-0 w-full flex-col rounded-[10px] border border-[#F3F4F6] bg-white px-2.5 py-2 shadow-[0px_1.201px_3.604px_0px_rgba(0,0,0,0.1),0px_1.201px_2.402px_0px_rgba(0,0,0,0.1)]">
-      <div className="flex items-center gap-1.5">
-        <span className="flex size-[20px] shrink-0 items-center justify-center rounded-[6px] bg-[linear-gradient(126deg,#2094F3_0%,#17CFCF_100%)]">
-          <Icon name="barChart" className="size-3 text-white" />
-        </span>
-        <h3 className="font-source-sans text-[13px] font-bold tracking-[-0.3px] text-[#101828]">
-          Electricity usage breakdown
-        </h3>
-      </div>
-
-      <div className="mt-1.5 flex min-h-0 flex-1 flex-col">
-        <div className="relative flex min-h-0 flex-1 items-end gap-[6px] border-b border-dashed border-[#D9D9D9] px-1 pb-1">
-          {monthlySolarPct.map((solarShare, index) => (
+    <div className="dz-panel flex min-h-[340px] w-full flex-col p-4">
+      <SectionHeading icon="barChart" title="Electricity usage breakdown" subtitle="Share of each month's power that comes from your solar" />
+      <div className="mt-3 flex min-h-0 flex-1 items-end gap-1.5 border-b border-white/25 px-1">
+        {monthlySolarPct.map((solarShare, index) => (
+          <div key={index} className="flex h-full flex-1 flex-col items-center justify-end">
             <div
-              key={index}
-              className="flex h-full flex-1 flex-col items-center justify-end gap-1"
+              className="flex h-full w-full max-w-[30px] flex-col justify-end overflow-hidden rounded-t-[6px] bg-white/15"
+              title={`${MONTH_LABELS[index]}: ${solarShare.toFixed(0)}% from solar`}
             >
-              <div
-                className="flex h-full w-full max-w-[18px] flex-col justify-end overflow-hidden rounded-t-sm bg-[#E3E6EC]"
-                title={`${MONTH_LABELS[index]}: ${solarShare.toFixed(0)}% from solar`}
-              >
-                <div
-                  className="w-full bg-[#FDE047]"
-                  style={{ height: `${solarShare}%` }}
-                />
-              </div>
-              <span className="font-inter text-[10px] font-normal leading-none text-[#666]">
-                {MONTH_LABELS[index]}
-              </span>
+              <div className="w-full rounded-t-[6px] bg-[linear-gradient(180deg,#FDE047,#F79009)]" style={{ height: `${solarShare}%` }} />
             </div>
-          ))}
-        </div>
-
-        <div className="mt-1.5 flex items-center justify-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <span className="size-[9px] bg-[#FDE047]" />
-            <span className="font-source-sans text-[10px] font-normal text-[#F5C026]">
-              From solar
-            </span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="size-[9px] bg-[#E3E6EC]" />
-            <span className="font-source-sans text-[10px] font-normal text-[#666]">
-              From grid
-            </span>
-          </div>
-        </div>
+        ))}
+      </div>
+      <div className="flex gap-1.5 px-1 pt-1.5">
+        {monthlySolarPct.map((_, index) => (
+          <span key={index} className="flex-1 text-center font-source-sans text-[12px] text-white/80">
+            {MONTH_LABELS[index]}
+          </span>
+        ))}
+      </div>
+      <div className="mt-2 flex items-center justify-center gap-5 font-source-sans text-[14px] text-white/85">
+        <span className="flex items-center gap-2">
+          <span className="size-3 rounded-[3px] bg-design-next" /> From solar
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="size-3 rounded-[3px] bg-white/25" /> From grid
+        </span>
       </div>
     </div>
   );
 }
 
 /** Battery size for the house's own usage today. */
-const HOME_RED = "#E5383B";
+const HOME_RED = "#FF7B7D";
 /** Battery size that also charges an EV / covers future heavy loads. */
-const EV_GREEN = "#12A150";
+const EV_GREEN = "#3EDB8A";
 /** Halfway between the two: room to grow (an EV later, a heat pump, a pool). */
-const FUTURE_BLUE = "#2563EB";
+const FUTURE_BLUE = "#6DB4FF";
 
 /** SVG line chart: annual grid import against battery size, with the "knee" marked. */
 function GridImportChart({
@@ -242,7 +222,7 @@ function GridImportChart({
   /** Midpoint "Future Ready" size (blue). */
   futureReadyKwh: number;
 }) {
-  const w = 320;
+  const w = 380;
   const h = 150;
   const padL = 34;
   const padB = 18;
@@ -285,7 +265,7 @@ function GridImportChart({
             y1={padT + frac * (h - padT - padB)}
             x2={w - padR}
             y2={padT + frac * (h - padT - padB)}
-            stroke="#EEF1F6"
+            stroke="rgba(255,255,255,0.12)"
             strokeWidth={1}
           />
         ))}
@@ -294,22 +274,22 @@ function GridImportChart({
           y1={h - padB}
           x2={w - padR}
           y2={h - padB}
-          stroke="#C7CFDB"
+          stroke="rgba(255,255,255,0.4)"
           strokeWidth={1}
         />
-        <line x1={padL} y1={padT} x2={padL} y2={h - padB} stroke="#C7CFDB" strokeWidth={1} />
+        <line x1={padL} y1={padT} x2={padL} y2={h - padB} stroke="rgba(255,255,255,0.4)" strokeWidth={1} />
 
-        <text x={padL} y={h - 5} fontSize={9} fill="#8b93a3">
+        <text x={padL} y={h - 5} fontSize={9} fill="#DCE8FA">
           0
         </text>
-        <text x={w - padR} y={h - 5} fontSize={9} fill="#8b93a3" textAnchor="end">
+        <text x={w - padR} y={h - 5} fontSize={9} fill="#DCE8FA" textAnchor="end">
           {maxKwh} kWh
         </text>
-        <text x={padL} y={14} fontSize={9} fill="#8b93a3">
+        <text x={padL} y={14} fontSize={9} fill="#DCE8FA">
           {Math.round(maxImport / 1000)}k kWh/yr
         </text>
 
-        <path d={path} fill="none" stroke="#2FA8E0" strokeWidth={2} strokeLinejoin="round" />
+        <path d={path} fill="none" stroke="#7FE3FF" strokeWidth={2.4} strokeLinejoin="round" />
 
         {/* Band between the two sizes: the storage kept for the EV and future loads. */}
         <rect
@@ -329,24 +309,24 @@ function GridImportChart({
         <text x={evX + 3} y={padT + 8} fontSize={7.5} fill={EV_GREEN} fontWeight={700}>
           EV
         </text>
-        <circle cx={curX} cy={curY} r={4} fill="#152238" stroke="#fff" strokeWidth={1.2} />
+        <circle cx={curX} cy={curY} r={4} fill="#FDE047" stroke="#0A1838" strokeWidth={1.4} />
       </svg>
 
-      <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 font-inter text-[8.5px] text-[#6a7282]">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-source-sans text-[13px] text-white/85">
         <span className="flex items-center gap-1">
-          <span className="size-[7px]" style={{ background: HOME_RED }} />
+          <span className="size-2.5" style={{ background: HOME_RED }} />
           Home only: {recommendedKwh} kWh
         </span>
         <span className="flex items-center gap-1">
-          <span className="size-[7px]" style={{ background: FUTURE_BLUE }} />
+          <span className="size-2.5" style={{ background: FUTURE_BLUE }} />
           Future Ready: {futureReadyKwh} kWh
         </span>
         <span className="flex items-center gap-1">
-          <span className="size-[7px]" style={{ background: EV_GREEN }} />
+          <span className="size-2.5" style={{ background: EV_GREEN }} />
           Home + full EV charge: {evReadyKwh} kWh
         </span>
         <span className="flex items-center gap-1">
-          <span className="size-[7px] rounded-full bg-[#152238]" />
+          <span className="size-2.5 rounded-full bg-design-next" />
           Your setting: {currentBatteryKwh} kWh
         </span>
       </div>
@@ -354,37 +334,17 @@ function GridImportChart({
   );
 }
 
-function StatTile({
-  value,
-  label,
-}: {
-  value: string;
-  label: string;
-}) {
+function StatTile({ value, label }: { value: string; label: string }) {
   return (
-    <div className={`${TILE_BOX} bg-white`}>
-      <p className={`${TILE_LABEL} text-[#6a7282]`}>{label}</p>
-      <p className={`${TILE_VALUE} text-[#152238]`}>{value}</p>
-      <p className={`${TILE_SUB}`} aria-hidden>&nbsp;</p>
+    <div className="dz-card min-w-0 flex-1 px-4 py-3 font-source-sans">
+      <p className="m-0 text-[14px] text-white/85">{label}</p>
+      <p className="m-0 text-[28px] font-extrabold leading-tight tabular-nums text-design-next">{value}</p>
     </div>
   );
 }
 
-/*
- * Every tile in the performance and value rows shares one box and three
- * fixed lines — label, amount, kWh (blank when there is none) — so the
- * seven tiles are the same height and their text lines up across the row.
- */
-const TILE_BOX =
-  "group relative grid h-[108px] min-w-0 flex-1 grid-rows-[28px_28px_16px] content-center justify-items-center gap-1.5 rounded-[10px] px-2 outline-none";
-const TILE_LABEL =
-  "flex max-w-full items-center justify-center gap-1 self-center text-center font-source-sans text-[9.5px] font-semibold uppercase leading-[13px] tracking-[0.5px]";
-const TILE_VALUE = "font-source-sans text-[19px] font-bold leading-7 whitespace-nowrap";
-const TILE_SUB = "font-source-sans text-[9px] leading-4 text-white/60";
-
 function ValuePanel({
   icon,
-  iconClassName,
   label,
   kwh,
   dollar,
@@ -392,34 +352,28 @@ function ValuePanel({
   breakdown,
 }: {
   icon: IconName;
-  iconClassName: string;
   label: string;
   kwh?: string;
   dollar: string;
   dollarClassName?: string;
+  /** The workings, shown on hover, focus or tap. */
   breakdown?: string[];
 }) {
-  // Compact tile, one row of four, the height of the Grid-free / Export
-  // income / Avoided cost tiles above: label, amount, kWh. The workings
-  // (bill and net breakdown) show on hover or tap, not in the tile.
-  const tip = breakdown && breakdown.length > 0 ? breakdown.join("\n") : undefined;
-
+  const hasWorkings = Boolean(breakdown && breakdown.length > 0);
   return (
     <div
-      tabIndex={tip ? 0 : undefined}
-      className={`${TILE_BOX} border border-white/10 bg-white/[0.06] focus-visible:ring-1 focus-visible:ring-orange-amber`}
+      tabIndex={hasWorkings ? 0 : undefined}
+      className="dz-card group relative min-w-0 px-3.5 py-3 font-source-sans outline-none focus-visible:ring-2 focus-visible:ring-[#7fe3ff]"
     >
-      <div className={`${TILE_LABEL} text-white/80`}>
-        <span className={`flex size-3.5 shrink-0 items-center justify-center rounded-[4px] ${iconClassName}`}>
-          <Icon name={icon} className="size-2 text-white" />
-        </span>
-        <span className="line-clamp-2">{label}</span>
-        {tip ? <span aria-hidden className="text-white/50">ⓘ</span> : null}
-      </div>
-      <p className={`${TILE_VALUE} ${dollarClassName ?? "text-white"}`}>{dollar}</p>
-      <p className={TILE_SUB}>{kwh ?? "\u00a0"}</p>
-      {tip ? (
-        <div className="pointer-events-none absolute left-1/2 top-full z-20 mt-1 hidden w-max max-w-[220px] -translate-x-1/2 flex-col gap-0.5 rounded-[8px] bg-[#152238] px-2 py-1.5 font-inter text-[10px] leading-3.5 text-white shadow-lg group-hover:flex group-focus:flex">
+      <p className="m-0 flex items-center gap-1.5 text-[14px] leading-tight text-white/85">
+        <Icon name={icon} className="size-4 shrink-0 text-design-next" />
+        {label}
+        {hasWorkings ? <span aria-hidden className="text-white/60">ⓘ</span> : null}
+      </p>
+      <p className={`m-0 mt-1 whitespace-nowrap text-[24px] font-extrabold leading-tight tabular-nums ${dollarClassName ?? "text-white"}`}>{dollar}</p>
+      <p className="m-0 text-[13px] leading-snug text-white/75">{kwh ?? "\u00a0"}</p>
+      {hasWorkings ? (
+        <div className="pointer-events-none absolute right-0 top-full z-30 mt-1 hidden w-max max-w-[290px] flex-col gap-1 rounded-[12px] border border-white/25 bg-[#0a1838] px-3 py-2.5 text-[14px] leading-snug text-white shadow-lg group-hover:flex group-focus:flex">
           {breakdown!.map((line, i) => (
             <span key={i}>{line}</span>
           ))}
@@ -558,8 +512,8 @@ function EnergyBillInput({
 
   return (
     <div className="w-full">
-      <div className="flex items-center gap-[16px]">
-        <div className="relative h-[58.063px] flex-1 rounded-[10px] border border-[#E5E7EB] bg-white px-4 pr-10">
+      <div className="flex items-center gap-2.5">
+        <div className="relative h-14 min-w-0 flex-1 rounded-[14px] border-2 border-design-next bg-white pl-8 pr-3">
           <input
             type="text"
             inputMode="numeric"
@@ -577,7 +531,7 @@ function EnergyBillInput({
             aria-label="Energy bill amount"
             className="size-full bg-transparent font-source-sans text-[24px] font-bold tracking-[0.0703px] text-[#101828] outline-none"
           />
-          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-source-sans text-[16px] font-medium tracking-[-0.3125px] text-[#111]">
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-source-sans text-[22px] font-bold text-[#475467]">
             $
           </span>
         </div>
@@ -588,7 +542,7 @@ function EnergyBillInput({
             onBillPeriodChange(parseBillPeriod(e.target.value));
           }}
           aria-label="Bill amount period"
-          className="h-[52.936px] w-[127.984px] shrink-0 cursor-pointer appearance-none rounded-[10px] border border-[#E5E7EB] bg-white pl-3 pr-8 font-source-sans text-[14px] font-semibold tracking-[-0.2px] text-[#101828] outline-none focus-visible:ring-2 focus-visible:ring-design-accent-cyan"
+          className="h-14 w-[122px] shrink-0 cursor-pointer appearance-none rounded-[14px] border border-[#E5E7EB] bg-white pl-3 pr-8 font-source-sans text-[16px] font-semibold tracking-[-0.2px] text-[#101828] outline-none focus-visible:ring-2 focus-visible:ring-design-accent-cyan"
           style={{
             backgroundImage:
               "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111828' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")",
@@ -602,7 +556,7 @@ function EnergyBillInput({
         </select>
       </div>
 
-      <div className="mt-[16px] flex flex-col items-end gap-[12px]">
+      <div className="mt-3 flex flex-col items-end gap-3">
         <div className="flex w-full items-center justify-between gap-2">
           <SupplyPhaseSwitch value={supplyPhase} onChange={onSupplyPhaseChange} />
         </div>
@@ -618,7 +572,7 @@ function EnergyBillInput({
         />
 
         {editingRate ? (
-          <div className="inline-flex h-[30px] items-center gap-[6px] rounded-full border border-white px-[13px] py-px">
+          <div className="inline-flex h-9 items-center gap-[6px] rounded-full border border-white/60 px-[13px]">
             <input
               type="number"
               step="0.00001"
@@ -645,9 +599,9 @@ function EnergyBillInput({
               setRateDraft(String(gridRatePerKwh));
               setEditingRate(true);
             }}
-            className="inline-flex h-[30px] items-center gap-[8px] rounded-full border border-white px-[13px] py-px"
+            className="inline-flex h-9 items-center gap-[8px] rounded-full border border-white/60 px-[14px] transition hover:border-white"
           >
-            <span className="font-source-sans text-[14px] font-normal tracking-[-0.1504px] text-white">
+            <span className="font-source-sans text-[15px] text-white">
               {gridRatePerKwh}$ per kWh
             </span>
             <span className="text-[12px] text-white">✎</span>
@@ -672,8 +626,8 @@ function SupplyPhaseSwitch({ value, onChange }: { value?: 1 | 3; onChange: (phas
         role="radio"
         aria-checked={on}
         onClick={() => onChange(on ? undefined : phase)}
-        className={`h-[26px] rounded-full px-3 font-source-sans text-[12.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-design-accent-cyan ${
-          on ? "bg-[#0B2A4A] text-yellow-lemon" : "text-[#101828]/70 hover:text-[#101828]"
+        className={`h-9 rounded-full px-3 font-source-sans text-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-design-accent-cyan ${
+          on ? "bg-design-next text-[#14181f]" : "text-white/85 hover:text-white"
         }`}
       >
         {label}
@@ -681,11 +635,11 @@ function SupplyPhaseSwitch({ value, onChange }: { value?: 1 | 3; onChange: (phas
     );
   };
   return (
-    <div className="flex items-center gap-2">
-      <span className="font-source-sans text-[12.5px] font-semibold text-[#101828]">
-        Home supply <span className="font-normal text-[#101828]/60">(optional)</span>
+    <div className="flex w-full flex-wrap items-center justify-between gap-2">
+      <span className="font-source-sans text-[15px] font-semibold text-white">
+        Home supply <span className="font-normal text-white/75">(optional)</span>
       </span>
-      <div role="radiogroup" aria-label="Home power supply" className="inline-flex rounded-full border border-[#E5E7EB] bg-white p-[2px]">
+      <div role="radiogroup" aria-label="Home power supply" className="inline-flex rounded-full border border-white/25 bg-black/25 p-[3px]">
         {option(1, "Single phase")}
         {option(3, "Three phase")}
       </div>
@@ -882,32 +836,22 @@ export const DesignsEnergyStepContent = forwardRef<
     dispatch(mergeProposalData({ equipment: { batteryCapacityKwh: Math.round(kwh) } }));
 
   return (
-    <div className="relative z-10 mx-auto flex h-full w-full max-w-[1520px] min-h-0 flex-1 flex-col px-4 py-2 sm:px-6 lg:px-8">
-      <div className="mx-auto grid h-full w-full min-h-0 grid-cols-1 gap-3 lg:grid-cols-12 lg:items-stretch lg:gap-4">
-        <div className="flex w-full min-w-0 flex-col overflow-y-auto rounded-[20px] border-[3px] border-design-accent-cyan bg-linear-to-r from-yellow-lemon to-orange-amber px-4 py-3 shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)] lg:col-span-3">
-          <div className="mx-auto flex w-full max-w-[400px] flex-col items-center">
-            <h2
-              className="w-full text-center font-source-sans text-[clamp(16px,1.9vw,21px)] font-bold capitalize leading-[1.12] text-white"
-              style={{ letterSpacing: "0.2px" }}
-            >
-              Design Your Path To $0 Grid Bills
-            </h2>
-
-            <div className="mt-2 w-full">
-              <EnergyBillInput
-                billPeriod={billPeriod}
-                onBillPeriodChange={setBillPeriod}
-                currentMonthlyAmount={currentMonthly}
-                onMonthlyAmountChange={setCurrentMonthly}
-                gridRatePerKwh={gridRatePerKwh}
-                onGridRateChange={(rate) =>
-                  dispatch(mergeProposalData({ pricing: { gridRatePerKwh: rate } }))
-                }
-                supplyPhase={proposal.customer.supplyPhase}
-                onSupplyPhaseChange={(phase) => dispatch(mergeProposalData({ customer: { supplyPhase: phase } }))}
-              />
-            </div>
-
+    <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col px-4 py-3 sm:px-8 lg:min-h-0 lg:px-12">
+      <div className="grid w-full grid-cols-1 gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(350px,400px)_minmax(0,1fr)]">
+        {/* ── What the customer sets ── */}
+        <div className="dz-panel dz-rise dz-scroll flex w-full min-w-0 flex-col gap-4 p-4 lg:overflow-y-auto lg:p-5">
+          <section aria-labelledby="energy-bill">
+            <h2 id="energy-bill" className="dz-title mb-2.5 text-[22px]">Your power bill today</h2>
+            <EnergyBillInput
+              billPeriod={billPeriod}
+              onBillPeriodChange={setBillPeriod}
+              currentMonthlyAmount={currentMonthly}
+              onMonthlyAmountChange={setCurrentMonthly}
+              gridRatePerKwh={gridRatePerKwh}
+              onGridRateChange={(rate) => dispatch(mergeProposalData({ pricing: { gridRatePerKwh: rate } }))}
+              supplyPhase={proposal.customer.supplyPhase}
+              onSupplyPhaseChange={(phase) => dispatch(mergeProposalData({ customer: { supplyPhase: phase } }))}
+            />
             <DesignerBillPanel
               saved={proposal.pricing.powerBill}
               onApply={(bill) => {
@@ -925,317 +869,201 @@ export const DesignsEnergyStepContent = forwardRef<
                 );
               }}
             />
+          </section>
 
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-              <EnergyMetricPill>
-                {proposal.summary.totalPanels || "—"} Panels
-              </EnergyMetricPill>
-              <EnergyMetricPill>
-                {inverterCount} Inverter{inverterCount > 1 ? "s" : ""}
-              </EnergyMetricPill>
+          <section aria-labelledby="energy-battery" className="border-t border-white/15 pt-4">
+            <div className="flex items-end justify-between gap-3">
+              <h2 id="energy-battery" className="dz-title text-[22px]">Battery size</h2>
+              <p className="dz-value m-0 whitespace-nowrap px-3 py-1 font-source-sans text-[20px]">{effectiveBatteryKwh} kWh</p>
             </div>
-            <p className="mt-1 text-center font-source-sans text-[9.5px] font-normal leading-snug text-[#101828]/75">
-              Full roof used — {systemKw.toFixed(1)} kW system, regardless of bill size
-            </p>
-
-            {/* Battery sizing */}
-            <div className="mt-2 w-full border-t border-white/40 pt-2">
-              <div className="flex items-center justify-between">
-                <p className="font-source-sans text-[10.5px] font-bold uppercase tracking-[0.5px] text-[#3a3020]">
-                  Battery — the lever for $0 grid
-                </p>
-              </div>
-              {homeApplied || evApplied || futureApplied ? (
-                <span
-                  className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#152238] px-2 py-[2px] font-source-sans text-[9px] font-bold uppercase tracking-[0.4px] text-yellow-lemon"
-                >
-                  <span className="size-[7px]" style={{ background: homeApplied ? HOME_RED : futureApplied ? FUTURE_BLUE : EV_GREEN }} />
-                  {homeApplied ? "Home-only size applied" : futureApplied ? "Future Ready size applied" : "EV-ready size applied"}
-                </span>
-              ) : null}
-
-              <div className="mt-1.5">
-                <div className="flex items-center justify-between font-source-sans text-[11px] font-semibold text-[#3a3020]">
-                  <span>Battery capacity</span>
-                  <span className="font-mono">{effectiveBatteryKwh} kWh</span>
-                </div>
-                <div className="relative mt-0.5">
-                  {/* Size markers, click to apply: red = this house today, green = + EV / future loads. */}
-                  {[
-                    { kwh: knee.recommendedKwh, color: HOME_RED, label: "Home only", applied: homeApplied },
-                    { kwh: futureReadyKwh, color: FUTURE_BLUE, label: "Future Ready", applied: futureApplied },
-                    { kwh: evReadyKwh, color: EV_GREEN, label: "+ full EV charge", applied: evApplied },
-                  ].map((m) => (
-                    <button
-                      key={m.label}
-                      type="button"
-                      onClick={() => setBattery(m.kwh)}
-                      title={`${m.label}: ${m.kwh} kWh`}
-                      aria-label={`Set battery to ${m.label} size, ${m.kwh} kWh`}
-                      className="absolute top-[-2px] z-10 flex -translate-x-1/2 flex-col items-center"
-                      style={{ left: `${(Math.min(sliderMax, m.kwh) / sliderMax) * 100}%` }}
-                    >
-                      <span
-                        className="rounded-[3px] border-2 bg-white/85 px-1 font-mono text-[8.5px] font-bold leading-[13px]"
-                        style={{ borderColor: m.color, color: m.color, boxShadow: m.applied ? `0 0 0 2px ${m.color}55` : undefined }}
-                      >
-                        {m.kwh}
-                      </span>
-                      <span className="h-[6px] w-[2px]" style={{ background: m.color }} />
-                    </button>
-                  ))}
-                  <div className="pt-[14px]">
-                    <SingleScrollBar
-                      value={effectiveBatteryKwh}
-                      onChange={setBattery}
-                      min={0}
-                      max={sliderMax}
-                      ariaLabel="Battery capacity in kWh"
-                    />
-                  </div>
-                </div>
-                <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 font-inter text-[8.5px] leading-[1.2] text-[#3a3020]/85">
-                  <span className="flex items-center gap-1">
-                    <span className="size-[7px] border-2" style={{ borderColor: HOME_RED }} />
-                    Home only — today&apos;s usage
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <span className="size-[7px] border-2" style={{ borderColor: FUTURE_BLUE }} />
-                    Future Ready — halfway
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <span className="size-[7px] border-2" style={{ borderColor: EV_GREEN }} />
-                    + a full charge of a
-                    <input
-                      type="number"
-                      min={10}
-                      max={150}
-                      step={1}
-                      value={evBatteryKwh}
-                      onChange={(e) => {
-                        const v = Number(e.target.value);
-                        if (Number.isFinite(v) && v > 0) {
-                          dispatch(mergeProposalData({ equipment: { evBatteryKwh: Math.min(150, Math.round(v)) } }));
-                        }
-                      }}
-                      aria-label="Car battery size in kWh"
-                      className="w-[34px] rounded-[3px] border border-[#3a3020]/30 bg-white/70 px-0.5 text-center font-mono text-[8.5px]"
-                    />
-                    kWh car
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-1.5 flex gap-1.5">
-                {(["self-consumption", "export"] as BatteryMode[]).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() =>
-                      dispatch(mergeProposalData({ equipment: { batteryMode: mode } }))
-                    }
-                    className={`flex-1 rounded-[7px] px-1.5 py-1 font-source-sans text-[10px] font-semibold transition ${
-                      batteryMode === mode
-                        ? "bg-[#152238] text-yellow-lemon"
-                        : "bg-white/40 text-[#3a3020] hover:bg-white/60"
-                    }`}
-                  >
-                    {mode === "self-consumption" ? "Self-Consumption" : "Export-Optimized"}
-                  </button>
-                ))}
-              </div>
-              <p className="mt-1 font-inter text-[9px] leading-[1.25] text-[#3a3020]/80">
-                {BATTERY_MODE_NOTES[batteryMode]}
-              </p>
-
-              <div className="mt-1.5">
-                <div className="flex items-center justify-between font-source-sans text-[11px] font-semibold text-[#3a3020]">
-                  <span>System age</span>
-                  <span className="font-mono">
-                    {systemAgeYears === 0 ? "Year 0 (new)" : `Year ${systemAgeYears}`}
-                  </span>
-                </div>
-                <div className="mt-0.5">
-                  <SingleScrollBar
-                    value={systemAgeYears}
-                    onChange={(v) =>
-                      dispatch(
-                        mergeProposalData({
-                          equipment: { systemAgeYears: Math.round(v) },
-                        }),
-                      )
-                    }
-                    min={0}
-                    max={25}
-                    ariaLabel="System age in years"
-                  />
-                </div>
-                {systemAgeYears > 0 ? (
-                  <p className="mt-1 font-inter text-[9px] leading-[1.25] text-[#3a3020]/80">
-                    At year {systemAgeYears}: panels at {panelRetentionPct.toFixed(0)}% output,
-                    battery at {batteryRetentionPct.toFixed(0)}% capacity.
-                  </p>
-                ) : null}
-              </div>
-
-              {!noSolar && annualConsumptionKwh > 0 && independencePct < 99 ? (
-                <div className="mt-1.5 rounded-[7px] bg-white/60 px-2 py-1.5 font-inter text-[9px] leading-[1.3] text-[#5a3a24]">
-                  {genuineFloorPct < 1
-                    ? `${(100 - independencePct).toFixed(0)}% still draws from the grid at this battery size — but generation covers usage every month, so $0 grid is reachable with more storage.`
-                    : `${(100 - independencePct).toFixed(0)}% still draws from the grid, and ~${genuineFloorPct.toFixed(0)}% is unavoidable even with a very large battery — some months' generation falls short of that month's usage.`}
-                </div>
-              ) : null}
+            <div className="mt-3">
+              <SingleScrollBar value={effectiveBatteryKwh} onChange={setBattery} min={0} max={sliderMax} ariaLabel="Battery capacity in kWh" />
             </div>
-          </div>
-        </div>
-
-        <div className="designs-border-gradient flex w-full min-w-0 min-h-0 rounded-[20px] p-[3px] shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)] lg:col-span-9">
-          <div className="flex min-h-0 w-full flex-col gap-2 overflow-y-auto rounded-[18px] bg-[linear-gradient(135deg,rgba(48,54,71,0.98)_0%,rgba(33,36,47,0.98)_100%)] px-3 py-2.5 backdrop-blur-[17.8px]">
-            {/* Four-up dashboard: performance + value on top, usage + battery curve below — mirrors the client's no-scroll layout. */}
-            <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-2 sm:grid-rows-[auto_1fr]">
-              {/* System performance */}
-              <div className="flex flex-col rounded-[10px] border border-white/10 bg-white/5 px-2.5 py-2">
-                <SectionHeading
-                  icon="zap"
-                  accentClassName="bg-[linear-gradient(126deg,#2094F3_0%,#17CFCF_100%)]"
-                  title="System performance"
-                  subtitle="At the battery size and mode set on the left"
-                />
-                {noSolar ? (
-                  <p role="alert" className="mt-2 rounded-[8px] border border-amber-300/60 bg-amber-50/95 px-2.5 py-2 font-inter text-[11.5px] leading-[1.4] text-amber-900">
-                    {batteryOnly
-                      ? "No size for your existing solar yet. Go Back to the roof step and enter how many panels you have and their watts (Existing system tab)."
-                      : "No solar size came through from the roof step. Go Back, wait for the panels to appear on the roof (or enter the number of panels), then press Next."}
-                  </p>
-                ) : null}
-                <div className="mt-auto pt-2">
-                  <div className="flex items-center gap-1.5">
-                    <StatTile value={noSolar ? "—" : `${independencePct.toFixed(0)}%`} label="Grid-free" />
-                    <StatTile value={noSolar ? "—" : formatAud(sim.exportIncomeAud)} label="Export income/yr" />
-                    <StatTile value={noSolar ? "—" : formatAud(sim.avoidedCostAud)} label="Avoided cost/yr" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Consumption & solar value */}
-              <div className="flex flex-col rounded-[10px] border border-white/10 bg-white/5 px-2.5 py-2">
-                <SectionHeading
-                  icon="receipt"
-                  accentClassName="bg-linear-to-r from-yellow-lemon to-orange-amber"
-                  title="Consumption & solar value"
-                />
-
-                {/* Period: five equal frosted glass buttons across the card; the
-                    chosen one in the EasyLink logo yellow-gold. Defaults to Year. */}
-                <div
-                  role="tablist"
-                  aria-label="Period"
-                  className="mt-1.5 grid grid-cols-5 gap-1 rounded-[12px] border border-white/[0.18] bg-white/[0.06] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md"
+            {/* Suggested sizes: this house today, room to grow, and a full car charge as well. */}
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {[
+                { kwh: knee.recommendedKwh, color: HOME_RED, label: "Home only", applied: homeApplied },
+                { kwh: futureReadyKwh, color: FUTURE_BLUE, label: "Future ready", applied: futureApplied && !homeApplied },
+                { kwh: evReadyKwh, color: EV_GREEN, label: "Home + car", applied: evApplied && !homeApplied && !futureApplied },
+              ].map((m) => (
+                <button
+                  key={m.label}
+                  type="button"
+                  onClick={() => setBattery(m.kwh)}
+                  aria-pressed={m.applied}
+                  aria-label={`Set battery to ${m.label} size, ${m.kwh} kWh`}
+                  className={`dz-card min-w-0 px-2 py-2 text-center font-source-sans transition hover:border-white/60 focus-visible:outline-3 focus-visible:outline-[#7fe3ff] ${m.applied ? "!border-design-next !bg-design-next/15" : ""}`}
                 >
-                  {(Object.keys(VALUE_PERIOD_LABELS) as ValuePeriod[]).map((p) => {
-                    const on = valuePeriod === p;
-                    return (
-                      <button
-                        key={p}
-                        type="button"
-                        role="tab"
-                        aria-selected={on}
-                        onClick={() => setValuePeriod(p)}
-                        className={`relative h-[30px] overflow-hidden rounded-[9px] border font-source-sans text-[12px] tracking-[0.3px] transition before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-1/2 before:bg-[linear-gradient(180deg,rgba(255,255,255,0.14)_0%,rgba(255,255,255,0)_100%)] ${
-                          on
-                            ? "border-[rgba(255,245,170,0.9)] bg-[linear-gradient(133deg,rgba(255,239,98,0.97)_0%,rgba(255,200,40,0.95)_45%,rgba(247,141,0,0.95)_100%)] font-bold text-[#152238] shadow-[0_0_18px_rgba(247,141,0,0.45),inset_0_1px_0_rgba(255,255,255,0.5)]"
-                            : "border-white/[0.18] bg-[linear-gradient(156deg,rgba(32,148,243,0.28)_0%,rgba(23,207,207,0.18)_100%)] font-semibold text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-[linear-gradient(156deg,rgba(32,148,243,0.42)_0%,rgba(23,207,207,0.3)_100%)]"
-                        }`}
-                      >
-                        <span className="relative">{VALUE_PERIOD_LABELS[p]}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="mt-1 font-inter text-[9px] leading-[1.3] text-white/55">
-                  Day, week, fortnight and month are averages across the year, not one calendar month.
-                </p>
+                  <span className="block text-[19px] font-extrabold leading-tight text-white">{m.kwh} kWh</span>
+                  <span className="mt-0.5 flex items-center justify-center gap-1.5 text-[13px] leading-tight text-white/85">
+                    <span className="size-2 shrink-0 rounded-full" style={{ background: m.color }} />
+                    {m.label}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <label className="dz-note mt-2.5 flex items-center gap-2 font-source-sans text-[14px]">
+              Your car&apos;s battery
+              <input
+                type="number"
+                min={10}
+                max={150}
+                step={1}
+                value={evBatteryKwh}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  if (Number.isFinite(v) && v > 0) {
+                    dispatch(mergeProposalData({ equipment: { evBatteryKwh: Math.min(150, Math.round(v)) } }));
+                  }
+                }}
+                aria-label="Car battery size in kWh"
+                className="h-9 w-[68px] rounded-[10px] border border-white/40 bg-black/25 px-2 text-center text-[16px] text-white outline-none focus:border-design-next"
+              />
+              kWh
+            </label>
 
-                <div className="mt-auto grid grid-cols-2 gap-1.5 pt-2 sm:grid-cols-4">
-                  <ValuePanel
-                    icon="home"
-                    iconClassName="bg-[linear-gradient(126deg,#2094F3_0%,#17CFCF_100%)]"
-                    label="House consumption"
-                    kwh={`${consumptionKwhPeriod.toLocaleString(undefined, { maximumFractionDigits: 1 })} kWh`}
-                    dollar={formatAud(consumptionKwhPeriod * gridRatePerKwh)}
-                  />
-                  <ValuePanel
-                    icon="arrowUpRight"
-                    iconClassName="bg-linear-to-r from-yellow-lemon to-orange-amber"
-                    label="Export to grid"
-                    kwh={`${exportKwhPeriod.toLocaleString(undefined, { maximumFractionDigits: 1 })} kWh`}
-                    dollar={formatAud(exportIncomePeriod)}
-                  />
-                  <ValuePanel
-                    icon="receipt"
-                    iconClassName="bg-white/20"
-                    label="Electricity bill cost"
-                    dollar={
-                      billCostPeriod >= 0
-                        ? formatAud(billCostPeriod)
-                        : `${formatAud(Math.abs(billCostPeriod))} credit`
-                    }
-                    dollarClassName={billCostPeriod < 0 ? "text-[#3ecf7a]" : "text-white"}
-                    breakdown={[
-                      `Supply charge ${formatAud(supplyChargePeriod)}`,
-                      `+ Grid usage ${formatAud(gridImportCostPeriod)}`,
-                      `− Export credit ${formatAud(exportIncomePeriod)}`,
-                    ]}
-                  />
-                  <ValuePanel
-                    icon="piggyBank"
-                    iconClassName={
-                      netPeriod >= 0
-                        ? "bg-[linear-gradient(126deg,#2094F3_0%,#17CFCF_100%)]"
-                        : "bg-linear-to-r from-yellow-lemon to-orange-amber"
-                    }
-                    label="Solar net profit"
-                    dollar={`${netPeriod >= 0 ? "+" : "−"}${formatAud(Math.abs(netPeriod))}`}
-                    dollarClassName={netPeriod >= 0 ? "text-[#3ecf7a]" : "text-orange-amber"}
-                    breakdown={[
-                      `Generated ${(sim.annualGeneratedKwh * periodFraction).toFixed(1)} kWh`,
-                      `→ Daytime use ${directUseKwhPeriod.toFixed(1)} kWh`,
-                      `→ Into the battery ${chargeAcKwhPeriod.toFixed(1)} kWh`,
-                      `→ Exported ${roofExportKwhPeriod.toFixed(1)} kWh (+${formatAud(exportIncomePeriod)})`,
-                      ...(batterySoldKwhPeriod > 0.05
-                        ? [`→ Battery sold ${batterySoldKwhPeriod.toFixed(1)} kWh (in the export credit)`]
-                        : []),
-                      `Saved ${formatAud(avoidedCostPeriod)} on power not bought`,
-                    ]}
-                  />
-                </div>
-              </div>
+            <div className="mt-4 grid grid-cols-2 gap-1 rounded-[14px] border border-white/20 bg-black/25 p-1">
+              {(["self-consumption", "export"] as BatteryMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={batteryMode === mode}
+                  onClick={() => dispatch(mergeProposalData({ equipment: { batteryMode: mode } }))}
+                  className={`min-h-11 rounded-[11px] px-2 font-source-sans text-[15px] font-semibold transition focus-visible:outline-3 focus-visible:outline-[#7fe3ff] ${batteryMode === mode ? "bg-design-next text-[#14181f]" : "text-white hover:bg-white/10"}`}
+                >
+                  {mode === "self-consumption" ? "Power my home" : "Sell at peak"}
+                </button>
+              ))}
+            </div>
+            <p className="dz-note mt-2 font-source-sans text-[14px] leading-[1.4]">{BATTERY_MODE_NOTES[batteryMode]}</p>
+          </section>
 
-              {/* Grid import vs battery size */}
-              <div className="flex min-h-[260px] flex-col rounded-[10px] border border-white/10 bg-white/5 px-2.5 py-2">
-                <SectionHeading
-                  icon="battery"
-                  accentClassName="bg-[#152238]"
-                  title="Grid import vs. battery size"
-                  subtitle="Red: the house today. Blue: Future Ready. Green: also fills the car's battery"
-                />
-                <div className="mt-1.5 min-h-0 flex-1 rounded-[10px] bg-white px-2 py-1.5">
-                  <GridImportChart
-                    importsBySize={knee.importsBySize}
-                    currentBatteryKwh={effectiveBatteryKwh}
-                    currentImportKwh={sim.annualGridImportKwh}
-                    recommendedKwh={knee.recommendedKwh}
-                    evReadyKwh={evReadyKwh}
-                    futureReadyKwh={futureReadyKwh}
-                  />
-                </div>
-              </div>
-
-              {/* Electricity usage breakdown */}
-              <EnergyBreakdownChart
-                monthlySolarPct={sim.monthly.map((m) => m.solarPct)}
+          <section aria-labelledby="energy-age" className="border-t border-white/15 pt-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="energy-age" className="dz-title text-[18px]">See it as it ages</h2>
+              <span className="font-source-sans text-[16px] font-semibold text-design-next">{systemAgeYears === 0 ? "New" : `Year ${systemAgeYears}`}</span>
+            </div>
+            <div className="mt-2.5">
+              <SingleScrollBar
+                value={systemAgeYears}
+                onChange={(v) => dispatch(mergeProposalData({ equipment: { systemAgeYears: Math.round(v) } }))}
+                min={0}
+                max={25}
+                ariaLabel="System age in years"
               />
             </div>
+            {systemAgeYears > 0 ? (
+              <p className="dz-note mt-2 font-source-sans text-[14px] leading-[1.4]">
+                At year {systemAgeYears}: panels at {panelRetentionPct.toFixed(0)}% output, battery at {batteryRetentionPct.toFixed(0)}% capacity.
+              </p>
+            ) : null}
+          </section>
+        </div>
+
+        {/* ── What it gives them ── */}
+        <div className="dz-scroll flex min-w-0 flex-col gap-4 lg:min-h-0 lg:overflow-y-auto">
+          <div className="grid shrink-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+            <div className="dz-panel dz-rise flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+              <GridFreeDial percent={noSolar ? null : independencePct} />
+              <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                <StatTile value={noSolar ? "—" : formatAud(sim.avoidedCostAud)} label="Avoided cost / year" />
+                <StatTile value={noSolar ? "—" : formatAud(sim.exportIncomeAud)} label="Export income / year" />
+                <p className="dz-note m-0 font-source-sans text-[14px] leading-snug">
+                  {proposal.summary.totalPanels || "—"} panels · {systemKw.toFixed(1)} kW · {inverterCount} inverter{inverterCount > 1 ? "s" : ""}. Your full roof is used, whatever your bill.
+                </p>
+              </div>
+            </div>
+
+            <div className="dz-panel dz-rise flex flex-col p-4">
+              <SectionHeading icon="receipt" title="Consumption & solar value" subtitle="Averages across the year, not one calendar month" />
+              <div role="tablist" aria-label="Period" className="mt-3 grid grid-cols-5 gap-1 rounded-[14px] border border-white/20 bg-black/25 p-1">
+                {(Object.keys(VALUE_PERIOD_LABELS) as ValuePeriod[]).map((p) => {
+                  const on = valuePeriod === p;
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      role="tab"
+                      aria-selected={on}
+                      onClick={() => setValuePeriod(p)}
+                      className={`min-h-10 rounded-[11px] px-0.5 font-source-sans text-[14px] font-semibold transition focus-visible:outline-3 focus-visible:outline-[#7fe3ff] ${on ? "bg-design-next text-[#14181f]" : "text-white hover:bg-white/10"}`}
+                    >
+                      {VALUE_PERIOD_LABELS[p]}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
+                <ValuePanel
+                  icon="home"
+                  label="House consumption"
+                  kwh={`${consumptionKwhPeriod.toLocaleString(undefined, { maximumFractionDigits: 1 })} kWh`}
+                  dollar={formatAud(consumptionKwhPeriod * gridRatePerKwh)}
+                />
+                <ValuePanel
+                  icon="arrowUpRight"
+                  label="Export to grid"
+                  kwh={`${exportKwhPeriod.toLocaleString(undefined, { maximumFractionDigits: 1 })} kWh`}
+                  dollar={formatAud(exportIncomePeriod)}
+                />
+                <ValuePanel
+                  icon="receipt"
+                  label="New power bill"
+                  dollar={billCostPeriod >= 0 ? formatAud(billCostPeriod) : `${formatAud(Math.abs(billCostPeriod))} credit`}
+                  dollarClassName={billCostPeriod < 0 ? "text-[#5EEAA0]" : "text-white"}
+                  breakdown={[
+                    `Supply charge ${formatAud(supplyChargePeriod)}`,
+                    `+ Grid usage ${formatAud(gridImportCostPeriod)}`,
+                    `− Export credit ${formatAud(exportIncomePeriod)}`,
+                  ]}
+                />
+                <ValuePanel
+                  icon="piggyBank"
+                  label="Solar net profit"
+                  dollar={`${netPeriod >= 0 ? "+" : "−"}${formatAud(Math.abs(netPeriod))}`}
+                  dollarClassName={netPeriod >= 0 ? "text-[#5EEAA0]" : "text-[#FFB547]"}
+                  breakdown={[
+                    `Generated ${(sim.annualGeneratedKwh * periodFraction).toFixed(1)} kWh`,
+                    `→ Daytime use ${directUseKwhPeriod.toFixed(1)} kWh`,
+                    `→ Into the battery ${chargeAcKwhPeriod.toFixed(1)} kWh`,
+                    `→ Exported ${roofExportKwhPeriod.toFixed(1)} kWh (+${formatAud(exportIncomePeriod)})`,
+                    ...(batterySoldKwhPeriod > 0.05 ? [`→ Battery sold ${batterySoldKwhPeriod.toFixed(1)} kWh (in the export credit)`] : []),
+                    `Saved ${formatAud(avoidedCostPeriod)} on power not bought`,
+                  ]}
+                />
+              </div>
+            </div>
+          </div>
+
+          {noSolar ? (
+            <p role="alert" className="m-0 shrink-0 rounded-[16px] border border-amber-300 bg-amber-50 px-4 py-3 font-source-sans text-[16px] leading-[1.4] text-amber-900">
+              {batteryOnly
+                ? "No size for your existing solar yet. Go Back to the roof step and enter how many panels you have and their watts (Existing system tab)."
+                : "No solar size came through from the roof step. Go Back, wait for the panels to appear on the roof (or enter the number of panels), then press Next."}
+            </p>
+          ) : annualConsumptionKwh > 0 && independencePct < 99 ? (
+            <p className="dz-panel dz-note m-0 shrink-0 !rounded-[16px] px-4 py-3 font-source-sans text-[15px] leading-[1.45]">
+              {genuineFloorPct < 1
+                ? `${(100 - independencePct).toFixed(0)}% still draws from the grid at this battery size, but generation covers usage every month, so $0 grid is reachable with more storage.`
+                : `${(100 - independencePct).toFixed(0)}% still draws from the grid, and about ${genuineFloorPct.toFixed(0)}% is unavoidable even with a very large battery: some months' generation falls short of that month's usage.`}
+            </p>
+          ) : null}
+
+          <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-2">
+            <div className="dz-panel flex min-h-[340px] flex-col p-4">
+              <SectionHeading icon="battery" title="Grid import vs. battery size" subtitle="Where a bigger battery stops helping" />
+              <div className="mt-2 min-h-0 flex-1">
+                <GridImportChart
+                  importsBySize={knee.importsBySize}
+                  currentBatteryKwh={effectiveBatteryKwh}
+                  currentImportKwh={sim.annualGridImportKwh}
+                  recommendedKwh={knee.recommendedKwh}
+                  evReadyKwh={evReadyKwh}
+                  futureReadyKwh={futureReadyKwh}
+                />
+              </div>
+            </div>
+            <EnergyBreakdownChart monthlySolarPct={sim.monthly.map((m) => m.solarPct)} />
           </div>
         </div>
       </div>

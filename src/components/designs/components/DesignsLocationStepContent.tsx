@@ -447,26 +447,19 @@ export const DesignsLocationStepContent = forwardRef<
   /* ── render ───────────────────────────────────────────────── */
 
   return (
-    <div className="relative z-10 mx-auto flex w-full max-w-[1446px] flex-1 flex-col justify-center px-4 py-6 sm:px-8 sm:py-8 lg:px-[81px] lg:py-8">
-      <div className="mx-auto grid w-full max-w-[1278px] grid-cols-1 gap-5 lg:grid-cols-[591fr_649fr] lg:items-stretch lg:gap-[38px]">
-        {/* ── Left panel ── */}
-        <div className="flex w-full min-w-0 flex-col items-center rounded-[46px] border-[3px] border-design-accent-cyan bg-linear-to-r from-yellow-lemon to-orange-amber px-6 py-8 shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)] sm:px-10 sm:py-10 lg:h-full lg:px-[46px]">
-          <div className="flex w-full max-w-[505px] flex-1 flex-col justify-center gap-6 sm:gap-[48px]">
-            <h2
-              className="w-full max-w-[495px] text-center font-source-sans text-[clamp(28px,4.8vw,40px)] font-bold capitalize leading-tight text-white"
-              style={{ letterSpacing: "0.248px" }}
-            >
-              {DESIGNS_LOCATION_STEP.title}
-            </h2>
-
-            <div className="flex flex-col gap-[12px]">
-              <span className="font-inter text-[15.531px] font-medium leading-[22.188px] tracking-[-0.1668px] text-[#191919]">
-                {DESIGNS_LOCATION_STEP.inputLabel}
+    <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col px-4 py-3 sm:px-8 lg:px-12">
+      <div className="relative flex min-h-0 flex-1 flex-col gap-3">
+        {/* ── Search, over the map on a computer ── */}
+        <div className="dz-panel dz-rise z-20 w-full p-5 lg:absolute lg:left-5 lg:top-5 lg:w-[460px] lg:p-6">
+            <div className="flex flex-col gap-2.5">
+              <h2 className="dz-title text-[clamp(22px,2vw,28px)]">Find your roof</h2>
+              <span className="dz-note font-source-sans text-[16px] leading-[1.4]">
+                Start typing, then pick your address from the list. We design on the roof you see here.
               </span>
 
               {/* Input + dropdown wrapper */}
               <div ref={wrapperRef} className="relative">
-                <div className="flex h-[56px] items-center gap-[10px] rounded-[11.094px] border border-yellow-lemon bg-white px-[17.75px]">
+                <div className="flex h-[56px] items-center gap-[10px] rounded-[14px] border-2 border-design-next bg-white px-4">
                   <Icon
                     name="LocationPin"
                     className="size-[24px] shrink-0 text-[#878787]"
@@ -484,10 +477,11 @@ export const DesignsLocationStepContent = forwardRef<
                       aria-describedby={locationError ? "designs-location-error" : undefined}
                       autoComplete="off"
                       data-clarity-mask="true"
-                      className="h-full flex-1 border-0 bg-transparent font-inter text-[12px] font-medium tracking-[-0.1668px] text-[#191919] outline-none placeholder:text-[#878787]"
+                      className="h-full flex-1 border-0 bg-transparent font-source-sans text-[17px] font-medium text-[#191919] outline-none placeholder:text-[#6b6b6b]"
+                      aria-label={DESIGNS_LOCATION_STEP.inputLabel}
                     />
                   ) : (
-                    <span className="font-inter text-[12px] font-medium tracking-[-0.1668px] text-[#878787]">
+                    <span className="font-source-sans text-[16px] font-medium text-[#5f5f5f]">
                       Loading...
                     </span>
                   )}
@@ -501,7 +495,7 @@ export const DesignsLocationStepContent = forwardRef<
                         key={s.placeId}
                         onMouseDown={() => selectSuggestion(s)}
                         onMouseEnter={() => setActiveIndex(idx)}
-                        className={`flex cursor-pointer items-center gap-3 px-4 py-3 font-inter text-[12px] font-medium leading-snug tracking-[-0.1668px] text-[#191919] transition-colors ${
+                        className={`flex cursor-pointer items-center gap-3 min-h-11 px-4 py-3 font-source-sans text-[16px] font-medium leading-snug text-[#191919] transition-colors ${
                           idx === activeIndex ? "bg-gray-3" : "hover:bg-gray-2"
                         } ${idx !== 0 ? "border-t border-gray-4" : ""}`}
                       >
@@ -519,21 +513,20 @@ export const DesignsLocationStepContent = forwardRef<
                 <p
                   id="designs-location-error"
                   role="alert"
-                  className="rounded-[8px] bg-white/90 px-3 py-2 font-inter text-[13px] font-medium leading-snug text-[#B42318]"
+                  className="rounded-[10px] bg-[#FFF1F0] px-3 py-2 font-source-sans text-[15px] font-medium leading-snug text-[#9B1C12]"
                 >
                   {locationError}
                 </p>
               ) : null}
             </div>
-          </div>
         </div>
 
         {/* Hidden div required by PlacesService */}
         <div ref={mapDivRef} className="hidden" />
 
         {/* ── Right panel: map ── */}
-        <div className="w-full min-w-0 overflow-hidden rounded-[28px] border-[3px] border-design-accent-cyan shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)] lg:h-full">
-          <div className="relative aspect-[649/525] h-full w-full min-h-[280px] lg:aspect-auto lg:min-h-0">
+        <div className="min-h-[300px] w-full min-w-0 flex-1 overflow-hidden rounded-[24px] border border-[#8ecdff]/40 shadow-[0_18px_50px_rgba(0,4,18,0.5)]">
+          <div className="relative h-full w-full">
             {isLoaded ? (
               <GoogleMap
                 mapContainerStyle={MAP_CONTAINER}
