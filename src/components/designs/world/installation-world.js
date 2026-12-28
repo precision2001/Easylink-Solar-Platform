@@ -243,7 +243,7 @@ export function createInstallationWorld(o) {
 
   /* ---------- layout and camera ---------- */
   let ratio = 2, slow = 0, frames = 0; // quality drops by itself on slow devices
-  let tight = false, cols = 0, view = { w: 0, h: 0, d: 40 }, cur = o.start || 0, diving = 0, diveTo = 0, mx = 0, my = 0, px = 0, py = 0;
+  let tight = false, cols = 0, view = { w: 0, h: 0, d: 40 }, cur = o.start || 0, diving = 0, diveTo = 0, sideTo = { x: 0, y: 0 }, sideX = 0, sideY = 0, mx = 0, my = 0, px = 0, py = 0;
   let elev = 0.93; const look = new T.Vector3(), v = new T.Vector3(), aim = new T.Vector3();
   const pts = [];
   function arrange(c, short) {
@@ -289,17 +289,17 @@ export function createInstallationWorld(o) {
     sun.angle = 0.74; fill.position.set(aim.x - s.side * 0.6, 2.6, aim.z + 3.6); fill.intensity = 0.5 * k;
     isl.forEach((q, i) => {
       const e = calm ? 1 : 0.085; q.on += ((i === cur ? 1 : 0) - q.on) * e; q.hov += ((i === hover ? 1 : 0) - q.hov) * (calm ? 1 : 0.14);
-      const lift = q.on * (i === 4 ? 0.06 : 0.42) + q.hov * 0.2 * (1 - q.on); q.g.position.y = lift + (calm ? 0 : Math.sin(t * 1.1 + i) * 0.03 * (0.4 + q.on)); q.g.scale.setScalar(1 + q.on * (i === 4 ? 0 : 0.09) + q.hov * 0.03);
+      const lift = q.on * (i === 4 ? 0.06 : 0.42) + q.hov * 0.2 * (1 - q.on); q.g.position.y = lift + (calm ? 0 : Math.sin(t * 1.1 + i) * 0.03 * (0.4 + q.on)); q.g.scale.setScalar((1 + q.on * (i === 4 ? 0 : 0.09) + q.hov * 0.03) * Math.max(0.001, 1 - smooth(diving * 1.6 - 0.5) * (1 - smooth(q.on * 1.5)))); q.g.visible = q.g.scale.x > 0.01; // close up, only the chosen site stays
       q.g.rotation.y = calm ? 0 : Math.sin(t * 0.4) * 0.05 * q.on;
       q.rm.color.setRGB(0.05 + q.on * 0.1 + q.hov * 0.05, 0.2 + q.on * 0.65 + q.hov * 0.35, 0.42 + q.on * 0.75 + q.hov * 0.5);
       q.tick(t, calm ? 99 : i === cur ? t - q.at : 99, smooth(q.on));
       const u = wires[i].material.uniforms; u.t.value = t; u.on.value = q.on; u.head.value = calm ? 99 : i === cur ? Math.max(0, t - q.at - 0.9) * 13 : 99;
     });
     diving += (diveTo - diving) * (calm ? 1 : 0.055); px += (mx - px) * 0.05; py += (my - py) * 0.05;
-    const dv = smooth(diving), lean = 0.045 * (1 - dv) + dv, d = view.d * (1 - dv) + (view.w < view.h ? 26 : 17) * (cur === 4 ? 1.55 : 1) * dv, el = elev - dv * 0.33 - py * 0.05, az = px * 0.09 + dv * 0.35 * s.side;
+    const dv = smooth(diving); wires.forEach((m, i) => { m.visible = dv < 0.5 || i === cur; }); const lean = 0.045 * (1 - dv) + dv, d = view.d * (1 - dv) + (view.w < view.h ? 26 : 17) * (cur === 4 ? 1.55 : 1) * dv, el = elev - dv * 0.33 - py * 0.05, az = px * 0.09 + dv * 0.35 * s.side;
     look.lerp(v.set(s.x * lean, (cur === 4 ? 2.6 : 0.7) * dv, s.z * lean), calm ? 1 : 0.07);
     cam.position.set(look.x + Math.sin(az) * Math.cos(el) * d, look.y + Math.sin(el) * d, look.z + Math.cos(az) * Math.cos(el) * d); cam.lookAt(look);
-    const f = 1 - dv; cam.setViewOffset(view.w, view.h, view.ox * f, view.oy * f, view.w, view.h); cam.updateMatrixWorld();
+    const f = 1 - dv; sideX += (sideTo.x - sideX) * (calm ? 1 : 0.05); sideY += (sideTo.y - sideY) * (calm ? 1 : 0.05); cam.setViewOffset(view.w, view.h, view.ox * f - sideX * view.w * dv, view.oy * f - sideY * view.h * dv, view.w, view.h); cam.updateMatrixWorld();
     R.render(S, cam);
     isl.forEach((q, i) => {
       const l = labels[i]; if (!l) return; v.set(q.x, -0.45, q.z + D / 2 + 0.3).project(cam);
@@ -329,7 +329,9 @@ export function createInstallationWorld(o) {
     ready,
     select(i) { if (i === cur) return; from.copy(sp); cur = i; t0 = now; isl[i].at = now; dirty = true; },
     hover(i) { hover = i; dirty = true; },
-    dive(b) { diveTo = b ? 1 : 0; hover = -1; dirty = true; },
+    dive(b, side) { diveTo = b ? 1 : 0; if (side) sideTo = side; hover = -1; dirty = true; },
+    /** Start already close to the chosen site, without the flight. */
+    jump(side) { diveTo = diving = 1; sideTo = side; sideX = side.x; sideY = side.y; dirty = true; },
     /** Test helper: move the clock on by s seconds without waiting. */
     step(s) { for (let i = 0; i < s * 60; i++) { now += 1 / 60; if (i < s * 60 - 1) { const r = R.render; R.render = () => {}; frame(false); R.render = r; } else frame(false); } },
     destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); root.removeEventListener('pointermove', move); root.removeEventListener('pointerleave', leave); canvas.removeEventListener('click', click); S.traverse((m) => { if (m.geometry) m.geometry.dispose(); [].concat(m.material || []).forEach((q) => { for (const k in q.uniforms || {}) { const v = q.uniforms[k].value; if (v && v.isTexture) v.dispose(); } q.dispose(); }); }); R.dispose(); R.forceContextLoss(); }

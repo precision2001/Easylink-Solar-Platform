@@ -14,18 +14,17 @@ describe("installation types", () => {
       "Apartments",
       "Solar Farm",
     ]);
-    const world = readFileSync("src/components/designs/components/DesignsPropertyWorld.tsx", "utf8");
+    const world = readFileSync("src/components/designs/components/DesignsWorldStage.tsx", "utf8");
     expect(world).toContain('["residential", "extension", "battery", "commercial", "apartments", "farm"]');
   });
 
-  it("ships every 3D file, a fallback picture and a line of text for each type", () => {
+  it("ships every 3D file and a line of text for each type", () => {
     for (const name of ["residential", "extension", "battery", "commercial", "apartments", "farm"]) {
-      for (const file of [`site_${name}.json`, `${name}_day.webp`, `${name}_night.webp`]) {
+      for (const file of [`site_${name}.json`, `${name}_day.webp`, `${name}_night.webp`, `still_${name}_day.webp`, `still_${name}_night.webp`]) {
         expect(existsSync(`${FOLDER}/${file}`), file).toBe(true);
       }
     }
     for (const type of DESIGNS_PROPERTY_TYPES) {
-      expect(existsSync(`public${type.imageSrc}`), type.imageSrc).toBe(true);
       expect(type.description.length).toBeGreaterThan(0);
     }
   });

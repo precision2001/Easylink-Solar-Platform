@@ -34,17 +34,15 @@ import {
   DesignsRegisterStepContent,
   type DesignsRegisterStepHandle,
 } from "./components/DesignsAddressStepContent";
-import {
-  DesignsPropertyStepContent,
-  type DesignsPropertyStepHandle,
-} from "./components/DesignsPropertyStepContent";
+import { DesignsPropertyStepContent } from "./components/DesignsPropertyStepContent";
+import { DesignsWelcomeStepContent } from "./components/DesignsWelcomeStepContent";
+import { DesignsWorldStage, siteStill, type DesignsWorldMode } from "./components/DesignsWorldStage";
 import {
   DesignsLocationStepContent,
   type DesignsLocationStepHandle,
 } from "./components/DesignsLocationStepContent";
 import { DesignsHeroBackground } from "./components/DesignsHeroBackground";
 import { DesignsHeroFooter } from "./components/DesignsHeroFooter";
-import { DesignsHeroImagePanel } from "./components/DesignsHeroImagePanel";
 import {
   DesignsSolarPanelStepContent,
   type DesignsSolarPanelStepHandle,
@@ -63,8 +61,27 @@ import {
   DesignsProposalStepContent,
   type DesignsProposalStepHandle,
 } from "./components/DesignsProposalStepContent";
-import { DesignsHeroTagline } from "./components/DesignsHeroTagline";
-import { DesignsSavingsPromoCard } from "./components/DesignsSavingsPromoCard";
+import { DESIGNS_PROPERTY_TYPES, type DesignsPropertyType } from "@/utils/constant";
+import "./components/designs-theme.css";
+
+type DesignsScreen = "start" | "second" | "register" | "address" | "solarPanel" | "energy" | "items" | "proposal";
+
+const STEP_ORDER: DesignsScreen[] = ["start", "second", "register", "address", "solarPanel", "energy", "items", "proposal"];
+const STEP_NAMES = ["Welcome", "Type", "Your details", "Address", "Roof", "Energy", "Equipment", "Proposal"];
+const WORLD_MODES: Partial<Record<DesignsScreen, DesignsWorldMode>> = { start: "tour", second: "pick", register: "focus" };
+/** Titles in the top bar for the working steps, which need their whole height. */
+const STEP_TITLES: Partial<Record<DesignsScreen, string>> = {
+  address: "Where is your property?",
+  solarPanel: "Your roof",
+  energy: "Your path to $0 grid bills",
+  items: "Your equipment",
+  proposal: "Your solar proposal",
+};
+/** Too short for the 3D scene and its names (a phone on its side): pictures instead. */
+const MIN_3D_HEIGHT = 560;
+
+const propertyIdOf = (label?: string): DesignsPropertyType["id"] =>
+  DESIGNS_PROPERTY_TYPES.find((type) => type.label.toLowerCase() === label?.toLowerCase())?.id ?? "residential";
 
 type DesignsHeroSectionProps = {
   showNext?: boolean;
@@ -276,16 +293,7 @@ export function DesignsHeroSection({
     void dispatch(loadBuilderCatalogue(pinnedProductIds));
   }, [dispatch, pinnedProductIdsKey]);
 
-  const [activeScreen, setActiveScreen] = useState<
-    | "start"
-    | "second"
-    | "register"
-    | "address"
-    | "solarPanel"
-    | "energy"
-    | "items"
-    | "proposal"
-  >(
+  const [activeScreen, setActiveScreen] = useState<DesignsScreen>(
     // Update mode opens on the first data step: the marketing intro has nothing
     // to show someone who is here to change an existing design. A restored
     // draft resumes right where Finish was clicked from.
@@ -299,17 +307,28 @@ export function DesignsHeroSection({
           ? "register"
           : "start",
   );
-  const [fillPercent, setFillPercent] = useState(
-    leadPrefill
-      ? leadPrefill.address
-        ? 50
-        : 40
-      : initialDraft
-        ? 100
-        : editingDesignId
-          ? 30
-          : 10,
-  );
+  // The kind of installation. Kept here because the 3D scene and the pictures on
+  // later steps show it. Follows the design being edited until the visitor picks.
+  const [pickedPropertyId, setPropertyId] = useState<DesignsPropertyType["id"] | null>(null);
+  const propertyId = pickedPropertyId ?? propertyIdOf(proposal.customer.property);
+  const property = DESIGNS_PROPERTY_TYPES.find((type) => type.id === propertyId) ?? DESIGNS_PROPERTY_TYPES[0];
+
+  // Off for the server's HTML; switched on in the browser once we know the screen fits it.
+  const [show3d, setShow3d] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the window's size is only known here
+    if (window.innerHeight >= MIN_3D_HEIGHT) setShow3d(true);
+  }, []);
+  const worldMode = show3d ? WORLD_MODES[activeScreen] : undefined;
+
+  const stepTitle = STEP_TITLES[activeScreen];
+  const stepHeading = stepTitle
+    ? {
+        title: stepTitle,
+        subtitle: [property.label, activeScreen === "address" ? "" : proposal.customer.address].filter(Boolean).join(" · "),
+        imageSrc: siteStill(propertyId, "day"),
+      }
+    : undefined;
 
   // A lead without a stored pin: find the address on the map (same rooftop
   // lookup as the address screen) before the roof screen opens.
@@ -323,7 +342,6 @@ export function DesignsHeroSection({
     const giveUp = () => {
       setLeadLocating(false);
       setActiveScreen("address");
-      setFillPercent(40);
       toast.info("Address not found – please check the street name and pick it from the suggestions.");
     };
     if (mapsError) {
@@ -368,7 +386,6 @@ export function DesignsHeroSection({
   }, [dispatch, leadLocating, leadPrefill, mapsError, mapsLoaded]);
 
   const registerStepRef = useRef<DesignsRegisterStepHandle>(null);
-  const propertyStepRef = useRef<DesignsPropertyStepHandle>(null);
   const locationStepRef = useRef<DesignsLocationStepHandle>(null);
   const solarStepRef = useRef<DesignsSolarPanelStepHandle>(null);
   const energyStepRef = useRef<DesignsEnergyStepHandle>(null);
@@ -376,32 +393,7 @@ export function DesignsHeroSection({
   const proposalStepRef = useRef<DesignsProposalStepHandle>(null);
   const [finishing, setFinishing] = useState(false);
 
-  const progressByScreen = {
-    start: 10,
-    second: 20,
-    register: 30,
-    address: 40,
-    solarPanel: 50,
-    energy: 70,
-    items: 80,
-    proposal: 100,
-  } satisfies Record<
-    | "start"
-    | "second"
-    | "register"
-    | "address"
-    | "solarPanel"
-    | "energy"
-    | "items"
-    | "proposal",
-    number
-  >;
-
-  // Next on the type picker flies in to the chosen site first; a second press waits for it.
-  const leavingPropertyRef = useRef(false);
-
-  const onNext = async () => {
-    if (leavingPropertyRef.current) return;
+  const onNext = () => {
     // Last step: Finish persists the design instead of advancing further —
     // this replaces what used to be a separate "Save changes" button on the
     // Proposal step itself, which just duplicated what Finish should do.
@@ -435,19 +427,7 @@ export function DesignsHeroSection({
       );
     }
     if (activeScreen === "second") {
-      const property = propertyStepRef.current?.getValues();
-      if (property) {
-        dispatch(
-          mergeProposalData({
-            customer: {
-              property: property.propertyLabel,
-            },
-          }),
-        );
-      }
-      leavingPropertyRef.current = true;
-      await propertyStepRef.current?.playExit();
-      leavingPropertyRef.current = false;
+      dispatch(mergeProposalData({ customer: { property: property.label } }));
     }
     if (activeScreen === "address") {
       // The solar step needs a real address with map coordinates.
@@ -581,42 +561,13 @@ export function DesignsHeroSection({
       if (prev === "items") return "proposal";
       return prev;
     });
-    setFillPercent((prev) => {
-      if (prev === 10) return 20;
-      if (prev === 20) return skipRegister ? 40 : 30;
-      if (prev === 30) return 40;
-      if (prev === 40) return 50;
-      if (prev === 50) return 70;
-      if (prev === 70) return 80;
-      if (prev === 80) return 100;
-      return prev;
-    });
   };
 
   const onBack = () => {
-    if (leavingPropertyRef.current) return;
     setActiveScreen((prev) => {
-      const nextScreen =
-        prev === "proposal"
-          ? "items"
-          : prev === "items"
-            ? "energy"
-            : prev === "energy"
-              ? "solarPanel"
-              : prev === "solarPanel"
-                ? "address"
-                : prev === "address"
-                  ? skipRegister
-                    ? "second"
-                    : "register"
-                  : prev === "register"
-                    ? "second"
-                    : prev === "second"
-                      ? "start"
-                      : prev;
-
-      setFillPercent(progressByScreen[nextScreen]);
-      return nextScreen;
+      // The contact step is skipped both ways when the details are already on file.
+      if (prev === "address" && skipRegister) return "second";
+      return STEP_ORDER[Math.max(0, STEP_ORDER.indexOf(prev) - 1)];
     });
   };
 
@@ -628,17 +579,18 @@ export function DesignsHeroSection({
         activeScreen === "proposal" ? "min-h-[100dvh] lg:h-screen lg:overflow-hidden" : "h-screen overflow-hidden"
       }`}
     >
-      <DesignsHeroBackground variant={activeScreen === "proposal" ? "slate" : "circuit"} />
+      <DesignsHeroBackground />
+      {worldMode ? (
+        <DesignsWorldStage
+          mode={worldMode}
+          selectedId={propertyId}
+          onSelect={setPropertyId}
+          onUnavailable={() => setShow3d(false)}
+        />
+      ) : null}
       <DesignTopBar
-        className="relative z-20" // above the type picker's 3D canvas, which fills this section
-        center={
-          activeScreen === "proposal"
-            ? {
-                title: "Your solar proposal",
-                subtitle: "Here's your personalized system design and pricing.",
-              }
-            : undefined
-        }
+        className="relative z-20" // above the 3D canvas, which fills this section
+        center={stepHeading}
       />
 
       {/*
@@ -697,25 +649,20 @@ export function DesignsHeroSection({
         Safe centring: a step centres while it fits; a taller one starts at the
         top and scrolls, instead of being cut off top and bottom.
       */}
-      <div className="flex min-h-0 flex-1 items-center-safe overflow-y-auto">
+      <div key={activeScreen} /* a new step opens at its top */ className="flex min-h-0 flex-1 items-center-safe overflow-y-auto">
         {hydrating || leadLocating ? (
           <p className="relative z-10 mx-auto px-4 font-source-sans text-[16px] text-white/80">
             {leadLocating ? `Finding ${leadPrefill?.address ?? "the address"}…` : "Loading your design…"}
           </p>
         ) : activeScreen === "start" ? (
-          <div className="relative z-10 mx-auto flex w-full max-w-[1446px] flex-col justify-center gap-6 px-4 py-2 sm:px-8 lg:gap-[29px] lg:px-[81px]">
-            <div className="mx-auto grid w-full max-w-[1283px] grid-cols-1 gap-5 lg:grid-cols-[629fr_634fr] lg:items-stretch">
-              <DesignsSavingsPromoCard />
-              <DesignsHeroImagePanel />
-            </div>
-            <DesignsHeroTagline />
-          </div>
+          <DesignsWelcomeStepContent onStart={onNext} world={Boolean(worldMode)} />
         ) : activeScreen === "second" ? (
-          <DesignsPropertyStepContent ref={propertyStepRef} />
+          <DesignsPropertyStepContent selectedId={propertyId} onSelect={setPropertyId} world={Boolean(worldMode)} />
         ) : activeScreen === "register" ? (
           <DesignsRegisterStepContent
             ref={registerStepRef}
             lockEmail={Boolean(editingDesignId)}
+            siteImage={worldMode ? undefined : siteStill(propertyId)}
           />
         ) : activeScreen === "address" ? (
           <DesignsLocationStepContent ref={locationStepRef} />
@@ -740,10 +687,10 @@ export function DesignsHeroSection({
         onNext={onNext}
         showBack={activeScreen !== "start"}
         showNext={showNext}
-        fillPercent={fillPercent}
+        steps={STEP_NAMES}
+        current={STEP_ORDER.indexOf(activeScreen)}
         finishing={finishing}
         finishLabel={leadPrefill ? "Save design" : undefined}
-        slate={activeScreen === "proposal"}
         centre={
           activeScreen === "proposal"
             ? { label: "Download your proposal", onClick: () => proposalStepRef.current?.openDownload() }

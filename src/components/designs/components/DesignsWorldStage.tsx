@@ -1,37 +1,55 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { DesignsPropertyType } from "@/utils/constant";
+import { DESIGNS_PROPERTY_TYPES, type DesignsPropertyType } from "@/utils/constant";
 import type { InstallationWorld } from "../world/installation-world";
 
 const BASE = "/3d/installation-types/v1";
+/** File names, in the order of DESIGNS_PROPERTY_TYPES. */
+const SITES = ["residential", "extension", "battery", "commercial", "apartments", "farm"];
 const FILES = {
   shared: `${BASE}/shared.json`,
   sky: `${BASE}/sky.jpg`,
   leaves: { oak: `${BASE}/leaf_oak.webp`, ash: `${BASE}/leaf_ash.webp`, aspen: `${BASE}/leaf_aspen.webp` },
-  // Same order as DESIGNS_PROPERTY_TYPES.
-  sites: ["residential", "extension", "battery", "commercial", "apartments", "farm"].map((name) => ({
+  sites: SITES.map((name) => ({
     model: `${BASE}/site_${name}.json`,
     day: `${BASE}/${name}_day.webp`,
     night: `${BASE}/${name}_night.webp`,
   })),
 };
 
-type DesignsPropertyWorldProps = {
-  types: DesignsPropertyType[];
+/** A picture of a site, for the steps without the 3D scene. */
+export function siteStill(id: DesignsPropertyType["id"], time: "day" | "night" = "day") {
+  const index = Math.max(0, DESIGNS_PROPERTY_TYPES.findIndex((type) => type.id === id));
+  return `${BASE}/still_${SITES[index]}_${time}.webp`;
+}
+
+/** "tour": flies from site to site behind the welcome. "pick": all six, to choose. "focus": the chosen one beside the form. */
+export type DesignsWorldMode = "tour" | "pick" | "focus";
+
+const TOUR_SECONDS = 6;
+
+function sideFor(mode: DesignsWorldMode) {
+  if (mode === "pick") return { x: 0, y: 0 };
+  if (window.innerWidth < 1024) return { x: 0, y: mode === "tour" ? 0.24 : -0.33 };
+  return mode === "tour" ? { x: 0.2, y: 0.02 } : { x: -0.2, y: 0 };
+}
+
+type DesignsWorldStageProps = {
+  mode: DesignsWorldMode;
   selectedId: DesignsPropertyType["id"];
   onSelect: (id: DesignsPropertyType["id"]) => void;
-  /** 3D can't run here (no WebGL, or a file didn't load): show the picture cards instead. */
+  /** 3D can't run here (no WebGL, or a file didn't load): the steps show pictures instead. */
   onUnavailable: () => void;
-  /** Hands the running scene to the step, so Next can fly in to the chosen site. */
-  onWorld: (world: InstallationWorld | null) => void;
 };
 
 /**
- * The type picker as a 3D scene behind the whole wizard screen. The canvas fills
- * the wizard's <section>; the names are real buttons that follow their sites.
+ * The 3D scene behind the wizard's first steps. It stays mounted across them, so
+ * the camera flies from one step to the next. The canvas fills the wizard's
+ * <section>; the names are real buttons that follow their sites.
  */
-export function DesignsPropertyWorld({ types, selectedId, onSelect, onUnavailable, onWorld }: DesignsPropertyWorldProps) {
+export function DesignsWorldStage({ mode, selectedId, onSelect, onUnavailable }: DesignsWorldStageProps) {
+  const types = DESIGNS_PROPERTY_TYPES;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -40,9 +58,9 @@ export function DesignsPropertyWorld({ types, selectedId, onSelect, onUnavailabl
   const selectedIndex = Math.max(0, types.findIndex((type) => type.id === selectedId));
 
   // The scene is made once; it calls the newest handlers through this ref.
-  const latest = useRef({ types, selectedIndex, onSelect, onUnavailable, onWorld });
+  const latest = useRef({ mode, selectedIndex, onSelect, onUnavailable });
   useEffect(() => {
-    latest.current = { types, selectedIndex, onSelect, onUnavailable, onWorld };
+    latest.current = { mode, selectedIndex, onSelect, onUnavailable };
   });
 
   useEffect(() => {
@@ -66,12 +84,12 @@ export function DesignsPropertyWorld({ types, selectedId, onSelect, onUnavailabl
           labels,
           files: FILES,
           start: latest.current.selectedIndex,
-          onPick: (index) => latest.current.onSelect(latest.current.types[index].id),
+          onPick: (index) => latest.current.onSelect(types[index].id),
           onProgress: setLoaded,
           onError: giveUp,
         });
+        if (latest.current.mode !== "pick") world.jump(sideFor(latest.current.mode));
         worldRef.current = world;
-        latest.current.onWorld(world);
       })
       .catch(giveUp);
 
@@ -79,27 +97,44 @@ export function DesignsPropertyWorld({ types, selectedId, onSelect, onUnavailabl
     return () => {
       cancelled = true;
       canvas.removeEventListener("webglcontextlost", giveUp);
-      latest.current.onWorld(null);
       worldRef.current?.destroy();
       worldRef.current = null;
     };
-  }, []);
+  }, [types]);
 
   useEffect(() => {
     worldRef.current?.select(selectedIndex);
-  }, [selectedIndex]);
+  }, [selectedIndex, mode]);
+
+  useEffect(() => {
+    const place = () => worldRef.current?.dive(mode !== "pick", sideFor(mode));
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [mode]);
+
+  useEffect(() => {
+    if (mode !== "tour" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let index = latest.current.selectedIndex;
+    const timer = setInterval(() => {
+      index = (index + 1) % types.length;
+      worldRef.current?.select(index);
+    }, TOUR_SECONDS * 1000);
+    return () => clearInterval(timer);
+  }, [mode, types]);
 
   return (
     <>
       <canvas ref={canvasRef} aria-hidden className="absolute inset-0 z-[1] block h-full w-full bg-[radial-gradient(110%_80%_at_50%_45%,#0a1d45,#020714_72%)]" />
-      <div ref={stageRef} className="pointer-events-none relative mb-3 min-h-0 w-full flex-1">
-        {loaded < 100 ? (
-          <p role="status" className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#030c22]/90 px-5 py-2.5 font-source-sans text-[16px] font-semibold text-white">
-            Loading 3D sites {loaded}%
-          </p>
-        ) : null}
-      </div>
-      <div role="group" aria-label="Installation type">
+      {/* Keeps the welcome's words readable over the flight. */}
+      <div aria-hidden className={`pointer-events-none absolute inset-0 z-[2] transition-opacity duration-1000 motion-reduce:transition-none max-lg:bg-[linear-gradient(rgba(2,7,20,0.94)_38%,rgba(2,7,20,0)_72%)] lg:bg-[linear-gradient(90deg,rgba(2,7,20,0.94)_18%,rgba(2,7,20,0)_58%)] ${mode === "tour" ? "opacity-100" : "opacity-0"}`} />
+      <div ref={stageRef} className="pointer-events-none absolute inset-x-0 bottom-[146px] top-[158px] sm:bottom-[150px] lg:top-[104px]" />
+      {loaded < 100 ? (
+        <p role="status" className={`absolute z-10 whitespace-nowrap rounded-full bg-[#030c22]/90 px-5 py-2.5 font-source-sans text-[16px] font-semibold text-white ${mode === "pick" ? "left-1/2 top-1/2 -translate-x-1/2" : "bottom-[150px] right-6"}`}>
+          Loading 3D sites {loaded}%
+        </p>
+      ) : null}
+      <div role="group" aria-label="Installation type" hidden={mode !== "pick"}>
         {types.map((type, index) => {
           const selected = type.id === selectedId;
           return (

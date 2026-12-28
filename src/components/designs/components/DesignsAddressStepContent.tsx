@@ -1,6 +1,7 @@
 "use client";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
+import Image from "next/image";
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { DESIGNS_REGISTER_STEP } from "@/utils/constant";
 import { useAppSelector } from "@/lib/store/hooks";
@@ -31,8 +32,10 @@ export const DesignsRegisterStepContent = forwardRef<
      * between the server HTML and the first client render and break hydration.
      */
     lockEmail?: boolean;
+    /** Picture of the chosen site, when the 3D scene isn't behind this step. */
+    siteImage?: string;
   }
->(function DesignsRegisterStepContent({ lockEmail = false }, ref) {
+>(function DesignsRegisterStepContent({ lockEmail = false, siteImage }, ref) {
   const defaults = DESIGNS_REGISTER_STEP.defaultValues;
   // Seed from the store so an existing design shows its customer details.
   // A brand-new design starts genuinely empty — `defaults` below are shown
@@ -50,39 +53,17 @@ export const DesignsRegisterStepContent = forwardRef<
   }));
 
   return (
-    <div className="relative z-10 mx-auto flex w-full max-w-[1446px] flex-col justify-center px-4 py-6 sm:px-8 sm:py-8 lg:px-[81px] lg:py-8 [@media(min-width:1024px)_and_(max-height:860px)]:py-3">
-      <div className="mx-auto grid w-full max-w-[1278px] grid-cols-1 gap-5 lg:grid-cols-[591fr_649fr] lg:items-stretch lg:gap-[58px]">
-        <div className="flex w-full min-w-0 items-center rounded-[46px] border-[3px] border-design-accent-cyan bg-linear-to-r from-yellow-lemon to-orange-amber px-6 py-8 shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)] sm:px-10 sm:py-10 lg:h-full lg:px-[46px] lg:py-[56px] [@media(min-width:1024px)_and_(max-height:860px)]:py-8">
-          <div className="mx-auto flex w-full max-w-[498px] flex-col items-center gap-6 text-center sm:gap-[30px]">
-            <div className="flex flex-col items-center gap-[23px]">
-              <h2
-                className="w-full font-source-sans text-[clamp(28px,4.8vw,40px)] font-bold capitalize leading-[1.05] text-white"
-                style={{ letterSpacing: "0.248px" }}
-              >
-                {DESIGNS_REGISTER_STEP.title}
-              </h2>
-              <p
-                className="font-source-sans text-[clamp(20px,2.5vw,22px)] font-normal capitalize leading-[1.35] text-black"
-                style={{ letterSpacing: "0.248px" }}
-              >
-                {DESIGNS_REGISTER_STEP.summaryLines[0]}
-                <br />
-                {DESIGNS_REGISTER_STEP.summaryLines[1]}
-              </p>
-            </div>
-            <p
-              className="font-source-sans text-[clamp(18px,2.3vw,20px)] font-normal capitalize leading-[1.45] text-black"
-              style={{ letterSpacing: "0.248px" }}
-            >
-              {DESIGNS_REGISTER_STEP.description}
-            </p>
-          </div>
-        </div>
-
-        <div className="designs-border-gradient w-full min-w-0 rounded-[28px] p-[3px] shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)] lg:h-full">
-          <div className="flex h-full min-h-0 w-full items-center rounded-[25px] bg-[linear-gradient(135deg,rgba(48,54,71,0.98)_0%,rgba(33,36,47,0.98)_100%)] px-5 py-8 backdrop-blur-[17.8px] sm:px-8 sm:py-10 lg:px-[71px] [@media(min-width:1024px)_and_(max-height:860px)]:py-5">
+    <div className="pointer-events-none relative z-10 mx-auto grid w-full max-w-[1446px] grid-cols-1 items-center gap-6 px-4 py-4 sm:px-8 lg:grid-cols-[1fr_minmax(0,560px)] lg:px-[81px]">
+      <div className={siteImage ? "hidden lg:block" : "h-[24vh] min-h-[150px] lg:h-auto lg:min-h-0"}>
+        {siteImage ? <Image src={siteImage} alt="" width={1067} height={764} unoptimized className="h-auto max-h-[60vh] w-full object-contain" /> : null}
+      </div>
+      <div className="dz-panel dz-form dz-rise pointer-events-auto w-full p-5 sm:p-7">
+        <h2 className="dz-title text-[clamp(26px,2.6vw,36px)]">Where should we send your design?</h2>
+        <p className="dz-note mb-4 mt-1.5 font-source-sans text-[17px] leading-[1.4]">
+          {DESIGNS_REGISTER_STEP.summaryLines.join(" ")}
+        </p>
             <form
-              className="flex w-full flex-col gap-[26px] [@media(min-width:1024px)_and_(max-height:860px)]:gap-[10px]"
+              className="flex w-full flex-col gap-3.5"
               onSubmit={(e) => e.preventDefault()}
             >
               {DESIGNS_REGISTER_STEP.fields.map((field) => {
@@ -92,8 +73,8 @@ export const DesignsRegisterStepContent = forwardRef<
                 const emailLocked = field.id === "email" && lockEmail;
 
                 return (
-                  <label key={field.id} className="flex flex-col gap-[8px]">
-                    <span className="font-inter text-[15.531px] font-semibold leading-[22.188px] tracking-[-0.1668px] text-white">
+                  <label key={field.id} className="flex flex-col gap-1.5">
+                    <span className="font-source-sans text-[15px] font-semibold text-white">
                       {field.label}
                     </span>
                     <input
@@ -112,14 +93,14 @@ export const DesignsRegisterStepContent = forwardRef<
                           ? setName(event.target.value)
                           : setEmail(event.target.value)
                       }
-                      className={`h-[55.529px] [@media(min-width:1024px)_and_(max-height:860px)]:h-[46px] rounded-[11.094px] border border-yellow-lemon bg-transparent px-[17.75px] font-inter text-[17.75px] leading-normal tracking-[-0.3467px] text-white outline-none transition focus:border-yellow-lemon focus:ring-2 focus:ring-yellow-lemon/20 placeholder:text-white/70 ${
+                      className={`dz-field ${
                         emailLocked ? "cursor-not-allowed opacity-70" : ""
                       }`}
                     />
                     {emailLocked ? (
                       <span
                         id="designs-email-locked"
-                        className="font-inter text-[12px] leading-normal text-white/60"
+                        className="font-inter text-[13px] leading-normal text-white/75"
                       >
                         This is your sign-in email. Contact support to change it.
                       </span>
@@ -128,8 +109,8 @@ export const DesignsRegisterStepContent = forwardRef<
                 );
               })}
 
-              <label className="flex flex-col gap-[8px]">
-                <span className="font-inter text-[15.531px] font-semibold leading-[22.188px] tracking-[-0.1668px] text-white">
+              <label className="flex flex-col gap-1.5">
+                <span className="font-source-sans text-[15px] font-semibold text-white">
                   {DESIGNS_REGISTER_STEP.phoneLabel}
                 </span>
                 <PhoneInput
@@ -147,7 +128,7 @@ export const DesignsRegisterStepContent = forwardRef<
                   inputProps={{ "data-clarity-mask": "true" }}
                 />
               </label>
-              <p className="-mt-1 font-inter text-[12.5px] leading-[18px] text-white/75">
+              <p className="-mt-1 font-inter text-[13px] leading-[18px] text-white/80">
                 We’ll text this number about your quote and installation, such as appointment times and payment links. No marketing. Reply STOP to opt out.
               </p>
 
@@ -158,7 +139,7 @@ export const DesignsRegisterStepContent = forwardRef<
                   type="checkbox"
                   checked={marketingConsent}
                   onChange={(event) => setMarketingConsent(event.target.checked)}
-                  className="mt-[3px] size-[18px] shrink-0 accent-yellow-lemon"
+                  className="mt-px size-5 shrink-0 accent-[#fde047]"
                 />
                 <span className="font-inter text-[14px] leading-[20px] text-white/85">
                   Send me tips, rebate updates and offers about my design by
@@ -168,7 +149,7 @@ export const DesignsRegisterStepContent = forwardRef<
 
               {/* Privacy Act collection notice (APP 5). Link the full privacy
                   policy here once that page exists. */}
-              <p className="font-inter text-[12px] leading-[18px] text-white/60">
+              <p className="font-inter text-[12.5px] leading-[18px] text-white/75">
                 EasyLink Solar uses these details to save your design, email
                 you a link to it, and contact you about your quote. We share
                 them with the installer who quotes your system and with the
@@ -177,8 +158,6 @@ export const DesignsRegisterStepContent = forwardRef<
                 visit.
               </p>
             </form>
-          </div>
-        </div>
       </div>
     </div>
   );

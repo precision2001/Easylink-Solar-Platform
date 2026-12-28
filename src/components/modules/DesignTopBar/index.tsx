@@ -14,6 +14,8 @@ const LANGUAGES: { value: Lang; label: string; flag: string }[] = [
 export type DesignTopBarCenter = {
   title: string;
   subtitle: string;
+  /** A small picture beside the title (the design platform: the chosen site). */
+  imageSrc?: string;
 };
 
 type DesignTopBarProps = {
@@ -65,10 +67,15 @@ export function DesignTopBar({ center, className = "" }: DesignTopBarProps = {})
       </div>
 
       {center ? (
-        <p className="relative min-w-0 flex-1 text-center font-source-sans text-[14px] leading-[20px] text-white sm:text-[16px] sm:leading-[22px]">
-          <span className="font-bold text-white">{center.title}</span>
-          <span className="hidden text-white/60 sm:inline"> — {center.subtitle}</span>
-        </p>
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-3 font-source-sans text-white">
+          {center.imageSrc ? (
+            <Image src={center.imageSrc} alt="" width={96} height={68} unoptimized className="hidden h-[60px] w-auto sm:block" />
+          ) : null}
+          <div className="min-w-0 text-center sm:text-left">
+            <h1 className="line-clamp-2 text-balance text-[clamp(16px,2.2vw,30px)] font-extrabold leading-[1.15]">{center.title}</h1>
+            <p data-clarity-mask="true" className="hidden truncate text-[15px] leading-snug text-white/80 sm:block">{center.subtitle}</p>
+          </div>
+        </div>
       ) : null}
 
       <div className="flex h-full shrink-0 items-center gap-[16px] z-20">

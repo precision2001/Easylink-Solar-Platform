@@ -1,0 +1,100 @@
+/*
+ * The design platform's look: night-navy glass over the circuit board, white
+ * text, sun yellow for the customer's own choices and results, cyan for help.
+ * Smallest text is 12px; body text on glass is at least 4.5:1.
+ */
+.dz-panel {
+  border: 1px solid rgba(142, 205, 255, 0.24);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(16, 36, 78, 0.86), rgba(5, 13, 34, 0.92));
+  box-shadow: 0 18px 50px rgba(0, 4, 18, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.dz-card {
+  border: 1px solid rgba(142, 205, 255, 0.16);
+  border-radius: 16px;
+  background: rgba(142, 190, 255, 0.07);
+}
+
+.dz-title {
+  font-family: var(--font-source-sans), Arial, sans-serif;
+  font-weight: 800;
+  line-height: 1.12;
+  color: #fff;
+  text-wrap: balance;
+}
+
+.dz-note {
+  color: rgba(226, 238, 255, 0.82);
+}
+
+.dz-value {
+  border-radius: 10px;
+  background: #fde047;
+  color: #14181f;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dz-field {
+  height: 52px;
+  width: 100%;
+  border: 1.5px solid rgba(160, 208, 255, 0.45);
+  border-radius: 14px;
+  background: rgba(4, 12, 32, 0.6);
+  padding: 0 16px;
+  font-size: 17px;
+  color: #fff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.dz-field::placeholder {
+  color: rgba(214, 230, 255, 0.55);
+}
+
+.dz-field:focus {
+  border-color: #fde047;
+  box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.18);
+}
+
+.dz-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(142, 205, 255, 0.4) transparent;
+}
+
+/* The sun that travels along the progress line. */
+.dz-sun {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf2 0 32%, #ffe14d 48%, #f7a30a 100%);
+  box-shadow: 0 0 14px 4px rgba(255, 214, 70, 0.75), 0 0 46px 14px rgba(255, 160, 20, 0.35);
+}
+
+.dz-form {
+  background: linear-gradient(160deg, #10244e, #050d22);
+}
+
+/* The phone number field, on glass. */
+.dz-form .designs-phone-field .form-control {
+  border-color: rgba(160, 208, 255, 0.45) !important;
+  border-radius: 14px !important;
+  height: 52px !important;
+}
+.dz-form .designs-phone-field .form-control:focus {
+  border-color: #fde047 !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dz-rise {
+    animation: dz-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  @keyframes dz-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+}

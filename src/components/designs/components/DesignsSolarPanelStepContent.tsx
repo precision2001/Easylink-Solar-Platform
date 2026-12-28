@@ -1400,22 +1400,20 @@ export const DesignsSolarPanelStepContent = forwardRef<
     // notes under the metrics grow (after Save Roof), the left window scrolls
     // inside itself instead of pushing the page — the map window and its
     // buttons never leave the screen (2A Delhi St, 31 Oct 2026).
-    <div className="relative z-10 mx-auto flex w-full max-w-[1446px] flex-1 flex-col justify-center px-4 py-6 sm:px-8 sm:py-8 lg:h-full lg:min-h-0 lg:px-[81px] lg:py-[clamp(12px,3vh,32px)]">
-      <div className="mx-auto grid w-full max-w-[1278px] grid-cols-1 gap-5 lg:h-full lg:max-h-[min(640px,100%)] lg:min-h-0 lg:grid-cols-[591fr_649fr] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch lg:gap-[58px]">
+    <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-center px-4 py-3 sm:px-8 lg:h-full lg:min-h-0 lg:px-12">
+      <div className="mx-auto grid w-full grid-cols-1 gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(380px,440px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
         {/* ── Left panel ── */}
-        <div className="flex w-full min-w-0 items-center rounded-[46px] border-[3px] border-design-accent-cyan bg-linear-to-r from-yellow-lemon to-orange-amber px-6 py-8 shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)] sm:px-10 sm:py-10 lg:h-full lg:min-h-0 lg:overflow-hidden lg:px-[30px] lg:py-[24px]">
-          <div className="mx-auto flex w-full max-w-[514px] flex-col items-center gap-6 sm:gap-[32px] lg:max-h-full lg:gap-[20px] lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:py-1 lg:[scrollbar-width:thin] lg:[scrollbar-color:rgba(11,42,74,0.45)_transparent]">
+        <div className="dz-panel dz-rise order-2 flex w-full min-w-0 items-start p-4 lg:order-none lg:h-full lg:min-h-0 lg:overflow-hidden lg:p-5">
+          <div className="mx-auto dz-scroll flex w-full flex-col items-center gap-4 lg:max-h-full lg:overflow-y-auto lg:overscroll-contain lg:px-1">
             {/* Title + description */}
-            <div className="flex max-w-[498px] flex-col items-center gap-[10px] text-center">
+            <div className="flex w-full flex-col gap-1">
               <h2
-                className="w-full font-source-sans text-[clamp(28px,4.8vw,40px)] font-bold capitalize leading-[1.05] text-white"
-                style={{ letterSpacing: "0.248px" }}
+                className="dz-title text-[clamp(24px,2.1vw,30px)]"
               >
                 {DESIGNS_SOLAR_PANEL_STEP.title}
               </h2>
               <div
-                className="font-source-sans text-[clamp(18px,2.4vw,22px)] font-normal capitalize leading-[1.35] text-black"
-                style={{ letterSpacing: "0.248px" }}
+                className="dz-note font-source-sans text-[16px] leading-[1.4]"
               >
                 {(existingSystem && cardTab === "existing"
                   ? ["Tell us about the solar already on your roof."]
@@ -1457,9 +1455,9 @@ export const DesignsSolarPanelStepContent = forwardRef<
               {metrics.map((metric) => (
                 <div
                   key={metric.id}
-                  className="flex h-[56px] items-center justify-between rounded-[12px] border-2 border-yellow-lemon bg-white px-[12px] pl-[14px]"
+                  className="dz-card flex min-h-[54px] items-center justify-between gap-3 px-3 pl-4"
                 >
-                  <span className="font-inter text-[14px] font-normal tracking-[-0.1504px] text-ink">
+                  <span className="font-source-sans text-[16px] text-white">
                     {batteryOnly && metric.id === "panels-fit" ? "Room for more panels (not quoted)" : metric.label}
                   </span>
 
@@ -1485,10 +1483,10 @@ export const DesignsSolarPanelStepContent = forwardRef<
                       }}
                       disabled={loading || !availablePanelLimit}
                       aria-label={metric.label}
-                      className="h-[36px] w-[92px] rounded-[6px] bg-[#FDE047] px-[12px] text-center font-inter text-[14px] font-semibold tracking-[-0.1504px] text-ink shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)] outline-none disabled:cursor-not-allowed disabled:opacity-70"
+                      className="dz-value h-[40px] w-[96px] px-3 text-center font-source-sans text-[18px] outline-none focus-visible:ring-4 focus-visible:ring-[#7fe3ff] disabled:cursor-not-allowed disabled:opacity-70"
                     />
                   ) : (
-                    <span className="rounded-[6px] bg-[#FDE047] px-[14px] py-[8px] font-inter text-[14px] font-semibold tracking-[-0.1504px] text-ink shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)]">
+                    <span className="shrink-0 whitespace-nowrap font-source-sans text-[20px] font-bold tabular-nums text-design-next">
                       {loading ? "..." : metric.value}
                     </span>
                   )}
@@ -1497,7 +1495,7 @@ export const DesignsSolarPanelStepContent = forwardRef<
             </div>
 
             {batteryOnly && existingSystem && !isEditing ? (
-              <div className="w-full rounded-[10px] bg-white/80 px-4 py-3 font-inter text-[12px] leading-[1.45] text-ink">
+              <div className="dz-card dz-note w-full px-4 py-3 font-source-sans text-[14px] leading-[1.45]">
                 <p className="font-semibold">
                   No new panels · battery for your existing {+existingSystemKw(existingSystem).toFixed(2)} kW system
                 </p>
@@ -1506,7 +1504,7 @@ export const DesignsSolarPanelStepContent = forwardRef<
             ) : null}
 
             {inverterSizing && !isEditing && !batteryOnly && (
-              <div className="w-full rounded-[10px] bg-white/80 px-4 py-3 font-inter text-[12px] leading-[1.45] text-ink">
+              <div className="dz-card dz-note w-full px-4 py-3 font-source-sans text-[14px] leading-[1.45]">
                 <p className="font-semibold">
                   {inverterSizing.arrayKw.toFixed(1)} kW of panels ·{" "}
                   {panelOrientation === "PORTRAIT" ? "portrait" : "landscape"}{" "}
@@ -1533,7 +1531,7 @@ export const DesignsSolarPanelStepContent = forwardRef<
                     : "three phase"}
                   .
                 </p>
-                <p className="text-ink/60">
+                <p className="text-white/70">
                   200% needs an inverter rated for it. Export up to {DESIGN_RULES.exportLimitKwPerPhase} kW per
                   phase.
                 </p>
@@ -1541,7 +1539,7 @@ export const DesignsSolarPanelStepContent = forwardRef<
             )}
 
             {!isEditing && lineCheckSummary.total > 0 && (
-              <p className="w-full rounded-[10px] bg-white/80 px-4 py-2 text-center font-inter text-[12px] font-medium text-ink">
+              <p className="dz-card dz-note w-full px-4 py-3 font-source-sans text-[14px] leading-[1.45]">
                 {roofSnapshot.analysis ? "Roof found by zooming into Google's satellite image. " : ""}
                 {savedFaceSet.source === "square-hip"
                   ? `${savedFaces.length} roof faces drawn from the walls by trigonometry (${
@@ -1571,14 +1569,14 @@ export const DesignsSolarPanelStepContent = forwardRef<
             )}
 
             {data?.estimated && (
-              <p className="w-full rounded-[10px] bg-white/70 px-4 py-2 text-center font-inter text-[12px] font-medium text-ink/70">
+              <p className="dz-card dz-note w-full px-4 py-3 font-source-sans text-[14px] leading-[1.45]">
                 Google Solar imagery is not available for this location yet.
                 These values are estimates based on typical Australian rooftops.
               </p>
             )}
 
             {isEditing && roofNeedsVerification && (
-              <p className="w-full rounded-[10px] border border-amber-300 bg-amber-50/90 px-4 py-2 text-center font-inter text-[12px] font-medium text-amber-900">
+              <p className="w-full rounded-[10px] border border-amber-300 bg-amber-50/90 px-4 py-2 font-source-sans text-[14px] font-medium text-amber-900">
                 This shape is a guess, not a traced roof — drag its corners
                 (or add/delete roofs) to match the satellite image before
                 saving.
@@ -1588,7 +1586,7 @@ export const DesignsSolarPanelStepContent = forwardRef<
             ) : null}
 
             {(loading || layersLoading || roofSnapshot.loading || (readingRoof && !hasInitializedRoof) || isGeneratingPanels) && (
-              <p className="animate-pulse font-inter text-[14px] font-medium text-white/80">
+              <p className="animate-pulse font-source-sans text-[16px] font-medium text-design-next">
                 {isGeneratingPanels
                   ? "Saving roof and generating solar panels..."
                   : layersLoading
@@ -1606,9 +1604,9 @@ export const DesignsSolarPanelStepContent = forwardRef<
         </div>
 
         {/* ── Right panel: map ── */}
-        <div className="w-full min-w-0 overflow-hidden rounded-[28px] border-[3px] border-design-accent-cyan shadow-[0px_0px_40px_0px_rgba(140,140,140,0.3)] lg:h-full lg:min-h-0">
+        <div className="w-full min-w-0 overflow-hidden rounded-[24px] border border-[#8ecdff]/40 shadow-[0_18px_50px_rgba(0,4,18,0.5)] lg:h-full lg:min-h-0">
           {/* Outer wrapper: overlays (RGB/Panels/Save) sit outside capture ref */}
-          <div className="relative aspect-[649/525] h-full w-full min-h-[280px] overflow-hidden rounded-[25px] lg:aspect-auto lg:min-h-0">
+          <div className="relative aspect-[649/525] h-full w-full min-h-[430px] overflow-hidden rounded-[25px] lg:aspect-auto lg:min-h-0">
             {/* Frozen while the AI reads the roof: no buttons or map until the
                 green roof is drawn (owner, 10 Nov 2026). Outside the capture
                 target, so it never shows in a saved picture. */}

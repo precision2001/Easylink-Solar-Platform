@@ -158,13 +158,13 @@ const TINT = {
   brandGold: "border-[rgba(255,245,170,0.85)] bg-[linear-gradient(133deg,rgba(255,239,98,0.95)_0%,rgba(255,200,40,0.93)_45%,rgba(247,141,0,0.93)_100%)]",
   /* Slate palette (owner's mock-up, 10 Nov 2026). */
   /** Steel blue glass (stat cards). */
-  steel: "border-[rgba(147,197,253,0.35)] bg-[linear-gradient(160deg,rgba(70,130,180,0.55)_0%,rgba(30,64,105,0.6)_100%)]",
+  steel: "border-[rgba(142,205,255,0.3)] bg-[linear-gradient(160deg,rgba(24,66,128,0.92),rgba(9,28,66,0.95))]",
   /** Grey slate glass (stat cards, panel tier, battery). */
-  slate: "border-white/20 bg-[linear-gradient(160deg,rgba(120,135,155,0.38)_0%,rgba(55,65,82,0.5)_100%)]",
+  slate: "border-[rgba(142,205,255,0.24)] bg-[linear-gradient(160deg,rgba(16,36,78,0.9),rgba(5,13,34,0.94))]",
   /** Deep navy (total price). */
   navy: "border-[rgba(96,165,250,0.35)] bg-[linear-gradient(160deg,rgba(18,52,110,0.92)_0%,rgba(10,30,70,0.95)_100%)]",
   /** Charcoal (25-year savings). */
-  charcoal: "border-white/15 bg-[linear-gradient(160deg,rgba(52,56,64,0.85)_0%,rgba(30,33,39,0.92)_100%)]",
+  charcoal: "border-[rgba(52,211,153,0.4)] bg-[linear-gradient(160deg,rgba(8,62,62,0.9),rgba(4,24,34,0.95))]",
 } as const;
 
 function Sheen() {
@@ -199,10 +199,10 @@ function ProposalStatCard({
   return (
     <div className={`${GLASS} ${TINT[variant]} flex min-w-0 flex-col items-center justify-center px-2 py-[clamp(4px,0.9vh,10px)]`}>
       <Sheen />
-      <p className="relative font-source-sans text-[11px] font-semibold uppercase tracking-[0.7px] text-white/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]">
+      <p className="relative font-source-sans text-[14px] font-semibold text-white/85">
         {label}
       </p>
-      <p className="relative font-source-sans text-[clamp(16px,2.4vh,22px)] font-bold leading-tight text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]">
+      <p className="relative font-source-sans text-[clamp(19px,3vh,28px)] font-extrabold leading-tight text-design-next">
         {value}
       </p>
     </div>
@@ -253,7 +253,7 @@ function ProposalSubMetric({
 }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center rounded-[10px] border border-white/10 bg-[#0B1A3A]/70 px-1 py-[clamp(2px,0.6vh,6px)]">
-      <p className="truncate font-inter text-[10.5px] text-white/60">{label}</p>
+      <p className="truncate font-source-sans text-[12px] text-white/75">{label}</p>
       <p className="font-source-sans text-[clamp(14px,2.1vh,18px)] font-semibold leading-tight">
         <span className={valueClassName ?? "text-white"}>{value}</span>
       </p>
@@ -279,11 +279,11 @@ function ExistingSolarCard({ existing, notes }: { existing: DesignExistingSystem
         <div className="rounded-[10px] border border-white/15 bg-white/[0.07] px-2.5 py-2 font-inter text-[11.5px] text-white/85">
           Inverter: {inverter} ({type}{existing.inverterKwAc ? `, ${existing.inverterKwAc} kW` : ""})
         </div>
-        <p className="font-inter text-[11px] leading-[1.4] text-white/75">
+        <p className="font-inter text-[13px] leading-[1.4] text-white/75">
           Battery only: your panels stay as they are, so no new panels are quoted and only battery STCs apply.
         </p>
         {notes.map((n) => (
-          <p key={n} className="font-inter text-[11px] leading-[1.4] text-white/75">
+          <p key={n} className="font-inter text-[13px] leading-[1.4] text-white/75">
             {n}
           </p>
         ))}
@@ -321,7 +321,7 @@ function PanelTierSelector({
               </span>
               <span className="min-w-0">
                 <span className="font-source-sans text-[13px] font-semibold text-white">Your pick</span>
-                <span className="block truncate font-inter text-[10.5px] text-white/70">{chosen.label}</span>
+                <span className="block truncate font-inter text-[13px] text-white/70">{chosen.label}</span>
               </span>
             </span>
             <span className="shrink-0 font-source-sans text-[12.5px] font-semibold text-yellow-lemon">
@@ -354,12 +354,12 @@ function PanelTierSelector({
                   <span className="flex items-center gap-1.5">
                     <span className="font-source-sans text-[13px] font-semibold text-white">{tier.label}</span>
                     {tier.recommended ? (
-                      <span className="rounded-full bg-yellow-lemon px-1.5 font-source-sans text-[8.5px] font-bold uppercase tracking-[0.4px] text-black">
+                      <span className="rounded-full bg-yellow-lemon px-1.5 font-source-sans text-[12px] font-bold uppercase tracking-[0.4px] text-black">
                         Recommended
                       </span>
                     ) : null}
                   </span>
-                  <span className="block truncate font-inter text-[10.5px] text-white/70">
+                  <span className="block truncate font-inter text-[13px] text-white/70">
                     {info?.[tier.id] ? `${info[tier.id].w}W · ${info[tier.id].model.replace(/\s*\d{3}W\b/, "")}` : `${tier.wattageLabel} · ${tier.brandModel}`}
                   </span>
                 </span>
@@ -465,7 +465,7 @@ function BatterySelector({
             >
               {inOptions ? (
                 <span
-                  className={`absolute left-1 top-1 flex h-[16px] min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
+                  className={`absolute left-1 top-1 flex h-[19px] min-w-[19px] items-center justify-center rounded-full px-1 text-[12px] font-bold ${
                     "bg-[#38BDF8] text-[#0B1E3F]"
                   }`}
                 >
@@ -497,17 +497,17 @@ function BatterySelector({
                 // Which batteries this option is: a small label each in the top-right corner (mark and name), even two of the same.
                 <span className={`pointer-events-none absolute top-1 flex max-w-[calc(100%-2.6rem)] flex-col items-end gap-[2px] ${inOptions && optionIds.length > 1 ? "right-4" : "right-1"}`}>
                   {models[battery.id].slice(0, 2).map((m, i) => (
-                    <span key={i} className={`inline-flex max-w-full items-center gap-1 rounded-full px-1.5 py-[1px] text-[9.5px] font-semibold leading-tight ${inOptions ? "bg-white/10 text-white/90" : "bg-black/20 text-white"}`} title={m.label}>
+                    <span key={i} className={`inline-flex max-w-full items-center gap-1 rounded-full px-1.5 py-[1px] text-[12px] font-semibold leading-tight ${inOptions ? "bg-white/10 text-white/90" : "bg-black/20 text-white"}`} title={m.label}>
                       <BatteryMark photo={m.photo} />
                       <span className="truncate">{m.label}</span>
                     </span>
                   ))}
-                  {models[battery.id].length > 2 ? <span className="text-[9px] text-white/70">+{models[battery.id].length - 2} more</span> : null}
+                  {models[battery.id].length > 2 ? <span className="text-[12px] text-white/70">+{models[battery.id].length - 2} more</span> : null}
                 </span>
               ) : null}
               {battery.label}
               {battery.id !== "none" && prices[battery.id] ? (
-                <span className={`text-[10px] font-normal ${inOptions ? "text-white/85" : "text-white/80"}`}>
+                <span className={`text-[12px] font-normal ${inOptions ? "text-white/85" : "text-white/80"}`}>
                   +{formatAud(prices[battery.id])}
                   {estimated.has(battery.id) ? " est." : ""}
                 </span>
@@ -546,7 +546,7 @@ function BatteryCompare({
         r.kwh > 0 ? (
           <>
             {formatBatteryKwh(r.quotedKwh)} kWh
-            {r.quotedKwh !== r.kwh ? <span className="block text-[10px] font-normal text-white/60">closest to {formatBatteryKwh(r.kwh)} kWh</span> : null}
+            {r.quotedKwh !== r.kwh ? <span className="block text-[12px] font-normal text-white/60">closest to {formatBatteryKwh(r.kwh)} kWh</span> : null}
             {r.model ? <span className="mt-0.5 block text-[14px] font-bold leading-snug text-white">{r.model}</span> : null}
           </>
         ) : (
@@ -558,7 +558,7 @@ function BatteryCompare({
       value: (r) => (
         <span className="text-[18px] font-bold text-yellow-lemon">
           {money(r.total)}
-          {r.estimated ? <span className="block text-[10px] font-normal text-white/70">estimate</span> : null}
+          {r.estimated ? <span className="block text-[12px] font-normal text-white/70">estimate</span> : null}
         </span>
       ),
     },
@@ -586,9 +586,9 @@ function BatteryCompare({
                 <th className="w-[140px]" />
                 {rows.map((r) => (
                   <th key={r.id} className={`rounded-t-[12px] px-3 pb-2 pt-3 text-center ${r.id === shownId ? "bg-white/[0.12]" : "bg-white/[0.05]"}`}>
-                    <span className="block text-[11px] font-semibold uppercase tracking-[0.8px] text-white/60">Option {r.letter}</span>
+                    <span className="block text-[13px] font-semibold uppercase tracking-[0.8px] text-white/60">Option {r.letter}</span>
                     {r.recommended ? (
-                      <span className="mt-1 inline-block rounded-full bg-yellow-lemon px-2 py-[1px] text-[10px] font-bold uppercase text-[#0B2A4A]">Recommended</span>
+                      <span className="mt-1 inline-block rounded-full bg-yellow-lemon px-2 py-[1px] text-[12px] font-bold uppercase text-[#0B2A4A]">Recommended</span>
                     ) : null}
                   </th>
                 ))}
@@ -1137,7 +1137,7 @@ export const DesignsProposalStepContent = forwardRef<
     // glass columns that share the remaining height (details, panel tier,
     // battery, price). Phones stack and scroll as before.
     <div className="flex w-full flex-1 self-stretch lg:h-full lg:min-h-0 lg:overflow-hidden">
-      <div className="relative z-10 mx-auto flex w-full max-w-[1446px] flex-col lg:h-full lg:min-h-0 gap-[clamp(6px,1.2vh,12px)] px-4 py-[clamp(4px,1vh,10px)] sm:px-8 lg:px-[81px]">
+      <div className="relative z-10 mx-auto flex w-full dz-rise max-w-[1600px] flex-col lg:h-full lg:min-h-0 gap-[clamp(6px,1.2vh,12px)] px-4 py-[clamp(4px,1vh,10px)] sm:px-8 lg:px-12">
         <div className="grid shrink-0 grid-cols-2 gap-[clamp(6px,1vw,12px)] lg:grid-cols-4">
           <ProposalStatCard label="System Size" value={proposal.summary.systemSize} variant="steel" />
           <ProposalStatCard label="Total Panels" value={proposal.summary.totalPanels} variant="slate" />
@@ -1231,7 +1231,7 @@ export const DesignsProposalStepContent = forwardRef<
           <div className={`${GLASS} ${TINT.navy} flex flex-col p-[clamp(8px,1.4vh,14px)] lg:min-h-0`}>
             <Sheen />
             <div className="relative flex flex-1 flex-col justify-evenly gap-1 text-center lg:min-h-0">
-              <p className="font-source-sans text-[11px] font-semibold uppercase tracking-[0.8px] text-white/85">
+              <p className="font-source-sans text-[13px] font-semibold uppercase tracking-[0.8px] text-white/85">
                 Total System Price
               </p>
               <p className="font-source-sans text-[clamp(26px,5vh,40px)] font-bold leading-[1.05]">
@@ -1243,7 +1243,7 @@ export const DesignsProposalStepContent = forwardRef<
                       : "Pricing…"}
                 </span>
               </p>
-              <p className="line-clamp-2 font-source-sans text-[10px] leading-[13px] text-white/70" aria-live="polite">
+              <p className="font-source-sans text-[12px] leading-[15px] text-white/80" aria-live="polite">
                 {pricingBlock
                   ? `${pricingBlock} Pick a battery size from the list, or your installer will quote it.`
                   : selectedQuote
@@ -1275,7 +1275,7 @@ export const DesignsProposalStepContent = forwardRef<
             <p className="relative font-source-sans text-[12px] font-semibold uppercase tracking-[0.8px] text-white/80">
               25-Year Net Savings
             </p>
-            <p className="relative font-source-sans text-[10px] leading-[13px] text-white/60">{NOMINAL_SAVINGS_LABEL}</p>
+            <p className="relative font-source-sans text-[12px] leading-[15px] text-white/75">{NOMINAL_SAVINGS_LABEL}</p>
             <p className="relative font-source-sans text-[clamp(26px,5vh,40px)] font-bold leading-[1.1]">
               <span className="bg-[linear-gradient(154.98deg,#34D399_0%,#2DD4BF_100%)] bg-clip-text text-transparent [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.35))]">
                 {pricedFigure(netSavings25yr != null ? formatAud(netSavings25yr) : "")}
