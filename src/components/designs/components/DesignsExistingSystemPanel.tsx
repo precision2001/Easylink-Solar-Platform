@@ -110,7 +110,7 @@ export function ExistingSystemTick({
       ? `We can see about ${detected.panelCount} panels on this roof: tick to use them`
       : "I already have solar panels on this roof";
   return (
-    <label className="flex h-[56px] w-full cursor-pointer items-center justify-between gap-[10px] rounded-[12px] border border-[#8ecdff]/40 bg-white px-[12px] pl-[14px]">
+    <label className="flex min-h-[56px] w-full shrink-0 cursor-pointer items-center justify-between gap-[10px] rounded-[12px] border border-[#8ecdff]/40 bg-white px-[12px] pl-[14px]">
       <span className="flex min-w-0 items-center gap-[12px]">
         <input
           type="checkbox"

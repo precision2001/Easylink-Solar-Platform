@@ -538,6 +538,8 @@ export const DesignsLocationStepContent = forwardRef<
                 options={{
                   disableDefaultUI: true,
                   zoomControl: true,
+                  // Mid-right: the bottom corner sits under the AI assistant button.
+                  zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_CENTER },
                   mapTypeId: DESIGNS_LOCATION_STEP.mapType,
                 }}
               />
