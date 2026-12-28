@@ -20,9 +20,10 @@ type DesignTopBarProps = {
   /** Step counter + title/subtitle shown between the logo and controls — kept
    * outside the scrollable step content so it never needs scrolling to see. */
   center?: DesignTopBarCenter;
+  className?: string;
 };
 
-export function DesignTopBar({ center }: DesignTopBarProps = {}) {
+export function DesignTopBar({ center, className = "" }: DesignTopBarProps = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const [language, setLanguage] = useState<Lang>("en-uk");
@@ -50,7 +51,7 @@ export function DesignTopBar({ center }: DesignTopBarProps = {}) {
     <div
       className={`flex w-[calc(100%-32px)] sm:w-[min(1284px,calc(100%-148px))] mx-auto ${
         center ? "items-center justify-between gap-4" : "items-start justify-between"
-      }`}
+      } ${className}`}
     >
       <div className={center ? "flex shrink-0 items-center gap-3" : "contents"}>
         <Image

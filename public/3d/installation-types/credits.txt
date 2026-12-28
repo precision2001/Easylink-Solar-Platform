@@ -1,0 +1,11 @@
+3D installation types on easylinksolar.com.au/designs
+
+Car: "Car Concept" by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH,
+from the Khronos glTF Sample Assets. Licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Changes: interior and logos
+removed, shape simplified, repainted.
+
+Building and ground materials: Poly Haven (https://polyhaven.com), CC0.
+Trees: made with EZ-Tree by Daniel Greenheck, MIT licence.
+Sky image: Poly Haven, from @pmndrs/assets, CC0.
+3D library: three.js, MIT licence.

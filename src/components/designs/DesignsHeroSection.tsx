@@ -397,7 +397,11 @@ export function DesignsHeroSection({
     number
   >;
 
-  const onNext = () => {
+  // Next on the type picker flies in to the chosen site first; a second press waits for it.
+  const leavingPropertyRef = useRef(false);
+
+  const onNext = async () => {
+    if (leavingPropertyRef.current) return;
     // Last step: Finish persists the design instead of advancing further —
     // this replaces what used to be a separate "Save changes" button on the
     // Proposal step itself, which just duplicated what Finish should do.
@@ -441,6 +445,9 @@ export function DesignsHeroSection({
           }),
         );
       }
+      leavingPropertyRef.current = true;
+      await propertyStepRef.current?.playExit();
+      leavingPropertyRef.current = false;
     }
     if (activeScreen === "address") {
       // The solar step needs a real address with map coordinates.
@@ -587,6 +594,7 @@ export function DesignsHeroSection({
   };
 
   const onBack = () => {
+    if (leavingPropertyRef.current) return;
     setActiveScreen((prev) => {
       const nextScreen =
         prev === "proposal"
@@ -622,6 +630,7 @@ export function DesignsHeroSection({
     >
       <DesignsHeroBackground variant={activeScreen === "proposal" ? "slate" : "circuit"} />
       <DesignTopBar
+        className="relative z-20" // above the type picker's 3D canvas, which fills this section
         center={
           activeScreen === "proposal"
             ? {

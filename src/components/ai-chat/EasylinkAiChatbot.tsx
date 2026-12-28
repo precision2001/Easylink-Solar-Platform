@@ -297,7 +297,7 @@ export function EasylinkAiChatbot() {
           pos ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : undefined
         }
         className={classNames(
-          "fixed z-[100] flex touch-none select-none items-center justify-center transition",
+          "ai-launcher fixed z-[100] flex touch-none select-none items-center justify-center transition",
           !pos && (aboveFooter ? "bottom-28 right-4 sm:right-6" : "bottom-6 right-6"),
           open
             ? "size-14 bg-navy-800 text-white hover:bg-navy-900 shadow-lg rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"

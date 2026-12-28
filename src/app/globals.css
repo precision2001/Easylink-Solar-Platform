@@ -5570,3 +5570,12 @@ html:has(.svc-page) {
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 3px;
 }
+
+/* The 3D type picker on phones: a smaller Easylink AI button, so it never covers a site's name. */
+@media (max-width: 639px) {
+  body:has([data-types-3d]) .ai-launcher {
+    scale: 0.7;
+    transform-origin: 100% 100%;
+    margin-right: -12px;
+  }
+}

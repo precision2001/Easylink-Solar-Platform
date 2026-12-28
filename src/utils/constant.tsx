@@ -395,45 +395,53 @@ export type DesignsPropertyType = {
   label: string;
   imageSrc: string;
   imageAlt: string;
+  /** One line under the title while this type is chosen. */
+  description: string;
 };
 
+/** Order chosen by the owner (29 Dec 2026); the 3D sites in DesignsPropertyWorld follow it. */
 export const DESIGNS_PROPERTY_TYPES: DesignsPropertyType[] = [
   {
     id: "residential",
     label: "Residential",
     imageSrc: "/images/home/solar-panel-design.png",
     imageAlt: "Residential solar panels on a house roof",
-  },
-  {
-    id: "commercial",
-    label: "Commercial",
-    imageSrc: "/images/home/solar-panel-design-2.png",
-    imageAlt: "Commercial building rooftop with solar panels",
-  },
-  {
-    id: "apartments",
-    label: "Apartments",
-    imageSrc: "/images/home/solar-panel-design-3.png",
-    imageAlt: "Apartment rooftop solar installation",
-  },
-  // Second row (23 Dec 2026), with the same pictures as the pipeline cards.
-  {
-    id: "farm",
-    label: "Solar Farm",
-    imageSrc: "/images/pipeline/solar-farm.webp",
-    imageAlt: "Rows of solar panels across a field",
+    description: "Panels and a battery for your home.",
   },
   {
     id: "solarBattery",
     label: "Solar & Battery Extension",
     imageSrc: "/images/pipeline/solar-battery.webp",
     imageAlt: "Solar panel with a battery",
+    description: "Add panels or storage to the system you already have.",
   },
   {
     id: "battery",
     label: "Battery Only",
     imageSrc: "/images/pipeline/home-battery.webp",
     imageAlt: "House with a home battery",
+    description: "Store power at home without adding panels.",
+  },
+  {
+    id: "commercial",
+    label: "Commercial",
+    imageSrc: "/images/home/solar-panel-design-2.png",
+    imageAlt: "Commercial building rooftop with solar panels",
+    description: "For the roof of an office, shop or warehouse.",
+  },
+  {
+    id: "apartments",
+    label: "Apartments",
+    imageSrc: "/images/home/solar-panel-design-3.png",
+    imageAlt: "Apartment rooftop solar installation",
+    description: "Rooftop solar shared by the building.",
+  },
+  {
+    id: "farm",
+    label: "Solar Farm",
+    imageSrc: "/images/pipeline/solar-farm.webp",
+    imageAlt: "Rows of solar panels across a field",
+    description: "Rows of ground-mounted panels on open land.",
   },
 ];
 
