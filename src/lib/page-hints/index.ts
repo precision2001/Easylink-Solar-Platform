@@ -33,7 +33,7 @@ const PAGES: Record<Portal, Record<string, string | undefined>> = {
     "/master/pipeline": O.pipeline, "/master/signals": O.signals, "/master/dispatch": O.dispatch,
     "/master/easylink-container": O.easylinkContainer, "/master/ai-bookings": O.easylinkContainer, "/master/booking-link": O.bookingLink,
     "/master/jobs": O.jobs, "/master/job-journeys": O.journeys, "/master/installers": O.installers, "/master/ready-sites": O.ready,
-    "/master/ready-deals": O.readyDeals, "/master/control-panels": O.controlPanels, "/master/ai-control": O.aiControl,
+    "/master/ready-deals": O.readyDeals, "/master/control-panels": O.controlPanels, "/master/insights": O.insights, "/master/ai-control": O.aiControl,
     "/master/ai-spend": O.aiSpend, "/master/live-journeys": O.aiJourneys, "/master/ai-approvals": O.aiApprovals,
     "/master/ai-decisions": O.aiDecisions, "/master/ai-screens": O.aiScreens, "/master/policies": O.aiPolicies,
     "/master/testing-autonomy": O.aiQuality, "/master/fleet-live": O.fleet, "/master/drone-flights": O.drone, "/master/vpp-trading": O.vpp,

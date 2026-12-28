@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/public/browser-settings/route";
 
 const json = (body: unknown, ok = true) => ({ ok, status: ok ? 200 : 500, json: async () => body });
-const SETTINGS = { backendApiBaseUrl: "https://api.test/api/v1", googleClientId: "id", livekitUrl: "wss://lk" };
+const SETTINGS = { backendApiBaseUrl: "https://api.test/api/v1", googleClientId: "id", livekitUrl: "wss://lk", clarityWebsiteId: "cw1", clarityPortalsId: "cp1" };
 
 beforeEach(() => vi.resetModules());
 afterEach(() => {
@@ -15,7 +15,10 @@ describe("browser settings", () => {
     vi.stubEnv("NEXT_PUBLIC_BACKEND_API_BASE_URL", "https://api.test/api/v1/");
     vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "id");
     vi.stubEnv("NEXT_PUBLIC_LIVEKIT_URL", "wss://lk");
+    vi.stubEnv("CLARITY_WEBSITE_ID", "cw1");
+    vi.stubEnv("CLARITY_PORTALS_ID", "cp1");
     vi.stubEnv("GOOGLE_MAPS_API_KEY", "secret");
+    vi.stubEnv("CLARITY_WEBSITE_TOKEN", "secret-token");
     expect(await (await GET()).json()).toEqual(SETTINGS);
   });
 

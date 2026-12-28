@@ -93,7 +93,7 @@ const GROUPS: NavGroup[] = [
       { key: "quotes", label: "Quotes & Leads", icon: "file", href: "/master/quotes-leads" },
       { key: "pipeline", label: "Pipeline", icon: "layers", href: "/master/pipeline" },
       { key: "signals", label: "Signals", icon: "spark", href: "/master/signals" },
-      { key: "insights", label: "Insights · Clarity", icon: "eye" },
+      { key: "insights", label: "Insights · Clarity", icon: "eye", href: "/master/insights" },
     ],
   },
   {

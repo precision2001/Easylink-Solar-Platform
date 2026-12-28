@@ -69,6 +69,9 @@ export default function RootLayout({
       <body
         className={`${sourceSans.variable} ${outfit.variable} ${inter.variable} ${dmSans.variable} antialiased`}
         suppressHydrationWarning
+        // Microsoft Clarity masks every word and typed value on every page (recordings show layout,
+        // clicks and scrolling only). Set here so it is in force before Clarity loads.
+        data-clarity-mask="true"
       >
         <ReduxProvider>
           <TopProgressBar />

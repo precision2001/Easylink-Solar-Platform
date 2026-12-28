@@ -34,7 +34,7 @@ export default function CookiesPage() {
               <Link href="/privacy-policy#visits" className="font-semibold text-sky-700 underline">privacy policy</Link> explains website visits and approximate location, and the <Link href="/privacy-policy#ai" className="font-semibold text-sky-700 underline">AI section</Link> explains how AI uses activity.
             </P>
             <P>
-              We use Microsoft Clarity to understand how people use our website, such as which pages are visited, where people click and where they get stuck, so we can improve it. We set Clarity to hide sensitive fields, and card details are entered on our payment providers&apos; secure forms, which Clarity can&apos;t see. Microsoft may process this information outside Australia.
+              We use Microsoft Clarity to understand how people use our website, such as which pages are visited, where people click and where they get stuck, so we can improve it. We use Clarity on our website and in the customer, installer and EasyLink portals, and set it to hide every word on the page and anything you type, so it records layout, clicks and scrolling only. It isn&apos;t used if your browser sends a Do Not Track or Global Privacy Control signal. Card details are entered on our payment providers&apos; secure forms, which Clarity can&apos;t see. Microsoft may process this information outside Australia.
             </P>
             </>
           ),
