@@ -9,6 +9,7 @@ import {
   type AdQuoteTierId,
   type AdQuoteTiers,
 } from "@/lib/public/adQuoteCheckout";
+import { getBrowserSettings } from "@/lib/public/browserSettings";
 import { renderGoogleSignInButton } from "@/lib/public/googleIdentity";
 
 type Props = {
@@ -95,9 +96,8 @@ export function PricingCheckoutModal({ tierId, tierName, priceLabel, onClose }: 
     const host = buttonHostRef.current;
     if (!host) return;
 
-    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
-
-    void renderGoogleSignInButton(host, clientId, (idToken) => {
+    let active = true;
+    const onSignedIn = (idToken: string) => {
       setSubmitting(true);
       setError(null);
       void createAdQuoteCheckout({
@@ -112,11 +112,21 @@ export function PricingCheckoutModal({ tierId, tierName, priceLabel, onClose }: 
           setError(err instanceof Error ? err.message : "Could not start checkout");
           setSubmitting(false);
         });
-    }).catch((err: unknown) => {
-      setError(
-        err instanceof Error ? err.message : "Could not load Google sign-in",
-      );
-    });
+    };
+
+    void getBrowserSettings()
+      .then(({ googleClientId }) =>
+        active ? renderGoogleSignInButton(host, googleClientId, onSignedIn) : undefined,
+      )
+      .catch((err: unknown) => {
+        if (!active) return;
+        setError(
+          err instanceof Error ? err.message : "Could not load Google sign-in",
+        );
+      });
+    return () => {
+      active = false;
+    };
   }, [tierId]);
 
   const tier = tiers?.tiers.find((t) => t.id === tierId) ?? null;
