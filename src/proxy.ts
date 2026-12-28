@@ -25,7 +25,7 @@ import { requestBackendSsoCode } from "@/lib/customers/sso-issue-backend";
 
 const CUSTOMER_DASHBOARD = "/customers/dashboard";
 const CUSTOMER_LOGIN = "/customers/auth";
-const INSTALLER_DASHBOARD_HOME = "/installers/dashboard/home";
+const INSTALLER_DASHBOARD_HOME = "/installers/dashboard/today";
 const INSTALLER_LOGIN = "/installers/auth";
 
 function customerLoginRedirect(request: NextRequest, fromPath: string) {

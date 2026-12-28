@@ -117,7 +117,7 @@ export function InstallerChrome({ children }: { children: React.ReactNode }) {
               </svg>
             </button>
             <Link
-              href="/installers/dashboard/home"
+              href="/installers/dashboard/today"
               className="flex min-w-0 items-center gap-2 text-[#0F172A] no-underline lg:hidden"
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-[#F68A0A]">

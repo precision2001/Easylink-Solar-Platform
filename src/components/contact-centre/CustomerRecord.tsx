@@ -99,7 +99,7 @@ export function Timeline({ items, onOpenCall }: { items: TimelineItem[]; onOpenC
  * A customer's whole record: details, pinned notes, open follow-ups, notes and
  * the timeline. Staff and the customer's installer use the same view.
  */
-export function CustomerRecordView({ portal, leadId, compact }: { portal: Portal; leadId: string; compact?: boolean }) {
+export function CustomerRecordView({ portal, leadId, compact, activityOnly }: { portal: Portal; leadId: string; compact?: boolean; /** Just notes, to-dos and the timeline: the page around it shows the rest. */ activityOnly?: boolean }) {
   const api = cc(portal);
   const [rec, setRec] = useState<Rec | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -128,7 +128,7 @@ export function CustomerRecordView({ portal, leadId, compact }: { portal: Portal
 
   return (
     <div className="flex flex-col gap-4">
-      {!compact && (
+      {!compact && !activityOnly && (
         <section className="flex flex-wrap items-start justify-between gap-4 rounded-[14px] border border-[#E3E8EF] bg-white p-5">
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="m-0 font-source-sans text-[26px] font-bold text-[#0F172A]">{l.name}</h1>
@@ -168,13 +168,13 @@ export function CustomerRecordView({ portal, leadId, compact }: { portal: Portal
         </section>
       )}
 
-      {!compact && <CustomerProposal portal={portal} leadId={leadId} lead={{ name: l.name, email: l.email, phone: l.phone, address: l.address }} />}
+      {!compact && !activityOnly && <CustomerProposal portal={portal} leadId={leadId} lead={{ name: l.name, email: l.email, phone: l.phone, address: l.address }} />}
 
       {/* Staff only: costs and margins never go to the installer portal. */}
-      {!compact && portal === "admin" && <DealFinancials leadId={leadId} />}
+      {!compact && !activityOnly && portal === "admin" && <DealFinancials leadId={leadId} />}
 
       {/* Wiring, device installation, circuit protection, CT routing, app: staff and the lead's installer. */}
-      {!compact && <TechnicalSection portal={portal} leadId={leadId} />}
+      {!compact && !activityOnly && <TechnicalSection portal={portal} leadId={leadId} />}
 
       <div className={`grid grid-cols-1 items-start gap-4 ${compact ? "" : "lg:grid-cols-[1fr_360px]"}`}>
         <section className="order-2 flex flex-col gap-3 rounded-[14px] border border-[#E3E8EF] bg-white p-5 lg:order-1">
