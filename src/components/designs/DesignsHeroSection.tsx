@@ -41,7 +41,6 @@ import {
   DesignsLocationStepContent,
   type DesignsLocationStepHandle,
 } from "./components/DesignsLocationStepContent";
-import { DesignsHeroBackground } from "./components/DesignsHeroBackground";
 import { DesignsHeroFooter } from "./components/DesignsHeroFooter";
 import {
   DesignsSolarPanelStepContent,
@@ -575,11 +574,10 @@ export function DesignsHeroSection({
     // Phones and tablets: the proposal grows and the page scrolls (12 Nov 2026:
     // its cards were squeezed into one screen); desktop keeps it on one screen.
     <section
-      className={`relative flex flex-col overflow-x-hidden ${
+      className={`dz-sky relative flex flex-col overflow-x-hidden ${
         activeScreen === "proposal" ? "min-h-[100dvh] lg:h-screen lg:overflow-hidden" : "h-screen overflow-hidden"
       }`}
     >
-      <DesignsHeroBackground />
       {worldMode ? (
         <DesignsWorldStage
           mode={worldMode}
@@ -589,6 +587,7 @@ export function DesignsHeroSection({
         />
       ) : null}
       <DesignTopBar
+        onLight
         className="relative z-20" // above the 3D canvas, which fills this section
         center={stepHeading}
       />
@@ -604,7 +603,7 @@ export function DesignsHeroSection({
       */}
       {editingDesignId ? (
         <div className="relative z-10 mx-auto w-full max-w-[1446px] px-4 pt-3 sm:px-8 lg:px-[81px]">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-solid border-design-accent-cyan bg-[rgba(255,255,255,0.08)] px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-solid border-design-accent-cyan bg-[#0b1736] px-4 py-2.5">
             <p className="font-source-sans text-[14px] leading-[21px] text-white/80">
               Editing your saved design. Your details and equipment are filled in
               below — finish the steps and save to update it.
@@ -624,20 +623,16 @@ export function DesignsHeroSection({
       ) : leadPrefill ? (
         <div className="relative z-10 mx-auto w-full max-w-[1446px] px-4 pt-3 sm:px-8 lg:px-[81px]">
           <div
-            className={`flex flex-wrap items-center justify-between gap-2 rounded-[14px] px-4 py-2.5 ${
-              activeScreen === "proposal"
-                ? "bg-[linear-gradient(90deg,#FDE047_0%,#FACC15_60%,#F5B50A_100%)] shadow-[0_4px_20px_rgba(250,204,21,0.25)]"
-                : "border-[1.5px] border-solid border-design-accent-cyan bg-[rgba(255,255,255,0.08)]"
-            }`}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-solid border-design-accent-cyan bg-[#0b1736] px-4 py-2.5"
           >
-            <p className={`font-source-sans text-[14px] leading-[21px] ${activeScreen === "proposal" ? "text-[#1F2937]" : "text-white/80"}`}>
+            <p className="font-source-sans text-[14px] leading-[21px] text-white/80">
               Designing for {leadPrefill.name || "this lead"}
               {leadPrefill.address ? ` · ${leadPrefill.address}` : ""}. Their
               details are filled in; Back changes the address or property type.
             </p>
             <Link
               href="/master/quotes-leads"
-              className={`font-source-sans text-[13px] font-medium uppercase tracking-[0.5px] underline ${activeScreen === "proposal" ? "text-[#1F2937]" : "text-white"}`}
+              className="font-source-sans text-[13px] font-medium uppercase tracking-[0.5px] text-white underline"
             >
               Back to leads
             </Link>
@@ -651,7 +646,7 @@ export function DesignsHeroSection({
       */}
       <div key={activeScreen} /* a new step opens at its top */ className="flex min-h-0 flex-1 items-center-safe overflow-y-auto">
         {hydrating || leadLocating ? (
-          <p className="relative z-10 mx-auto px-4 font-source-sans text-[16px] text-white/80">
+          <p className="relative z-10 mx-auto px-4 font-source-sans text-[16px] font-semibold text-[#0b1736]">
             {leadLocating ? `Finding ${leadPrefill?.address ?? "the address"}…` : "Loading your design…"}
           </p>
         ) : activeScreen === "start" ? (

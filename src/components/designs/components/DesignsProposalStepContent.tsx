@@ -146,7 +146,7 @@ function formatBill(n: number): string {
 
 /** Frosted glass card: translucent fill, blur, light edge, soft depth. */
 const GLASS =
-  "relative overflow-hidden rounded-[16px] border backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_32px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.18)]";
+  "relative overflow-hidden rounded-[16px] border bg-[#0b1736] shadow-[0_8px_28px_rgba(110,60,0,0.32),inset_0_1px_0_rgba(255,255,255,0.18)]";
 
 /** EasyLink tints for the glass: cyan/blue, gold/orange, the Solar Design blue→red, and neutral. */
 const TINT = {

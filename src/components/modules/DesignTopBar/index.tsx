@@ -23,9 +23,11 @@ type DesignTopBarProps = {
    * outside the scrollable step content so it never needs scrolling to see. */
   center?: DesignTopBarCenter;
   className?: string;
+  /** The page behind is light: navy text, and the yellow logo on a navy disc. */
+  onLight?: boolean;
 };
 
-export function DesignTopBar({ center, className = "" }: DesignTopBarProps = {}) {
+export function DesignTopBar({ center, className = "", onLight = false }: DesignTopBarProps = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const [language, setLanguage] = useState<Lang>("en-uk");
@@ -61,19 +63,19 @@ export function DesignTopBar({ center, className = "" }: DesignTopBarProps = {})
           alt="EasyLink Solar"
           width={isDesignPage ? 66 : 80}
           height={isDesignPage ? 66 : 80}
-          className="size-14 cursor-pointer opacity-90 sm:size-auto"
+          className={`size-14 cursor-pointer sm:size-auto ${onLight ? "rounded-full bg-[#0b1736] p-1.5 shadow-[0_8px_24px_rgba(90,50,0,0.3)]" : "opacity-90"}`}
           onClick={() => router.push("/")}
         />
       </div>
 
       {center ? (
-        <div className="flex min-w-0 flex-1 items-center justify-center gap-3 font-source-sans text-white">
+        <div className={`flex min-w-0 flex-1 items-center justify-center gap-3 font-source-sans ${onLight ? "text-[#0b1736]" : "text-white"}`}>
           {center.imageSrc ? (
             <Image src={center.imageSrc} alt="" width={96} height={68} unoptimized className="hidden h-[60px] w-auto sm:block" />
           ) : null}
           <div className="min-w-0 text-center sm:text-left">
             <h1 className="line-clamp-2 text-balance text-[clamp(16px,2.2vw,30px)] font-extrabold leading-[1.15]">{center.title}</h1>
-            <p data-clarity-mask="true" className="hidden truncate text-[15px] leading-snug text-white/80 sm:block">{center.subtitle}</p>
+            <p data-clarity-mask="true" className={`hidden truncate text-[15px] leading-snug sm:block ${onLight ? "" : "text-white/80"}`}>{center.subtitle}</p>
           </div>
         </div>
       ) : null}
@@ -82,7 +84,7 @@ export function DesignTopBar({ center, className = "" }: DesignTopBarProps = {})
         <button
           type="button"
           aria-label="Help"
-          className="grid size-[20px] place-items-center text-gold-2"
+          className={`grid size-[20px] place-items-center ${onLight ? "rounded-full bg-white/90 ring-[6px] ring-white/90 text-[#0b1736] [&_path]:stroke-[#0b1736]" : "text-gold-2"}`}
         >
           <Icon name="CircleQuestion" />
         </button>

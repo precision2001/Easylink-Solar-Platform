@@ -163,27 +163,28 @@ export function createInstallationWorld(o) {
       const sp = new T.Mesh(new T.ConeGeometry(1.4, 3.2, 24, 1, true), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { t: time }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;uniform float t;void main(){float a=fract(sin(floor(v.x*70.)*91.7)*431.+v.y*3.+t*3.);gl_FragColor=vec4(.8,.93,1.,(.08+.4*step(.72,a))*v.y);}' })); sp.position.y = -1.75; dr.add(sp); inner.add(dr);
       anim.push((t) => { const w = t * 0.4; dr.position.set(-2 + Math.sin(w) * 8.2, 7 + Math.sin(t * 2) * 0.15, 0.8 + Math.sin(w * 0.5) * 5.6); dr.rotation.z = -Math.cos(w) * 0.12; props.forEach((b, i) => { b.rotation.y = t * 31 + i; }); });
     }
-    return { inner, tick(t, s, e) { on.value = e; time.value = t; anim.forEach((f) => f(t, s, e)); } };
+    return { inner, tick(t, s, e) { on.value = Math.max(e, 0.8); // golden hour: every site is in daylight, the chosen one brightest
+      time.value = t; anim.forEach((f) => f(t, s, e)); } };
   }
 
   /* ---------- board, chips, light ---------- */
   const board = new T.Group(); S.add(board);
   const bt = tex(2048, 2048, (g, w) => {
-    g.fillStyle = '#04102a'; g.fillRect(0, 0, w, w); g.lineCap = 'round';
+    g.lineCap = 'round';
     const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
     for (let i = 0; i < 230; i++) {
       let x = Math.round(rnd() * 64) * 32, y = Math.round(rnd() * 64) * 32, d = Math.floor(rnd() * 4) * 2;
-      const n = 1 + Math.floor(rnd() * 3), c = ['#0c3a78', '#0f4f9b', '#0a2c5e'][i % 3];
+      const n = 1 + Math.floor(rnd() * 3), c = ['#a85a00', '#b86a00', '#c47a08'][i % 3];
       for (let b = 0; b < n; b++) {
         let a = x + (d % 4 ? b * 16 : 0), e = y + (d % 4 ? 0 : b * 16), k = d; g.strokeStyle = g.fillStyle = c; g.lineWidth = 4; g.beginPath(); g.moveTo(a, e);
         for (let s = 0; s < 3; s++) { const l = (2 + ((i * 7 + s * 5) % 5)) * 32; a += dirs[k][0] * l; e += dirs[k][1] * l; g.lineTo(a, e); k = (k + (s % 2 ? 7 : 1)) % 8; }
         g.stroke(); g.beginPath(); g.arc(a, e, 9, 0, 7); g.fill();
       }
     }
-    g.fillStyle = '#0d4484'; for (let i = 0; i < 16; i++) { const x = Math.round(rnd() * 60) * 32, y = Math.round(rnd() * 60) * 32; for (let a = 0; a < 5; a++) for (let b = 0; b < 4; b++) { g.beginPath(); g.arc(x + a * 26, y + b * 26, 6, 0, 7); g.fill(); } }
+    g.fillStyle = '#b86a00'; for (let i = 0; i < 16; i++) { const x = Math.round(rnd() * 60) * 32, y = Math.round(rnd() * 60) * 32; for (let a = 0; a < 5; a++) for (let b = 0; b < 4; b++) { g.beginPath(); g.arc(x + a * 26, y + b * 26, 6, 0, 7); g.fill(); } }
   });
   const fade = tex(256, 256, (g) => { const l = g.createRadialGradient(128, 128, 30, 128, 128, 128); l.addColorStop(0, '#fff'); l.addColorStop(0.5, '#bbb'); l.addColorStop(1, '#000'); g.fillStyle = l; g.fillRect(0, 0, 256, 256); });
-  const floor = new T.Mesh(new T.PlaneGeometry(46, 46), new T.MeshStandardMaterial({ color: 0x6f7482, map: bt, emissiveMap: bt, emissive: 0xffffff, emissiveIntensity: 0.24, alphaMap: fade, transparent: true, roughness: 0.95, metalness: 0, envMapIntensity: 0.15 }));
+  const floor = new T.Mesh(new T.PlaneGeometry(46, 46), new T.MeshBasicMaterial({ map: bt, alphaMap: fade, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -0.46; floor.receiveShadow = false; board.add(floor);
 
   S.add(new T.HemisphereLight(0x86aef5, 0x16233f, 0.62));
@@ -235,9 +236,9 @@ export function createInstallationWorld(o) {
     });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
     const m = new T.Mesh(g, new T.ShaderMaterial({
-      transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, on: { value: 0 }, head: { value: 0 } },
+      transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.NormalBlending, uniforms: { t: { value: 0 }, on: { value: 0 }, head: { value: 0 } },
       vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: 'varying vec2 u;uniform float t,on,head;void main(){float e=1.-abs(u.y*2.-1.);float core=smoothstep(.35,.8,e);float p=fract(u.x*.32-t*.9);float d=pow(p,5.);float lit=on*smoothstep(head,head-1.5,u.x);vec3 c=vec3(.03,.14,.32)*core;c+=lit*(vec3(1.,.62,.1)*core*.55+vec3(1.,.85,.4)*d*(core*1.6+e*.7));gl_FragColor=vec4(c,1.);}'
+      fragmentShader: 'varying vec2 u;uniform float t,on,head;void main(){float e=1.-abs(u.y*2.-1.);float core=smoothstep(.35,.8,e);float p=fract(u.x*.32-t*.9);float d=pow(p,5.);float lit=on*smoothstep(head,head-1.5,u.x);gl_FragColor=vec4(.55,.27,0.,core*(.22+lit*(.5+d*.5)));}'
     })); m.position.y = -0.43; board.add(m); return m;
   };
 
