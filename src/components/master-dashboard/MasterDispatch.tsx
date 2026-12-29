@@ -22,6 +22,10 @@ type InstallerMatch = {
   name: string;
   matchedServiceArea: boolean;
   warnings: string[];
+  /** Why they can't be sent an offer. */
+  blocked?: string | null;
+  /** Account not active: can't be assigned directly either. */
+  inactive?: boolean;
 };
 
 function formatExpiry(iso: string): string {
@@ -158,8 +162,9 @@ export function MasterDispatch() {
           </h1>
           <p className="mt-1 max-w-[70ch] text-[13px] leading-[20px] text-[#5B6B80]">
             Send a won lead to matched installers. The first to accept gets
-            it — or assign your own crew directly. Installer service areas
-            and accreditation warnings are real; there&apos;s no automated
+            it — or assign your own crew directly. Offers stop when an
+            installer&apos;s account isn&apos;t active or a required document is
+            missing or expired; there&apos;s no automated
             offer-expiry escalation, SMS/push delivery, or AI ranking behind
             this yet.
           </p>
@@ -342,7 +347,7 @@ export function MasterDispatch() {
                         <input
                           type="checkbox"
                           checked={checked}
-                          disabled={atLimit}
+                          disabled={atLimit || !!m.blocked}
                           onChange={() =>
                             setPicked((prev) => ({ ...prev, [m.id]: !prev[m.id] }))
                           }
@@ -358,7 +363,10 @@ export function MasterDispatch() {
                                 : "No matching service area on file"}
                             </span>
                           </div>
-                          {m.warnings.map((w) => (
+                          {m.blocked ? (
+                            <span className="text-[12px] font-bold text-[#991B1B]">Offers stopped: {m.blocked}</span>
+                          ) : null}
+                          {(m.blocked ? [] : m.warnings).map((w) => (
                             <span key={w} className="text-[12px] font-semibold text-[#92400E]">
                               {w}
                             </span>
@@ -366,7 +374,7 @@ export function MasterDispatch() {
                         </div>
                         <button
                           type="button"
-                          disabled={assigningId === m.id}
+                          disabled={assigningId === m.id || m.inactive}
                           onClick={() => assignCrew(m.id)}
                           className="h-8 shrink-0 rounded-[8px] border border-[#CBD5E1] px-2.5 text-[12px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50"
                         >
