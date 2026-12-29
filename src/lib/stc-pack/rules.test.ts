@@ -16,7 +16,7 @@ import {
   ruleSolarStcs,
   ruleSystemSize,
 } from "./rules";
-import { zoneForPostcode } from "./tables";
+import { priceFor, zoneForPostcode } from "./tables";
 import type { CompiledStcPack } from "./types";
 import { defaultAbn, defaultCec, defaultSpv } from "./adapters";
 
@@ -224,6 +224,18 @@ describe("contact details", () => {
   });
 });
 
+describe("STC price table", () => {
+  it("resolves a 2027-01-15 install to $39.47 non-provisional", () => {
+    expect(priceFor("2027-01-15")).toEqual({ dollars: 39.47, provisional: false });
+  });
+  it("still uses the $38 provisional fixture on 2026-12-31", () => {
+    expect(priceFor("2026-12-31")).toEqual({ dollars: 38, provisional: true });
+  });
+  it("keeps cents exact for 40 STCs at $39.47", () => {
+    expect(Math.round(40 * 39.47 * 100)).toBe(157880);
+  });
+});
+
 describe("discount", () => {
   it("passes when the form, the invoice and the price table agree", () => {
     expect(ruleDiscount(passingPack()).result).toBe("pass");
@@ -238,6 +250,36 @@ describe("discount", () => {
     const pack = passingPack();
     pack.discountOnFormCents = null;
     expect(ruleDiscount(pack).result).toBe("fix");
+  });
+  it("passes a 2027 install whose discount matches $39.47", () => {
+    const pack = packOn("2027-01-15", 39.47);
+    const result = ruleDiscount(pack);
+    expect(result.result).toBe("pass");
+    expect(result.finding).toContain("$39.47");
+  });
+  it("passes 40 STCs at $39.47 as $1578.80 exactly", () => {
+    const pack = packOn("2027-01-15", 39.47);
+    pack.hasBattery = false;
+    pack.solarStcsClaimed = 40;
+    pack.batteryStcsClaimed = 0;
+    pack.discountOnFormCents = 157880;
+    pack.discountOnInvoiceCents = 157880;
+    const result = ruleDiscount(pack);
+    expect(result.result).toBe("pass");
+    expect(result.finding).toContain("$1578.80");
+  });
+  it("fixes a 2027 discount that does not match the owner-set price", () => {
+    const pack = packOn("2027-01-15", 39.47);
+    pack.discountOnFormCents = 100;
+    pack.discountOnInvoiceCents = 100;
+    expect(ruleDiscount(pack).result).toBe("fix");
+  });
+  it("still uses the $38 provisional price for a 2026-12-31 install", () => {
+    const pack = packOn("2026-12-31", 38);
+    expect(ruleDiscount(pack).result).toBe("pass");
+    pack.discountOnFormCents = 100;
+    pack.discountOnInvoiceCents = 100;
+    expect(ruleDiscount(pack).result).toBe("check");
   });
 });
 
@@ -299,6 +341,16 @@ describe("compiled pack", () => {
     expect(report.checks.find((c) => c.key === "signatures")?.result).toBe("pass");
   });
 });
+
+function packOn(installDate: string, dollars: number): CompiledStcPack {
+  const pack = passingPack();
+  pack.installDate = installDate;
+  const stcs = (pack.solarStcsClaimed ?? 0) + (pack.batteryStcsClaimed ?? 0);
+  const cents = Math.round(stcs * dollars * 100);
+  pack.discountOnFormCents = cents;
+  pack.discountOnInvoiceCents = cents;
+  return pack;
+}
 
 function swapPanel(pack: CompiledStcPack, from: string, to: string): CompiledStcPack {
   const swap = (list: { kind: string; serial: string }[]) => list.map((s) => (s.kind === "panel" && s.serial === from ? { ...s, serial: to } : s));
