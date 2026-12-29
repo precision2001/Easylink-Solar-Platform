@@ -10,6 +10,7 @@ import { CartButton } from "@/components/cart/CartButton";
 import { DashboardNotificationBell } from "@/components/dashboard/DashboardNotificationBell";
 import { InstNav, installerPageLabel } from "@/components/installer/dashboard/InstNav";
 import { previewNoticeFor } from "@/components/installer/dashboard/previewScreens";
+import { PortalViewBar } from "@/components/installer/dashboard/PortalViewBar";
 import { GettingStarted } from "@/components/installer/dashboard/GettingStarted";
 
 /**
@@ -95,6 +96,7 @@ export function InstallerChrome({ children }: { children: React.ReactNode }) {
         ) : null}
 
         <div className="group/page flex min-w-0 flex-1 flex-col">
+          <PortalViewBar />
           {/*
             Top bar. Phones and tablets: menu, logo, cart, notifications.
             Large screens: just cart and notifications (the sidebar has the

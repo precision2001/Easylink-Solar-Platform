@@ -3,27 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AttentionBadge } from "@/components/compliance/NeedsAttention";
 import { Modal, Pill } from "@/components/jobs/ui";
+import { AddCrew, CrewActions, Files, InviteInstaller, ManageButtons, Notes } from "@/components/master-dashboard/installers/InstallerManage";
+import { btn, call, danger, day, primary, secondary, time } from "@/components/master-dashboard/installers/shared";
 import {
   ACTIONS, docsSummary, filterInstallers, needsAttention, STATUS_LABEL,
   type AccountAction, type AccountStatus, type DocCheck, type Filter, type HistoryRow, type InstallerAccount, type InstallerDetail,
 } from "@/lib/admin/installer-accounts";
 
-const API = "/api/admin/installer-admin";
-const TZ = "Australia/Sydney";
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
-const time = (iso: string) => new Date(iso).toLocaleString("en-AU", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: TZ });
-
-async function call<T>(path = "", method = "GET", body?: unknown): Promise<T> {
-  const r = await fetch(API + path, { method, cache: "no-store", ...(body !== undefined ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
-  const j = (await r.json().catch(() => ({}))) as { data?: T; message?: string };
-  if (!r.ok) throw new Error(j.message || "That didn't work. Try again.");
-  return j.data as T;
-}
-
-const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-4 text-[14px] font-bold disabled:cursor-not-allowed disabled:opacity-50";
-const primary = `${btn} bg-[#F68A0A] text-[#3B1D00] hover:bg-[#FF9A1F]`;
-const secondary = `${btn} border border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#64748B]`;
-const danger = `${btn} border border-[#E9A8A1] bg-white text-[#B42318] hover:bg-[#FEF2F2]`;
 const card = "flex min-w-0 flex-col gap-3 rounded-[14px] border border-[#E3E8EF] bg-white p-[18px]";
 
 const STATUS_TONE: Record<AccountStatus, "good" | "warn" | "bad" | "neutral"> = { ACTIVE: "good", WAITING: "warn", SUSPENDED: "bad", CLOSED: "neutral" };
@@ -42,6 +28,9 @@ const ASK: Record<AccountAction, { button: string; title: (n: string) => string;
 
 const shown = (i: InstallerAccount) => i.businessName || i.name;
 
+const PARTS = [["account", "Account"], ["documents", "Documents"], ["crew", "Crew"], ["notes", "Notes"], ["history", "History"]] as const;
+type Part = (typeof PARTS)[number][0];
+
 /** Operations > Installers: every installer account, what stops their job offers, and the changes staff can make. */
 export function MasterInstallers() {
   const [list, setList] = useState<InstallerAccount[] | null>(null);
@@ -56,6 +45,8 @@ export function MasterInstallers() {
   const [ask, setAsk] = useState<AccountAction | "reset" | null>(null);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  const [inviting, setInviting] = useState(false);
+  const [part, setPart] = useState<Part>("account");
   const [askError, setAskError] = useState<string | null>(null);
   const panel = useRef<HTMLElement>(null);
 
@@ -75,6 +66,11 @@ export function MasterInstallers() {
     setNotice(null);
     void loadDetail(id);
     if (window.innerWidth < 1280) setTimeout(() => panel.current?.scrollIntoView({ block: "start" }), 0);
+  }
+  function changed(message: string) {
+    setNotice(message);
+    void loadList();
+    if (pickedId) void loadDetail(pickedId);
   }
   function open(a: AccountAction | "reset") {
     setReason("");
@@ -122,9 +118,12 @@ export function MasterInstallers() {
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-6 pb-14 sm:px-8">
       <nav aria-label="Breadcrumb" className="text-[13px] text-[#5B6B80]">Installer network <span aria-hidden="true">/</span> <span className="font-semibold text-[#0F172A]">Installers</span></nav>
-      <div>
-        <h1 className="m-0 font-source-sans text-[28px] font-bold text-[#0F172A]">Installers</h1>
-        <p className="m-0 mt-1 max-w-[70ch] text-[14px] text-[#475569]">Approve new installers, check their documents, and suspend or close accounts.</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="m-0 font-source-sans text-[28px] font-bold text-[#0F172A]">Installers</h1>
+          <p className="m-0 mt-1 max-w-[70ch] text-[14px] text-[#475569]">Invite and approve installers, check their documents, see their portal and manage their accounts.</p>
+        </div>
+        <button type="button" className={primary} onClick={() => setInviting(true)}>Invite installer</button>
       </div>
       <div className="flex gap-2" role="group" aria-label="View">
         {(["installers", "history"] as const).map((t) => (
@@ -132,7 +131,7 @@ export function MasterInstallers() {
         ))}
       </div>
       {error ? <p role="alert" className="m-0 rounded-[10px] border border-[#FCA5A5] bg-[#FEF2F2] px-3 py-2 text-[14px] text-[#991B1B]">{error}</p> : null}
-      {notice ? <p role="status" className="m-0 rounded-[10px] border border-[#A7E3BD] bg-[#F0FDF4] px-3 py-2 text-[14px] font-semibold text-[#166534]">{notice}</p> : null}
+      {notice ? <p role="status" className={`m-0 rounded-[10px] border px-3 py-2 text-[14px] font-semibold ${/didn't|Wait|Try again/.test(notice) ? "border-[#F5C77E] bg-[#FFFBEB] text-[#78350F]" : "border-[#A7E3BD] bg-[#F0FDF4] text-[#166534]"}`}>{notice}</p> : null}
 
       {tab === "history" ? (
         <section className={card} aria-label="History"><History rows={history} all /></section>
@@ -180,11 +179,20 @@ export function MasterInstallers() {
                 <p className={`m-0 rounded-[10px] px-3 py-2 text-[14px] font-semibold ${picked.stops.length ? "bg-[#FEE2E2] text-[#7F1D1D]" : "bg-[#DCFCE7] text-[#14532D]"}`}>
                   {picked.stops.length ? `Job offers stopped: ${picked.stops.join(", ")}` : "Can get job offers"}
                 </p>
+                <div className="flex gap-1 overflow-x-auto border-b border-[#E3E8EF]" role="group" aria-label="Section">
+                  {PARTS.map(([key, label]) => {
+                    const complaints = key === "notes" ? info?.data?.notes.filter((n) => n.status === "open").length : 0;
+                    return <button key={key} type="button" aria-pressed={part === key} onClick={() => setPart(key)} className={`min-h-11 shrink-0 border-b-[3px] px-2.5 text-[14px] font-semibold ${part === key ? "border-[#F68A0A] text-[#0F172A]" : "border-transparent text-[#475569]"}`}>{label}{complaints ? ` (${complaints} open)` : ""}</button>;
+                  })}
+                </div>
+                {part === "account" ? (
+                  <>
                 <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[14px]" data-clarity-mask="true">
                   {([["Name", picked.name], ["Email", picked.email], ["Phone", picked.phone || "None"], ["Address", picked.address || "None"], ["Areas", picked.serviceAreas.join(", ") || "None set"], ["Plan", picked.plan ? PLAN[picked.plan] ?? picked.plan : "No membership"], ["Open leads", String(picked.openLeads)], ["Signed up", day(picked.createdAt)], ["Last active", picked.lastActiveAt ? day(picked.lastActiveAt) : "Not recorded"]] as const).map(([k, v]) => (
                     <div key={k} className="contents"><dt className="text-[#5B6B80]">{k}</dt><dd className="m-0 break-words">{v}</dd></div>
                   ))}
                 </dl>
+                    {info?.data ? <ManageButtons key={picked.id} i={picked} d={info.data} onDone={changed} /> : info?.error ? <p role="alert" className="m-0 text-[14px] text-[#B42318]">{info.error}</p> : <p className="m-0 text-[14px] text-[#5B6B80]">Loading…</p>}
                 <div className="flex flex-wrap gap-2">
                   {(picked.worksFor && picked.status === "ACTIVE" ? (["suspend"] as const) : ACTIONS[picked.status]).map((a) => (
                     <button key={a} type="button" disabled={busy} onClick={() => open(a)} className={ASK[a].danger ? danger : primary}>{ASK[a].button}</button>
@@ -192,6 +200,10 @@ export function MasterInstallers() {
                   {picked.status === "ACTIVE" || picked.status === "WAITING" ? <button type="button" disabled={busy} onClick={() => open("reset")} className={secondary}>Send password reset</button> : null}
                 </div>
 
+                  </>
+                ) : null}
+                {part === "documents" ? (
+                  <>
                 <h3 className="m-0 mt-2 text-[16px] font-bold">{picked.worksFor ? `${picked.worksFor}'s documents` : "Required documents"}</h3>
                 <ul className="m-0 list-none p-0">
                   {picked.docs.map((d) => (
@@ -208,26 +220,36 @@ export function MasterInstallers() {
                   </label>
                 ) : null}
 
-                <h3 className="m-0 mt-2 text-[16px] font-bold">Crew and licences</h3>
+                    <h3 className="m-0 mt-2 text-[16px] font-bold">Files</h3>
+                    {info?.data ? <Files files={info.data.files} /> : info?.error ? <p role="alert" className="m-0 text-[14px] text-[#B42318]">{info.error}</p> : <p className="m-0 text-[14px] text-[#5B6B80]">Loading…</p>}
+                  </>
+                ) : null}
+                {part === "crew" ? (
+                  <>
                 {!info ? <p className="m-0 text-[14px] text-[#5B6B80]">Loading…</p> : info.error ? <p role="alert" className="m-0 text-[14px] text-[#B42318]">{info.error}</p> : !info.data!.crew.length ? <p className="m-0 text-[14px] text-[#5B6B80]">No crew yet.</p> : (
                   <ul className="m-0 list-none p-0" data-clarity-mask="true">
                     {info.data!.crew.map((m) => (
                       <li key={m.id} className="border-t border-[#EEF2F6] py-2 text-[14px]">
-                        <b>{m.name}</b> <span className="text-[13px] text-[#5B6B80]">{m.role}{m.status === "invited" ? ", hasn't signed in yet" : ""}</span>
+                        <b>{m.name}</b> <span className="text-[13px] capitalize text-[#5B6B80]">{m.role}</span><span className="text-[13px] text-[#5B6B80]">{m.status === "invited" ? ", hasn't joined yet" : ""}</span>
                         <span className="mt-1 flex flex-wrap gap-1.5">{m.licences.length ? m.licences.map((l) => <Pill key={l.id} tone={l.state === "expired" ? "bad" : l.state === "expiring" ? "warn" : "good"}>{LICENCE[l.kind] ?? l.kind}{l.expiresAt ? `, ${l.state === "expired" ? "expired" : "expires"} ${day(l.expiresAt)}` : ""}</Pill>) : <span className="text-[13px] text-[#5B6B80]">No licences added</span>}</span>
+                        {info.data!.ownsBusiness ? <CrewActions installerId={picked.id} m={m} onDone={changed} /> : null}
                       </li>
                     ))}
                   </ul>
                 )}
 
-                <h3 className="m-0 mt-2 text-[16px] font-bold">History</h3>
-                {info?.data ? <History rows={info.data.history} /> : null}
+                    {info?.data ? (info.data.ownsBusiness && info.data.business ? <AddCrew installerId={picked.id} onDone={changed} /> : <p className="m-0 text-[13px] text-[#5B6B80]">{info.data.ownsBusiness ? "They need to open Crew in their portal once before you can add people." : "Change the team on the business owner's account."}</p>) : null}
+                  </>
+                ) : null}
+                {part === "notes" ? (info?.data ? <Notes key={picked.id} installerId={picked.id} notes={info.data.notes} onDone={changed} /> : info?.error ? <p role="alert" className="m-0 text-[14px] text-[#B42318]">{info.error}</p> : <p className="m-0 text-[14px] text-[#5B6B80]">Loading…</p>) : null}
+                {part === "history" ? <History rows={info?.data?.history ?? null} /> : null}
               </>
             )}
           </aside>
         </div>
       )}
 
+      {inviting ? <InviteInstaller onClose={() => setInviting(false)} onDone={(newId, message) => { setInviting(false); setSearch(""); setFilter("all"); void loadList().then(() => { pick(newId); setNotice(message); }); }} /> : null}
       {ask && picked ? (
         <Modal title={q ? q.title(picked.worksFor ? picked.name : shown(picked)) : "Send a password reset?"} onClose={close}>
           <form className="flex flex-col gap-4" onSubmit={(e) => (e.preventDefault(), void confirm())}>

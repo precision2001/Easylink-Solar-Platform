@@ -19,6 +19,7 @@ import {
   ADMIN_REFRESH_COOKIE,
   setAdminSessionCookies,
 } from "@/lib/auth/admin-cookies";
+import { VIEW_INFO_COOKIE, VIEW_TOKEN_COOKIE, belongsToView, viewHeaders } from "@/lib/auth/portal-view";
 import { SSO_ALLOWED_ORIGINS } from "@/lib/auth/portal-paths";
 import { safeReturnTarget } from "@/lib/auth/return-path";
 import { requestBackendSsoCode } from "@/lib/customers/sso-issue-backend";
@@ -260,7 +261,29 @@ function handlePartnerEmbed(request: NextRequest): NextResponse {
   return response;
 }
 
+/** Staff viewing an installer's portal. Null when this request isn't part of a view. */
+export function handlePortalView(request: NextRequest): NextResponse | null {
+  if (!request.cookies.has(VIEW_INFO_COOKIE)) return null;
+  const path = request.nextUrl.pathname;
+  if (!belongsToView(path, request.headers.get("referer"), request.headers.get("host"))) return null;
+  const token = request.cookies.get(VIEW_TOKEN_COOKIE)?.value;
+  if (!token || isAccessTokenExpired(token, 0)) {
+    if (path.startsWith("/api/")) return NextResponse.json({ message: "Your 30-minute view has ended." }, { status: 403 });
+    const ended = NextResponse.redirect(new URL("/master/installers", request.url));
+    ended.cookies.set(VIEW_INFO_COOKIE, "", { path: "/", maxAge: 0 });
+    return ended;
+  }
+  // Chat needs a token in the page, so it stays off while viewing.
+  if ((request.method !== "GET" && request.method !== "HEAD") || path === "/api/installers/ws-token") {
+    return NextResponse.json({ message: "You are viewing this portal. Nothing can be changed." }, { status: 403 });
+  }
+  return NextResponse.next({ request: { headers: viewHeaders(request, token) } });
+}
+
 export async function proxy(request: NextRequest): Promise<NextResponse> {
+  const view = handlePortalView(request);
+  if (view) return view;
+
   const { pathname } = request.nextUrl;
 
   // Customer documents and chat files are private: old public links go through
@@ -316,6 +339,8 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
 export const config = {
   matcher: [
+    // API calls pass through here only while staff are viewing an installer's portal.
+    { source: "/api/:path*", has: [{ type: "cookie", key: "installer_view_info" }] },
     "/uploads/customer-documents/:path*",
     "/uploads/chat/:path*",
     "/p/:path*",
