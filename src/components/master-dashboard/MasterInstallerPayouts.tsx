@@ -1,341 +1,208 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Pill } from "@/components/jobs/ui";
+import { Dialog, Text, danger, day, para, primary, secondary, send, time } from "@/components/master-dashboard/installers/shared";
+import { maySendMoney, mayStartRun, type StaffLevel } from "@/lib/admin/staff-levels";
 
-/**
- * Matches the Easylink Designer "Installer payouts" mock exactly
- * (InstallerPayouts.dc.html + its AISuggest card in approve mode).
- *
- * This app has no payout model yet — no RCTI runs, weekly lock windows,
- * installer statements or commission ledger — so the run table, KPIs and
- * history are the mock's sample data. The money maths below is the mock's
- * own: GST is derived from the ex-GST figures rather than hard-coded.
- */
+const API = "/api/admin/payout-runs";
+type Ready = { paymentId: string; installerId: string; installer: string; customer: string; description: string; amountMinor: number; receivedAt: string; jobDone: boolean | null; stop: string | null };
+type RunRow = { id: string; number: number; status: Status; createdAt: string; releasedAt: string | null; totalMinor: number; jobs: number; installers: number };
+type Status = "draft" | "approved" | "released" | "cancelled";
+type Item = { id: string; paymentId: string; installerId: string; installer: string; customer: string; description: string; amountMinor: number; status: "waiting" | "paid" | "dropped"; problem: string | null; jobDone: boolean | null; rcti: string | null };
+type Run = { id: string; number: number; status: Status; note: string | null; steps: { what: string; by: string | null; at: string }[]; items: Item[] };
+type Overview = { ready: Ready[]; runs: RunRow[]; paidThisFyMinor: number };
 
-const money = (n: number) =>
-  "$" + n.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-/** [installer, RCTI, approved jobs, ex GST] — exactly the mock's rows. */
-const RAW: [string, string, string, number][] = [
-  ["Solarman", "RCTI-0412", "JOB-3119, 3121, 3124, 3126", 14860],
-  ["[Electrical contractor]", "RCTI-0413", "JOB-3122", 1480],
-];
-
-const RUN = RAW.map(([n, id, jobs, ex]) => ({
-  n,
-  id,
-  jobs,
-  ex: money(ex),
-  gst: money(ex * 0.1),
-  tot: money(ex * 1.1),
-}));
-
-const SUM = RAW.reduce((a, r) => a + r[3], 0);
-
-const HELD = [
-  { t: "JOB-3112 · Solarman", d: "Missing CCEW and 4 photos", v: "$3,420" },
-  { t: "JOB-3128 · Solarman", d: "Ready to review", v: "$2,180" },
-  { t: "JOB-3130 · Solarman", d: "Ready to review · 1 recheck", v: "$1,930" },
-];
-
-const PAST = [
-  { d: "Fri 10 Oct", what: "Solarman RCTI-0408", v: "$5,480.00" },
-  { d: "Fri 3 Oct", what: "Solarman RCTI-0403", v: "$7,930.00" },
-  { d: "Fri 26 Sep", what: "Solarman RCTI-0397", v: "$3,420.00" },
-];
-
-/** A figure this app doesn't model yet (the mock leaves it as "$[total]"). */
-function Unbuilt() {
-  return (
-    <span title="Not built yet" className="cursor-help text-[#94A3B8]">
-      —
-    </span>
-  );
-}
-
-type AiState = null | "ok" | "edit" | "no";
-
-const AI_DONE: Record<Exclude<AiState, null>, { text: string; bg: string; fg: string }> = {
-  ok: { text: "Approved by you. The action ran and was logged.", bg: "#DCFCE7", fg: "#166534" },
-  edit: {
-    text: "Opened for editing. Your changes are logged as feedback to the agent.",
-    bg: "#F1F5F9",
-    fg: "#334155",
-  },
-  no: { text: "Rejected. Nothing ran; the agent will not retry this.", bg: "#FEE2E2", fg: "#991B1B" },
+const money = (minor: number) => (minor / 100).toLocaleString("en-AU", { style: "currency", currency: "AUD" });
+const sum = (xs: { amountMinor: number }[]) => xs.reduce((s, x) => s + x.amountMinor, 0);
+const STATUS: Record<Status, ["neutral" | "good" | "warn" | "info", string]> = { draft: ["warn", "Needs approval"], approved: ["info", "Approved, pay now"], released: ["good", "Paid"], cancelled: ["neutral", "Cancelled"] };
+const card = "flex min-w-0 flex-col gap-3 rounded-[14px] border border-[#E3E8EF] bg-white p-[18px]";
+const byInstaller = <T extends { installerId: string; installer: string }>(rows: T[]) => {
+  const m = new Map<string, T[]>();
+  for (const r of rows) m.set(r.installerId, [...(m.get(r.installerId) ?? []), r]);
+  return [...m.values()];
 };
+const Job = ({ done }: { done: boolean | null }) => (done === null ? <Pill>No job linked</Pill> : done ? <Pill tone="good">Install finished</Pill> : <Pill tone="warn">Install not finished</Pill>);
 
-function AiRctiCard() {
-  const [state, setState] = useState<AiState>(null);
-  const done = state ? AI_DONE[state] : null;
-
-  return (
-    <section
-      aria-label="AI suggestion"
-      className="flex w-full flex-col gap-2.5 rounded-[14px] border border-[#9CCFF3] bg-[#EEF7FE] px-4 py-3.5 text-[#0F172A]"
-    >
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B4A7A] px-2.5 py-[3px] text-[11px] font-bold uppercase tracking-[0.06em] text-white">
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0zM20 3v4M22 5h-4M4 17v2M5 18H3" />
-          </svg>
-          AI
-        </span>
-        <span className="text-[12px] font-semibold text-[#0B2540]">Finance agent</span>
-        <span className="flex-grow" />
-        <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[12px] font-bold text-[#92400E]">
-          Needs your OK
-        </span>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <strong className="text-[15px] leading-[1.35]">
-          Friday&apos;s RCTIs are reconciled. 1 adjustment needs approval
-        </strong>
-        <span className="text-[13px] leading-[1.5] text-[#334155]">
-          All 5 jobs have approved handover packs and matching orders. JOB-3127 has an extra A$180
-          for a second switchboard trip, logged by Ops on 14 Oct. Payouts over policy or with
-          adjustments always need a person.
-        </span>
-      </div>
-
-      <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] text-[#475569]">
-        <span>
-          <strong className="text-[#0F172A]">Used:</strong> handover approvals, sales orders, job
-          notes
-        </span>
-        <span>
-          <strong className="text-[#0F172A]">Rule:</strong> POL-SPEND-01 · adjustments need approval
-        </span>
-      </div>
-
-      {done ? (
-        <div
-          role="status"
-          className="flex flex-wrap items-center gap-2 rounded-[10px] px-3 py-2.5 text-[13px] font-semibold"
-          style={{ background: done.bg, color: done.fg }}
-        >
-          <span className="flex-grow">{done.text}</span>
-          <button
-            type="button"
-            onClick={() => setState(null)}
-            className="h-8 rounded-[8px] border border-current px-3 text-[12px] font-bold"
-          >
-            Undo
-          </button>
-          <span className="text-[12px] font-semibold">Decision DEC-918530</span>
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setState("ok")}
-            className="h-10 rounded-[10px] bg-[#0B4A7A] px-4 text-[13px] font-bold text-white"
-          >
-            Approve RCTIs
-          </button>
-          <button
-            type="button"
-            onClick={() => setState("edit")}
-            className="h-10 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 text-[13px] font-semibold text-[#0F172A]"
-          >
-            Edit first
-          </button>
-          <button
-            type="button"
-            onClick={() => setState("no")}
-            className="h-10 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 text-[13px] font-semibold text-[#991B1B]"
-          >
-            Reject
-          </button>
-          <span className="ml-auto text-[13px] font-semibold text-[#1565C0]">Why? DEC-918530</span>
-        </div>
-      )}
-    </section>
-  );
+/** One line per installer, for making the bank transfers. */
+function downloadCsv(run: Run) {
+  const cell = (v: string) => `"${(/^[=+\-@]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
+  const rows = byInstaller(run.items.filter((i) => i.status !== "dropped")).map((g) => [g[0]!.installer, (sum(g) / 100).toFixed(2), `EasyLink run ${run.number}`, g.map((i) => i.customer).join("; ")].map(cell).join(","));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([["Installer,Amount,Reference,Customers", ...rows].join("\r\n")], { type: "text/csv" }));
+  a.download = `payout-run-${run.number}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
 
+/** Operations > Installer payouts: choose paid jobs, approve, pay by bank transfer, mark paid. */
 export function MasterInstallerPayouts() {
-  const kpis = [
-    {
-      l: "This Friday (ex GST)",
-      v: money(SUM).replace(".00", ""),
-      s: "2 installers · 5 jobs",
-      c: "#475569",
-    },
-    { l: "On hold", v: "$3,420", s: "JOB-3112 · pack incomplete", c: "#991B1B" },
-    { l: "Under review", v: "$4,110", s: "2 Solarman packs", c: "#92400E" },
-    { l: "Paid this FY", v: null, s: "All linked installers", c: "#166534" },
-  ];
+  const [data, setData] = useState<Overview | null>(null);
+  const [level, setLevel] = useState<StaffLevel | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const [run, setRun] = useState<Run | null>(null);
+  const [ask, setAsk] = useState<"start" | "approve" | "release" | "cancel" | null>(null);
+  const [busy, setBusy] = useState(false);
 
+  const load = useCallback(() => send<Overview>(API).then((d) => (setData(d), setError(null)), (e: Error) => setError(e.message)), []);
+  useEffect(() => {
+    void load();
+    send<{ level: StaffLevel }>("/api/admin/staff-levels/me").then((r) => setLevel(r.level), () => {});
+  }, [load]);
+
+  const ready = useMemo(() => (data?.ready ?? []).filter((r) => !r.stop), [data]);
+  const stopped = useMemo(() => (data?.ready ?? []).filter((r) => r.stop), [data]);
+  const picked = ready.filter((r) => chosen.has(r.paymentId));
+  const toggle = (ids: string[], on: boolean) => setChosen((c) => { const n = new Set(c); for (const id of ids) if (on) n.add(id); else n.delete(id); return n; });
+
+  async function open(id: string) {
+    setNotice(null);
+    try {
+      setRun(await send<Run>(`${API}/${id}`));
+      window.scrollTo({ top: 0 });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "That didn't load");
+    }
+  }
+  async function takeOut(itemId: string) {
+    if (!run) return;
+    setBusy(true);
+    try {
+      setRun(await send<Run>(`${API}/${run.id}/items/${itemId}`, "DELETE"));
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "That didn't work");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const after = async (r: Run, message: string) => { setAsk(null); setRun(r); setNotice(message); setChosen(new Set()); await load(); };
+
+  const live = run?.items.filter((i) => i.status !== "dropped") ?? [];
+  const problems = run ? live.filter((i) => i.status === "waiting" && i.problem) : [];
   return (
-    <div className="flex min-h-full flex-col">
-      <header className="flex flex-wrap items-center gap-3 border-b border-[#E3E8EF] bg-white px-8 py-3.5">
-        <nav aria-label="Breadcrumb" className="flex-grow text-[13px] text-[#5B6B80]">
-          Installer network <span aria-hidden="true">/</span>{" "}
-          <span className="font-semibold text-[#0F172A]">Installer payouts</span>
-        </nav>
-        <span className="rounded-full bg-[#DBEAFE] px-2.5 py-[3px] text-[12px] font-bold text-[#1E40AF]">
-          Sample data
-        </span>
-      </header>
-
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-[18px] px-8 py-6 pb-14">
-        <div>
-          <h1 className="m-0 font-source-sans text-[28px] font-bold text-[#0F172A]">
-            Installer payouts
-          </h1>
-          <p className="mt-1 text-[13px] text-[#5B6B80]">
-            EasyLink pays linked installers every Friday by RCTI and adds the total to your account
-            statement
-          </p>
-        </div>
-
-        <div
-          className="grid gap-3.5"
-          style={{ gridTemplateColumns: "repeat(auto-fit, minmax(max(min(140px, 100%), calc(100% / 4 - 16px)), 1fr))" }}
-        >
-          {kpis.map((k) => (
-            <div
-              key={k.l}
-              className="flex flex-col gap-1 rounded-[14px] border border-[#E3E8EF] bg-white p-4"
-            >
-              <span className="text-[12px] font-semibold text-[#5B6B80]">{k.l}</span>
-              <span className="font-source-sans text-[28px] font-bold text-[#0F172A]">
-                {k.v === null ? <Unbuilt /> : k.v}
-              </span>
-              <span className="text-[12px] font-semibold" style={{ color: k.c }}>
-                {k.s}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <AiRctiCard />
-
-        <section
-          aria-label="This Friday"
-          className="flex flex-col gap-3 rounded-[14px] border border-[#E3E8EF] bg-white p-[18px]"
-        >
-          <div className="flex items-center">
-            <h2 className="m-0 flex-grow text-[16px] font-bold text-[#0F172A]">
-              Run · Fri 17 Oct 2026
-            </h2>
-            <span className="rounded-full bg-[#DBEAFE] px-2.5 py-[3px] text-[12px] font-bold text-[#1E40AF]">
-              Locks Thu 5 pm
-            </span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] border-collapse text-[13px]">
-              <thead>
-                <tr className="text-left text-[#475569]">
-                  <th className="border-b border-[#E3E8EF] p-2 font-semibold">Installer</th>
-                  <th className="border-b border-[#E3E8EF] p-2 font-semibold">RCTI</th>
-                  <th className="border-b border-[#E3E8EF] p-2 font-semibold">Approved jobs</th>
-                  <th className="border-b border-[#E3E8EF] p-2 text-right font-semibold">Ex GST</th>
-                  <th className="border-b border-[#E3E8EF] p-2 text-right font-semibold">GST</th>
-                  <th className="border-b border-[#E3E8EF] p-2 text-right font-semibold">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {RUN.map((r) => (
-                  <tr key={r.id}>
-                    <td className="border-b border-[#EEF2F6] px-2 py-2.5 font-semibold text-[#0F172A]">
-                      {r.n}
-                    </td>
-                    <td className="border-b border-[#EEF2F6] px-2 py-2.5 text-[#0F172A]">{r.id}</td>
-                    <td className="border-b border-[#EEF2F6] px-2 py-2.5 text-[#0F172A]">
-                      {r.jobs}
-                    </td>
-                    <td className="border-b border-[#EEF2F6] px-2 py-2.5 text-right tabular-nums text-[#0F172A]">
-                      {r.ex}
-                    </td>
-                    <td className="border-b border-[#EEF2F6] px-2 py-2.5 text-right tabular-nums text-[#0F172A]">
-                      {r.gst}
-                    </td>
-                    <td className="border-b border-[#EEF2F6] px-2 py-2.5 text-right font-bold tabular-nums text-[#0F172A]">
-                      {r.tot}
-                    </td>
-                  </tr>
-                ))}
-                <tr>
-                  <td className="px-2 py-2.5 font-bold text-[#0F172A]" colSpan={3}>
-                    Added to your statement
-                  </td>
-                  <td className="px-2 py-2.5 text-right font-bold tabular-nums text-[#0F172A]">
-                    {money(SUM)}
-                  </td>
-                  <td className="px-2 py-2.5 text-right font-bold tabular-nums text-[#0F172A]">
-                    {money(SUM * 0.1)}
-                  </td>
-                  <td className="px-2 py-2.5 text-right font-bold tabular-nums text-[#0F172A]">
-                    {money(SUM * 1.1)}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <div
-          className="grid items-start gap-4"
-          style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(420px, 100%), 1fr))" }}
-        >
-          <section
-            aria-label="Held and pending"
-            className="flex flex-col gap-2 rounded-[14px] border border-[#E3E8EF] bg-white p-[18px]"
-          >
-            <h2 className="m-0 text-[16px] font-bold text-[#0F172A]">Not in this run</h2>
-            {HELD.map((h) => (
-              <div
-                key={h.t}
-                className="flex items-center gap-2.5 border-b border-[#EEF2F6] py-2 last:border-0"
-              >
-                <span className="flex flex-grow flex-col">
-                  <span className="text-[14px] font-semibold text-[#0F172A]">{h.t}</span>
-                  <span className="text-[12px] text-[#5B6B80]">{h.d}</span>
-                </span>
-                <strong className="text-[14px] text-[#0F172A]">{h.v}</strong>
-                <Link href="/master/handover-review" className="text-[13px] font-semibold text-[#1565C0]">
-                  Review
-                </Link>
-              </div>
-            ))}
-          </section>
-
-          <section
-            aria-label="Past runs"
-            className="flex flex-col gap-2 rounded-[14px] border border-[#E3E8EF] bg-white p-[18px]"
-          >
-            <h2 className="m-0 text-[16px] font-bold text-[#0F172A]">Past runs</h2>
-            {PAST.map((p) => (
-              <div
-                key={p.what}
-                className="flex items-center gap-2.5 border-b border-[#EEF2F6] py-2 text-[13px] last:border-0"
-              >
-                <span className="flex-grow text-[#0F172A]">
-                  <strong>{p.d}</strong> · {p.what}
-                </span>
-                <span className="font-bold tabular-nums text-[#0F172A]">{p.v}</span>
-                <span className="rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[12px] font-bold text-[#166534]">
-                  Paid
-                </span>
-              </div>
-            ))}
-          </section>
-        </div>
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-6 pb-14 sm:px-8">
+      <nav aria-label="Breadcrumb" className="text-[13px] text-[#5B6B80]">Installer network <span aria-hidden="true">/</span> <span className="font-semibold text-[#0F172A]">Installer payouts</span></nav>
+      <div>
+        <h1 className="m-0 font-source-sans text-[28px] font-bold text-[#0F172A]">Installer payouts</h1>
+        <p className="m-0 mt-1 max-w-[75ch] text-[14px] text-[#475569]">Choose jobs customers have paid for, approve the run, pay each installer from your bank, then mark the run paid. EasyLink doesn&apos;t move the money for you.</p>
       </div>
+      {error ? <p role="alert" className="m-0 rounded-[10px] border border-[#FCA5A5] bg-[#FEF2F2] px-3 py-2 text-[14px] text-[#991B1B]">{error}</p> : null}
+      {notice ? <p role="status" className="m-0 rounded-[10px] border border-[#A7E3BD] bg-[#F0FDF4] px-3 py-2 text-[14px] font-semibold text-[#166534]">{notice}</p> : null}
+
+      {run ? (
+        <section className={card} aria-label={`Payout run ${run.number}`}>
+          <button type="button" className="self-start py-1 text-[14px] font-bold text-[#0B4A7A] hover:underline" onClick={() => (setRun(null), setNotice(null))}>Back to all payouts</button>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="m-0 font-source-sans text-[21px] font-bold">Run {run.number}</h2>
+            <Pill tone={STATUS[run.status][0]}>{STATUS[run.status][1]}</Pill>
+            <b className="ml-auto text-[21px] tabular-nums">{money(sum(live))}</b>
+          </div>
+          <p className="m-0 text-[13px] text-[#5B6B80]" data-clarity-mask="true">{run.steps.map((s) => `${s.what} by ${s.by ?? "someone"}, ${time(s.at)}`).join(". ")}.{run.note ? ` ${run.note}` : ""}</p>
+          {problems.length ? <p role="alert" className="m-0 rounded-[10px] border border-[#F5C77E] bg-[#FFFBEB] px-3 py-2 text-[14px] text-[#78350F]">{run.status === "approved" ? "Something changed since approval. Don't pay the jobs marked below; they won't be recorded." : "Take out the jobs marked below before you approve."}</p> : null}
+          <div data-clarity-mask="true">
+            {byInstaller(run.items).map((g) => (
+              <div key={g[0]!.installerId} className="border-t border-[#E3E8EF] py-3">
+                <div className="flex flex-wrap items-center gap-2 text-[15px]"><b className="flex-1">{g[0]!.installer}</b><b className="tabular-nums">{money(sum(g.filter((i) => i.status !== "dropped")))}</b></div>
+                <ul className="m-0 mt-1 list-none p-0">
+                  {g.map((i) => (
+                    <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-[14px]">
+                      <span className="min-w-0 flex-[1_1_220px]"><span className={i.status === "dropped" ? "text-[#5B6B80] line-through" : ""}>{i.customer}</span><span className="block text-[13px] text-[#5B6B80]">{i.description}</span>{i.problem ? <span className="block text-[13px] font-semibold text-[#B42318]">{i.problem}</span> : null}</span>
+                      {i.status === "waiting" ? <Job done={i.jobDone} /> : i.status === "paid" ? <Pill tone={i.rcti ? "good" : "warn"}>{i.rcti ?? "Paid, no tax invoice yet"}</Pill> : <Pill>Not paid</Pill>}
+                      <span className="min-w-[96px] text-right tabular-nums">{money(i.amountMinor)}</span>
+                      {run.status === "draft" && i.status === "waiting" && mayStartRun(level) ? <button type="button" disabled={busy} aria-label={`Take out ${i.customer}`} className="min-h-11 px-1 text-[13.5px] font-bold text-[#B42318] hover:underline" onClick={() => void takeOut(i.id)}>Take out</button> : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {run.status === "draft" && maySendMoney(level) ? <button type="button" className={primary} disabled={!live.length || !!problems.length} onClick={() => setAsk("approve")}>Approve run</button> : null}
+            {run.status === "approved" && maySendMoney(level) ? <button type="button" className={primary} onClick={() => setAsk("release")}>Mark as paid</button> : null}
+            {run.status === "approved" || run.status === "released" ? <button type="button" className={secondary} onClick={() => downloadCsv(run)}>Download payment list</button> : null}
+            {(run.status === "draft" || run.status === "approved") && mayStartRun(level) ? <button type="button" className={danger} onClick={() => setAsk("cancel")}>Cancel run</button> : null}
+          </div>
+          {(run.status === "draft" || run.status === "approved") && level && !maySendMoney(level) ? <p className="m-0 text-[13px] text-[#5B6B80]">Only an owner or finance can approve a run or mark it paid.</p> : null}
+        </section>
+      ) : !data ? (error ? null : <p className="m-0 text-[14px] text-[#5B6B80]">Loading…</p>) : (
+        <>
+          <dl className="m-0 grid gap-3 sm:grid-cols-3">
+            {([["Ready to pay", money(sum(ready)), `${ready.length} job${ready.length === 1 ? "" : "s"}`], ["Can't be paid yet", money(sum(stopped)), `${stopped.length} job${stopped.length === 1 ? "" : "s"}`], ["Paid this financial year", money(data.paidThisFyMinor), "Since 1 July"]] as const).map(([k, v, s]) => (
+              <div key={k} className={`${card} !gap-0.5`}><dt className="text-[13px] font-semibold text-[#5B6B80]">{k}</dt><dd className="m-0 font-source-sans text-[26px] font-bold tabular-nums">{v}</dd><dd className="m-0 text-[13px] text-[#5B6B80]">{s}</dd></div>
+            ))}
+          </dl>
+          <section className={card} aria-label="Ready to pay">
+            <h2 className="m-0 text-[18px] font-bold">Ready to pay</h2>
+            <p className="m-0 text-[13px] text-[#5B6B80]">Each amount is all the customer paid. No EasyLink fee is taken off.</p>
+            {!ready.length ? <p className="m-0 text-[14px] text-[#5B6B80]">Nothing to pay. Jobs appear here once a customer&apos;s payment to an installer comes in.</p> : (
+              <div data-clarity-mask="true">
+                {byInstaller(ready).map((g) => {
+                  const ids = g.map((r) => r.paymentId);
+                  return (
+                    <fieldset key={g[0]!.installerId} className="m-0 min-w-0 border-0 border-t border-solid border-[#E3E8EF] p-0 py-2">
+                      <legend className="sr-only">{g[0]!.installer}</legend>
+                      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] font-bold"><input type="checkbox" className="size-5 shrink-0 accent-[#B45F00]" checked={ids.every((x) => chosen.has(x))} onChange={(e) => toggle(ids, e.target.checked)} /><span className="flex-1">{g[0]!.installer}</span><span className="tabular-nums">{money(sum(g))}</span></label>
+                      {g.map((r) => (
+                        <label key={r.paymentId} className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 py-1 pl-8 text-[14px]">
+                          <input type="checkbox" className="size-5 shrink-0 accent-[#B45F00]" checked={chosen.has(r.paymentId)} onChange={(e) => toggle([r.paymentId], e.target.checked)} />
+                          <span className="min-w-0 flex-[1_1_200px]">{r.customer}<span className="block text-[13px] text-[#5B6B80]">{r.description}, received {day(r.receivedAt)}</span></span>
+                          <Job done={r.jobDone} /><span className="min-w-[96px] text-right tabular-nums">{money(r.amountMinor)}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  );
+                })}
+              </div>
+            )}
+            {picked.length && mayStartRun(level) ? <button type="button" className={`${primary} self-start`} onClick={() => setAsk("start")}>Start a run, {money(sum(picked))}</button> : null}
+          </section>
+          {stopped.length ? (
+            <section className={card} aria-label="Can't be paid yet">
+              <h2 className="m-0 text-[18px] font-bold">Can&apos;t be paid yet</h2>
+              <ul className="m-0 list-none p-0" data-clarity-mask="true">{stopped.map((r) => <li key={r.paymentId} className="flex flex-wrap gap-x-3 border-t border-[#EEF2F6] py-2 text-[14px]"><span className="min-w-0 flex-[1_1_240px]"><b>{r.customer}</b>, {r.installer}<span className="block text-[13px] text-[#B42318]">{r.stop}</span></span><span className="tabular-nums">{money(r.amountMinor)}</span></li>)}</ul>
+            </section>
+          ) : null}
+          <section className={card} aria-label="Runs">
+            <h2 className="m-0 text-[18px] font-bold">Runs</h2>
+            {!data.runs.length ? <p className="m-0 text-[14px] text-[#5B6B80]">No runs yet.</p> : (
+              <ul className="m-0 list-none p-0">{data.runs.map((r) => (
+                <li key={r.id} className="border-t border-[#EEF2F6]"><button type="button" onClick={() => void open(r.id)} className="flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 px-1 py-2 text-left text-[14px] hover:bg-[#F8FAFC]"><span className="flex-[1_1_200px]"><b className="text-[15px] text-[#0B4A7A]">Run {r.number}</b><span className="block text-[13px] text-[#5B6B80]">{day(r.releasedAt ?? r.createdAt)}, {r.jobs} job{r.jobs === 1 ? "" : "s"}</span></span><Pill tone={STATUS[r.status][0]}>{STATUS[r.status][1]}</Pill><b className="min-w-[96px] text-right tabular-nums">{money(r.totalMinor)}</b></button></li>
+              ))}</ul>
+            )}
+          </section>
+        </>
+      )}
+
+      {ask === "start" ? (
+        <Dialog title="Start a payout run?" submit="Start run" onClose={() => setAsk(null)} onSubmit={async (f) => after(await send<Run>(API, "POST", { paymentIds: picked.map((p) => p.paymentId), note: String(f.get("note")).trim() || null }), "Run started. An owner or finance approves it next.")}>
+          <p className={para}>{picked.length} job{picked.length === 1 ? "" : "s"} for {byInstaller(picked).length} installer{byInstaller(picked).length === 1 ? "" : "s"}, {money(sum(picked))}. Nothing is paid yet.{picked.some((p) => p.jobDone === false) ? " Some of these installs aren't finished." : ""}</p>
+          <Text label="Note (optional)" name="note" maxLength={200} />
+        </Dialog>
+      ) : null}
+      {run && ask === "approve" ? (
+        <Dialog title={`Approve ${money(sum(live))}?`} submit="Approve run" onClose={() => setAsk(null)} onSubmit={async () => after(await send<Run>(`${API}/${run.id}/approve`, "POST", {}), "Approved. Download the payment list, pay from your bank, then mark it paid.")}>
+          <p className={para}>Your name is recorded. No money moves until you pay each installer from your bank.{live.some((i) => i.jobDone === false) ? " Some of these installs aren't finished." : ""}</p>
+        </Dialog>
+      ) : null}
+      {run && ask === "release" ? (
+        <Dialog title="Mark this run as paid?" submit="Mark as paid" onClose={() => setAsk(null)} onSubmit={async (f) => {
+          const r = await send<Run>(`${API}/${run.id}/release`, "POST", { reference: String(f.get("reference")).trim() || null });
+          const before = new Set(live.map((i) => i.id));
+          const not = r.items.filter((i) => i.status === "dropped" && before.has(i.id)).length;
+          await after(r, `Run ${r.number} is marked paid.${not ? ` ${not} job${not === 1 ? " was" : "s were"} not recorded. Check the reasons below.` : ""}`);
+        }}>
+          <p className={para}>Only do this once you have made the bank transfers. Installers see these jobs as paid and their tax invoices are issued. This can&apos;t be undone.</p>
+          <Text label="Bank reference (optional)" name="reference" maxLength={200} />
+        </Dialog>
+      ) : null}
+      {run && ask === "cancel" ? (
+        <Dialog red title={`Cancel run ${run.number}?`} submit="Cancel run" onClose={() => setAsk(null)} onSubmit={async () => after(await send<Run>(`${API}/${run.id}/cancel`, "POST", {}), "Run cancelled. Its jobs are ready to pay again.")}>
+          <p className={para}>Its jobs go back to Ready to pay. Don&apos;t cancel if you have already paid any of them from your bank.</p>
+        </Dialog>
+      ) : null}
     </div>
   );
 }

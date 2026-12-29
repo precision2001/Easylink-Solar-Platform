@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AttentionBadge } from "@/components/compliance/NeedsAttention";
 import { Modal, Pill } from "@/components/jobs/ui";
 import { AddCrew, CrewActions, Files, InviteInstaller, ManageButtons, Notes } from "@/components/master-dashboard/installers/InstallerManage";
+import { InstallerPlan } from "@/components/master-dashboard/installers/InstallerPlan";
 import { btn, call, danger, day, primary, secondary, time } from "@/components/master-dashboard/installers/shared";
 import {
   ACTIONS, docsSummary, filterInstallers, needsAttention, STATUS_LABEL,
@@ -28,7 +29,7 @@ const ASK: Record<AccountAction, { button: string; title: (n: string) => string;
 
 const shown = (i: InstallerAccount) => i.businessName || i.name;
 
-const PARTS = [["account", "Account"], ["documents", "Documents"], ["crew", "Crew"], ["notes", "Notes"], ["history", "History"]] as const;
+const PARTS = [["account", "Account"], ["documents", "Documents"], ["crew", "Crew"], ["plan", "Plan"], ["notes", "Notes"], ["history", "History"]] as const;
 type Part = (typeof PARTS)[number][0];
 
 /** Operations > Installers: every installer account, what stops their job offers, and the changes staff can make. */
@@ -241,6 +242,7 @@ export function MasterInstallers() {
                     {info?.data ? (info.data.ownsBusiness && info.data.business ? <AddCrew installerId={picked.id} onDone={changed} /> : <p className="m-0 text-[13px] text-[#5B6B80]">{info.data.ownsBusiness ? "They need to open Crew in their portal once before you can add people." : "Change the team on the business owner's account."}</p>) : null}
                   </>
                 ) : null}
+                {part === "plan" ? (picked.worksFor ? <p className="m-0 text-[14px] text-[#5B6B80]">The plan is on {picked.worksFor}&apos;s account.</p> : <InstallerPlan key={picked.id} installerId={picked.id} onDone={changed} />) : null}
                 {part === "notes" ? (info?.data ? <Notes key={picked.id} installerId={picked.id} notes={info.data.notes} onDone={changed} /> : info?.error ? <p role="alert" className="m-0 text-[14px] text-[#B42318]">{info.error}</p> : <p className="m-0 text-[14px] text-[#5B6B80]">Loading…</p>) : null}
                 {part === "history" ? <History rows={info?.data?.history ?? null} /> : null}
               </>
