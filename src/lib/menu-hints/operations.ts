@@ -13,7 +13,7 @@ export const OPERATIONS_MENU_HINTS: Record<string, string> = {
   journeys: "Each customer's path from chosen design to STC claim and monitoring, step by step.",
   handover: "Check each installer's handover pack. Approving it releases their payout, your commission and STC lodgement.",
   payouts: "Installer payouts, paid every Friday by RCTI. See what's due, release payments and reissue RCTIs.",
-  installers: "Every installer company: profile, crew, service areas and document status, live.",
+  installers: "Every installer account: approve new ones, check documents and crew, send a password reset, suspend or close, and see who changed what.",
   ready: "Customers ready to install, offered to installers for a fixed fee. Each customer approves being passed on first.",
   readyDeals: "Installers' fixed-price deals for the website. Check equipment, price and postcodes before a deal goes live.",
   controlPanels: "One control panel for every customer and installer. See which settings are in force for them and what decided each one.",

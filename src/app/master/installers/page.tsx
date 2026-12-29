@@ -1,7 +1,7 @@
 "use client";
 
 import { MasterDistSidebar } from "@/components/master-dashboard/MasterDistSidebar";
-import { MasterInstallerRoster } from "@/components/master-dashboard/MasterInstallerRoster";
+import { MasterInstallers } from "@/components/master-dashboard/MasterInstallers";
 
 export default function MasterInstallersPage() {
   return (
@@ -10,7 +10,7 @@ export default function MasterInstallersPage() {
         <MasterDistSidebar active="installers" />
       </div>
       <main className="min-w-0 flex-[999_1_560px]">
-        <MasterInstallerRoster />
+        <MasterInstallers />
       </main>
     </div>
   );
