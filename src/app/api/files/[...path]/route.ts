@@ -12,7 +12,7 @@ import {
  * Customer documents and chat files, only for people who are signed in:
  * - a customer document: an installer, customer or EasyLink staff member whose
  *   document list for that customer includes this file;
- * - a business document: someone in that installer business;
+ * - a business document: someone in that installer business, or EasyLink staff;
  * - a chat file: anyone with a valid portal session (the name is random and
  *   only appears inside their conversation).
  * Old /uploads/… links are sent here by src/proxy.ts.
@@ -41,9 +41,12 @@ async function mayOpen(kind: PrivateKind, parts: string[]): Promise<boolean> {
   const portals = await signedInPortals();
   if (!portals.length) return false;
   if (kind === "business-documents") {
-    if (!portals.includes("installer")) return false;
-    const body = (await okJson("installer", `/installer-org/files/check?url=${encodeURIComponent(`/api/files/${kind}/${parts.join("/")}`)}`)) as { data?: { allowed?: boolean } } | null;
-    return body?.data?.allowed === true;
+    for (const p of portals) {
+      if (p === "customer") continue;
+      const body = (await okJson(p, `/installer-org/files/check?url=${encodeURIComponent(`/api/files/${kind}/${parts.join("/")}`)}`)) as { data?: { allowed?: boolean } } | null;
+      if (body?.data?.allowed === true) return true;
+    }
+    return false;
   }
   if (kind === "chat") {
     for (const p of portals) if (await okJson(p, "/users/me")) return true;

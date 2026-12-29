@@ -7,8 +7,13 @@ export type InstallerAccount = {
   status: AccountStatus; reason: string | null; blockOffers: boolean; docs: DocCheck[]; stops: string[];
 };
 export type HistoryRow = { id: string; at: string; installerId: string; installer: string; who: string; what: string; reason: string | null };
+export type Note = { id: string; kind: "note" | "complaint" | "message"; body: string; customer: string | null; status: string; outcome: string | null; by: string; at: string; resolvedBy: string | null; resolvedAt: string | null };
 export type InstallerDetail = {
-  crew: { id: string; name: string; role: string; status: string; licences: { id: string; kind: string; expiresAt: string | null; state: "valid" | "expiring" | "expired" | "no_expiry" }[] }[];
+  firstName: string; lastName: string; invitePending: boolean; ownsBusiness: boolean;
+  business: { name: string; abn: string | null; phone: string | null; email: string | null; address: string | null } | null;
+  files: { id: string; label: string; fileUrl: string | null; fileName: string | null; number: string | null; expiresAt: string | null; addedAt: string }[];
+  notes: Note[];
+  crew: { id: string; name: string; email: string; role: string; status: string; licences: { id: string; kind: string; expiresAt: string | null; state: "valid" | "expiring" | "expired" | "no_expiry" }[] }[];
   history: HistoryRow[];
 };
 export type AccountAction = "approve" | "decline" | "suspend" | "reactivate" | "close";
