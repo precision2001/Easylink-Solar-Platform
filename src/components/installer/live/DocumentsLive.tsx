@@ -52,7 +52,7 @@ export function DocumentsLive() {
   }
 
   async function remove(id: string, label: string) {
-    if (!window.confirm(`Remove ${label}? The file is deleted too.`)) return;
+    if (!window.confirm(`Remove ${label}? Your name is kept in the activity log.`)) return;
     setBusy(true);
     const r = await fetch(`/api/installers/org/me/documents/${id}`, { method: "DELETE" });
     if (!r.ok) setMsg("That didn't remove");
@@ -86,8 +86,8 @@ export function DocumentsLive() {
       {data && (
         <>
           {data.missing.length > 0 && (
-            <div className="rounded-xl border border-[#F5C26B] bg-[#FFF8EB] p-3 text-[13px]">
-              <strong>Still needed before EasyLink sends job offers:</strong> {data.missing.join(", ")}.
+            <div className="attention-glow rounded-xl border-2 border-[#DC2626] bg-[#FFF7ED] p-3 text-[14px] text-[#7F1D1D]">
+              <strong>Needs attention. Still needed before EasyLink sends job offers:</strong> {data.missing.join(", ")}.
             </div>
           )}
 
@@ -148,13 +148,12 @@ export function DocumentsLive() {
                       <span className="grow"><strong>{d.label}</strong>{d.number ? ` · ${d.number}` : ""}{d.expiresAt ? ` · expires ${day(d.expiresAt)}` : ""}</span>
                       <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${s[1]}`}>{s[0]}</span>
                       {d.fileUrl && <a href={d.fileUrl} target="_blank" rel="noopener">View</a>}
-                      {owner && <button type="button" className="text-[#B42318]" disabled={busy} onClick={() => remove(d.id, d.label)}>Remove</button>}
+                      <button type="button" className="text-[#B42318]" disabled={busy} onClick={() => remove(d.id, d.label)}>Remove</button>
                     </li>
                   );
                 })}
               </ul>
             )}
-            {owner ? (
               <form onSubmit={addDoc} className="mt-3 grid gap-2 rounded-xl bg-[#F8FAFC] p-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1 text-[13px]"><span className="font-semibold">Document</span>
                   <select name="kind" className={input} required defaultValue="">
@@ -166,9 +165,8 @@ export function DocumentsLive() {
                 <label className="flex flex-col gap-1 text-[13px]"><span className="font-semibold">Expiry date</span><input type="date" name="expiresAt" className={input} /></label>
                 <label className="flex flex-col gap-1 text-[13px]"><span className="font-semibold">File (PDF or photo)</span><input type="file" name="file" accept="application/pdf,image/*" className="text-[13px]" /></label>
                 <div className="sm:col-span-2"><button type="submit" className={primary} disabled={busy}>{busy ? "Uploading…" : "Add document"}</button>
-                  <span className="ml-2 text-[12px] text-[#5A6478]">Files are private to your business and EasyLink. You get reminders 60, 30 and 7 days before expiry.</span></div>
+                  <span className="ml-2 text-[12px] text-[#5A6478]">Anyone in your team can add or remove these. Files are private to your business and EasyLink. You get reminders 60, 30 and 7 days before expiry.</span></div>
               </form>
-            ) : <p className="m-0 mt-2 text-[12.5px] text-[#5A6478]">Only the business owner can add or remove documents.</p>}
           </section>
         </>
       )}

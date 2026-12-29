@@ -11,6 +11,8 @@ import { useCallback, useEffect, useState } from "react";
 type Cred = { id: string; kind: string; number: string; expiresAt: string | null; state: "valid" | "expiring" | "expired" | "no_expiry" };
 type Member = { id: string; name: string; email: string; phone: string | null; role: string; status: string; credentials: Cred[] };
 type Org = {
+  invite?: { id: string; business: string } | null;
+  inviteSent?: boolean;
   myRole: string;
   organisation: { name: string; abn: string | null; abnValid: boolean; phone: string | null; email: string | null; address: string | null };
   members: Member[];
@@ -48,6 +50,7 @@ export function InstallerTeam() {
   const [org, setOrg] = useState<Org | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [biz, setBiz] = useState({ name: "", abn: "", phone: "", email: "", address: "" });
   const [invite, setInvite] = useState({ name: "", email: "", phone: "", role: "crew" });
   const [cred, setCred] = useState<{ memberId: string; kind: string; number: string; expiresAt: string } | null>(null);
@@ -64,8 +67,11 @@ export function InstallerTeam() {
   async function run(fn: () => Promise<Org>) {
     setBusy(true);
     setError(null);
+    setNotice(null);
     try {
-      apply(await fn());
+      const next = await fn();
+      apply(next);
+      if (next.inviteSent === false) setError("They're added, but the invitation email didn't send. Use Send invitation again.");
       return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
@@ -85,6 +91,13 @@ export function InstallerTeam() {
         <p className="m-0 mt-1 text-[13.5px] text-[#39445A]">Add your crew, keep everyone&apos;s licences up to date, and check your business details. Expiring licences are flagged 60 days ahead.</p>
       </div>
       {error && <p className="rounded-xl bg-[#FEE2E2] px-4 py-3 text-[13px] text-[#7F1D1D]">{error}</p>}
+      {notice && <p role="status" className="m-0 rounded-xl bg-[#DCFCE7] px-4 py-3 text-[14px] font-semibold text-[#14532D]">{notice}</p>}
+      {org?.invite && (
+        <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#7DD3FC] bg-[#F0F9FF] px-4 py-3 text-[14px]">
+          <p className="m-0 min-w-0 flex-1"><b>{org.invite.business}</b> has invited you to join their team. You&apos;ll share their jobs and paperwork, and they&apos;ll see yours.</p>
+          <button type="button" disabled={busy} className={`${btn} bg-[#0B1A2E] text-white`} onClick={() => void run(() => call(`/api/installers/org/invites/${org.invite!.id}/accept`, "POST"))}>Accept</button>
+        </section>
+      )}
       {!org && !error && <p className="text-[13px] text-[#5A6478]">Loading…</p>}
 
       {org && org.alerts.length > 0 && (
@@ -110,7 +123,10 @@ export function InstallerTeam() {
               onSubmit={(e) => {
                 e.preventDefault();
                 void run(() => call("/api/installers/org/me/members", "POST", { ...invite, phone: invite.phone || null })).then((done) => {
-                  if (done) setInvite({ name: "", email: "", phone: "", role: "crew" });
+                  if (done) {
+                    setNotice(`${invite.name.trim()} is added.`);
+                    setInvite({ name: "", email: "", phone: "", role: "crew" });
+                  }
                 });
               }}
             >
@@ -137,7 +153,7 @@ export function InstallerTeam() {
                 <button type="submit" disabled={busy || invite.name.trim().length < 2 || !invite.email.includes("@")} className={`${btn} bg-[#F68A0A] text-[#1A1208]`}>
                   Add to team
                 </button>
-                <span className="text-[13px] text-[#5A6478]">No email is sent yet. Tell them to sign in to the installer portal with this email, then add their licences below.</span>
+                <span className="text-[13px] text-[#5A6478]">We email them an invitation to join. They choose their own password.</span>
               </div>
             </form>
           )}
@@ -162,14 +178,25 @@ export function InstallerTeam() {
                   ) : (
                     <span className="rounded-full bg-[#0B1A2E] px-2 py-0.5 text-[11px] font-bold text-white">{ROLE[m.role] ?? m.role}</span>
                   )}
-                  {m.status === "invited" && <span className="rounded-full bg-[#E0F2FE] px-2 py-0.5 text-[11px] font-bold text-[#0C4A6E]">Invited · joins when they sign in</span>}
+                  {m.status === "invited" && <span className="rounded-full bg-[#E0F2FE] px-2 py-0.5 text-[11px] font-bold text-[#0C4A6E]">Invited, hasn&apos;t joined yet</span>}
+                  {owner && m.status === "invited" && (
+                    <button type="button" className="min-h-8 text-[13px] font-bold text-[#0369A1]" disabled={busy} onClick={() => {
+                      setBusy(true);
+                      setError(null);
+                      setNotice(null);
+                      call(`/api/installers/org/me/members/${m.id}/invite`, "POST")
+                        .then((r) => (r.inviteSent === false ? setError("The email didn't send. Try again in a few minutes.") : setNotice(`Invitation sent again to ${m.email}.`)))
+                        .catch((e: unknown) => setError(e instanceof Error ? e.message : "The email didn't send"))
+                        .finally(() => setBusy(false));
+                    }}>Send invitation again</button>
+                  )}
                   {owner && m.role !== "owner" && (
                     <button
                       type="button"
                       className="ml-auto text-[12.5px] font-bold text-[#B91C1C]"
                       disabled={busy}
                       onClick={() => {
-                        if (window.confirm(`Remove ${m.name} from your team?`)) void run(() => call(`/api/installers/org/me/members/${m.id}`, "DELETE"));
+                        if (window.confirm(`Remove ${m.name} from your team? Their jobs move to you.`)) void run(() => call(`/api/installers/org/me/members/${m.id}`, "DELETE"));
                       }}
                     >
                       Remove

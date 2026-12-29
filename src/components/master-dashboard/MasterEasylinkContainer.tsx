@@ -1,5 +1,7 @@
 "use client";
 
+import { AttentionBadge, docProblems } from "@/components/compliance/NeedsAttention";
+import type { DocCheck } from "@/lib/admin/installer-accounts";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 /**
@@ -62,7 +64,7 @@ type SaleRow = {
   heldBy: Person;
 };
 type Row = LeadRow | BookingRow | SaleRow;
-type Installer = { id: string; name: string; email: string; areas: string[] };
+type Installer = { id: string; name: string; email: string; areas: string[]; businessName?: string | null; status?: string; docs?: DocCheck[] };
 type Counts = { leads: number; bookings: number; sales: number; nominatedLast30Days: number };
 type Holder = { id: string; name: string; role: string };
 type HoldSettings = { assignees: Record<"SITE_VISIT" | "CALLBACK" | "SERVICE", string | null>; useLeadOwner: boolean; aiAccountId?: string | null };
@@ -447,10 +449,12 @@ function NominateDialog({
     const a = (area ?? "").toLowerCase();
     const matches = (i: Installer) => Boolean(a) && i.areas.some((x) => a.includes(x.toLowerCase()));
     return (list ?? [])
-      .filter((i) => !q.trim() || `${i.name} ${i.email} ${i.areas.join(" ")}`.toLowerCase().includes(q.trim().toLowerCase()))
+      .filter((i) => !q.trim() || `${i.name} ${i.businessName ?? ""} ${i.email} ${i.areas.join(" ")}`.toLowerCase().includes(q.trim().toLowerCase()))
       .map((i) => ({ ...i, match: matches(i) }))
       .sort((x, y) => Number(y.match) - Number(x.match) || x.name.localeCompare(y.name));
   }, [list, q, area]);
+
+  const picked = docProblems(list?.find((i) => i.id === pick)?.docs);
 
   async function submit() {
     if (!pick) return;
@@ -510,19 +514,28 @@ function NominateDialog({
                 type="button"
                 role="option"
                 aria-selected={pick === i.id}
+                disabled={!!i.status && i.status !== "ACTIVE"}
                 onClick={() => setPick(i.id)}
-                className="flex w-full flex-col gap-0.5 rounded-[10px] border px-3 py-2 text-left"
+                className="flex w-full flex-col gap-0.5 rounded-[10px] border px-3 py-2 text-left disabled:opacity-60"
                 style={pick === i.id ? { borderColor: "#F68A0A", background: "#FFF7ED" } : { borderColor: "#E3E8EF" }}
               >
                 <span className="flex flex-wrap items-center gap-2">
-                  <strong className="text-[13px] text-[#0F172A]">{i.name}</strong>
+                  <strong className="text-[13px] text-[#0F172A]">{i.businessName && i.businessName !== i.name ? `${i.businessName} (${i.name})` : i.name}</strong>
                   {i.match ? <span className={`${PILL} bg-[#DCFCE7] text-[#166534]`}>Covers this area</span> : null}
+                  {i.status && i.status !== "ACTIVE" ? <span className={`${PILL} bg-[#F1F5F9] text-[#334155]`}>{i.status === "WAITING" ? "Waiting for approval" : i.status === "SUSPENDED" ? "Suspended" : "Closed"}</span> : docProblems(i.docs).length ? <AttentionBadge /> : null}
                 </span>
+                {docProblems(i.docs).length ? <span className="text-[13px] font-semibold text-[#B42318]">{docProblems(i.docs).join(", ")}</span> : null}
                 <span className="text-[11px] text-[#5B6B80]">{i.areas.length ? `Areas: ${i.areas.join(", ")}` : "No service areas set"}</span>
               </button>
             </li>
           ))}
         </ul>
+
+        {picked.length ? (
+          <p role="alert" className="attention-glow m-0 rounded-[10px] border-2 border-[#DC2626] bg-[#FFF7ED] px-3 py-2 text-[13.5px] font-semibold text-[#7F1D1D]">
+            Needs attention: {picked.join(", ")}. You can still nominate them, and this is recorded in their history.
+          </p>
+        ) : null}
 
         <label htmlFor="nominate-note" className="text-[12px] font-semibold text-[#0F172A]">
           Note for the installer (optional)

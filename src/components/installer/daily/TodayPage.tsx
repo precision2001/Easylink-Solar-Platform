@@ -9,6 +9,7 @@ import { Modal } from "@/components/jobs/ui";
 import { fetchInstallerAppointments, type InstallerAppointment } from "@/lib/installers/appointments";
 import { daysLate, daysQuiet, dialable, doubledUp, groupWork, recordHref, WORK_LISTS } from "@/lib/installers/daily-work";
 import { fetchAllInstallerLeads, fetchInstallerLeads, type InstallerLeadSummary } from "@/lib/installers/leads";
+import { ComplianceBanner } from "@/components/compliance/NeedsAttention";
 import { AddLeadModal } from "./AddLeadModal";
 import { Panel, field, primary, secondary } from "./ui";
 
@@ -92,6 +93,8 @@ export function TodayPage() {
             <Link className={secondary} href="/installers/dashboard/crew#add-person">Add crew</Link>
           </div>
         </div>
+
+        <ComplianceBanner />
 
         {alerts.length ? (
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Needs attention">

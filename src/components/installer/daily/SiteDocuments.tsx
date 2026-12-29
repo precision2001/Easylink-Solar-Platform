@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { deleteInstallerCustomerDocument, fetchInstallerCustomerDocuments, uploadInstallerCustomerDocument, type InstallerCustomerDocument } from "@/lib/installers/customer-documents";
 import { linkLeadCustomer } from "@/lib/installers/leads";
 import { DOC_GROUPS, DOC_TYPES, shortFileName, sortDocuments, type DocType } from "@/lib/installers/site-documents";
-import { Labelled, Panel, field, primary } from "./ui";
+import { Modal } from "@/components/jobs/ui";
+import { DocumentTrail } from "./DocumentTrail";
+import { Labelled, Panel, field, primary, secondary } from "./ui";
 
 const ACCEPT = "application/pdf,image/*,.doc,.docx,.xls,.xlsx,video/mp4,video/quicktime";
 const added = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "Australia/Sydney" });
@@ -37,7 +39,7 @@ function FileLine({ doc, onRemove, busy }: { doc: InstallerCustomerDocument; onR
   return (
     <li className="flex flex-wrap items-center gap-x-3 text-[13.5px]">
       <a href={doc.url} target="_blank" rel="noopener" className="min-w-0 break-all py-1.5 font-medium text-[#0B4A7A]">{shortFileName(doc.fileName)}</a>
-      <span className="text-[#5B6B80]">{added(doc.createdAt)}</span>
+      <span className="text-[#5B6B80]">{[doc.uploadedBy, added(doc.createdAt)].filter(Boolean).join(", ")}</span>
       <button type="button" disabled={busy} onClick={() => onRemove(doc)} aria-label={`Remove ${shortFileName(doc.fileName)}`} className="min-h-8 px-1 text-[13px] font-semibold text-[#B42318] underline underline-offset-2">Remove</button>
       {fix ? <span className="w-full pb-1 text-[#B42318]">{issues.join(". ")}</span> : null}
     </li>
@@ -54,6 +56,10 @@ export function SiteDocuments({ leadId, customerId, email, onLinked, onChanged }
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [said, setSaid] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<InstallerCustomerDocument | null>(null);
+  const [reason, setReason] = useState("");
+  const [trail, setTrail] = useState(0);
+  const closeRemove = useCallback(() => setRemoving(null), []);
 
   const load = useCallback(async () => {
     if (!customerId) return;
@@ -86,6 +92,7 @@ export function SiteDocuments({ leadId, customerId, email, onLinked, onChanged }
     } finally {
       setBusy(null);
       if (done) {
+        setTrail((n) => n + 1);
         await load();
         onChanged?.();
       }
@@ -93,12 +100,13 @@ export function SiteDocuments({ leadId, customerId, email, onLinked, onChanged }
   }
 
   async function remove(d: InstallerCustomerDocument) {
-    if (!window.confirm(`Remove ${shortFileName(d.fileName)}? The file is deleted for everyone.`)) return;
     setBusy(d.id);
     setSaid(null);
     try {
-      await deleteInstallerCustomerDocument(d.id);
-      setSaid("Removed.");
+      await deleteInstallerCustomerDocument(d.id, reason.trim() || undefined);
+      setRemoving(null);
+      setTrail((n) => n + 1);
+      setSaid("Removed. You can put it back from the document trail below.");
       await load();
       onChanged?.();
     } catch (e) {
@@ -133,7 +141,7 @@ export function SiteDocuments({ leadId, customerId, email, onLinked, onChanged }
                             <span className="text-[15px] font-semibold text-[#0F172A]">{t.label}</span>
                             {!files.length ? <span className="text-[13px] text-[#5B6B80]">Not uploaded{t.help ? `. ${t.help}` : ""}</span> : null}
                           </div>
-                          {files.length ? <ul className="m-0 list-none p-0">{files.map((d) => <FileLine key={d.id} doc={d} busy={busy === d.id} onRemove={(x) => void remove(x)} />)}</ul> : null}
+                          {files.length ? <ul className="m-0 list-none p-0">{files.map((d) => <FileLine key={d.id} doc={d} busy={busy === d.id} onRemove={(x) => (setReason(""), setError(null), setRemoving(x))} />)}</ul> : null}
                         </div>
                         <UploadButton type={t} busy={busy === t.key} more={files.length > 0} onFiles={(f, x) => void upload(f, x)} />
                       </li>
@@ -146,8 +154,22 @@ export function SiteDocuments({ leadId, customerId, email, onLinked, onChanged }
         : null}
       {docs ? (
         <Panel title="Anything else" note="Plans, letters, strata approval or any other file for this site." aside={<UploadButton type={null} busy={busy === "other"} more={other.length > 0} onFiles={(f, x) => void upload(f, x)} />}>
-          {other.length ? <ul className="m-0 list-none p-0">{other.map((d) => <FileLine key={d.id} doc={d} busy={busy === d.id} onRemove={(x) => void remove(x)} />)}</ul> : <p className="m-0 text-[14px] text-[#5B6B80]">Nothing here yet.</p>}
+          {other.length ? <ul className="m-0 list-none p-0">{other.map((d) => <FileLine key={d.id} doc={d} busy={busy === d.id} onRemove={(x) => (setReason(""), setError(null), setRemoving(x))} />)}</ul> : <p className="m-0 text-[14px] text-[#5B6B80]">Nothing here yet.</p>}
         </Panel>
+      ) : null}
+      <DocumentTrail key={trail} customerId={customerId} onChanged={() => (void load(), onChanged?.())} />
+      {removing ? (
+        <Modal title="Remove this document?" onClose={closeRemove}>
+          <form className="flex flex-col gap-4 text-[14.5px]" onSubmit={(e) => (e.preventDefault(), void remove(removing))}>
+            <p className="m-0"><b className="break-all">{shortFileName(removing.fileName)}</b> comes off this job for everyone. The trail keeps your name, and anyone in your team can put it back.</p>
+            <Labelled label="Reason (optional)"><input className={field} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} /></Labelled>
+            {error ? <p role="alert" className="m-0 text-[#B42318]">{error}</p> : null}
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" className={primary} disabled={busy === removing.id}>{busy === removing.id ? "Removing…" : "Remove"}</button>
+              <button type="button" className={secondary} onClick={closeRemove}>Cancel</button>
+            </div>
+          </form>
+        </Modal>
       ) : null}
     </div>
   );
