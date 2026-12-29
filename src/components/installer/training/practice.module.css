@@ -1,0 +1,24 @@
+.screen { padding: 18px; min-height: 320px; background: #f4f6fa; font-size: 16px; line-height: 1.5; color: #0f172a; }
+.screen :global(h2) { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 700; }
+.screen :global(h3) { margin: 0; font-size: 18px; font-weight: 700; }
+.screen :global(p) { margin: 0; }
+.screen :global(.mut) { color: #475569; font-weight: 400; }
+.screen :global(.card) { background: #fff; border: 1px solid #dce2ee; border-radius: 14px; padding: 16px; }
+.screen :global(.g) { display: grid; gap: 14px; }
+.screen :global(.two) { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); }
+.screen :global(.row) { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.screen :global(.sp) { justify-content: space-between; }
+.screen :global(.li) { border-top: 1px solid #e3e8ef; padding: 11px 0; }
+.screen :global(label) { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
+.screen :global(label.chk) { display: flex; gap: 11px; align-items: center; min-height: 44px; font-size: 16px; font-weight: 400; }
+.screen :global(input:not([type="checkbox"])), .screen :global(select), .screen :global(textarea) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid #94a3b8; border-radius: 9px; background: #fff; padding: 8px 12px; font-size: 16px; font-weight: 400; }
+.screen :global(input[type="checkbox"]) { width: 22px; height: 22px; flex: none; accent-color: #b45f00; }
+.screen :global(input[hidden]) { display: none; }
+.screen :global(.b) { min-height: 44px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; padding: 8px 16px; font-weight: 700; cursor: pointer; }
+.screen :global(.b.p) { background: #f68a0a; border-color: #f68a0a; color: #1a1208; }
+.screen :global(.b[data-hl]) { outline: 4px solid #ffd23f; outline-offset: 3px; }
+.screen :global(.tag) { display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: 14px; font-weight: 600; background: #eef1f7; color: #39445a; }
+.screen :global(.tag.ok) { background: #dcfce7; color: #14532d; }
+.screen :global(.tag.bad), .screen :global(.note.bad) { background: #fee2e2; color: #7f1d1d; }
+.screen :global(.tag.warn) { background: #fef3c7; color: #78350f; }
+.screen :global(.note) { border-radius: 9px; padding: 10px 13px; background: #fef3c7; color: #78350f; }

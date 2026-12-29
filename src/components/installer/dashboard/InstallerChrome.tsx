@@ -11,6 +11,7 @@ import { DashboardNotificationBell } from "@/components/dashboard/DashboardNotif
 import { InstNav, installerPageLabel } from "@/components/installer/dashboard/InstNav";
 import { previewNoticeFor } from "@/components/installer/dashboard/previewScreens";
 import { PortalViewBar } from "@/components/installer/dashboard/PortalViewBar";
+import { HowTo } from "@/components/installer/training/HowTo";
 import { GettingStarted } from "@/components/installer/dashboard/GettingStarted";
 
 /**
@@ -136,6 +137,7 @@ export function InstallerChrome({ children }: { children: React.ReactNode }) {
               <span className="font-semibold text-[#0F172A]">{installerPageLabel(pathname)}</span>
             </nav>
             <span className="flex-1" />
+            <HowTo pathname={pathname} />
             <CartButton />
             <DashboardNotificationBell mode="installer" />
           </header>

@@ -259,6 +259,7 @@ function buildGroups(elite: boolean): NavGroup[] {
       title: "Account",
       items: [
         { key: "plan", label: "Membership & plan", icon: "crown", href: "/installers/dashboard/plan" },
+        { key: "training", label: "Training", icon: "star", href: "/installers/dashboard/training" },
         { key: "compat", label: "How accounts connect", icon: "link", href: "/installers/dashboard/accounts" },
       ],
     },
@@ -340,11 +341,15 @@ const ROUTE_KEYS: [string, string][] = [
   ["/installers/dashboard/pipeline", "analytics"],
   ["/installers/dashboard/reports", "reports"],
   ["/installers/dashboard/equipment", "equipment"],
+  ["/installers/dashboard/equipment-validity", "validity"],
+  ["/installers/dashboard/compatibility", "compatibility"],
+  ["/installers/dashboard/on-site", "onsite"],
   ["/installers/dashboard/inbox", "cinbox"],
   ["/installers/dashboard/email", "email"],
   ["/installers/dashboard/campaigns", "campaigns"],
   ["/installers/dashboard/ai-agents", "ai"],
   ["/installers/dashboard/plan", "plan"],
+  ["/installers/dashboard/training", "training"],
   ["/installers/dashboard/today", "today"],
   ["/installers/dashboard/home", "overview"],
   ["/installers/dashboard/overview", "overview"],
@@ -352,7 +357,7 @@ const ROUTE_KEYS: [string, string][] = [
   ["/installers/dashboard/booking-link", "bookinglink"],
 ];
 
-function resolveActive(pathname: string | null): string {
+export function resolveActive(pathname: string | null): string {
   if (!pathname) return "overview";
   const hit = ROUTE_KEYS.filter(([prefix]) => pathname.startsWith(prefix)).sort(
     (a, b) => b[0].length - a[0].length,

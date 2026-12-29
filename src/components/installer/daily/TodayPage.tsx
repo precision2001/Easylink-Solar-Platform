@@ -10,6 +10,7 @@ import { fetchInstallerAppointments, type InstallerAppointment } from "@/lib/ins
 import { daysLate, daysQuiet, dialable, doubledUp, groupWork, recordHref, WORK_LISTS } from "@/lib/installers/daily-work";
 import { fetchAllInstallerLeads, fetchInstallerLeads, type InstallerLeadSummary } from "@/lib/installers/leads";
 import { ComplianceBanner } from "@/components/compliance/NeedsAttention";
+import { TrainingCard } from "@/components/installer/training/TrainingCard";
 import { AddLeadModal } from "./AddLeadModal";
 import { Panel, field, primary, secondary } from "./ui";
 
@@ -95,6 +96,8 @@ export function TodayPage() {
         </div>
 
         <ComplianceBanner />
+
+        <TrainingCard />
 
         {alerts.length ? (
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Needs attention">
