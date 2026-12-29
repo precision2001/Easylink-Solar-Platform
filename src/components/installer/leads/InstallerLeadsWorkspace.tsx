@@ -8,13 +8,13 @@ import { useRouter } from "next/navigation";
 import { LeadRoofDesign } from "@/components/installer/leads/LeadRoofDesign";
 import { SignalMasterPanel } from "@/components/master-dashboard/quotes-leads/SignalMasterPanel";
 import { CopyBookingLinkButton } from "@/components/booking/CopyBookingLinkButton";
+import { AssignPanel } from "./AssignPanel";
 import Link from "next/link";
 import classNames from "classnames";
 import { formatDistanceToNow } from "date-fns";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePollingResource } from "@/hooks/usePollingResource";
 import {
-  assignInstallerLead,
   fetchAssignableUsersForLeads,
   fetchInstallerLeadDetail,
   fetchInstallerLeads,
@@ -58,7 +58,6 @@ function StatusBadge({ status }: { status: string }) {
 
 export function InstallerLeadsWorkspace() {
   const role = useAppSelector((s) => s.installerAuth.user?.role);
-  const currentUserId = useAppSelector((s) => s.installerAuth.user?.id);
   const isAdmin = role === "ADMIN";
 
   const router = useRouter();
@@ -89,9 +88,7 @@ export function InstallerLeadsWorkspace() {
   const [assignees, setAssignees] = useState<AssignableUser[]>([]);
   const [notesDraft, setNotesDraft] = useState("");
   const [statusDraft, setStatusDraft] = useState<InstallerLeadStatus | "">("");
-  const [assignDraft, setAssignDraft] = useState("");
   const [saving, setSaving] = useState(false);
-  const [assigning, setAssigning] = useState(false);
 
   const listParamsRef = useRef({
     page,
@@ -223,7 +220,6 @@ export function InstallerLeadsWorkspace() {
             ? (d.status as InstallerLeadStatus)
             : "NEW",
         );
-        setAssignDraft(d.assignedToId ?? d.assignedTo?.id ?? "");
       } catch (e) {
         if (!cancelled) {
           setDetailError(
@@ -271,23 +267,6 @@ export function InstallerLeadsWorkspace() {
       setDetailError(e instanceof Error ? e.message : "Save failed");
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleAssign = async () => {
-    if (!selectedId || !assignDraft) return;
-    setAssigning(true);
-    setDetailError(null);
-    try {
-      await assignInstallerLead(selectedId, assignDraft);
-      await refreshList({ force: true });
-      const fresh = await fetchInstallerLeadDetail(selectedId);
-      setDetail(fresh);
-      setAssignDraft(fresh.assignedToId ?? fresh.assignedTo?.id ?? "");
-    } catch (e) {
-      setDetailError(e instanceof Error ? e.message : "Assign failed");
-    } finally {
-      setAssigning(false);
     }
   };
 
@@ -638,33 +617,20 @@ export function InstallerLeadsWorkspace() {
               </button>
 
               <div className="border-t border-warm-border pt-4">
-                <p className="font-dm-sans text-xs font-semibold uppercase tracking-wide text-warm-gray">
-                  Assign / reassign
-                </p>
-                <label className="mt-2 flex flex-col gap-1 font-dm-sans text-xs font-medium text-warm-ink">
-                  Assignee
-                  <select
-                    value={assignDraft}
-                    onChange={(e) => setAssignDraft(e.target.value)}
-                    className="h-10 rounded-lg border border-warm-border bg-white px-2 text-sm"
-                  >
-                    <option value="">Select user…</option>
-                    {assigneeOptions.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {formatPersonName(u)} ({u.role})
-                        {u.id === currentUserId ? " — you" : ""}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  disabled={assigning || !assignDraft}
-                  onClick={() => void handleAssign()}
-                  className="mt-2 h-9 w-full rounded-lg border border-warm-border bg-white font-dm-sans text-sm font-medium text-warm-ink hover:bg-cream-50 disabled:opacity-50"
-                >
-                  {assigning ? "Updating…" : "Apply assignment"}
-                </button>
+                <AssignPanel
+                  key={`${detail.id}:${detail.assignedToId ?? ""}`}
+                  leadId={detail.id}
+                  customerName={detail.customerName}
+                  assignedToId={detail.assignedToId ?? detail.assignedTo?.id ?? null}
+                  onAssigned={async () => {
+                    await refreshList({ force: true });
+                    setDetail(await fetchInstallerLeadDetail(detail.id));
+                  }}
+                  onHandedOver={() => {
+                    setSelectedId(null);
+                    void refreshList({ force: true });
+                  }}
+                />
               </div>
             </div>
           ) : null}

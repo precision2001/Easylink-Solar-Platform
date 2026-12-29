@@ -16,6 +16,7 @@ import { PowerBillCard } from "@/components/power-bills/PowerBillCard";
 import { TechnicalSection } from "@/components/technical/TechnicalSection";
 import { asRecordTab, dialable, recordHref, workListFor, type RecordTab } from "@/lib/installers/daily-work";
 import { fetchInstallerLeadDetail, INSTALLER_LEAD_STATUSES, patchInstallerLead, type InstallerLeadStatus, type InstallerLeadSummary } from "@/lib/installers/leads";
+import { AssignPanel } from "@/components/installer/leads/AssignPanel";
 import { SiteDocuments } from "./SiteDocuments";
 import { Labelled, LEAD_SOURCES, Panel, PROJECT_TYPES, field, primary, secondary } from "./ui";
 
@@ -108,7 +109,14 @@ export function SiteRecord({ leadId }: { leadId: string }) {
           <JobAiDecisions leadId={leadId} />
         </>
       ) : null}
-      {tab === "details" ? <Details key={lead.updatedAt} lead={lead} onSaved={load} /> : null}
+      {tab === "details" ? (
+        <>
+          <Details key={lead.updatedAt} lead={lead} onSaved={load} />
+          <Panel title="Assign">
+            <AssignPanel key={lead.assignedToId ?? ""} leadId={leadId} customerName={lead.customerName} assignedToId={lead.assignedToId ?? null} onAssigned={load} onHandedOver={() => router.push("/installers/dashboard/leads")} />
+          </Panel>
+        </>
+      ) : null}
       {tab === "documents" ? (
         <>
           <SiteDocuments leadId={leadId} customerId={lead.design?.userId ?? null} email={lead.customerEmail ?? null} onLinked={() => void load()} />

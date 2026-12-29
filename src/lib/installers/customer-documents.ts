@@ -15,6 +15,8 @@ export type InstallerCustomerDocument = {
   /** confirmed | needs_review once EasyLink AI has checked it. */
   reviewState?: string | null;
   aiIssues?: unknown;
+  /** Who uploaded it, when recorded. */
+  uploadedBy?: string | null;
   createdAt: string;
 };
 
@@ -66,10 +68,11 @@ export async function uploadInstallerCustomerDocument(
   return json.data;
 }
 
-export async function deleteInstallerCustomerDocument(id: string): Promise<void> {
+/** Takes a document off the job. It stays in the document trail and can be put back. */
+export async function deleteInstallerCustomerDocument(id: string, reason?: string): Promise<void> {
   const res = await fetchWithInstallerSession(
     `/api/installers/customer-documents/${encodeURIComponent(id)}`,
-    { method: "DELETE" },
+    { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify(reason ? { reason } : {}) },
   );
   const json = (await res.json()) as ApiEnvelope<unknown>;
   if (!res.ok) {

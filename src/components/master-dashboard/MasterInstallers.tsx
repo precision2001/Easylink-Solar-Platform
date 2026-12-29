@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AttentionBadge } from "@/components/compliance/NeedsAttention";
 import { Modal, Pill } from "@/components/jobs/ui";
 import {
   ACTIONS, docsSummary, filterInstallers, needsAttention, STATUS_LABEL,
@@ -157,6 +158,7 @@ export function MasterInstallers() {
                           <b className="block text-[15px] text-[#0B4A7A]">{i.worksFor ? i.name : shown(i)}</b>
                           <span className="block break-words text-[13px] text-[#5B6B80]">{i.worksFor ? `Works for ${i.worksFor}` : i.businessName && i.businessName !== i.name ? i.name : ""}{(i.worksFor || (i.businessName && i.businessName !== i.name)) ? ", " : ""}{i.email}</span>
                         </span>
+                        {needsAttention(i) ? <AttentionBadge /> : null}
                         {i.status !== "CLOSED" && !i.worksFor ? <Pill tone={d.tone}>Documents: {d.label.toLowerCase()}</Pill> : null}
                         <Pill tone={STATUS_TONE[i.status]}>{STATUS_LABEL[i.status]}</Pill>
                       </button>
