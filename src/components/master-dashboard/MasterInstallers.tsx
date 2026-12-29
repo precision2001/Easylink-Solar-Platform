@@ -7,7 +7,7 @@ import { AddCrew, CrewActions, Files, InviteInstaller, ManageButtons, Notes } fr
 import { InstallerPlan } from "@/components/master-dashboard/installers/InstallerPlan";
 import { btn, call, danger, day, primary, secondary, time } from "@/components/master-dashboard/installers/shared";
 import {
-  ACTIONS, docsSummary, filterInstallers, needsAttention, STATUS_LABEL,
+  ACTIONS, docsSummary, filterInstallers, needsAttention, STATUS_LABEL, trainingText,
   type AccountAction, type AccountStatus, type DocCheck, type Filter, type HistoryRow, type InstallerAccount, type InstallerDetail,
 } from "@/lib/admin/installer-accounts";
 
@@ -232,6 +232,7 @@ export function MasterInstallers() {
                     {info.data!.crew.map((m) => (
                       <li key={m.id} className="border-t border-[#EEF2F6] py-2 text-[14px]">
                         <b>{m.name}</b> <span className="text-[13px] capitalize text-[#5B6B80]">{m.role}</span><span className="text-[13px] text-[#5B6B80]">{m.status === "invited" ? ", hasn't joined yet" : ""}</span>
+                        {m.training && m.status !== "invited" ? <span className="block text-[13px] text-[#475569]">{trainingText(m.training)}</span> : null}
                         <span className="mt-1 flex flex-wrap gap-1.5">{m.licences.length ? m.licences.map((l) => <Pill key={l.id} tone={l.state === "expired" ? "bad" : l.state === "expiring" ? "warn" : "good"}>{LICENCE[l.kind] ?? l.kind}{l.expiresAt ? `, ${l.state === "expired" ? "expired" : "expires"} ${day(l.expiresAt)}` : ""}</Pill>) : <span className="text-[13px] text-[#5B6B80]">No licences added</span>}</span>
                         {info.data!.ownsBusiness ? <CrewActions installerId={picked.id} m={m} onDone={changed} /> : null}
                       </li>

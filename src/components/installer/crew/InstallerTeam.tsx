@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { movedText } from "@/lib/admin/installer-accounts";
 
 /**
  * Installer Portal: Crew & accreditations, on real data. The business (name,
@@ -13,6 +14,7 @@ type Member = { id: string; name: string; email: string; phone: string | null; r
 type Org = {
   invite?: { id: string; business: string } | null;
   inviteSent?: boolean;
+  moved?: { jobs: number; bookings: number };
   myRole: string;
   organisation: { name: string; abn: string | null; abnValid: boolean; phone: string | null; email: string | null; address: string | null };
   members: Member[];
@@ -196,7 +198,13 @@ export function InstallerTeam() {
                       className="ml-auto text-[12.5px] font-bold text-[#B91C1C]"
                       disabled={busy}
                       onClick={() => {
-                        if (window.confirm(`Remove ${m.name} from your team? Their jobs move to you.`)) void run(() => call(`/api/installers/org/me/members/${m.id}`, "DELETE"));
+                        if (!window.confirm(`Remove ${m.name} from your team? They lose access to your customers. Their jobs and coming bookings move to you.`)) return;
+                        let left: Org["moved"];
+                        void run(async () => {
+                          const next = await call(`/api/installers/org/me/members/${m.id}`, "DELETE");
+                          left = next.moved;
+                          return next;
+                        }).then((ok) => ok && setNotice(`${m.name} is removed.${movedText(left, "you")}${left?.bookings ? " Check the times still work." : ""}`));
                       }}
                     >
                       Remove

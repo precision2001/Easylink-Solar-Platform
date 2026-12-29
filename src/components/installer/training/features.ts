@@ -93,7 +93,7 @@ export const FEATURES: Feature[] = [
    "They get an email and join by signing up with that address, or by choosing Accept in Crew if they already have a login",
    "Add licences with expiry dates"
   ],
-  "tip": "Everyone in the team can open every job and its paperwork. Removing someone moves their jobs to the owner; move their future bookings yourself."
+  "tip": "Everyone in the team can open every job and its paperwork. Removing someone moves their jobs and coming bookings to the owner, so check the times still work."
  },
  {
   "key": "messages",
