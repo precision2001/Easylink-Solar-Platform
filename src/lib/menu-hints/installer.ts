@@ -26,6 +26,7 @@ export const INSTALLER_MENU_HINTS: Record<string, string> = {
   payouts: "What EasyLink has paid you and what's still waiting. Each payout comes with an RCTI.",
   transactions: "Every payment, refund and payout on your jobs, with who approved it. Entries can't be edited.",
   areas: "The suburbs, postcodes or regions you install in. EasyLink only offers you jobs inside these areas.",
+  training: "Practise with made-up customers, and find out how to use every page. Optional, and nothing you do there is real.",
   crew: "Your team and their licences and accreditations. Expiring ones are flagged 60 days ahead.",
   activity: "Who did what on your jobs, documents, payments and STC packs: your team, EasyLink AI and the system.",
   docs: "Your business details, agreements with EasyLink, and the insurance and documents EasyLink needs to keep sending you jobs.",
