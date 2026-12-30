@@ -458,6 +458,8 @@ function deriveEnergyValues(
 
 export type DesignsEnergyStepHandle = {
   getValues: () => DesignsEnergyStepValue;
+  /** Asks once for a missing power bill; true when it did, so Next waits for one more press. */
+  askForBill: () => boolean;
 };
 
 function EnergyBillInput({
@@ -469,7 +471,12 @@ function EnergyBillInput({
   onGridRateChange,
   supplyPhase,
   onSupplyPhaseChange,
+  inputRef,
+  invalid,
 }: {
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  /** Next was pressed with no bill: points the field at the reminder. */
+  invalid: boolean;
   /** The home's supply (optional): 1 single phase, 3 three phase, undefined not said. */
   supplyPhase?: 1 | 3;
   onSupplyPhaseChange: (phase: 1 | 3 | undefined) => void;
@@ -515,10 +522,13 @@ function EnergyBillInput({
       <div className="flex items-center gap-2.5">
         <div className="relative h-14 min-w-0 flex-1 rounded-[14px] border-2 border-design-next bg-white pl-8 pr-3">
           <input
+            ref={inputRef}
             type="text"
             inputMode="numeric"
             value={inputValue}
-            onFocus={() => setDraftAmount(String(displayAmount))}
+            aria-invalid={invalid || undefined}
+            aria-describedby={currentMonthlyAmount > 0 ? undefined : "energy-bill-reminder"}
+            onFocus={() => setDraftAmount(displayAmount > 0 ? String(displayAmount) : "")}
             onChange={(event) => {
               setDraftAmount(event.target.value.replace(/\D/g, ""));
             }}
@@ -555,6 +565,20 @@ function EnergyBillInput({
           <option value="year">Year</option>
         </select>
       </div>
+
+      {currentMonthlyAmount > 0 ? null : (
+        <p
+          id="energy-bill-reminder"
+          role={invalid ? "alert" : undefined}
+          className={`m-0 mt-2.5 rounded-[12px] px-3 py-2 font-source-sans text-[14px] leading-[1.4] ${
+            invalid ? "border border-design-next bg-design-next font-semibold text-[#14181f]" : "border border-design-next/50 bg-design-next/10 text-white"
+          }`}
+        >
+          {invalid
+            ? "Add your power bill to see your full savings. Without it, we only count the solar power you sell to the grid. A rough amount is fine, or press Next again to go on without it."
+            : "Add your power bill to see your full savings. A rough amount is fine."}
+        </p>
+      )}
 
       <div className="mt-3 flex flex-col items-end gap-3">
         <div className="flex w-full items-center justify-between gap-2">
@@ -689,6 +713,9 @@ export const DesignsEnergyStepContent = forwardRef<
 
   const [valuePeriod, setValuePeriod] = useState<ValuePeriod>("year");
 
+  const billInputRef = useRef<HTMLInputElement>(null);
+  const [billAsked, setBillAsked] = useState(false);
+
   const gridRatePerKwh = proposal.pricing.gridRatePerKwh ?? GRID_RATE_PER_KWH;
 
   // Battery for existing solar: the existing array is the solar, read straight
@@ -802,8 +829,15 @@ export const DesignsEnergyStepContent = forwardRef<
     ref,
     () => ({
       getValues: () => energyValues,
+      askForBill: () => {
+        if (currentMonthly > 0 || billAsked) return false;
+        setBillAsked(true);
+        billInputRef.current?.scrollIntoView({ block: "center" });
+        billInputRef.current?.focus({ preventScroll: true });
+        return true;
+      },
     }),
-    [energyValues],
+    [energyValues, currentMonthly, billAsked],
   );
 
   // Consumption & solar value card, for the selected period.
@@ -843,6 +877,8 @@ export const DesignsEnergyStepContent = forwardRef<
           <section aria-labelledby="energy-bill">
             <h2 id="energy-bill" className="dz-title mb-2.5 text-[22px]">Your power bill today</h2>
             <EnergyBillInput
+              inputRef={billInputRef}
+              invalid={billAsked && currentMonthly <= 0}
               billPeriod={billPeriod}
               onBillPeriodChange={setBillPeriod}
               currentMonthlyAmount={currentMonthly}
@@ -961,7 +997,9 @@ export const DesignsEnergyStepContent = forwardRef<
         </div>
 
         {/* ── What it gives them ── */}
-        <div className="dz-scroll flex min-w-0 flex-col dz-gap lg:min-h-0 lg:overflow-y-auto">
+        <div className="dz-scroll-out min-w-0 lg:min-h-0">
+        <div className="dz-scroll lg:h-full lg:overflow-y-auto">
+        <div className="flex min-w-0 flex-col dz-gap lg:min-h-full">
           <div className="grid shrink-0 dz-gap xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
             <div className="dz-panel dz-pad dz-rise flex flex-col gap-4 sm:flex-row sm:items-center">
               <GridFreeDial percent={noSolar ? null : independencePct} />
@@ -1065,6 +1103,8 @@ export const DesignsEnergyStepContent = forwardRef<
             </div>
             <EnergyBreakdownChart monthlySolarPct={sim.monthly.map((m) => m.solarPct)} />
           </div>
+        </div>
+        </div>
         </div>
       </div>
     </div>

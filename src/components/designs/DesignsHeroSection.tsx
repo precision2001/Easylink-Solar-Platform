@@ -494,6 +494,7 @@ export function DesignsHeroSection({
       }
     }
     if (activeScreen === "energy") {
+      if (energyStepRef.current?.askForBill()) return;
       const e = energyStepRef.current?.getValues();
       if (e) {
         dispatch(
