@@ -91,14 +91,55 @@
 }
 
 .dz-form {
+  --dz-field-h: 50px;
+  --dz-gap: 14px;
+  padding: 24px 28px;
   background: linear-gradient(160deg, #10244e, #050d22);
+}
+.dz-form .dz-field {
+  height: var(--dz-field-h);
+}
+.dz-form-note {
+  margin: 4px 0 var(--dz-gap);
+  font-size: 17px;
+  line-height: 1.35;
+}
+/* Name and email side by side where there's room, so the form fits one screen. */
+.dz-form-rows {
+  display: grid;
+  gap: var(--dz-gap);
+}
+@media (min-width: 640px) {
+  .dz-form-rows {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dz-form-wide {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 639px), (max-height: 800px) {
+  .dz-form {
+    --dz-field-h: 44px;
+    --dz-gap: 9px;
+    padding: 14px 20px;
+  }
+  .dz-form-note {
+    font-size: 15px;
+  }
+}
+@media (min-width: 640px) and (max-height: 660px) {
+  .dz-form {
+    --dz-field-h: 40px;
+    --dz-gap: 7px;
+    padding: 10px 20px;
+  }
 }
 
 /* The phone number field, on glass. */
 .dz-form .designs-phone-field .form-control {
   border-color: rgba(160, 208, 255, 0.45) !important;
   border-radius: 14px !important;
-  height: 52px !important;
+  height: var(--dz-field-h) !important;
 }
 .dz-form .designs-phone-field .form-control:focus {
   border-color: #fde047 !important;

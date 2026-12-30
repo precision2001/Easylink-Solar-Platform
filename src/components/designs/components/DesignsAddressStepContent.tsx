@@ -53,17 +53,17 @@ export const DesignsRegisterStepContent = forwardRef<
   }));
 
   return (
-    <div className="pointer-events-none relative z-10 mx-auto grid w-full max-w-[1446px] grid-cols-1 items-center gap-6 px-4 py-4 sm:px-8 lg:grid-cols-[1fr_minmax(0,560px)] lg:px-[81px]">
-      <div className={siteImage ? "hidden lg:block" : "h-[24vh] min-h-[150px] lg:h-auto lg:min-h-0"}>
+    <div className="pointer-events-none relative z-10 mx-auto grid w-full max-w-[1446px] grid-cols-1 items-center gap-6 px-4 py-3 [@media(max-height:660px)]:py-1 max-lg:gap-3 sm:px-8 lg:grid-cols-[1fr_minmax(0,56%)] lg:px-[81px] xl:grid-cols-[1fr_minmax(0,680px)]">
+      <div className={siteImage ? "hidden lg:block" : "hidden h-[14vh] min-h-[84px] sm:block lg:h-auto lg:min-h-0"}>
         {siteImage ? <Image src={siteImage} alt="" width={1067} height={764} unoptimized className="h-auto max-h-[60vh] w-full object-contain" /> : null}
       </div>
-      <div className="dz-panel dz-form dz-rise pointer-events-auto w-full p-5 sm:p-7">
-        <h2 className="dz-title text-[clamp(26px,2.6vw,36px)]">Where should we send your design?</h2>
-        <p className="dz-note mb-4 mt-1.5 font-source-sans text-[17px] leading-[1.4]">
+      <div className="dz-panel dz-form dz-rise pointer-events-auto w-full">
+        <h2 className="dz-title text-[20px] sm:text-[clamp(22px,2.1vw,32px)]">Where should we send your design?</h2>
+        <p className="dz-note dz-form-note font-source-sans">
           {DESIGNS_REGISTER_STEP.summaryLines.join(" ")}
         </p>
             <form
-              className="flex w-full flex-col gap-3.5"
+              className="dz-form-rows"
               onSubmit={(e) => e.preventDefault()}
             >
               {DESIGNS_REGISTER_STEP.fields.map((field) => {
@@ -73,7 +73,7 @@ export const DesignsRegisterStepContent = forwardRef<
                 const emailLocked = field.id === "email" && lockEmail;
 
                 return (
-                  <label key={field.id} className="flex flex-col gap-1.5">
+                  <label key={field.id} className="flex min-w-0 flex-col gap-1">
                     <span className="font-source-sans text-[15px] font-semibold text-white">
                       {field.label}
                     </span>
@@ -109,7 +109,7 @@ export const DesignsRegisterStepContent = forwardRef<
                 );
               })}
 
-              <label className="flex flex-col gap-1.5">
+              <label className="dz-form-wide flex flex-col gap-1">
                 <span className="font-source-sans text-[15px] font-semibold text-white">
                   {DESIGNS_REGISTER_STEP.phoneLabel}
                 </span>
@@ -128,20 +128,20 @@ export const DesignsRegisterStepContent = forwardRef<
                   inputProps={{ "data-clarity-mask": "true" }}
                 />
               </label>
-              <p className="-mt-1 font-inter text-[13px] leading-[18px] text-white/80">
+              <p className="dz-form-wide -mt-1 font-inter text-[13px] leading-[17px] text-white/80">
                 We’ll text this number about your quote and installation, such as appointment times and payment links. No marketing. Reply STOP to opt out.
               </p>
 
               {/* Wording is versioned: change MARKETING_CONSENT_VERSION in
                   lib/designs/capture.ts whenever this text changes. */}
-              <label className="flex items-start gap-3 text-left">
+              <label className="dz-form-wide flex items-start gap-3 text-left">
                 <input
                   type="checkbox"
                   checked={marketingConsent}
                   onChange={(event) => setMarketingConsent(event.target.checked)}
                   className="mt-px size-5 shrink-0 accent-[#fde047]"
                 />
-                <span className="font-inter text-[14px] leading-[20px] text-white/85">
+                <span className="font-inter text-[14px] leading-[19px] text-white/85">
                   Send me tips, rebate updates and offers about my design by
                   email and SMS. You can unsubscribe at any time.
                 </span>
@@ -149,7 +149,7 @@ export const DesignsRegisterStepContent = forwardRef<
 
               {/* Privacy Act collection notice (APP 5). Link the full privacy
                   policy here once that page exists. */}
-              <p className="font-inter text-[12.5px] leading-[18px] text-white/75">
+              <p className="dz-form-wide font-inter text-[12.5px] leading-[17px] text-white/75">
                 EasyLink Solar uses these details to save your design, email
                 you a link to it, and contact you about your quote. We share
                 them with the installer who quotes your system and with the
