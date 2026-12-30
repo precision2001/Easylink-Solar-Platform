@@ -54,8 +54,8 @@ export function DesignTopBar({ center, className = "", onLight = false }: Design
   return (
     <div
       className={`flex w-[calc(100%-32px)] sm:w-[min(1284px,calc(100%-148px))] mx-auto ${
-        center ? "items-center justify-between gap-4" : "items-start justify-between"
-      } ${className}`}
+        center || onLight ? "items-center justify-between gap-4" : "items-start justify-between"
+      } ${onLight ? "min-h-14 sm:min-h-[108px]" : ""} ${className}`}
     >
       <div className={center ? "flex shrink-0 items-center gap-3" : "contents"}>
         <Image
@@ -63,7 +63,7 @@ export function DesignTopBar({ center, className = "", onLight = false }: Design
           alt="EasyLink Solar"
           width={isDesignPage ? 66 : 80}
           height={isDesignPage ? 66 : 80}
-          className={`size-14 cursor-pointer sm:size-auto ${onLight ? "rounded-full bg-[#0b1736] p-1.5 shadow-[0_8px_24px_rgba(90,50,0,0.3)]" : "opacity-90"}`}
+          className={`cursor-pointer ${onLight ? "size-[42px] rounded-full bg-[#0b1736] p-1 shadow-[0_8px_24px_rgba(90,50,0,0.3)] sm:size-[81px]" : "size-14 opacity-90 sm:size-auto"}`}
           onClick={() => router.push("/")}
         />
       </div>
