@@ -4,10 +4,63 @@
  * customer's own choices and results, and cyan for help inside the panels.
  * Smallest text is 12px; body text on glass is at least 4.5:1.
  */
+/* One layout for every step: the same edges, gaps and card padding. */
 .dz-sky {
+  --dz-g: 12px;
+  --dz-pad: 16px;
+  --dz-edge: 16px;
+  --dz-head: 56px;
   background:
     radial-gradient(70% 85% at 74% 30%, #fff3a0 0%, #ffe03a 28%, rgba(255, 214, 10, 0) 72%),
     linear-gradient(165deg, #ffd60a 0%, #ffb300 55%, #f58a07 100%);
+}
+
+@media (min-width: 640px) {
+  .dz-sky {
+    --dz-g: 16px;
+    --dz-pad: 20px;
+    --dz-edge: 32px;
+    --dz-head: 108px;
+  }
+}
+@media (min-width: 1024px) {
+  .dz-sky {
+    --dz-edge: 48px;
+  }
+}
+@media (min-width: 640px) and (max-height: 800px) {
+  .dz-sky {
+    --dz-g: 12px;
+    --dz-pad: 16px;
+    --dz-head: 96px;
+  }
+}
+.dz-page {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: var(--dz-edge);
+}
+.dz-body {
+  padding-block: 4px var(--dz-g);
+}
+.dz-gap {
+  gap: var(--dz-g);
+}
+.dz-pad {
+  padding: var(--dz-pad);
+}
+/* Denser cards (the proposal's one-screen summary). */
+.dz-pad-s {
+  padding: calc(var(--dz-pad) * 0.75) var(--dz-pad);
+}
+.dz-foot {
+  padding-block: 16px 28px;
+}
+@media (min-width: 640px) and (max-height: 800px) {
+  .dz-foot {
+    padding-block: 12px 24px;
+  }
 }
 
 /* Main buttons that sit on the sky: yellow would disappear there. */
@@ -22,10 +75,15 @@
 
 .dz-panel {
   border: 1px solid rgba(142, 205, 255, 0.24);
-  border-radius: 24px;
+  border-radius: 20px;
   background: linear-gradient(160deg, #142a5a, #081230);
-  box-shadow: 0 18px 44px rgba(110, 60, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 18px rgba(110, 60, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   color: #fff;
+}
+
+/* Inside a scrolling column a soft shadow is cut to a hard edge. */
+.dz-scroll .dz-panel {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .dz-card {
@@ -92,22 +150,51 @@
 
 .dz-form {
   --dz-field-h: 50px;
-  --dz-gap: 14px;
-  padding: 24px 28px;
+  --dz-gap: 22px;
+  --dz-par: 8px;
+  padding: 32px 36px;
   background: linear-gradient(160deg, #10244e, #050d22);
+  font-family: var(--font-source-sans), sans-serif;
 }
 .dz-form .dz-field {
   height: var(--dz-field-h);
 }
 .dz-form-note {
-  margin: 4px 0 var(--dz-gap);
+  margin: 6px 0 var(--dz-gap);
   font-size: 17px;
-  line-height: 1.35;
+  line-height: 1.4;
 }
-/* Name and email side by side where there's room, so the form fits one screen. */
+/* Two columns where there's room: name and email, then the phone and what we text it about. */
 .dz-form-rows {
   display: grid;
-  gap: var(--dz-gap);
+  gap: var(--dz-gap) 20px;
+}
+.dz-form-aside {
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.82);
+  text-wrap: pretty;
+}
+.dz-form-consent {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: calc(var(--dz-gap) * 0.6) 16px;
+  border: 1px solid rgba(160, 208, 255, 0.22);
+  border-radius: 14px;
+  background: rgba(142, 205, 255, 0.07);
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+}
+.dz-form-privacy {
+  display: grid;
+  gap: var(--dz-par);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.76);
+  text-wrap: pretty;
 }
 @media (min-width: 640px) {
   .dz-form-rows {
@@ -116,22 +203,71 @@
   .dz-form-wide {
     grid-column: 1 / -1;
   }
+  .dz-form-aside {
+    align-self: end;
+    min-height: var(--dz-field-h);
+    display: flex;
+    align-items: center;
+  }
 }
-@media (max-width: 639px), (max-height: 800px) {
+@media (max-width: 639px) {
   .dz-form {
     --dz-field-h: 44px;
-    --dz-gap: 9px;
-    padding: 14px 20px;
+    --dz-gap: 10px;
+    --dz-par: 5px;
+    padding: 16px;
   }
   .dz-form-note {
     font-size: 15px;
+  }
+  .dz-form-aside {
+    margin-top: -3px;
+  }
+  .dz-form-aside,
+  .dz-form-privacy {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .dz-form-consent {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
+@media (min-width: 640px) and (max-height: 800px) {
+  .dz-form {
+    --dz-field-h: 44px;
+    --dz-gap: 14px;
+    --dz-par: 5px;
+    padding: 18px 26px;
+  }
+  .dz-form-note {
+    margin-top: 3px;
+    font-size: 16px;
+  }
+  .dz-form-aside {
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .dz-form-consent {
+    font-size: 14.5px;
+    line-height: 1.4;
+  }
+  .dz-form-privacy {
+    font-size: 13px;
+    line-height: 1.45;
   }
 }
 @media (min-width: 640px) and (max-height: 660px) {
   .dz-form {
     --dz-field-h: 40px;
-    --dz-gap: 7px;
-    padding: 10px 20px;
+    --dz-gap: 9px;
+    --dz-par: 3px;
+    padding: 10px 22px;
+  }
+  .dz-form-aside,
+  .dz-form-privacy {
+    font-size: 12.5px;
+    line-height: 1.35;
   }
 }
 

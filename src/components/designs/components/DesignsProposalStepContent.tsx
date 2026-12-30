@@ -146,7 +146,7 @@ function formatBill(n: number): string {
 
 /** Frosted glass card: translucent fill, blur, light edge, soft depth. */
 const GLASS =
-  "relative overflow-hidden rounded-[16px] border bg-[#0b1736] shadow-[0_8px_28px_rgba(110,60,0,0.32),inset_0_1px_0_rgba(255,255,255,0.18)]";
+  "relative overflow-hidden rounded-[20px] border bg-[#0b1736] shadow-[0_8px_28px_rgba(110,60,0,0.32),inset_0_1px_0_rgba(255,255,255,0.18)]";
 
 /** EasyLink tints for the glass: cyan/blue, gold/orange, the Solar Design blue→red, and neutral. */
 const TINT = {
@@ -221,17 +221,20 @@ function ProposalDetailRow({
   label,
   value,
   mask,
+  wide,
 }: {
   label: string;
   value: string;
+  /** Long values (address, equipment) take the full row; short ones pair up. */
+  wide?: boolean;
   /** Set for rows carrying customer PII (name/address) — hides the value from Clarity session recordings. */
   mask?: boolean;
 }) {
   return (
-    <p className="flex min-w-0 items-baseline gap-x-1.5 text-[clamp(11px,1.7vh,14px)] leading-[1.35]">
+    <p className={`flex min-w-0 items-baseline gap-x-1.5 text-[clamp(12.5px,1.7vh,14px)] leading-[1.4] ${wide ? "col-span-2" : ""}`}>
       <span className="shrink-0 font-source-sans font-bold text-[#152238]">{label}:</span>
       <span
-        className="min-w-0 truncate font-inter font-medium text-[#152238]/85"
+        className="min-w-0 truncate font-source-sans font-medium text-[#152238]/85"
         title={value}
         {...(mask ? { "data-clarity-mask": "true" } : {})}
       >
@@ -266,7 +269,7 @@ function ExistingSolarCard({ existing, notes }: { existing: DesignExistingSystem
   const inverter = [existing.inverterBrand, existing.inverterModel].map((t) => t.trim()).filter(Boolean).join(" ") || "Not sure";
   const type = { string: "string", hybrid: "hybrid", micro: "microinverters", unsure: "type not sure" }[existing.inverterType];
   return (
-    <div className={`${GLASS} ${TINT.slate} flex h-full w-full flex-col p-[clamp(8px,1.4vh,14px)] lg:min-h-0`}>
+    <div className={`${GLASS} ${TINT.slate} flex h-full w-full flex-col dz-pad-s lg:min-h-0`}>
       <Sheen />
       <CardTitle>Your existing solar</CardTitle>
       <div className="relative mt-2 flex flex-1 flex-col gap-1.5 lg:min-h-0 lg:overflow-y-auto">
@@ -309,7 +312,7 @@ function PanelTierSelector({
   info?: Record<string, { model: string; w: number }>;
 }) {
   return (
-    <div className={`${GLASS} ${TINT.slate} flex h-full w-full flex-col p-[clamp(8px,1.4vh,14px)] lg:min-h-0`}>
+    <div className={`${GLASS} ${TINT.slate} flex h-full w-full flex-col dz-pad-s lg:min-h-0`}>
       <Sheen />
       <CardTitle>Panel Tier</CardTitle>
       <div className="relative mt-2 flex flex-1 flex-col gap-1.5 lg:min-h-0">
@@ -319,9 +322,9 @@ function PanelTierSelector({
               <span className="flex size-3.5 shrink-0 items-center justify-center rounded-full border-2 border-yellow-lemon">
                 <span className="size-1.5 rounded-full bg-yellow-lemon" />
               </span>
-              <span className="min-w-0">
+              <span className="min-w-0 leading-[1.25]">
                 <span className="font-source-sans text-[13px] font-semibold text-white">Your pick</span>
-                <span className="block truncate font-inter text-[13px] text-white/70">{chosen.label}</span>
+                <span className="block truncate font-source-sans text-[13px] leading-[1.25] text-white/70">{chosen.label}</span>
               </span>
             </span>
             <span className="shrink-0 font-source-sans text-[12.5px] font-semibold text-yellow-lemon">
@@ -350,7 +353,7 @@ function PanelTierSelector({
                 >
                   {selected ? <span className="size-1.5 rounded-full bg-yellow-lemon" /> : null}
                 </span>
-                <span className="min-w-0">
+                <span className="min-w-0 leading-[1.25]">
                   <span className="flex items-center gap-1.5">
                     <span className="font-source-sans text-[13px] font-semibold text-white">{tier.label}</span>
                     {tier.recommended ? (
@@ -359,7 +362,7 @@ function PanelTierSelector({
                       </span>
                     ) : null}
                   </span>
-                  <span className="block truncate font-inter text-[13px] text-white/70">
+                  <span className="block truncate font-source-sans text-[13px] leading-[1.25] text-white/70">
                     {info?.[tier.id] ? `${info[tier.id].w}W · ${info[tier.id].model.replace(/\s*\d{3}W\b/, "")}` : `${tier.wattageLabel} · ${tier.brandModel}`}
                   </span>
                 </span>
@@ -423,7 +426,7 @@ function BatterySelector({
 }) {
   const letterOf = (id: string) => OPTION_LETTERS[optionIds.indexOf(id)] ?? "";
   return (
-    <div className={`${GLASS} ${TINT.slate} flex h-full w-full flex-col p-[clamp(8px,1.4vh,14px)] lg:min-h-0`}>
+    <div className={`${GLASS} ${TINT.slate} flex h-full w-full flex-col dz-pad-s lg:min-h-0`}>
       <Sheen />
       <CardTitle
         right={
@@ -457,7 +460,7 @@ function BatterySelector({
               type="button"
               aria-pressed={inOptions}
               onClick={() => onTap(battery.id)}
-              className={`relative flex min-w-0 flex-col items-center justify-center overflow-hidden rounded-[9px] border px-1 py-[clamp(1px,0.5vh,6px)] font-source-sans text-[12.5px] font-semibold leading-tight transition ${
+              className={`relative flex min-w-0 flex-col items-center justify-center overflow-hidden rounded-[10px] border px-1 pb-1 ${(inOptions || battery.pick) && models[battery.id]?.length ? "pt-6" : "pt-1"} font-source-sans text-[13px] font-semibold leading-tight transition ${
                 inOptions
                   ? `border-[#7DD3FC]/50 bg-[linear-gradient(160deg,#1E2A78_0%,#0B2350_100%)] text-[#7DD3FC] shadow-md ${isShown && optionIds.length > 1 ? "ring-2 ring-[#38BDF8]" : ""}`
                   : "border-white/15 bg-[linear-gradient(160deg,rgba(148,163,184,0.42)_0%,rgba(100,116,139,0.38)_100%)] text-white hover:brightness-110"
@@ -1137,8 +1140,8 @@ export const DesignsProposalStepContent = forwardRef<
     // glass columns that share the remaining height (details, panel tier,
     // battery, price). Phones stack and scroll as before.
     <div className="flex w-full flex-1 self-stretch lg:h-full lg:min-h-0 lg:overflow-hidden">
-      <div className="relative z-10 mx-auto flex w-full dz-rise max-w-[1600px] flex-col lg:h-full lg:min-h-0 gap-[clamp(6px,1.2vh,12px)] px-4 py-[clamp(4px,1vh,10px)] sm:px-8 lg:px-12">
-        <div className="grid shrink-0 grid-cols-2 gap-[clamp(6px,1vw,12px)] lg:grid-cols-4">
+      <div className="relative z-10 dz-page dz-body dz-gap dz-rise flex flex-col lg:h-full lg:min-h-0">
+        <div className="dz-gap grid shrink-0 grid-cols-2 lg:grid-cols-4">
           <ProposalStatCard label="System Size" value={proposal.summary.systemSize} variant="steel" />
           <ProposalStatCard label="Total Panels" value={proposal.summary.totalPanels} variant="slate" />
           <ProposalStatCard label="Yearly Savings" value={arrayKw > 0 ? formatAud(savings.yearlySavings) : pricingLoading ? "Calculating…" : "—"} variant="steel" />
@@ -1146,7 +1149,7 @@ export const DesignsProposalStepContent = forwardRef<
         </div>
 
         {/* Row 1: panel tier and battery side by side (the placement the owner chose). */}
-        <div className="grid grid-cols-1 gap-[clamp(6px,1vw,12px)] lg:min-h-0 lg:flex-[1.5] lg:grid-cols-[1fr_1.33fr]">
+        <div className="dz-gap grid grid-cols-1 lg:min-h-0 lg:flex-1 lg:grid-cols-3 lg:[&>*:last-child]:col-span-2">
           {batteryOnly ? (
             <ExistingSolarCard
               existing={existing}
@@ -1183,13 +1186,13 @@ export const DesignsProposalStepContent = forwardRef<
         </div>
 
         {/* Row 2: system details, price, 25-year net savings. */}
-        <div className="grid grid-cols-1 gap-[clamp(6px,1vw,12px)] lg:min-h-0 lg:flex-1 lg:grid-cols-3">
-          <div className={`${GLASS} ${TINT.brandGold} flex flex-col p-[clamp(8px,1.4vh,14px)] lg:min-h-0`}>
+        <div className="dz-gap grid grid-cols-1 lg:max-h-[46%] lg:shrink-0 lg:grid-cols-3">
+          <div className={`${GLASS} ${TINT.brandGold} flex flex-col dz-pad-s lg:min-h-0`}>
             <Sheen />
             <CardTitle dark>System Details</CardTitle>
-            <div className="relative mt-1.5 flex flex-1 flex-col justify-evenly gap-1 lg:min-h-0 lg:gap-0 lg:overflow-hidden">
-              <ProposalDetailRow label="Customer" value={displayCustomerName} mask />
-              <ProposalDetailRow label="Address" value={proposal.customer.address} mask />
+            <div className="dz-scroll relative mt-2 grid flex-1 grid-cols-2 content-evenly gap-x-4 gap-y-1 lg:min-h-0 lg:overflow-y-auto">
+              <ProposalDetailRow label="Customer" value={displayCustomerName} mask wide />
+              <ProposalDetailRow label="Address" value={proposal.customer.address} mask wide />
               <ProposalDetailRow label="Property" value={proposal.customer.property} />
               {proposal.customer.supplyPhase ? (
                 <ProposalDetailRow label="Supply" value={proposal.customer.supplyPhase === 3 ? "Three phase" : "Single phase"} />
@@ -1201,7 +1204,7 @@ export const DesignsProposalStepContent = forwardRef<
                 const value = items
                   .map((item) => `${item.name}${item.quantity > 1 ? ` ×${item.quantity}` : ""} ${item.ratingLabel}`.trim())
                   .join(", ");
-                return <ProposalDetailRow key={key} label={CATEGORY_DETAIL_LABEL[key]} value={value} />;
+                return <ProposalDetailRow key={key} label={CATEGORY_DETAIL_LABEL[key]} value={value} wide />;
               })}
               {batteryKwh > 0 && !shownBatteryItems(proposal.equipment).length ? (
                 <ProposalDetailRow
@@ -1228,9 +1231,9 @@ export const DesignsProposalStepContent = forwardRef<
             </div>
           </div>
 
-          <div className={`${GLASS} ${TINT.navy} flex flex-col p-[clamp(8px,1.4vh,14px)] lg:min-h-0`}>
+          <div className={`${GLASS} ${TINT.navy} flex flex-col dz-pad-s lg:min-h-0`}>
             <Sheen />
-            <div className="relative flex flex-1 flex-col justify-evenly gap-1 text-center lg:min-h-0">
+            <div className="relative flex flex-1 flex-col justify-evenly gap-1.5 text-center lg:min-h-0">
               <p className="font-source-sans text-[13px] font-semibold uppercase tracking-[0.8px] text-white/85">
                 Total System Price
               </p>
@@ -1270,7 +1273,7 @@ export const DesignsProposalStepContent = forwardRef<
             </div>
           </div>
 
-          <div className={`${GLASS} ${TINT.charcoal} flex min-h-[120px] flex-col items-center justify-center p-[clamp(8px,1.4vh,14px)] lg:min-h-0`}>
+          <div className={`${GLASS} ${TINT.charcoal} flex min-h-[120px] flex-col items-center justify-center dz-pad-s lg:min-h-0`}>
             <Sheen />
             <p className="relative font-source-sans text-[12px] font-semibold uppercase tracking-[0.8px] text-white/80">
               25-Year Net Savings

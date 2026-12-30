@@ -53,9 +53,9 @@ export function DesignTopBar({ center, className = "", onLight = false }: Design
 
   return (
     <div
-      className={`flex w-[calc(100%-32px)] sm:w-[min(1284px,calc(100%-148px))] mx-auto ${
+      className={`flex ${onLight ? "dz-page min-h-[var(--dz-head)]" : "mx-auto w-[calc(100%-32px)] sm:w-[min(1284px,calc(100%-148px))]"} ${
         center || onLight ? "items-center justify-between gap-4" : "items-start justify-between"
-      } ${onLight ? "min-h-14 sm:min-h-[108px]" : ""} ${className}`}
+      } ${center && onLight ? "lg:grid lg:grid-cols-[1fr_minmax(0,auto)_1fr]" : ""} ${className}`}
     >
       <div className={center ? "flex shrink-0 items-center gap-3" : "contents"}>
         <Image
@@ -69,7 +69,7 @@ export function DesignTopBar({ center, className = "", onLight = false }: Design
       </div>
 
       {center ? (
-        <div className={`flex min-w-0 flex-1 items-center justify-center gap-3 font-source-sans ${onLight ? "text-[#0b1736]" : "text-white"}`}>
+        <div className={`flex min-w-0 flex-1 items-center justify-center gap-4 font-source-sans ${onLight ? "text-[#0b1736]" : "text-white"}`}>
           {center.imageSrc ? (
             <Image src={center.imageSrc} alt="" width={96} height={68} unoptimized className="hidden h-[60px] w-auto sm:block" />
           ) : null}
@@ -80,7 +80,7 @@ export function DesignTopBar({ center, className = "", onLight = false }: Design
         </div>
       ) : null}
 
-      <div className="flex h-full shrink-0 items-center gap-[16px] z-20">
+      <div className="flex h-full shrink-0 items-center gap-[16px] justify-self-end z-20">
         <button
           type="button"
           aria-label="Help"
