@@ -128,7 +128,7 @@ export function DesignsWorldStage({ mode, selectedId, onSelect, onUnavailable }:
       <canvas ref={canvasRef} aria-hidden className="absolute inset-0 z-[1] block h-full w-full" />
       {/* Keeps the welcome's words readable over the flight. */}
       <div aria-hidden className={`pointer-events-none absolute inset-0 z-[2] transition-opacity duration-1000 motion-reduce:transition-none max-lg:bg-[linear-gradient(rgba(255,210,20,0.95)_38%,rgba(255,200,10,0)_70%)] lg:bg-[linear-gradient(90deg,rgba(255,203,8,0.95)_24%,rgba(255,196,5,0)_52%)] ${mode === "tour" ? "opacity-100" : "opacity-0"}`} />
-      <div ref={stageRef} className="pointer-events-none absolute inset-x-0 bottom-[146px] top-[158px] sm:bottom-[150px] lg:top-[104px]" />
+      <div ref={stageRef} className="pointer-events-none absolute inset-x-0 bottom-[166px] top-[158px] sm:bottom-[182px] lg:top-[104px]" />
       {loaded < 100 ? (
         <p role="status" className={`absolute z-10 whitespace-nowrap rounded-full bg-[#030c22]/90 px-5 py-2.5 font-source-sans text-[16px] font-semibold text-white ${mode === "pick" ? "left-1/2 top-1/2 -translate-x-1/2" : "bottom-[150px] right-6"}`}>
           Loading 3D sites {loaded}%
@@ -150,7 +150,7 @@ export function DesignsWorldStage({ mode, selectedId, onSelect, onUnavailable }:
               onPointerLeave={() => worldRef.current?.hover(-1)}
               onFocus={() => worldRef.current?.hover(index)}
               onBlur={() => worldRef.current?.hover(-1)}
-              className={`absolute left-1/2 top-1/2 z-10 min-h-11 w-max max-w-[150px] -translate-x-1/2 rounded-full px-2.5 py-1.5 text-center font-source-sans text-[15px] font-bold leading-[1.1] transition-colors duration-300 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#7fe3ff] md:max-w-[170px] md:text-[18px] lg:max-w-none lg:px-4 lg:text-[20px] ${
+              className={`absolute left-1/2 top-1/2 z-10 min-h-11 w-max max-w-[150px] -translate-x-1/2 rounded-full px-2.5 py-1.5 text-center font-source-sans text-[15px] font-bold leading-[1.1] transition-colors duration-300 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#7fe3ff] max-sm:[@media(max-height:740px)]:max-w-[104px] max-sm:[@media(max-height:740px)]:px-2 max-sm:[@media(max-height:740px)]:py-1 max-sm:[@media(max-height:740px)]:text-[13px] md:max-w-[170px] md:text-[18px] lg:max-w-none lg:px-4 lg:text-[20px] ${
                 selected ? "bg-[#0b1736] text-design-next" : "bg-white/95 text-[#0b1736]"
               }`}
             >
