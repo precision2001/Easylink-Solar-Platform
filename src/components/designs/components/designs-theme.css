@@ -54,6 +54,18 @@
 .dz-pad-s {
   padding: calc(var(--dz-pad) * 0.75) var(--dz-pad);
 }
+/* Puts a column's scrollbar in the page margin, so its cards still end on the shared edge. */
+@media (min-width: 1024px) {
+  .dz-scroll-out {
+    container-type: inline-size;
+  }
+  .dz-scroll-out > .dz-scroll {
+    width: calc(100% + 20px);
+  }
+  .dz-scroll-out > .dz-scroll > * {
+    width: 100cqw;
+  }
+}
 .dz-foot {
   padding-block: 16px 28px;
 }

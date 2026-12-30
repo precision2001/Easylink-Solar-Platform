@@ -51,6 +51,8 @@ import {
   type RoofFaceSet,
 } from "@/lib/roof-design";
 import { StreetViewThumb } from "./StreetViewThumb";
+import { RoofProgress, RoofProgressBar, type RoofProgressMemory } from "./RoofProgress";
+import { ROOF_DRAWN_PCT } from "@/lib/designs/roofProgress";
 import {
   DESIGN_RULES,
   inverterSizingFor,
@@ -373,6 +375,14 @@ export const DesignsSolarPanelStepContent = forwardRef<
 
   /* ── Roof polygon editing state ── */
   const [isEditing, setIsEditing] = useState(false);
+  const roofProgressRef = useRef<RoofProgressMemory>({ key: null, pct: 0 });
+  /** The bar rests on 100% for a moment after the panels are placed. */
+  const [panelsJustPlaced, setPanelsJustPlaced] = useState(false);
+  useEffect(() => {
+    if (!panelsJustPlaced) return;
+    const id = window.setTimeout(() => setPanelsJustPlaced(false), 5000);
+    return () => window.clearTimeout(id);
+  }, [panelsJustPlaced]);
   const roofCounter = useRef(0);
   const [editingRoofs, setEditingRoofs] = useState<RoofPolygon[]>([]);
   /** Which roof polygon is selected for delete (click a roof on the map). */
@@ -1231,6 +1241,7 @@ export const DesignsSolarPanelStepContent = forwardRef<
       setWallClicks(null);
       panelsToPersist = layoutPanels(validPaths, panelOrientation);
       setGeneratedPanels(panelsToPersist);
+      setPanelsJustPlaced(Boolean(panelsToPersist?.length));
     } finally {
       setIsGeneratingPanels(false);
     }
@@ -1405,12 +1416,19 @@ export const DesignsSolarPanelStepContent = forwardRef<
         {/* ── Left panel ── */}
         <div className="dz-panel dz-pad dz-rise order-2 flex w-full min-w-0 items-start lg:order-none lg:h-full lg:min-h-0 lg:overflow-hidden">
           <div className="mx-auto dz-scroll flex w-full flex-col items-center dz-gap lg:max-h-full lg:overflow-y-auto lg:overscroll-contain">
+            {/* Above the title, so a phone shows it under the map. */}
+            {panelsJustPlaced ? (
+              <RoofProgressBar pct={100} text="Your panels are designed" />
+            ) : !roofAnalysing && isEditing && hasInitializedRoof && !generatedPanels ? (
+              <RoofProgressBar pct={ROOF_DRAWN_PCT} text="Roof drawn. Check the outline, then press Save Roof to place your panels." />
+            ) : null}
+
             {/* Title + description */}
             <div className="flex w-full flex-col gap-1">
               <h2
                 className="dz-title text-[clamp(24px,2.1vw,30px)]"
               >
-                {DESIGNS_SOLAR_PANEL_STEP.title}
+                {roofAnalysing ? "Our AI is designing your roof" : DESIGNS_SOLAR_PANEL_STEP.title}
               </h2>
               <div
                 className="dz-note font-source-sans text-[16px] leading-[1.4]"
@@ -1585,7 +1603,7 @@ export const DesignsSolarPanelStepContent = forwardRef<
             </>
             ) : null}
 
-            {(loading || layersLoading || roofSnapshot.loading || (readingRoof && !hasInitializedRoof) || isGeneratingPanels) && (
+            {!roofAnalysing && (loading || layersLoading || roofSnapshot.loading || (readingRoof && !hasInitializedRoof) || isGeneratingPanels) && (
               <p className="animate-pulse font-source-sans text-[16px] font-medium text-design-next">
                 {isGeneratingPanels
                   ? "Saving roof and generating solar panels..."
@@ -1618,13 +1636,17 @@ export const DesignsSolarPanelStepContent = forwardRef<
                 onPointerDownCapture={(e) => e.stopPropagation()}
                 onWheelCapture={(e) => e.stopPropagation()}
               >
-                <div className="flex max-w-[460px] flex-col items-center gap-4 rounded-[20px] border border-white/20 bg-[#0F1E36]/90 px-7 py-6 text-center shadow-[0_10px_40px_rgba(0,0,0,0.45)]">
-                  <span className="h-12 w-12 animate-spin rounded-full border-[4px] border-design-accent-cyan/30 border-t-design-accent-cyan" aria-hidden="true" />
+                <div className="flex w-full max-w-[460px] flex-col items-center gap-4 rounded-[20px] border border-white/20 bg-[#0F1E36]/90 px-7 py-6 text-center shadow-[0_10px_40px_rgba(0,0,0,0.45)]">
                   <p className="m-0 font-source-sans text-[22px] font-bold leading-tight text-white sm:text-[26px]">
                     AI is Analyzing Roof, Area, Size and Designing Panels
                   </p>
-                  <p className="m-0 animate-pulse font-inter text-[13px] font-medium text-white/75">
-                    The roof view unlocks as soon as your roof is drawn.
+                  <RoofProgress
+                    stage={loading || layersLoading ? "images" : roofSnapshot.loading ? "lines" : "reading"}
+                    pinKey={pinKey}
+                    memoryRef={roofProgressRef}
+                  />
+                  <p className="m-0 font-source-sans text-[14px] font-medium text-white/75">
+                    The roof view unlocks as soon as your roof is drawn. Some roofs take a few minutes.
                   </p>
                 </div>
               </div>
