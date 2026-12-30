@@ -1400,11 +1400,11 @@ export const DesignsSolarPanelStepContent = forwardRef<
     // notes under the metrics grow (after Save Roof), the left window scrolls
     // inside itself instead of pushing the page — the map window and its
     // buttons never leave the screen (2A Delhi St, 31 Oct 2026).
-    <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-center px-4 py-3 sm:px-8 lg:h-full lg:min-h-0 lg:px-12">
-      <div className="mx-auto grid w-full grid-cols-1 gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(380px,440px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
+    <div className="relative z-10 dz-page dz-body flex flex-1 flex-col justify-center lg:h-full lg:min-h-0">
+      <div className="mx-auto grid w-full grid-cols-1 dz-gap lg:h-full lg:min-h-0 lg:grid-cols-[minmax(380px,440px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
         {/* ── Left panel ── */}
-        <div className="dz-panel dz-rise order-2 flex w-full min-w-0 items-start p-4 lg:order-none lg:h-full lg:min-h-0 lg:overflow-hidden lg:p-5">
-          <div className="mx-auto dz-scroll flex w-full flex-col items-center gap-4 lg:max-h-full lg:overflow-y-auto lg:overscroll-contain lg:px-1">
+        <div className="dz-panel dz-pad dz-rise order-2 flex w-full min-w-0 items-start lg:order-none lg:h-full lg:min-h-0 lg:overflow-hidden">
+          <div className="mx-auto dz-scroll flex w-full flex-col items-center dz-gap lg:max-h-full lg:overflow-y-auto lg:overscroll-contain">
             {/* Title + description */}
             <div className="flex w-full flex-col gap-1">
               <h2
@@ -1419,7 +1419,7 @@ export const DesignsSolarPanelStepContent = forwardRef<
                   ? ["Tell us about the solar already on your roof."]
                   : existingSystem && cardTab === "energy"
                     ? ["Your existing solar carries into the energy and battery steps."]
-                    : DESIGNS_SOLAR_PANEL_STEP.descriptionLines
+                    : [DESIGNS_SOLAR_PANEL_STEP.descriptionLines.join(" ")]
                 ).map((line) => (
                   <p key={line}>{line}</p>
                 ))}

@@ -5,7 +5,7 @@ import { siteStill } from "./DesignsWorldStage";
 /** The first screen: what this is, over the 3D tour of the six sites. */
 export function DesignsWelcomeStepContent({ onStart, world }: { onStart: () => void; world: boolean }) {
   return (
-    <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-[1446px] flex-col items-center gap-8 self-stretch px-5 py-2 sm:py-6 sm:px-10 lg:flex-row lg:px-[81px]">
+    <div className="pointer-events-none relative z-10 dz-page flex flex-col items-center gap-8 self-stretch py-2 sm:py-6 lg:flex-row">
       <div className="pointer-events-auto flex w-full max-w-[560px] flex-col gap-6 text-center font-source-sans text-[#0b1736] lg:text-left">
         <h1 className="text-balance text-[clamp(38px,5.4vw,72px)] font-black leading-[1.02]">Let&apos;s Design Your Solar And Battery System</h1>
         <p className="text-balance text-[clamp(18px,1.7vw,23px)] leading-[1.4]">We design to maximise your savings and end your energy bills.</p>

@@ -163,7 +163,7 @@ function GridFreeDial({ percent }: { percent: number | null }) {
 
 function EnergyBreakdownChart({ monthlySolarPct }: { monthlySolarPct: number[] }) {
   return (
-    <div className="dz-panel flex min-h-[340px] w-full flex-col p-4">
+    <div className="dz-panel dz-pad flex min-h-[340px] w-full flex-col">
       <SectionHeading icon="barChart" title="Electricity usage breakdown" subtitle="Share of each month's power that comes from your solar" />
       <div className="mt-3 flex min-h-0 flex-1 items-end gap-1.5 border-b border-white/25 px-1">
         {monthlySolarPct.map((solarShare, index) => (
@@ -836,10 +836,10 @@ export const DesignsEnergyStepContent = forwardRef<
     dispatch(mergeProposalData({ equipment: { batteryCapacityKwh: Math.round(kwh) } }));
 
   return (
-    <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col px-4 py-3 sm:px-8 lg:min-h-0 lg:px-12">
-      <div className="grid w-full grid-cols-1 gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(350px,400px)_minmax(0,1fr)]">
+    <div className="relative z-10 dz-page dz-body flex h-full flex-1 flex-col lg:min-h-0">
+      <div className="grid w-full grid-cols-1 dz-gap lg:h-full lg:min-h-0 lg:grid-cols-[minmax(350px,400px)_minmax(0,1fr)]">
         {/* ── What the customer sets ── */}
-        <div className="dz-panel dz-rise dz-scroll flex w-full min-w-0 flex-col gap-4 p-4 lg:overflow-y-auto lg:p-5">
+        <div className="dz-panel dz-pad dz-rise dz-scroll flex w-full min-w-0 flex-col gap-4 lg:overflow-y-auto">
           <section aria-labelledby="energy-bill">
             <h2 id="energy-bill" className="dz-title mb-2.5 text-[22px]">Your power bill today</h2>
             <EnergyBillInput
@@ -961,9 +961,9 @@ export const DesignsEnergyStepContent = forwardRef<
         </div>
 
         {/* ── What it gives them ── */}
-        <div className="dz-scroll flex min-w-0 flex-col gap-4 lg:min-h-0 lg:overflow-y-auto">
-          <div className="grid shrink-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-            <div className="dz-panel dz-rise flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+        <div className="dz-scroll flex min-w-0 flex-col dz-gap lg:min-h-0 lg:overflow-y-auto">
+          <div className="grid shrink-0 dz-gap xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+            <div className="dz-panel dz-pad dz-rise flex flex-col gap-4 sm:flex-row sm:items-center">
               <GridFreeDial percent={noSolar ? null : independencePct} />
               <div className="flex min-w-0 flex-1 flex-col gap-2.5">
                 <StatTile value={noSolar ? "—" : formatAud(sim.avoidedCostAud)} label="Avoided cost / year" />
@@ -974,7 +974,7 @@ export const DesignsEnergyStepContent = forwardRef<
               </div>
             </div>
 
-            <div className="dz-panel dz-rise flex flex-col p-4">
+            <div className="dz-panel dz-pad dz-rise flex flex-col">
               <SectionHeading icon="receipt" title="Consumption & solar value" subtitle="Averages across the year, not one calendar month" />
               <div role="tablist" aria-label="Period" className="mt-3 grid grid-cols-5 gap-1 rounded-[14px] border border-white/20 bg-black/25 p-1">
                 {(Object.keys(VALUE_PERIOD_LABELS) as ValuePeriod[]).map((p) => {
@@ -1042,15 +1042,15 @@ export const DesignsEnergyStepContent = forwardRef<
                 : "No solar size came through from the roof step. Go Back, wait for the panels to appear on the roof (or enter the number of panels), then press Next."}
             </p>
           ) : annualConsumptionKwh > 0 && independencePct < 99 ? (
-            <p className="dz-panel dz-note m-0 shrink-0 !rounded-[16px] px-4 py-3 font-source-sans text-[15px] leading-[1.45]">
+            <p className="dz-panel dz-note m-0 shrink-0 px-[var(--dz-pad)] py-3 font-source-sans text-[15px] leading-[1.45]">
               {genuineFloorPct < 1
                 ? `${(100 - independencePct).toFixed(0)}% still draws from the grid at this battery size, but generation covers usage every month, so $0 grid is reachable with more storage.`
                 : `${(100 - independencePct).toFixed(0)}% still draws from the grid, and about ${genuineFloorPct.toFixed(0)}% is unavoidable even with a very large battery: some months' generation falls short of that month's usage.`}
             </p>
           ) : null}
 
-          <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-2">
-            <div className="dz-panel flex min-h-[340px] flex-col p-4">
+          <div className="grid min-h-0 flex-1 dz-gap xl:grid-cols-2">
+            <div className="dz-panel dz-pad flex min-h-[340px] flex-col">
               <SectionHeading icon="battery" title="Grid import vs. battery size" subtitle="Where a bigger battery stops helping" />
               <div className="mt-2 min-h-0 flex-1">
                 <GridImportChart

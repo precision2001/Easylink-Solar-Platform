@@ -447,10 +447,10 @@ export const DesignsLocationStepContent = forwardRef<
   /* ── render ───────────────────────────────────────────────── */
 
   return (
-    <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col px-4 py-3 sm:px-8 lg:px-12">
-      <div className="relative flex min-h-0 flex-1 flex-col gap-3">
+    <div className="relative z-10 dz-page dz-body flex h-full flex-1 flex-col">
+      <div className="relative flex min-h-0 flex-1 flex-col dz-gap">
         {/* ── Search, over the map on a computer ── */}
-        <div className="dz-panel dz-rise z-20 w-full p-5 lg:absolute lg:left-5 lg:top-5 lg:w-[460px] lg:p-6">
+        <div className="dz-panel dz-pad dz-rise z-20 w-full lg:absolute lg:left-[var(--dz-g)] lg:top-[var(--dz-g)] lg:w-[440px]">
             <div className="flex flex-col gap-2.5">
               <h2 className="dz-title text-[clamp(22px,2vw,28px)]">Find your roof</h2>
               <span className="dz-note font-source-sans text-[16px] leading-[1.4]">

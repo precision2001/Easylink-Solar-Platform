@@ -320,7 +320,7 @@ function CategoryPicture({ category }: { category: EquipmentCategoryKey }) {
   const image = SECTION_IMAGE[category];
   const iconName = SECTION_ICON[category];
   return (
-    <span aria-hidden className="flex size-[72px] shrink-0 items-center justify-center rounded-[16px] bg-[radial-gradient(circle_at_50%_30%,#ffffff,#cfe3fb)] p-2">
+    <span aria-hidden className="flex size-[60px] shrink-0 items-center justify-center rounded-[14px] bg-[radial-gradient(circle_at_50%_30%,#ffffff,#cfe3fb)] p-2">
       {image ? (
         <Image src={image.src} alt="" width={image.width} height={image.height} className="h-full w-full object-contain" unoptimized />
       ) : iconName ? (
@@ -373,20 +373,18 @@ function DesignsItemsGradientCard({
   return (
     <div className={`dz-panel dz-rise relative h-full w-full min-w-0 ${entries.length > 0 ? "!border-design-next/70" : ""}`}>
       <div className="relative flex h-full min-h-[300px] w-full flex-col">
-        {entries.length > 0 ? (
-          <span
-            className="absolute right-4 top-4 z-30 rounded-full bg-design-next px-2.5 py-0.5 font-source-sans text-[13px] font-bold text-[#14181f]"
-          >
-            {entries.length} Selected
-          </span>
-        ) : null}
-        <div className="flex w-full flex-col gap-[14px] px-4 pb-5 pt-5 xl:px-[20px] xl:pb-[22px] xl:pt-[20px]">
-          <div className="flex w-full flex-col gap-[16px]">
-            <div className="flex w-full items-end gap-3">
+        <div className="dz-pad flex w-full flex-col gap-3">
+          <div className="flex w-full flex-col gap-3">
+            <div className="flex w-full items-center gap-3">
               <CategoryPicture category={category} />
-              <h2 className="dz-title pb-1 text-[21px]">
-                {title.replace("Select ", "")}
-              </h2>
+              <div className="min-w-0">
+                <h2 className="dz-title text-[20px]">{title.replace("Select ", "")}</h2>
+                {entries.length > 0 ? (
+                  <span className="mt-1 inline-block rounded-full bg-design-next px-2.5 py-px font-source-sans text-[13px] font-bold text-[#14181f]">
+                    {entries.length} Selected
+                  </span>
+                ) : null}
+              </div>
             </div>
             <div className="flex w-full flex-col gap-[8px]">
               <DesignsSelectField
@@ -642,19 +640,19 @@ export const DesignsItemsStepContent = forwardRef<
   };
 
   return (
-    <div className="relative isolate flex flex-1 flex-col">
+    <div className="relative isolate flex flex-1 flex-col self-stretch">
       {/* Navy radial-gradient backdrop, scoped to this step only. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10"
       />
-      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 py-4 sm:px-8 lg:px-12">
+      <div className="relative z-10 dz-page dz-body flex flex-1 flex-col">
         {batteryOnly ? (
-          <p className="dz-card mb-4 w-full px-4 py-3 text-center font-source-sans text-[16px] text-white">
+          <p className="dz-panel mb-[var(--dz-g)] w-full px-4 py-3 text-center font-source-sans text-[16px] text-white">
             Battery for your existing solar: your panels stay, so pick the battery (and an inverter only if you want to choose one).
           </p>
         ) : null}
-        <div className={`grid w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 ${batteryOnly ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
+        <div className={`grid w-full grid-cols-1 items-stretch dz-gap sm:grid-cols-2 lg:grid-cols-3 ${batteryOnly ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
         {EQUIPMENT_CATEGORY_KEYS.filter((key) => !(batteryOnly && key === "solarPanel")).map((key) => {
           const { brandOptions, modelOptions } = optionsFor(key);
           return (

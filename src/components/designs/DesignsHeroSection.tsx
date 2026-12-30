@@ -602,7 +602,7 @@ export function DesignsHeroSection({
         the server HTML and set on the client.
       */}
       {editingDesignId ? (
-        <div className="relative z-10 mx-auto w-full max-w-[1446px] px-4 pt-3 sm:px-8 lg:px-[81px]">
+        <div className="relative z-10 dz-page pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-solid border-design-accent-cyan bg-[#0b1736] px-4 py-2.5">
             <p className="font-source-sans text-[14px] leading-[21px] text-white/80">
               Editing your saved design. Your details and equipment are filled in
@@ -621,7 +621,7 @@ export function DesignsHeroSection({
           </div>
         </div>
       ) : leadPrefill ? (
-        <div className="relative z-10 mx-auto w-full max-w-[1446px] px-4 pt-3 sm:px-8 lg:px-[81px]">
+        <div className="relative z-10 dz-page pb-3">
           <div
             className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-solid border-design-accent-cyan bg-[#0b1736] px-4 py-2.5"
           >
