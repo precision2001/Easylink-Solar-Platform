@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Pill } from "@/components/jobs/ui";
 import type { InstallerAccount, InstallerDetail, Note } from "@/lib/admin/installer-accounts";
+import { movedText } from "@/lib/admin/installer-accounts";
 import { Dialog, Text, area, call, day, input, para, secondary, send, time } from "./shared";
 
 type Done = (message: string) => void;
@@ -152,8 +153,8 @@ export function CrewActions({ installerId, m, onDone }: { installerId: string; m
         </Dialog>
       ) : null}
       {open === "remove" ? (
-        <Dialog red title={`Remove ${m.name}?`} submit="Remove" onClose={() => setOpen(null)} onSubmit={async () => { await call(path, "DELETE"); done(`${m.name} is removed from the team.`); }}>
-          <p className={para}>They lose access to this business&apos;s customers and paperwork. Jobs assigned to them go back to the owner.</p>
+        <Dialog red title={`Remove ${m.name}?`} submit="Remove" onClose={() => setOpen(null)} onSubmit={async () => { const r = await call<{ jobs: number; bookings: number } | null>(path, "DELETE"); done(`${m.name} is removed from the team.${movedText(r, "the owner")}`); }}>
+          <p className={para}>They lose access to this business&apos;s customers and paperwork. Their jobs and coming bookings go to the owner. {m.status === "invited" ? "Their invitation stops working." : "Their own login then waits for your approval, so nobody can give them work. Decline it to stop them signing in."}</p>
         </Dialog>
       ) : null}
     </span>

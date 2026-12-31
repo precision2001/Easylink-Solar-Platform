@@ -13,7 +13,7 @@ export type InstallerDetail = {
   business: { name: string; abn: string | null; phone: string | null; email: string | null; address: string | null } | null;
   files: { id: string; label: string; fileUrl: string | null; fileName: string | null; number: string | null; expiresAt: string | null; addedAt: string }[];
   notes: Note[];
-  crew: { id: string; name: string; email: string; role: string; status: string; licences: { id: string; kind: string; expiresAt: string | null; state: "valid" | "expiring" | "expired" | "no_expiry" }[] }[];
+  crew: { id: string; name: string; email: string; role: string; status: string; training?: { done: number; of: number } | null; licences: { id: string; kind: string; expiresAt: string | null; state: "valid" | "expiring" | "expired" | "no_expiry" }[] }[];
   history: HistoryRow[];
 };
 export type AccountAction = "approve" | "decline" | "suspend" | "reactivate" | "close";
@@ -31,6 +31,16 @@ export const ACTIONS: Record<AccountStatus, AccountAction[]> = {
 
 export const needsAttention = (i: InstallerAccount) =>
   i.status === "WAITING" || i.status === "SUSPENDED" || (i.status === "ACTIVE" && !i.worksFor && i.docs.some((d) => d.status !== "valid"));
+
+/** Training is optional, so this only reports it. */
+export const trainingText = (t: { done: number; of: number }) => `Training: ${t.done === 0 ? "not started" : t.done >= t.of ? "finished" : `${t.done} of ${t.of} lessons`}`;
+
+/** What went to the owner when someone left a team, as a sentence to add on. */
+export function movedText(moved: { jobs: number; bookings: number } | null | undefined, to: string): string {
+  const n = (x: number, what: string) => (x ? `${x} ${what}${x === 1 ? "" : "s"}` : "");
+  const parts = [n(moved?.jobs ?? 0, "job"), n(moved?.bookings ?? 0, "booking")].filter(Boolean);
+  return parts.length ? ` ${parts.join(" and ")} moved to ${to}.` : "";
+}
 
 const digits = (s: string) => s.replace(/\D/g, "");
 
