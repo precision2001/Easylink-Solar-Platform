@@ -1,11 +1,10 @@
 import { CustomerPortalProviders } from "@/components/providers/CustomerPortalProviders";
+import { PortalFrame } from "@/components/customer/home3d/PortalFrame";
 
-// Server Component on purpose: everything that actually needs the browser
-// (session rehydration, the live notification poll) lives in
-// CustomerPortalProviders below. Keeping this file server-only means every
-// customer page nested under it is still *eligible* to be a Server
-// Component too — a "use client" directly on this layout used to force the
-// whole subtree client-side regardless of what any individual page needed.
+// Server Component on purpose: everything that needs the browser lives in
+// CustomerPortalProviders (session, notifications) and PortalFrame (the 3D
+// home, menu and header). PortalFrame leaves the public /customers page and
+// sign in as they are.
 export default function CustomersLayout({
   children,
 }: Readonly<{
@@ -13,7 +12,9 @@ export default function CustomersLayout({
 }>) {
   return (
     <CustomerPortalProviders>
-      <div className="min-h-screen font-dm-sans antialiased">{children}</div>
+      <div className="min-h-screen font-dm-sans antialiased">
+        <PortalFrame>{children}</PortalFrame>
+      </div>
     </CustomerPortalProviders>
   );
 }

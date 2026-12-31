@@ -5,7 +5,7 @@ import { AdditionalWorksView } from "@/components/customer/portal/ExtraScreens";
 
 export default function CustomerWorksPage() {
   return (
-    <CustomerPortalShell active="works">
+    <CustomerPortalShell>
       <PortalPageHeader
         eyebrow="Build and price"
         title="Additional works"

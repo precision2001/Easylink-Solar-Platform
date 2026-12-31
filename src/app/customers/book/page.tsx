@@ -3,7 +3,6 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { BookingFlow } from "@/components/booking/BookingFlow";
-import { CustomerDashboardHeader } from "@/components/customer/dashboard/CustomerDashboardHeader";
 import { useAppSelector } from "@/lib/store/hooks";
 
 /** Customer portal > Book a time: a site visit or call back, tied to the customer's own record. */
@@ -40,9 +39,8 @@ function CustomerBook() {
   }, []);
 
   return (
-    <div className="customer-page-bg flex min-h-screen flex-col">
-      <CustomerDashboardHeader firstName={user?.firstName} lastName={user?.lastName} activeNav="book" />
-      <main className="mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-4 px-4 py-5 md:px-5">
+    <div className="flex flex-col">
+      <main className="mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-4 px-4 py-4 md:px-5">
         <div className="rounded-2xl bg-[#F2F9FC] p-4 sm:p-6">
           {error ? (
             <p role="alert" className="mb-4 rounded-[10px] border border-red-300 bg-red-50 px-3 py-2.5 text-[15px] text-red-800">

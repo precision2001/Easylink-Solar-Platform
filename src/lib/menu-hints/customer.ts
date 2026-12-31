@@ -2,7 +2,7 @@
 export const CUSTOMER_MENU_HINTS: Record<string, string> = {
   dashboard: "Your project at a glance: where it's up to, what's next and anything waiting for you.",
   designs: "Your solar design: panels on your roof, battery, and what you'll save. Compare options and leave notes for your installer.",
-  ar: "See the panels on a picture of your own home before you decide. Coming soon.",
+  ar: "Your own address in 3D, with the panels from your design on your roof.",
   pricing: "Your quote line by line: equipment, work, rebates already taken off, your deposit and ways to pay.",
   works: "Extra work beyond panels and battery, such as a switchboard upgrade. You always see the price before you approve it.",
   products: "Batteries, chargers and add-ons you can buy on their own.",

@@ -1,20 +1,12 @@
 "use client";
 
 import { CustomerBookingCard } from "@/components/booking/CustomerBookingCard";
-import { CustomerDashboardHeader } from "@/components/customer/dashboard/CustomerDashboardHeader";
 import { SolarMaintenanceWizard } from "@/components/customer/solar-maintenance/SolarMaintenanceWizard";
-import { useAppSelector } from "@/lib/store/hooks";
 
 export function SolarMaintenancePageView() {
-  const user = useAppSelector((s) => s.customerAuth.user);
 
   return (
-    <div className="customer-page-bg flex min-h-screen flex-col">
-      <CustomerDashboardHeader
-        firstName={user?.firstName}
-        lastName={user?.lastName}
-        activeNav="maintenance"
-      />
+    <div className="flex flex-col">
 
       <main className="relative flex min-h-0 flex-1 flex-col overflow-x-hidden">
         <div className="solar-maint-hero-root solar-maint-hero-root--below-header font-inter">
