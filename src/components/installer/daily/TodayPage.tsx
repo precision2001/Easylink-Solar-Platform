@@ -40,14 +40,15 @@ export function TodayPage() {
   const [allTasks, setAllTasks] = useState(false);
   const [visits, setVisits] = useState<InstallerAppointment[] | null>(null);
   const [tasks, setTasks] = useState<FollowUp[] | null>(null);
+  const [tasksError, setTasksError] = useState(false);
   const overview = useLive<Overview>("/api/installers/reports/overview");
   const onSite = useLive<OnSiteJob[]>("/api/installers/job-paperwork/crew/jobs");
 
   const loadTasks = useCallback(() => {
     // The server lists every open follow-up; keep the ones due by the end of today.
     cc("installers").followUps({ status: "OPEN", pageSize: 100 }).then(
-      (r) => setTasks(r.tasks.filter((t) => t.status === "OPEN" && dayKey(t.dueAt) <= dayKey(new Date()))),
-      () => setTasks([]),
+      (r) => (setTasksError(false), setTasks(r.tasks.filter((t) => t.status === "OPEN" && dayKey(t.dueAt) <= dayKey(new Date())))),
+      () => setTasksError(true),
     );
   }, []);
 
@@ -168,7 +169,8 @@ export function TodayPage() {
               )}
             </Panel>
             <Panel title={tasks?.length ? `Follow-ups due (${tasks.length})` : "Follow-ups due"}>
-              {!tasks ? <p className="m-0 text-[14px] text-[#5B6B80]">Loading…</p> : tasks.length === 0 ? <p className="m-0 text-[14px] text-[#5B6B80]">None due. Book one from a customer&apos;s record.</p> : (
+              {tasksError ? <p role="alert" className="m-0 text-[14px] text-[#B42318]">Your follow-ups didn&apos;t load. <button type="button" className="min-h-11 font-bold underline" onClick={loadTasks}>Try again</button></p> : null}
+              {!tasks ? (tasksError ? null : <p className="m-0 text-[14px] text-[#5B6B80]">Loading…</p>) : tasks.length === 0 ? <p className="m-0 text-[14px] text-[#5B6B80]">None due. Book one from a customer&apos;s record.</p> : (
                 <ul className="m-0 list-none p-0">
                   {(allTasks ? tasks : tasks.slice(0, 8)).map((t) => (
                     <li key={t.id} className="flex items-center gap-2 border-t border-[#EEF2F6] py-2.5 text-[14px]">
