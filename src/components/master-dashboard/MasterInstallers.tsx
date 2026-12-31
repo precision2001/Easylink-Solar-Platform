@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AttentionBadge } from "@/components/compliance/NeedsAttention";
 import { Modal, Pill } from "@/components/jobs/ui";
 import { AddCrew, CrewActions, Files, InviteInstaller, ManageButtons, Notes } from "@/components/master-dashboard/installers/InstallerManage";
+import { TransferOwner } from "@/components/master-dashboard/installers/TransferOwner";
 import { InstallerPlan } from "@/components/master-dashboard/installers/InstallerPlan";
 import { btn, call, danger, day, primary, secondary, time } from "@/components/master-dashboard/installers/shared";
 import {
@@ -117,7 +118,7 @@ export function MasterInstallers() {
 
   const q = ask && ask !== "reset" ? ASK[ask] : null;
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-6 pb-14 sm:px-8">
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-6 pb-64 sm:px-8 lg:pb-14">
       <nav aria-label="Breadcrumb" className="text-[13px] text-[#5B6B80]">Installer network <span aria-hidden="true">/</span> <span className="font-semibold text-[#0F172A]">Installers</span></nav>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -241,6 +242,7 @@ export function MasterInstallers() {
                 )}
 
                     {info?.data ? (info.data.ownsBusiness && info.data.business ? <AddCrew installerId={picked.id} onDone={changed} /> : <p className="m-0 text-[13px] text-[#5B6B80]">{info.data.ownsBusiness ? "They need to open Crew in their portal once before you can add people." : "Change the team on the business owner's account."}</p>) : null}
+                    {info?.data?.ownsBusiness && info.data.business ? <TransferOwner key={`${picked.id}:${info.data.crew.length}`} installerId={picked.id} onDone={(newId, message) => void loadList().then(() => { pick(newId); setNotice(message); })} /> : null}
                   </>
                 ) : null}
                 {part === "plan" ? (picked.worksFor ? <p className="m-0 text-[14px] text-[#5B6B80]">The plan is on {picked.worksFor}&apos;s account.</p> : <InstallerPlan key={picked.id} installerId={picked.id} onDone={changed} />) : null}

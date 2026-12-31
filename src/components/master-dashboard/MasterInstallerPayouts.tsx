@@ -83,7 +83,7 @@ export function MasterInstallerPayouts() {
   const live = run?.items.filter((i) => i.status !== "dropped") ?? [];
   const problems = run ? live.filter((i) => i.status === "waiting" && i.problem) : [];
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-6 pb-14 sm:px-8">
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-6 pb-64 sm:px-8 lg:pb-14">
       <nav aria-label="Breadcrumb" className="text-[13px] text-[#5B6B80]">Installer network <span aria-hidden="true">/</span> <span className="font-semibold text-[#0F172A]">Installer payouts</span></nav>
       <div>
         <h1 className="m-0 font-source-sans text-[28px] font-bold text-[#0F172A]">Installer payouts</h1>
