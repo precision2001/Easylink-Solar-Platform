@@ -7,7 +7,7 @@ import { WhatsAppContact } from "@/components/whatsapp/WhatsAppContact";
 
 export default function CustomerPricingPage() {
   return (
-    <CustomerPortalShell active="pricing">
+    <CustomerPortalShell>
       <PortalPageHeader
         eyebrow="Build and price"
         title="Every dollar, every rebate"

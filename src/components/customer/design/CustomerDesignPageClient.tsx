@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalPageHeader } from "@/components/customer/portal/CustomerPortalShell";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
@@ -10,7 +11,7 @@ import {
   type ReferralOverview,
 } from "@/lib/customers/referrals";
 import { CustomerBookingCard } from "@/components/booking/CustomerBookingCard";
-import { CustomerDashboardHeader } from "@/components/customer/dashboard/CustomerDashboardHeader";
+import { CustomerQuotesSection } from "@/components/customer/design/CustomerQuotesSection";
 import { DesignComparisonTable } from "@/components/customer/design/DesignComparisonTable";
 import { ReferralProgramCard } from "@/components/customer/design/ReferralProgramCard";
 import { SelectedDesignPanel } from "@/components/customer/design/SelectedDesignPanel";
@@ -207,14 +208,11 @@ export function CustomerDesignPageClient({
   }, [primaryDesignId]);
 
   return (
-    <div className="customer-page-bg flex min-h-screen flex-col">
-      <CustomerDashboardHeader
-        firstName={user?.firstName}
-        lastName={user?.lastName}
-        activeNav="designs"
-      />
+    <div className="flex flex-col">
 
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-4 py-5 md:gap-5 md:px-5">
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-4 py-4 md:gap-5 md:px-5">
+        <PortalPageHeader title="My design" intro="Your quotes, your system and what it saves you." />
+        <CustomerQuotesSection hasDesign={Boolean(primaryDesign)} />
         <CustomerBookingCard variant="row" />
         {loading ? (
           <div className="customer-card-bg customer-cream-card-border rounded-[10px] border p-8 text-center font-dm-sans text-sm customer-text-subtle">
@@ -232,7 +230,7 @@ export function CustomerDesignPageClient({
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-dm-sans text-xs customer-text-subtle">
+              <p className="font-dm-sans text-sm text-[#475569]">
                 {canEdit
                   ? "Open the design builder to change this design."
                   : "This design has been approved, so it is now read-only. Contact your installer to request a change."}

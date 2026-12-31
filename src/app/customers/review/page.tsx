@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CustomerDashboardHeader } from "@/components/customer/dashboard/CustomerDashboardHeader";
-import { useAppSelector } from "@/lib/store/hooks";
 
 /** Customer portal: review your installer, once your system has been live for a while. */
 
@@ -84,7 +82,6 @@ function ReviewCard({ job, onDone }: { job: Job; onDone: () => void }) {
 }
 
 export default function CustomerReviewPage() {
-  const user = useAppSelector((s) => s.customerAuth.user);
   const [jobs, setJobs] = useState<Job[] | null>(null);
 
   function load() {
@@ -96,11 +93,10 @@ export default function CustomerReviewPage() {
   useEffect(load, []);
 
   return (
-    <div className="customer-page-bg flex min-h-screen flex-col">
-      <CustomerDashboardHeader firstName={user?.firstName} lastName={user?.lastName} activeNav="project" />
+    <div className="flex flex-col">
       <main className="mx-auto flex w-full max-w-[760px] flex-1 flex-col gap-4 px-4 py-5 md:px-5">
-        <h1 className="m-0 font-source-sans text-[26px] font-bold text-white">Review your installer</h1>
-        {!jobs && <p className="text-[14px] text-white/75">Loading…</p>}
+        <h1 className="m-0 font-source-sans text-[26px] font-bold text-[#0F172A]">Review your installer</h1>
+        {!jobs && <p className="text-[14px] text-[#475569]">Loading…</p>}
         {jobs && jobs.length === 0 && (
           <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">You can leave a review once your system is live.</div>
         )}

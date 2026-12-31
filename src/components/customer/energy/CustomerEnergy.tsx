@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CustomerTopNav } from "@/components/customer/portal/CustomerTopNav";
 
 /**
  * Matches the Easylink Designer "Energy" mock (CustEnergy.dc.html) — live
@@ -103,10 +102,9 @@ export function CustomerEnergy() {
   const [range, setRange] = useState("Today");
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F4F6FA]" style={{ color: INK }}>
-      <CustomerTopNav active="energy" />
+    <div className="flex flex-col" style={{ color: INK }}>
 
-      <main className="mx-auto flex w-full max-w-[1240px] flex-col gap-[18px] px-6 pt-6 pb-14">
+      <main className="flex w-full flex-col gap-[18px] pt-4">
         <div className="flex flex-wrap items-end gap-3.5">
           <div className="grow">
             <div className="flex flex-wrap items-center gap-2">

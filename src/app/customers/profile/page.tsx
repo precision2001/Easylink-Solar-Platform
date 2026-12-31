@@ -1,9 +1,9 @@
 "use client";
 
+import { PortalPageHeader } from "@/components/customer/portal/CustomerPortalShell";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { CustomerAvatar } from "@/components/customer/CustomerAvatar";
-import { CustomerDashboardHeader } from "@/components/customer/dashboard/CustomerDashboardHeader";
 import { CustomerEditProfileModal } from "@/components/customer/profile/CustomerEditProfileModal";
 import { CustomerPanelCard } from "@/components/customer/profile/CustomerPanelCard";
 import { ProfileContactField } from "@/components/customer/profile/ProfileContactField";
@@ -137,14 +137,10 @@ export default function CustomerProfilePage() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <CustomerDashboardHeader
-        firstName={user?.firstName}
-        lastName={user?.lastName}
-        activeNav="profile"
-      />
+    <div className="flex flex-col">
 
-      <main className="customer-panel-bg flex-1 px-4 py-5 md:px-5">
+      <main className="flex flex-1 flex-col gap-5 px-4 py-4 md:px-5">
+        <PortalPageHeader title="My account" intro="Your contact details, sign-in and the documents shared with you." />
         <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
           <CustomerPanelCard
             title="My profile"

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import classNames from "classnames";
-import { CustomerDashboardHeader } from "@/components/customer/dashboard/CustomerDashboardHeader";
 import {
   CUSTOMER_PAYMENT_STATUS_LABELS,
   fetchCustomerPayments,
@@ -10,7 +9,6 @@ import {
   type CustomerPayment,
   type PaymentStatus,
 } from "@/lib/customers/payments";
-import { useAppSelector } from "@/lib/store/hooks";
 import { MyOrders } from "@/components/cart/MyOrders";
 
 const STATUS_STYLES: Record<PaymentStatus, string> = {
@@ -44,7 +42,6 @@ function formatDate(iso: string | null): string {
 }
 
 export function CustomerPaymentsPageView() {
-  const user = useAppSelector((s) => s.customerAuth.user);
   const [payments, setPayments] = useState<CustomerPayment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -73,19 +70,14 @@ export function CustomerPaymentsPageView() {
   }, [load]);
 
   return (
-    <div className="customer-page-bg flex min-h-screen flex-col">
-      <CustomerDashboardHeader
-        firstName={user?.firstName}
-        lastName={user?.lastName}
-        activeNav="payments"
-      />
+    <div className="flex flex-col">
 
       <main className="mx-auto flex w-full max-w-[1024px] flex-1 flex-col gap-5 px-4 py-6 md:px-6">
         <div>
-          <h1 className="font-inter text-lg font-bold customer-text-on-dark">
+          <h1 className="font-inter text-lg font-bold text-[#0F172A]">
             Payment History
           </h1>
-          <p className="mt-1 font-dm-sans text-sm customer-text-muted">
+          <p className="mt-1 font-dm-sans text-sm text-[#475569]">
             Every payment linked to your account — products you&apos;ve bought
             directly, and any charge from your installer.
           </p>

@@ -13,6 +13,7 @@ import {
   fetchMyQuotes,
   formatCents,
   formatQuoteDate,
+  isOpen,
   quoteStatusLabel,
   quoteSystemSummary,
   type Quote,
@@ -106,7 +107,7 @@ export function PriceRebatesView() {
         <div className="grid grid-cols-2 gap-3">
           <Stat label="Rebates applied" value={formatCents(savedCents)} tone="good" />
           <Stat label={`Deposit (${depositLabel(quote)})`} value={formatCents(quote.depositCents)} hint={quote.depositPaidAt ? "Paid" : undefined} />
-          <Stat label="Balance before install" value={formatCents(balanceCents(quote))} />
+          <Stat label="Balance on completion" value={formatCents(balanceCents(quote))} />
           <Stat label="Quote" value={`#${quote.number}`} hint={`Version ${quote.version}`} />
         </div>
         <Panel title="Ways to pay">
@@ -115,7 +116,7 @@ export function PriceRebatesView() {
           </p>
           <div className="flex flex-wrap gap-2">
             <ButtonLink href="/customers/payments" icon="payments">Go to payments</ButtonLink>
-            <ButtonLink href={`/customers/design?quote=${encodeURIComponent(quote.id)}#quotes`} variant="quiet">Open the full quote</ButtonLink>
+            <ButtonLink href={`/customers/design?quote=${encodeURIComponent(quote.id)}#quotes`} variant={isOpen(quote) ? "primary" : "quiet"}>{isOpen(quote) ? "Read and accept this quote" : "Open the full quote"}</ButtonLink>
           </div>
         </Panel>
         <Panel title="Questions about a line?">

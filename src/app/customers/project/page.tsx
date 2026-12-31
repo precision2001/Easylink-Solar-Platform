@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { CustomerBookingCard } from "@/components/booking/CustomerBookingCard";
-import { CustomerDashboardHeader } from "@/components/customer/dashboard/CustomerDashboardHeader";
 import { ProjectWorkspace } from "@/components/ai/ProjectWorkspace";
 import { MyJob } from "@/components/jobs/JobWorkspace";
 import { CustomerStcSigning } from "@/components/customer/signing/CustomerStcSigning";
@@ -30,16 +29,15 @@ export default function CustomerProjectPage() {
   }, []);
 
   return (
-    <div className="customer-page-bg flex min-h-screen flex-col">
-      <CustomerDashboardHeader firstName={user?.firstName} lastName={user?.lastName} activeNav="project" />
+    <div className="flex flex-col">
       <main className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col gap-4 px-4 py-5 md:px-5">
         <div className="flex flex-col gap-1">
-          <h1 className="m-0 font-source-sans text-[26px] font-bold text-white">My Project</h1>
-          <p className="m-0 text-[14px] text-white/75">Your installation step by step, and every document, photo and message from EasyLink and your installer.</p>
+          <h1 className="m-0 font-source-sans text-[26px] font-bold text-[#0F172A]">My Project</h1>
+          <p className="m-0 text-[14px] text-[#475569]">Your installation step by step, and every document, photo and message from EasyLink and your installer.</p>
         </div>
         <CustomerBookingCard variant="row" />
         <WhatsAppContact title="Questions about your installation?" line="WhatsApp the EasyLink Solar team about bookings, install day or paperwork." context="I have a question about my project." />
-        {state === "loading" && <p className="text-[14px] text-white/75">Loading…</p>}
+        {state === "loading" && <p className="text-[14px] text-[#475569]">Loading…</p>}
         {state === "none" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project will appear here once EasyLink has set it up.</div>}
         {state === "offline" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project files will appear here soon.</div>}
         <MyJob />
@@ -49,7 +47,7 @@ export default function CustomerProjectPage() {
         <CustomerPreferences />
         {state === "ready" && project && (
           <>
-            <h2 className="m-0 mt-2 font-source-sans text-[20px] font-bold text-white">Everything on your project</h2>
+            <h2 className="m-0 mt-2 font-source-sans text-[20px] font-bold text-[#0F172A]">Everything on your project</h2>
             <ProjectWorkspace portal="customer" project={project} />
           </>
         )}
