@@ -85,7 +85,7 @@ const PAGES: Record<Portal, Record<string, string | undefined>> = {
     "/customers/pricing": C.pricing, "/customers/works": C.works, "/customers/products": C.products, "/customers/payments": C.payments,
     "/customers/project": C.project, "/customers/installer": C.installer, "/customers/messages": C.messages, "/customers/voice": C.voice,
     "/customers/energy-coach": C.coach, "/customers/solar-maintenance": C.maintenance, "/customers/privacy": C.privacy,
-    "/customers/connect": "Link your inverter and battery so you can watch them here, and ask to join a VPP.", "/customers/energy": C.energy, "/customers/vpp": C.vpp, "/customers/book": C.book, "/customers/profile": C.profile,
+    "/customers/connect": "Link your inverter and battery so you can watch them here, and hear when the VPP opens.", "/customers/energy": C.energy, "/customers/vpp": C.vpp, "/customers/book": C.book, "/customers/profile": C.profile,
     "/customers/review": "Tell us how your installer did. Your review helps other homeowners and helps us keep standards high.",
     "/customers/solar-maintenance/request": "Ask for a maintenance visit or panel clean. Pick what you need and we'll book a time with you.",
   },

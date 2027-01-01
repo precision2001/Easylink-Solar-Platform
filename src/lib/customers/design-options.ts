@@ -75,6 +75,11 @@ export async function selectDesignOption(key: string): Promise<DesignOptions> {
   return readEnvelope<DesignOptions>(res, "Could not save your selection");
 }
 
+/** Saved names like "Custom design — 59.4 kW" keep their old size when the design changes; show today's size instead. */
+export function currentTitle(title: string, kw: number | null | undefined): string {
+  return kw && kw > 0 ? title.replace(/([—–-]\s*)\d+(?:\.\d+)?(\s*kW)\s*$/i, (_, dash: string, unit: string) => `${dash}${kw.toFixed(1)}${unit}`) : title;
+}
+
 /** The server doesn't send a battery size with the options yet, so the battery package is known by its key. */
 export function hasBattery(o: DesignOptionCard): boolean {
   return Number(o.batteryKwh) > 0 || (o.batteryKwh == null && !o.isCustom && o.key === "battery");

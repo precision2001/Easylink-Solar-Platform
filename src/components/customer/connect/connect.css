@@ -7,6 +7,7 @@
 .cx-head > i { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 20px; background: rgba(255, 255, 255, 0.14); transition: background 0.3s; }
 .cx-slot[data-on="true"] .cx-head > i { background: linear-gradient(150deg, #ffe45c, #ffa51f); color: #3b1d00; }
 .cx-head b { display: block; font: 800 22px/1.2 var(--font-source-sans), Arial, sans-serif; }
+.cx-soon { display: inline-block; margin-left: 10px; padding: 3px 10px; border-radius: 8px; background: #ffe9a8; color: #5a3200; font: 700 13.5px/1.4 var(--font-dm-sans), sans-serif; vertical-align: middle; }
 .cx-head small { display: block; margin-top: 3px; font-size: 15px; line-height: 1.4; color: #d5dff5; }
 .cx-slot[data-on="true"] .cx-head small { color: #475569; }
 .cx-plug { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 14px; background: #ffd60a; color: #0b1736; font-size: 15px; font-weight: 700; white-space: nowrap; }

@@ -38,10 +38,13 @@ export function planCovers(key: (typeof MAINTENANCE_PLANS)[number]["key"]): stri
 
 export type MaintenancePlanKey = (typeof MAINTENANCE_PLANS)[number]["key"];
 
+/** Sujay, 2 Jan 2027: drone cleaning bookings start in March. */
+export const DRONE_BOOKINGS_OPEN = "March 2027";
+
 export const MAINTENANCE_TIMING_OPTIONS = [
-  { value: "asap", label: "As soon as possible" },
-  { value: "month", label: "Within the next month" },
-  { value: "season", label: "Before summer" },
+  { value: "march", label: "March" },
+  { value: "autumn", label: "April or May" },
+  { value: "later", label: "Later in the year" },
   { value: "flexible", label: "I'm flexible" },
 ] as const;
 

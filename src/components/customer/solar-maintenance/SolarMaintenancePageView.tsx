@@ -7,6 +7,7 @@ import { PortalPageHeader } from "@/components/customer/portal/CustomerPortalShe
 import { PortalIcon } from "@/components/customer/portal/PortalIcon";
 import { selectedDesignOption } from "@/lib/customers/dashboard-summary";
 import {
+  DRONE_BOOKINGS_OPEN,
   MAINTENANCE_PLANS,
   MAINTENANCE_TIMING_OPTIONS,
   planCovers,
@@ -156,13 +157,13 @@ export function SolarMaintenancePageView() {
     <main className="flex flex-col">
       <PortalPageHeader
         title="Drone cleaning agreement"
-        intro="Our drone washes your panels with a soft spray, so nobody has to climb on most roofs. Put your agreement together here and EasyLink sends it back with a price, before you sign or pay anything."
+        intro={`Our drone washes your panels with a soft spray, so nobody has to climb on most roofs. Bookings start in ${DRONE_BOOKINGS_OPEN}. Put your agreement together now and EasyLink sends it back with a price, before you sign or pay anything.`}
       />
       <div ref={top} className="scroll-mt-4">
         {sent ? (
           <section className="da-sent" role="status">
             <h2>Your agreement is on its way to EasyLink</h2>
-            <p>Thanks{f.firstName ? `, ${f.firstName.trim()}` : ""}. We have your request for {chosen.title.toLowerCase()}. We&apos;ll contact you on {f.phone.trim()} to confirm your roof suits a drone, then send the price and the agreement to sign.</p>
+            <p>Thanks{f.firstName ? `, ${f.firstName.trim()}` : ""}. We have your request for {chosen.title.toLowerCase()}. We&apos;ll contact you on {f.phone.trim()} to confirm your roof suits a drone, then send the price and the agreement to sign. Visits start in {DRONE_BOOKINGS_OPEN}.</p>
             <button type="button" className="da-go" onClick={() => { setSent(false); setOpen(0); setDone([false, false, false]); set("consent", false); }}>Ask for another</button>
           </section>
         ) : (
@@ -240,7 +241,7 @@ export function SolarMaintenancePageView() {
                 {system?.kw ? <div><dt>System</dt><dd>{system.kw.toFixed(1)} kW, {system.panelCount} panels</dd></div> : null}
                 <div><dt>How often</dt><dd>{chosen.title}</dd></div>
                 <div><dt>Includes</dt><dd><ul>{planCovers(chosen.key).map((x) => <li key={x}>{x}</li>)}</ul></dd></div>
-                <div><dt>First visit</dt><dd>{timing}. EasyLink confirms the date with your price</dd></div>
+                <div><dt>First visit</dt><dd>{timing === "I'm flexible" ? `Any time from ${DRONE_BOOKINGS_OPEN}` : timing}. EasyLink confirms the date with your price</dd></div>
                 <div><dt>Price</dt><dd className="blank">Confirmed by EasyLink before you sign</dd></div>
               </dl>
               <div className="da-sign"><span>You sign here later, once you&apos;ve seen the price. Nothing is booked or charged until then.</span></div>

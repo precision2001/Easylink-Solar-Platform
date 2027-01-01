@@ -143,20 +143,20 @@ export function ConnectView() {
         <div className="da-chips">
           {KEEP_BACK.map((n) => <label key={n} className="da-chip"><input type="radio" name={`${id}-keep`} checked={f.keepBack === n} onChange={() => set("keepBack", n)} />At least {n}%</label>)}
         </div>
-        <p className="m-0 mt-3 text-[15px] leading-[1.5] text-[#475569]">Nobody controls your battery from this form. If a VPP suits it, you&apos;ll get its offer and its own agreement to read first.</p>
+        <p className="m-0 mt-3 text-[15px] leading-[1.5] text-[#475569]">This isn&apos;t joining a VPP, and nobody controls your battery. When it opens, you&apos;ll get the offer and its own agreement to read first.</p>
       </fieldset>
     ),
   };
   const slot: Record<PlugKey, [string, string, ReactNode]> = {
     inverter: ["Inverter", "See what your roof is making", <path key="i" d="M5 3h14v17H5zM8 7h8M8 14c1.3-3 2.7-3 4 0s2.7 3 4 0" />],
     battery: ["Battery", "See how full it is, and when it fills", <path key="b" d="M7 5h10v16H7zM10 5V3h4v2M7 10h10M7 15.5h10" />],
-    vpp: ["Virtual power plant (VPP)", "Get credits when your battery helps the grid", <path key="v" d="M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM19 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5 16.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM19 16.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6.5 7l3.5 3.200M17.5 7 14 10.200M6.5 17l3.5-3.200M17.5 17 14 13.800" />],
+    vpp: ["Virtual power plant (VPP)", "Get credits when your battery helps the grid. Tell us now and we'll contact you when it opens", <path key="v" d="M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM19 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5 16.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM19 16.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6.5 7l3.5 3.200M17.5 7 14 10.200M6.5 17l3.5-3.200M17.5 17 14 13.800" />],
   };
   const see: [boolean, string, string][] = [
     [on.inverter, "Your solar through the day", "What your panels make today against what they should make."],
     [on.battery, "Battery level and history", "How full it is, and how much of your evening it covers."],
     [(on.inverter || on.battery) && f.watchAlerts, "A heads-up when something stops", "We tell you if output drops or a device goes offline."],
-    [on.vpp, "VPP events and credits", "When your battery helped the grid, and what you were credited."],
+    [on.vpp, "VPP events and credits, coming soon", "When your battery helped the grid, and what you were credited."],
   ];
 
   return (
@@ -165,7 +165,7 @@ export function ConnectView() {
       {sent ? (
         <section className="da-sent" role="status">
           <h2>EasyLink has your connection request</h2>
-          <p>Thanks{f.firstName ? `, ${f.firstName.trim()}` : ""}. We&apos;ll check that your {SLOTS.filter((k) => on[k] && k !== "vpp").join(" and ") || "system"} can be linked and contact you on {f.phone.trim()}.{on.vpp ? " We'll also tell you which VPPs suit your battery. Nothing is joined until you agree to one." : ""}</p>
+          <p>Thanks{f.firstName ? `, ${f.firstName.trim()}` : ""}. We&apos;ll check that your {SLOTS.filter((k) => on[k] && k !== "vpp").join(" and ") || "system"} can be linked and contact you on {f.phone.trim()}.{on.vpp ? " We'll also tell you when the VPP opens. You haven't joined anything." : ""}</p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className="da-go" onClick={() => { setSent(false); set("shareReadings", false); }}>Change my request</button>
             <Link href="/customers/energy" className="da-go">See My energy with sample figures</Link>
@@ -179,8 +179,8 @@ export function ConnectView() {
                 <div key={k} className="cx-slot" data-on={on[k]}>
                   <button type="button" id={i === 0 ? `${id}-plugged` : undefined} className="cx-head" aria-pressed={on[k]} onClick={() => plug(k)}>
                     <i><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{slot[k][2]}</svg></i>
-                    <span><b>{slot[k][0]}</b><small>{slot[k][1]}</small></span>
-                    <span className="cx-plug">{on[k] ? "Unplug" : "Plug in"}</span>
+                    <span><b>{slot[k][0]}{k === "vpp" ? <em className="cx-soon">Coming soon</em> : null}</b><small>{slot[k][1]}</small></span>
+                    <span className="cx-plug">{k === "vpp" ? (on[k] ? "Remove me" : "Keep me posted") : on[k] ? "Unplug" : "Plug in"}</span>
                   </button>
                   {on[k] ? <div className="cx-more">{more[k]}</div> : null}
                 </div>
@@ -218,7 +218,7 @@ export function ConnectView() {
                 <span>EasyLink can read this system&apos;s data to set up monitoring, and contact me about it. I can stop this any time in <Link href="/customers/privacy" className="font-semibold text-[#1D4ED8] underline">My data and consent</Link>.{errors.shareReadings ? <span className="da-err block">{errors.shareReadings}</span> : null}</span>
               </label>
               {sendError ? <p role="alert" className="da-err m-0">{sendError}</p> : null}
-              <button type="submit" className="da-go send" disabled={sending}>{sending ? "Sending…" : on.vpp ? "Ask to connect and join a VPP" : "Ask EasyLink to connect it"}</button>
+              <button type="submit" className="da-go send" disabled={sending}>{sending ? "Sending…" : on.vpp ? "Connect it and keep me posted on the VPP" : "Ask EasyLink to connect it"}</button>
             </section>
           </div>
         </form>

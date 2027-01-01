@@ -36,7 +36,7 @@ export const PORTAL_PLACES: PortalPlace[] = [
     label: "Energy", icon: "bolt",
     pages: [
       { key: "energy", label: "My energy", href: "/customers/energy" },
-      { key: "vpp", label: "VPP", href: "/customers/vpp" },
+      { key: "vpp", label: "VPP", href: "/customers/vpp", soon: true },
       { key: "coach", label: "Energy coach", href: "/customers/energy-coach", soon: true },
       { key: "maintenance", label: "Maintenance", href: "/customers/solar-maintenance" },
     ],

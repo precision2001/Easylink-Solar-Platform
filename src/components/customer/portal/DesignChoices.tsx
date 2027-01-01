@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { askEasylinkAi } from "@/components/ai-chat/EasylinkAiChatbot";
 import { PortalIcon } from "@/components/customer/portal/PortalIcon";
 import { ButtonLink, EmptyNote, Skeleton } from "@/components/customer/portal/PortalParts";
-import { batteryText, formatOptionPrice, hasBattery, type DesignOptionCard, type DesignOptions } from "@/lib/customers/design-options";
+import { batteryText, currentTitle, formatOptionPrice, hasBattery, type DesignOptionCard, type DesignOptions } from "@/lib/customers/design-options";
 import { savingsFor } from "@/lib/power-bills/portalSavings";
 import "./design-choices.css";
 
@@ -33,7 +33,7 @@ export function DesignChoices({
   savingKey: string | null;
   onChoose: (key: string) => void;
 }) {
-  const list = options?.options ?? [];
+  const list = (options?.options ?? []).map((o) => ({ ...o, title: currentTitle(o.title, o.kw) }));
   const locked = options?.locked ?? false;
   const isOn = (o: DesignOptionCard) => o.selected || o.key === options?.selectedKey;
   const picked = list.findIndex(isOn);

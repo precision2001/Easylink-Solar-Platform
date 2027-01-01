@@ -50,7 +50,7 @@ export function buildConnectPayload(f: ConnectForm) {
   const lines = ["Connect and monitor request — customer portal"];
   if (f.plugged.inverter) lines.push(`Inverter: ${device(f.inverterMaker, f.inverterModel)}`);
   if (f.plugged.battery) lines.push(`Battery: ${device(f.batteryMaker, f.batteryModel)}`);
-  if (f.plugged.vpp) lines.push(`VPP: wants to join. Keep at least ${f.keepBack}% of the battery for the home.`);
+  if (f.plugged.vpp) lines.push(`VPP (coming soon): contact them when it opens. They'd keep at least ${f.keepBack}% of the battery for the home.`);
   lines.push(`Fault alerts: ${f.watchAlerts ? "yes" : "no"}`, `Phone: ${f.phone.trim()}`);
   if (f.address.trim()) lines.push(`Property: ${f.address.trim()}`);
   lines.push("", "The customer agreed to EasyLink reading this system's data to set up monitoring, and to being contacted about this request.");

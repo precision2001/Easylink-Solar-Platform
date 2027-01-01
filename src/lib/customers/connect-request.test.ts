@@ -16,7 +16,7 @@ describe("connect request", () => {
   it("only mentions what was plugged in, and never implies control of the battery", () => {
     expect(buildConnectPayload(form()).message).not.toMatch(/Battery:|VPP/);
     const vpp = buildConnectPayload(form({ plugged: { inverter: true, battery: true, vpp: true }, batteryMaker: "Tesla" })).message;
-    expect(vpp).toContain("Keep at least 30%");
+    expect(vpp).toContain("keep at least 30%");
     expect(vpp).toContain("NOT agreed to anyone controlling the battery");
   });
   it("knows makers from product names", () => {

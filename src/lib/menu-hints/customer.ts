@@ -15,7 +15,7 @@ export const CUSTOMER_MENU_HINTS: Record<string, string> = {
   maintenance: "Keep your system working well: cleaning, checks and repairs. Book a call back to arrange a technician.",
   privacy: "What EasyLink holds about you, who can see it, and how we may contact you. Change any of it here.",
   energy: "How much power your system makes and you use, and what it saves you.",
-  vpp: "Your battery in the virtual power plant: whether you've joined, and what it has earned you.",
+  vpp: "A virtual power plant pays you credits when your battery helps the grid. Coming soon; this page shows an example.",
   book: "Book a free site visit or a call back at a time that suits you.",
   profile: "Your name, contact details, address and sign-in.",
 };

@@ -10,6 +10,7 @@ import {
   designStatusLabel,
   formatDesignUpdatedAt,
 } from "@/lib/customers/customer-design-view";
+import { currentTitle } from "@/lib/customers/design-options";
 import type { CustomerDesign } from "@/lib/customers/designs";
 import { savingsFor, savingsFromBill } from "@/lib/power-bills/portalSavings";
 
@@ -55,7 +56,7 @@ export function PowerPath({
     <section className="md-hero" aria-labelledby="md-title">
       <div className="md-top">
         <div>
-          <h2 id="md-title" className="md-title">{design.title}</h2>
+          <h2 id="md-title" className="md-title">{currentTitle(design.title, parseFloat(size ?? ""))}</h2>
           <p className="md-sub">{designStatusLabel(design)}. {canEdit ? "You can still change anything here." : "It's approved, so message us if you'd like a change."}</p>
           <dl className="md-figs">{figs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <div className="md-acts">
