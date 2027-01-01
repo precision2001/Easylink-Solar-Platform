@@ -93,7 +93,7 @@ export function CustomerVpp() {
         <div className="flex flex-col-reverse gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[12px] font-bold" style={{ color: MUTED }}>
-              EasyLink VPP · with [Retailer partner] · NSW
+              The EasyLink VPP isn&rsquo;t open yet. Everything below is an example.
             </span>
             <span
               title="No VPP enrolment, event record or credit ledger exists in this app yet — these figures are from the design mock"
@@ -102,9 +102,12 @@ export function CustomerVpp() {
             >
               Sample data
             </span>
+            <Link href="/customers/connect" className="text-[14px] font-bold text-[#1D4ED8] underline">
+              Tell me when it opens
+            </Link>
           </div>
           <h1 className="mt-1 mb-0 font-source-sans text-[28px] font-bold">
-            Your battery has earned A$[107] since May
+            Get credits for your battery, coming soon
           </h1>
         </div>
 

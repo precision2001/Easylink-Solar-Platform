@@ -93,6 +93,13 @@
 .hp-map { z-index: 2; overflow: hidden; border-radius: 28px; border: 5px solid #fff; background: #dfe8ee; box-shadow: 0 22px 54px rgba(110, 55, 0, 0.34); }
 .hp-map[data-shown="false"] { visibility: hidden; pointer-events: none; }
 .hp-map-box { width: 100%; height: 100%; }
+.hp-care { --hp-w: clamp(340px, 58vh, 600px); }
+.hp-wash { position: absolute; z-index: 3; left: var(--hp-edge); top: calc(var(--hp-t) + 12px); margin: 0; display: flex; align-items: center; gap: 9px; padding: 10px 16px; border-radius: 16px; background: rgba(11, 23, 54, 0.9); color: #fff; font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.hp-wash i { width: 10px; height: 10px; border-radius: 50%; background: #3bd6ff; animation: hp-breathe-soft 1.6s ease-in-out infinite; }
+.hp-turn { position: absolute; inset: 0 0 30px; z-index: 1; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: 22px 22px 0 0; }
+.hp-turn[data-on="true"] { cursor: grab; }
+.hp-turn[data-on="true"]:active { cursor: grabbing; }
+.hp-turn:focus-visible { outline: 3px solid var(--hp-navy); outline-offset: -6px; }
 .hp-map-wait { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 18px; background: linear-gradient(165deg, #fff3a0, #ffd60a 55%, #ffb300); animation: hp-breathe-soft 2s ease-in-out infinite; }
 @keyframes hp-breathe-soft { 50% { opacity: 0.82; } }
 
@@ -152,6 +159,8 @@
 @media (max-width: 900px) {
   .hp, .hp.hp-home { --hp-gut: 12px; --hp-gap: 12px; --hp-t: 8px; --hp-w: clamp(236px, 30vh, 320px); --hp-b: 84px; }
   .hp:has(.hp-sun), .hp.hp-home { --hp-t: 72px; }
+  .hp.hp-care { --hp-w: clamp(280px, 42vh, 400px); }
+  .hp-wash { top: calc(var(--hp-t) + 2px); padding: 7px 12px; font-size: 13.5px; }
   .hp:not(:has(.hp-seg, .hp-chip)) { --hp-b: 44px; }
   .hp-top { height: 60px; gap: 8px; }
   .hp-ask { display: none; }
@@ -173,6 +182,7 @@
   .hp-panel dd { font-size: 23px; }
   .hp-dock { left: 12px; right: 12px; bottom: max(8px, env(safe-area-inset-bottom)); transform: none; gap: 0; padding: 5px; }
   .hp-dock a { min-width: 0; flex: 1; height: 54px; font-size: 12.5px; }
+  @media (max-width: 420px) { .hp-dock a { font-size: 11.5px; } .hp-dock a[aria-current="true"] { border-radius: 16px; } }
   .hp-long { display: none; }
   .hp-short { display: inline; }
   /* The assistant button sits above the menu, not on it. */

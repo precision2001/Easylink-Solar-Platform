@@ -1,7 +1,6 @@
 "use client";
 
 import { PortalPageHeader } from "@/components/customer/portal/CustomerPortalShell";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import {
@@ -13,19 +12,12 @@ import {
 import { CustomerBookingCard } from "@/components/booking/CustomerBookingCard";
 import { CustomerQuotesSection } from "@/components/customer/design/CustomerQuotesSection";
 import { DesignComparisonTable } from "@/components/customer/design/DesignComparisonTable";
+import { PowerPath } from "@/components/customer/design/PowerPath";
+import { Panel } from "@/components/customer/portal/PortalParts";
 import { ReferralProgramCard } from "@/components/customer/design/ReferralProgramCard";
-import { SelectedDesignPanel } from "@/components/customer/design/SelectedDesignPanel";
 import { ShareJourneyCard } from "@/components/customer/design/ShareJourneyCard";
-import { YourEquipmentSection } from "@/components/customer/design/YourEquipmentSection";
 import {
   buildComparisonTable,
-  buildDesignSpecs,
-  buildEquipmentCards,
-  buildPerformanceEstimates,
-  designMapScreenshotUrl,
-  designStatusLabel,
-  formatDesignUpdatedAt,
-  formatSavingsLabel,
   pickPrimaryDesign,
 } from "@/lib/customers/customer-design-view";
 import {
@@ -33,8 +25,7 @@ import {
   isCustomerEditableDesign,
   type CustomerDesign,
 } from "@/lib/customers/designs";
-import { useAppSelector } from "@/lib/store/hooks";
-import Icon from "@/components/ui/Icons";
+import "./design-page.css";
 
 type Props = {
   /**
@@ -54,7 +45,6 @@ export function CustomerDesignPageClient({
   initialDesigns,
   initialReferrals,
 }: Props) {
-  const user = useAppSelector((s) => s.customerAuth.user);
   const [designs, setDesigns] = useState<CustomerDesign[]>(
     initialDesigns ?? [],
   );
@@ -212,70 +202,38 @@ export function CustomerDesignPageClient({
 
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-4 py-4 md:gap-5 md:px-5">
         <PortalPageHeader title="My design" intro="Your quotes, your system and what it saves you." />
-        <CustomerQuotesSection hasDesign={Boolean(primaryDesign)} />
-        <CustomerBookingCard variant="row" />
         {loading ? (
-          <div className="customer-card-bg customer-cream-card-border rounded-[10px] border p-8 text-center font-dm-sans text-sm customer-text-subtle">
+          <div className="rounded-[20px] bg-white p-8 text-center text-[16px] text-[#475569]">
             Loading your designs…
           </div>
         ) : error ? (
-          <div className="customer-card-bg customer-cream-card-border rounded-[10px] border p-8 text-center font-dm-sans text-sm text-red-400">
+          <div className="rounded-[20px] bg-white p-8 text-center text-[16px] font-semibold text-[#A31515]">
             {error}
           </div>
         ) : !primaryDesign ? (
-          <div className="customer-card-bg customer-cream-card-border rounded-[10px] border p-8 text-center font-dm-sans text-sm customer-text-subtle">
+          <div className="rounded-[20px] bg-white p-8 text-center text-[16px] text-[#475569]">
             No solar designs yet. Your installer will add designs here once they are
             ready.
           </div>
         ) : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-dm-sans text-sm text-[#475569]">
-                {canEdit
-                  ? "Open the design builder to change this design."
-                  : "This design has been approved, so it is now read-only. Contact your installer to request a change."}
-              </p>
-              {canEdit ? (
-                <Link
-                  href={`/designs?designId=${encodeURIComponent(primaryDesign.id)}`}
-                  className="flex items-center gap-1.5 rounded-lg border border-warm-border bg-white px-3 py-1.5 font-dm-sans text-xs font-semibold text-warm-ink hover:bg-cream-50"
-                >
-                  <Icon name="Pencil" className="size-3.5" />
-                  Edit design
-                </Link>
-              ) : null}
-            </div>
-
-            <SelectedDesignPanel
-              title={primaryDesign.title}
-              lastUpdated={formatDesignUpdatedAt(primaryDesign.updatedAt)}
-              savingsLabel={formatSavingsLabel(primaryDesign)}
-              statusLabel={designStatusLabel(primaryDesign)}
-              statusApproved={primaryDesign.status === "COMPLETED"}
-              designSpecs={buildDesignSpecs(primaryDesign)}
-              performanceEstimates={buildPerformanceEstimates(primaryDesign)}
-              mapImageSrc={designMapScreenshotUrl(primaryDesign)}
-              onViewPdf={() => void handleViewPdf()}
-              onDownloadPdf={() => void handleDownloadPdf()}
-              pdfBusy={pdfBusy}
+            <PowerPath
+              design={primaryDesign} canEdit={canEdit} pdfBusy={pdfBusy}
+              onViewPdf={() => void handleViewPdf()} onDownloadPdf={() => void handleDownloadPdf()}
             />
 
             {primaryDesign.customerNotes ? (
-              <section className="customer-card-bg customer-cream-card-border rounded-[10px] border p-4">
-                <p className="font-dm-sans text-[10px] font-semibold uppercase tracking-wide customer-text-muted">
-                  Your notes for the installer
-                </p>
-                <p className="mt-1.5 whitespace-pre-wrap font-dm-sans text-sm customer-text-on-dark">
-                  {primaryDesign.customerNotes}
-                </p>
-              </section>
+              <Panel title="Your notes for the installer">
+                <p className="m-0 whitespace-pre-wrap text-[15.5px] leading-[1.55] text-[#334155]">{primaryDesign.customerNotes}</p>
+              </Panel>
             ) : null}
 
-            <YourEquipmentSection cards={buildEquipmentCards(primaryDesign)} />
           </>
         )}
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+        <CustomerQuotesSection hasDesign={Boolean(primaryDesign)} />
+        <CustomerBookingCard variant="row" />
+        <div className="mp">
           <ShareJourneyCard shareUrl={shareUrl} loading={shareLoading} />
           <ReferralProgramCard
             overview={referrals}

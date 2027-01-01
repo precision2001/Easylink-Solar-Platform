@@ -6,7 +6,7 @@ import { askEasylinkAi } from "@/components/ai-chat/EasylinkAiChatbot";
 import { PortalIcon } from "@/components/customer/portal/PortalIcon";
 import { EmptyNote, Panel, Skeleton } from "@/components/customer/portal/PortalParts";
 import { QuoteCompare } from "@/components/quotes/QuoteCompare";
-import { QuoteDetail } from "@/components/quotes/QuoteDetail";
+import { CustomerQuoteView } from "@/components/customer/design/CustomerQuoteView";
 import { QUOTE_FIELD, QUOTE_FOCUS, QUOTE_LABEL, QuoteNotice } from "@/components/quotes/QuoteParts";
 import { QuoteSummaryCard } from "@/components/quotes/QuoteSummaryCard";
 import {
@@ -141,7 +141,7 @@ export function CustomerQuotesSection({ hasDesign }: { hasDesign: boolean }) {
   if (!quotes.length && !hasDesign && !error) return null;
 
   // Under its card on a phone, the card already names the quote.
-  const detail = current ? <QuoteActions key={current.id} quote={current} onChanged={() => void load()} showHeading={wide} /> : null;
+  const detail = current ? <QuoteActions key={current.id} quote={current} onChanged={() => void load()} /> : null;
 
   return (
     <Panel
@@ -168,16 +168,17 @@ export function CustomerQuotesSection({ hasDesign }: { hasDesign: boolean }) {
       ) : null}
 
       {visible.length ? (
-        <div className={wide && current ? "grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]" : ""}>
-          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+        <div className="flex flex-col gap-5">
+          {/* One quote opens straight away; the cards only matter when there's a choice. */}
+          <ul className={visible.length === 1 && current ? "contents" : "m-0 grid list-none gap-3 p-0 lg:grid-cols-3"}>
             {visible.map((q) => (
               <li key={q.id} id={`quote-${q.id}`} className="scroll-mt-24">
-                <QuoteSummaryCard quote={q} selected={q.id === openId} onOpen={() => (q.id === openId && !wide ? setOpenId(null) : open(q))} />
+                {visible.length === 1 && current ? null : <QuoteSummaryCard quote={q} selected={q.id === openId} onOpen={() => (q.id === openId && !wide ? setOpenId(null) : open(q))} />}
                 {!wide && q.id === openId ? <div className="mt-2.5 px-0.5">{detail}</div> : null}
               </li>
             ))}
           </ul>
-          {wide && current ? <div className="rounded-[18px] border border-[#E2E8F0] p-5">{detail}</div> : null}
+          {wide && current ? detail : null}
         </div>
       ) : null}
 
@@ -193,7 +194,7 @@ export function CustomerQuotesSection({ hasDesign }: { hasDesign: boolean }) {
 type Mode = "idle" | "accept" | "decline";
 
 /** The open quote in full, with what the customer can do about it. */
-function QuoteActions({ quote, onChanged, showHeading = true }: { quote: Quote; onChanged: () => void; showHeading?: boolean }) {
+function QuoteActions({ quote, onChanged }: { quote: Quote; onChanged: () => void }) {
   const [mode, setMode] = useState<Mode>("idle");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -274,9 +275,7 @@ function QuoteActions({ quote, onChanged, showHeading = true }: { quote: Quote; 
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <QuoteDetail quote={quote} audience="customer" showHeading={showHeading} />
-      <div className="flex flex-col gap-3 border-t border-[#E2E8F0] pt-4">
+    <CustomerQuoteView quote={quote}>
         {done ? <QuoteNotice tone="success">{done}</QuoteNotice> : null}
         {error ? <QuoteNotice>{error}</QuoteNotice> : null}
         {mode === "accept" ? <AcceptForm
@@ -303,8 +302,7 @@ function QuoteActions({ quote, onChanged, showHeading = true }: { quote: Quote; 
           <PortalIcon name="spark" size={16} />
           Ask EasyLink AI about this quote
         </button>
-      </div>
-    </div>
+    </CustomerQuoteView>
   );
 }
 

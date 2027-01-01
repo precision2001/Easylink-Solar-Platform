@@ -118,6 +118,9 @@ export function CustomerEnergy() {
               >
                 Sample data
               </span>
+              <Link href="/customers/connect" className="text-[14px] font-bold text-[#1D4ED8] underline">
+                Connect my system to see real figures
+              </Link>
             </div>
             <h1 className="mt-1 mb-0 font-source-sans text-[28px] font-bold">
               You&rsquo;re exporting 1.8 kW right now

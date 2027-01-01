@@ -1,8 +1,8 @@
 import type { PortalIconName } from "@/components/customer/portal/PortalIcon";
 import type { CustomerPortalNavKey } from "@/utils/constant";
 
-/** One menu for every customer page: six places in the home, each with its pages. */
-export type PortalPage = { key: CustomerPortalNavKey | "review"; label: string; href: string; soon?: boolean };
+/** One menu for every customer page: seven places in the home, each with its pages. */
+export type PortalPage = { key: CustomerPortalNavKey | "review" | "connect"; label: string; href: string; soon?: boolean };
 export type PortalPlace = { label: string; short?: string; icon: PortalIconName; pages: PortalPage[] };
 
 export const PORTAL_PLACES: PortalPlace[] = [
@@ -36,11 +36,12 @@ export const PORTAL_PLACES: PortalPlace[] = [
     label: "Energy", icon: "bolt",
     pages: [
       { key: "energy", label: "My energy", href: "/customers/energy" },
-      { key: "vpp", label: "VPP", href: "/customers/vpp" },
+      { key: "vpp", label: "VPP", href: "/customers/vpp", soon: true },
       { key: "coach", label: "Energy coach", href: "/customers/energy-coach", soon: true },
       { key: "maintenance", label: "Maintenance", href: "/customers/solar-maintenance" },
     ],
   },
+  { label: "Connect", icon: "plug", pages: [{ key: "connect", label: "Connect and monitor", href: "/customers/connect" }] },
   {
     label: "Help", icon: "messages",
     pages: [

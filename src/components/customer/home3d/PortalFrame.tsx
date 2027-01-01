@@ -27,18 +27,20 @@ import { HomePanel } from "./HomePanel";
 import { PortalHomeContext, type PortalHome } from "./PortalHomeContext";
 import { PORTAL_PLACES, portalPageFor, type PortalPage, type PortalPlace } from "./portal-nav";
 import { SunPath } from "./SunPath";
-import type { HomeView, HomeWorld } from "./home-world";
+import type { HomeFlow, HomeView, HomeWorld } from "./home-world";
 import "./portal-frame.css";
 
 const AddressMap = dynamic(() => import("./AddressMap"), { ssr: false });
 
 const V = "/3d/installation-types/v1";
 const MODEL_PANELS = 48;
+/** Shown being washed on Maintenance when the customer has no design yet. */
+const CARE_PANELS = 28;
 const SHOWROOM = ["Solar panel", "Hybrid inverter", "Home battery", "EV charger", "Heat pump hot water"];
 
 const VIEWS: Partial<Record<PortalPage["key"], HomeView>> = {
-  designs: "roof", maintenance: "roof", pricing: "money", payments: "money", products: "shop", works: "power",
-  installer: "drive", book: "drive", review: "drive", energy: "power", vpp: "power", coach: "power",
+  designs: "roof", maintenance: "clean", pricing: "money", payments: "money", products: "shop", works: "power",
+  installer: "drive", book: "drive", review: "drive", energy: "power", connect: "power", vpp: "power", coach: "power",
   messages: "door", voice: "door", privacy: "door", profile: "door",
 };
 /** Pages about their own home open on their own address; the rest use the example home. */
@@ -87,9 +89,10 @@ function Frame({ place, page, children }: { place: PortalPlace; page: PortalPage
     [journey, options, chosen],
   );
   const home = useMemo(() => homePlace(designs ?? [], user?.address), [designs, user?.address]);
+  const [lines, setFlow] = useState<HomeFlow>({});
   const shared = useMemo<PortalHome>(
-    () => ({ journey, journeyLoading, options, optionsLoading, optionsError, setOptions, quotes, steps, place: home }),
-    [journey, journeyLoading, options, optionsLoading, optionsError, quotes, steps, home],
+    () => ({ journey, journeyLoading, options, optionsLoading, optionsError, setOptions, quotes, steps, place: home, designs, setFlow }),
+    [journey, journeyLoading, options, optionsLoading, optionsError, quotes, steps, home, designs],
   );
 
   /* ---------- what the 3D window shows ---------- */
@@ -119,11 +122,22 @@ function Frame({ place, page, children }: { place: PortalPlace; page: PortalPage
   const light = day ? daylight(hour) : 1;
   const panelCount = Math.min(MODEL_PANELS, Math.max(0, Math.round(chosen?.panelCount ?? 0)));
 
+  const care = page.key === "maintenance";
+  const washed = useRef<HTMLElement>(null);
+
   const stage = useRef<HTMLDivElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<HomeWorld | null>(null);
   const [model, setModel] = useState<"idle" | "loading" | "ready" | "off">("idle");
+  const [inView, setInView] = useState(true);
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const needModel = !useMap && !(ownPage && waiting && wants !== "model");
 
   useEffect(() => {
@@ -139,6 +153,9 @@ function Frame({ place, page, children }: { place: PortalPlace; page: PortalPage
           area: () => {
             const el = windowRef.current;
             return el ? { x: el.offsetLeft, y: el.offsetTop, w: Math.max(80, el.offsetWidth), h: Math.max(80, el.offsetHeight) } : { x: 0, y: 0, w: 400, h: 300 };
+          },
+          onWash: (done, total) => {
+            if (washed.current) washed.current.textContent = `${done} of ${total}`;
           },
           files: {
             model: `${V}/site_residential.json`, day: `${V}/residential_day.webp`, night: `${V}/residential_night.webp`, shared: `${V}/shared.json`, sky: `${V}/sky.jpg`,
@@ -168,12 +185,16 @@ function Frame({ place, page, children }: { place: PortalPlace; page: PortalPage
   useEffect(() => {
     const w = world.current;
     if (!w) return;
-    w.pause(!needModel);
     w.set({
-      view: VIEWS[page.key] ?? "home", panels: look === "empty" ? 0 : panelCount, plan: look === "plan", light, item,
-      flow: day ? { solar: light > 0.1, home: true, car: light > 0.6, grid: light > 0.6 ? 1 : 0 } : {},
+      view: VIEWS[page.key] ?? "home", care, panels: care ? panelCount || CARE_PANELS : look === "empty" ? 0 : panelCount, plan: look === "plan", light, item,
+      flow: day ? { solar: light > 0.1, home: true, car: light > 0.6, grid: light > 0.6 ? 1 : 0 } : page.key === "connect" ? lines : {},
     });
-  }, [model, needModel, page.key, look, panelCount, light, item, day]);
+  }, [model, needModel, page.key, look, panelCount, light, item, day, care, lines]);
+
+  // Nothing is drawn while it can't be seen.
+  useEffect(() => {
+    world.current?.pause(!needModel || !inView);
+  }, [model, needModel, inView]);
 
   const onFail = useCallback((reason: string) => setMapError(reason), []);
 
@@ -184,16 +205,17 @@ function Frame({ place, page, children }: { place: PortalPlace; page: PortalPage
   }, [pathname]);
 
   const caption = useMap
-    ? mapStatus === "loading" ? "Finding your home…" : home.address
+    ? mapStatus === "loading" ? "Finding your home…" : mapStatus === "ready" ? `${home.address ? `${home.address}. ` : ""}Drag to turn.` : home.address
     : page.key === "products" ? "Generic shapes, not exact brands. Drag to turn."
     : ownPage && waiting ? "Finding your home…"
+    : care ? "Example home. Drag to turn."
     : "Example home";
   const still = !useMap && page.key !== "products" && (model !== "ready" || light < 0);
 
   return (
     <PortalHomeContext.Provider value={shared}>
       <PortalBeacons />
-      <div className={`hp ${isHome ? "hp-home" : ""} ${light < 0.5 ? "hp-dark" : ""}`}>
+      <div className={`hp ${isHome ? "hp-home" : ""} ${care ? "hp-care" : ""} ${light < 0.5 ? "hp-dark" : ""}`}>
         <div className="hp-rays" aria-hidden="true" />
         <div className="hp-night" aria-hidden="true" style={{ opacity: 1 - light }} />
 
@@ -229,6 +251,9 @@ function Frame({ place, page, children }: { place: PortalPlace; page: PortalPage
             // eslint-disable-next-line @next/next/no-img-element
             <img className="hp-still" src={`${V}/still_residential_day.webp`} alt="Example home with solar panels" style={{ opacity: useMap ? 0 : 1 }} />
           ) : null}
+          {care && model === "ready" ? (
+            <p className="hp-wash" aria-hidden="true"><i /> Panels washed <b ref={washed}>0</b></p>
+          ) : null}
           {mapOpened && canMap ? (
             <div className="hp-map" data-shown={useMap} aria-label={home.address ? `3D view of ${home.address}` : "3D view of your address"}>
               <AddressMap apiKey={mapKey ?? ""} place={home} roof={look} shown={useMap} replay={replay} onStatus={setMapStatus} onFail={onFail} />
@@ -262,7 +287,7 @@ function Frame({ place, page, children }: { place: PortalPlace; page: PortalPage
           {place.pages.length > 1 ? (
             <nav className="hp-tabs" aria-label={`${place.label} pages`} ref={tabs}>
               {place.pages.map((p) => (
-                <Link key={p.key} href={p.href} prefetch={false} aria-current={p.key === page.key ? "page" : undefined} data-hint={p.key === "review" ? undefined : CUSTOMER_MENU_HINTS[p.key]}>
+                <Link key={p.key} href={p.href} prefetch={false} aria-current={p.key === page.key ? "page" : undefined} data-hint={p.key === "review" || p.key === "connect" ? undefined : CUSTOMER_MENU_HINTS[p.key]}>
                   {p.label}
                   {p.soon ? <em>Soon</em> : null}
                 </Link>

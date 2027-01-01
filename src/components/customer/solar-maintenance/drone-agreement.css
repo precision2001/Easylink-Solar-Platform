@@ -1,0 +1,93 @@
+/* Drone cleaning agreement: finish a part and the drone washes its row of panels. */
+.da { position: relative; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+.da-plan { position: relative; margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.da-part { border-radius: 24px; background: #fff; box-shadow: 0 8px 26px rgba(110, 55, 0, 0.1); overflow: clip; }
+.da-row { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; padding: 14px 24px; border: 0; text-align: left; color: #fff; background: #0b1736; overflow: hidden; isolation: isolate; }
+.da-row::before, .da-row::after { content: ""; position: absolute; inset: 0; z-index: -1; }
+/* the panels themselves: cells, then a layer of dust that is wiped away */
+.da-row::before { background: linear-gradient(115deg, rgba(255, 255, 255, 0.16), transparent 34%, transparent 62%, rgba(255, 255, 255, 0.1)), repeating-linear-gradient(90deg, rgba(190, 206, 240, 0.34) 0 2px, transparent 2px 112px), repeating-linear-gradient(90deg, rgba(150, 172, 220, 0.14) 0 1px, transparent 1px 28px), repeating-linear-gradient(0deg, rgba(150, 172, 220, 0.14) 0 1px, transparent 1px 21px), linear-gradient(180deg, #14275a, #0a1434); }
+.da-row::after { background: radial-gradient(60% 90% at 78% 20%, rgba(224, 200, 156, 0.5), transparent), radial-gradient(40% 80% at 46% 90%, rgba(150, 118, 74, 0.55), transparent), linear-gradient(90deg, rgba(140, 112, 74, 0.56), rgba(176, 146, 100, 0.86) 55%, rgba(160, 130, 86, 0.9)); clip-path: inset(0 0 0 var(--wiped, 0%)); transition: clip-path 1.5s cubic-bezier(0.45, 0.05, 0.3, 1); }
+.da-part[data-done="true"] .da-row { --wiped: 100%; }
+.da-row b { font: 800 22px/1.2 var(--font-source-sans), Arial, sans-serif; }
+.da-row .da-sum { display: block; margin-top: 2px; font-size: 15px; font-weight: 500; }
+.da-row > span:first-child { min-width: 0; text-shadow: 0 1px 8px rgba(11, 23, 54, 0.75); }
+.da-edit { margin-left: auto; margin-right: 96px; flex: none; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.da-row:focus-visible { outline: 3px solid #2563eb; outline-offset: -5px; }
+.da-body { padding: 24px; display: grid; gap: 20px; }
+
+.da-drone { position: absolute; z-index: 3; left: 0; top: 0; width: 118px; pointer-events: none; transform: translate(var(--dx, 0), var(--dy, 0)); transition: transform 1.5s cubic-bezier(0.45, 0.05, 0.3, 1); filter: drop-shadow(0 12px 10px rgba(11, 23, 54, 0.35)); }
+.da-drone svg { display: block; width: 100%; overflow: visible; animation: da-bob 2.6s ease-in-out infinite; }
+.da-prop { transform-box: fill-box; transform-origin: center; animation: da-prop 0.16s linear infinite; }
+.da-jet { opacity: 0; transition: opacity 0.3s; }
+.da-drone[data-wash="true"] .da-jet { opacity: 1; }
+.da-jet path { stroke-dasharray: 5 7; animation: da-jet 0.35s linear infinite; }
+@keyframes da-bob { 50% { transform: translateY(-5px) rotate(1.6deg); } }
+@keyframes da-prop { 50% { transform: scaleX(0.35); } }
+@keyframes da-jet { to { stroke-dashoffset: -12; } }
+
+.da-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.da-opt { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 18px; background: #f2f5fb; cursor: pointer; transition: background 0.2s, box-shadow 0.2s; }
+.da-opt:hover { background: #e8eefa; }
+.da-opt input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.da-opt:has(input:checked) { background: #ffe45c; box-shadow: 0 0 0 3px #0b1736; }
+.da-opt:has(input:focus-visible) { outline: 3px solid #2563eb; outline-offset: 5px; }
+.da-opt b { font-size: 17.5px; line-height: 1.25; }
+.da-opt small { font-size: 14.5px; line-height: 1.45; color: #3c4a63; }
+.da-opt:has(input:checked) small { color: #3b2a00; }
+.da-when { display: flex; align-items: center; gap: 5px; height: 26px; }
+.da-when i { width: 26px; height: 15px; border-radius: 3px; background: repeating-linear-gradient(90deg, #7d93c9 0 1px, transparent 1px 6px), #14275a; }
+.da-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.da-chip { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: 14px; background: #f2f5fb; font-size: 15px; font-weight: 600; cursor: pointer; }
+.da-chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.da-chip:has(input:checked) { background: #0b1736; color: #fff; }
+.da-chip:has(input:focus-visible) { outline: 3px solid #2563eb; outline-offset: 3px; }
+.da-legend { margin: 0 0 10px; padding: 0; font-size: 16px; font-weight: 700; }
+.da-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.da-field { display: grid; gap: 6px; min-width: 0; font-size: 15px; font-weight: 600; }
+.da-field.wide { grid-column: 1 / -1; }
+.da-field input, .da-field textarea { width: 100%; min-height: 50px; padding: 12px 14px; border: 1.5px solid #c3cddd; border-radius: 13px; background: #fff; color: #0b1736; font: 500 16px/1.4 inherit; font-family: inherit; }
+.da-field input:focus-visible, .da-field textarea:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.35); border-color: #2563eb; }
+.da-field [aria-invalid="true"] { border-color: #c81e1e; }
+.da-err { font-size: 14px; font-weight: 600; color: #a31515; }
+.da-go { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 26px; border: 0; border-radius: 16px; background: #0b1736; color: #fff; font-size: 16px; font-weight: 700; justify-self: start; }
+.da-go:hover:not(:disabled) { background: #1c3470; }
+.da-go.send { background: linear-gradient(135deg, #ffe45c, #ffb300); color: #3b1d00; }
+.da-go.send:hover:not(:disabled) { filter: brightness(1.05); background: linear-gradient(135deg, #ffe45c, #ffb300); }
+.da-go:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.da-ok { display: flex; align-items: flex-start; gap: 12px; font-size: 15.5px; line-height: 1.5; cursor: pointer; }
+.da-ok input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #0b1736; }
+
+
+.da-clear { margin-top: 14px; padding: 30px 24px; border-radius: 24px; background: linear-gradient(150deg, #dff1ff, #bfe2ff); }
+.da-clear b { display: block; font: 800 25px/1.2 var(--font-source-sans), Arial, sans-serif; text-wrap: balance; }
+.da-clear p { margin: 8px 0 0; max-width: 520px; font-size: 16px; line-height: 1.55; color: #24324d; }
+
+/* the agreement, filling in as they go */
+.da-paper { position: sticky; top: 16px; display: grid; gap: 16px; padding: 28px 26px 24px; border-radius: 24px; color: #0b1736; background: linear-gradient(180deg, #ffe45c 0 8px, #fff 8px); box-shadow: 0 18px 44px rgba(110, 55, 0, 0.18); }
+.da-paper h2 { margin: 0; font: 800 25px/1.15 var(--font-source-sans), Arial, sans-serif; }
+.da-paper dl { margin: 0; display: grid; gap: 0; }
+.da-paper dl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-top: 1px solid #e3e8f1; font-size: 15px; line-height: 1.45; }
+.da-paper dt { color: #52617a; }
+.da-paper dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.da-paper dd ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.da-paper .blank { color: #6b7890; font-weight: 500; }
+.da-sign { padding-top: 26px; }
+.da-sign span { display: block; padding-top: 8px; border-top: 2px dashed #9aa7bf; font-size: 14.5px; line-height: 1.5; color: #3c4a63; }
+.da-tag { justify-self: start; padding: 5px 11px; border-radius: 9px; background: #eaf0fb; font-size: 14px; font-weight: 700; }
+.da-sent { padding: 32px 28px; border-radius: 24px; color: #fff; background: linear-gradient(150deg, #1c3470, #0b1736); display: grid; gap: 14px; justify-items: start; }
+.da-sent h2 { margin: 0; font: 800 30px/1.15 var(--font-source-sans), Arial, sans-serif; }
+.da-sent p { margin: 0; max-width: 560px; font-size: 16.5px; line-height: 1.55; color: #dbe5f8; }
+.da-sent .da-go { background: #ffd60a; color: #0b1736; }
+
+@media (max-width: 1100px) { .da { grid-template-columns: minmax(0, 1fr); } .da-paper { position: static; } }
+@media (max-width: 640px) {
+  .da-opts, .da-two { grid-template-columns: minmax(0, 1fr); }
+  .da-body { padding: 18px 16px; }
+  .da-row { padding: 14px 16px; }
+  .da-row b { font-size: 19px; }
+  .da-edit { margin-right: 74px; }
+  .da-drone { width: 88px; }
+  .da-go { width: 100%; }
+  .da-paper { padding: 26px 18px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .da-drone, .da-row::after { transition: none; } .da-drone svg, .da-prop, .da-jet path { animation: none; } }

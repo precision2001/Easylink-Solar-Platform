@@ -7,7 +7,6 @@ import customerAuthReducer, {
 } from "./customerAuthSlice";
 import designProposalReducer from "./designProposalSlice";
 import builderCatalogueReducer from "./builderCatalogueSlice";
-import solarMaintenanceContractReducer from "./solarMaintenanceContractSlice";
 import installerAuthReducer, {
   clearInstallerUser,
   INSTALLER_AUTH_STORAGE_KEY,
@@ -139,7 +138,6 @@ export const store = configureStore({
     adminAuth: adminAuthReducer,
     designProposal: designProposalReducer,
     builderCatalogue: builderCatalogueReducer,
-    solarMaintenanceContract: solarMaintenanceContractReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(

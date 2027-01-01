@@ -16,7 +16,7 @@ const form: MaintenanceRequestForm = {
   email: "elham@example.com",
   address: "12 Wattle St, Parramatta NSW 2150",
   plan: "annual",
-  timing: "month",
+  timing: "autumn",
   notes: "Lots of bird droppings on the north side.",
   consent: true,
 };
@@ -65,7 +65,7 @@ describe("maintenance request", () => {
     expect(Object.keys(p).sort()).toEqual(["address", "email", "firstName", "lastName", "message", "mobile"]);
     expect(p.message.startsWith(MAINTENANCE_REQUEST_HEADING)).toBe(true);
     expect(p.message).toContain("Plan of interest: Yearly care");
-    expect(p.message).toContain("Preferred timing: Within the next month");
+    expect(p.message).toContain("Preferred timing: April or May");
     expect(p.message).toContain("bird droppings");
   });
 
