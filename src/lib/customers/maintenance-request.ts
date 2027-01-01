@@ -26,9 +26,15 @@ export const MAINTENANCE_PLANS = [
     key: "twice",
     title: "Twice-yearly care",
     summary: "Two visits a year for dusty, coastal, rural or tree-lined homes.",
-    includes: ["Everything in yearly care", "Extra clean before summer", "Early warning on falling output"],
+    includes: ["Everything in yearly care", "Extra clean before summer"],
   },
 ] as const;
+
+/** Everything a plan covers, with "Everything in …" spelled out. */
+export function planCovers(key: (typeof MAINTENANCE_PLANS)[number]["key"]): string[] {
+  const upTo = MAINTENANCE_PLANS.slice(0, MAINTENANCE_PLANS.findIndex((p) => p.key === key) + 1);
+  return upTo.flatMap((p) => p.includes as readonly string[]).filter((x) => !x.startsWith("Everything in"));
+}
 
 export type MaintenancePlanKey = (typeof MAINTENANCE_PLANS)[number]["key"];
 
@@ -38,6 +44,9 @@ export const MAINTENANCE_TIMING_OPTIONS = [
   { value: "season", label: "Before summer" },
   { value: "flexible", label: "I'm flexible" },
 ] as const;
+
+/** Things that change how a drone is flown at a home. */
+export const ROOF_NOTES = ["Two storeys or more", "Steep roof", "Trees close to the roof", "Power lines nearby", "Dog or other pets", "No outdoor tap", "Locked gate"] as const;
 
 export type MaintenanceTiming = (typeof MAINTENANCE_TIMING_OPTIONS)[number]["value"];
 

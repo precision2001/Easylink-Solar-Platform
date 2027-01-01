@@ -98,12 +98,13 @@ export function createHomeWorld(o) {
     (d.extra.rails || []).forEach(([x, y, h, w]) => { const q = add(new T.PlaneGeometry(w, 0.98), sh(u(), 'void main(){ vec3 v=normalize(cameraPosition-wp),n=N(); gl_FragColor=vec4(done(env(reflect(-v,n))*.6+vec3(.05,.09,.1)*(.2+on)),.16+.4*fres(v,n,.04)*on);}', undefined, { transparent: true, depthWrite: false })); q.rotation.x = Math.PI / 2; q.position.set(x, y, h + 0.5); });
     // solar panels: fly in and land one after another
     const plan = { value: 0 };
-    const PV = (tx) => sh(u({ m: { value: tx }, plan }), `uniform sampler2D m; uniform float plan; void main(){ vec3 v=normalize(cameraPosition-wp),n=N(); bool top=op.y>.02; vec3 b=top?lin(texture2D(m,vu).rgb):vec3(.12,.13,.15); vec3 c=b*lit(dot(n,sun)); vec3 r=reflect(-v,n);
-      if(top){ c+=env(r)*fres(v,n,.045)*.9+(1.-on)*vec3(.018,.04,.1)*(.75+.35*sin(wp.x*1.1+wp.z*.6)); float sw=wp.x*.9+wp.z*.35-t*.9; c+=vec3(1.,.93,.8)*pow(.5+.5*sin(sw),40.)*.16*on; }
+    const PV = (tx) => sh(u({ m: { value: tx }, plan }), `uniform sampler2D m; uniform float plan; varying float vd; void main(){ vec3 v=normalize(cameraPosition-wp),n=N(); bool top=op.y>.02; vec3 b=top?lin(texture2D(m,vu).rgb):vec3(.12,.13,.15); float du=max(vd,0.), wet=max(-vd,0.); if(top){ vec2 dp=wp.xz*34.; vec2 di=floor(dp),df=fract(dp); df=df*df*(3.-2.*df); vec4 dh=fract(sin(vec4(dot(di,vec2(127.1,311.7)),dot(di+vec2(1.,0.),vec2(127.1,311.7)),dot(di+vec2(0.,1.),vec2(127.1,311.7)),dot(di+1.,vec2(127.1,311.7))))*43758.5); float g=mix(mix(dh.x,dh.y,df.x),mix(dh.z,dh.w,df.x),df.y); b=mix(b,vec3(.36,.28,.18)*(.72+.5*g),du*(.58+.3*g)); } vec3 c=b*lit(dot(n,sun)); vec3 r=reflect(-v,n);
+      if(top){ c+=env(r)*fres(v,n,.045+wet*.1)*.9*(1.-du*.85)+(1.-on)*vec3(.018,.04,.1)*(.75+.35*sin(wp.x*1.1+wp.z*.6)); float sw=wp.x*.9+wp.z*.35-t*.9; c+=vec3(1.,.93,.8)*pow(.5+.5*sin(sw),40.)*.16*on*(1.-du)+wet*on*vec3(.9,1.,1.1)*pow(.5+.5*sin(vu.x*57.+vu.y*31.+t*2.)*sin(vu.y*73.-vu.x*23.),14.)*.5; }
       vec2 q=min(vu,1.-vu); float ed=top?1.-smoothstep(.03,.07,min(q.x,q.y*1.6)):1.; vec3 h=mix(vec3(.10,.42,.95),vec3(.02,.16,.55),ed)*(.85+.25*sin(wp.x*2.4-t*2.6));
-      gl_FragColor=vec4(mix(done(c),h,plan),mix(1.,.42+.5*ed,plan)); }`, undefined, { transparent: true });
+      gl_FragColor=vec4(mix(done(c),h,plan),mix(1.,.42+.5*ed,plan)); }`, ['attribute float dirt; varying float vd;', 'vd=dirt;'], { transparent: true });
     // one solar panel per instance; the page sets how many are on the roof and whether they are a plan or real
     const L = d.panels, im = new T.InstancedMesh(new T.BoxGeometry(L[0][5], 0.05, L[0][6]), PV(pvTex[0]), L.length); im.frustumCulled = false; im.renderOrder = 2; inner.add(im);
+    const soil = new T.InstancedBufferAttribute(new Float32Array(L.length), 1); im.geometry.setAttribute('dirt', soil); // 1 dusty, 0 clean, -1 just washed
     const k0 = L.map(() => 0); let want = 0, since = -9, wantPlan = 0;
     anim.push((t, s, e, dt) => {
       plan.value += (wantPlan - plan.value) * Math.min(1, dt * 4); let ch = 0;
@@ -137,7 +138,7 @@ export function createHomeWorld(o) {
     });
     const E = d.extra, y3 = (q, x, y, h) => { q.position.set(x, h, -y); inner.add(q); return q; };
     (E.fans || []).forEach(([x, y, h]) => { const f = new T.Group(); for (let i = 0; i < 4; i++) { const b = new T.Mesh(new T.BoxGeometry(1.2, 0.03, 0.2), paint(0xaab2bd)); b.rotation.y = (i * Math.PI) / 4; f.add(b); } y3(f, x, y, h); anim.push((t, s, e) => { f.rotation.y = t * (1.5 + e * 8); }); });
-    return { inner, cars, roof, light(v) { on.value = v; }, tick(t, s, e, dt) { time.value = t; anim.forEach((f) => f(t, s, e, dt)); } };
+    return { inner, cars, roof, panels: L, dirt(f) { for (let i = 0; i < L.length; i++) soil.array[i] = f(i, soil.array[i]); soil.needsUpdate = true; }, light(v) { on.value = v; }, tick(t, s, e, dt) { time.value = t; anim.forEach((f) => f(t, s, e, dt)); } };
   }
 
   /* ---------- the house on its circuit-board base ---------- */
@@ -223,14 +224,80 @@ export function createHomeWorld(o) {
   ];
   build.forEach((f, i) => { const g = new T.Group(), spin = new T.Group(); g.add(spin); f(spin); const pl = put(g, new T.CylinderGeometry(1.0, 1.04, 0.1, 96), phys(0x10182a, 0.22, 0.5, 1), 0, -0.052, 0); pl.castShadow = false; put(g, new T.TorusGeometry(1.0, 0.012, 12, 120).rotateX(Math.PI / 2), mat(0xe2ae3a, 0.2, 1), 0, -0.004, 0, false); shade(g, 3.6, 3.2, -0.14); shop.add(g); items.push({ g, spin, x: 0, k: 0 }); });
 
+
+  /* ---------- drones that wash the panels (Maintenance page) ---------- */
+  const fleet = new T.Group(); home.add(fleet); fleet.visible = false;
+  const shell = phys(0xf4f6f9, 0.3, 0.05, 1), gold = phys(0xffb300, 0.3, 0.2, 1), glow = (c) => new T.MeshBasicMaterial({ color: c, toneMapped: false });
+  const blur = tex(256, 256, (g) => { const l = g.createRadialGradient(128, 128, 8, 128, 128, 126); l.addColorStop(0, 'rgba(20,26,40,.5)'); l.addColorStop(0.75, 'rgba(20,26,40,.16)'); l.addColorStop(0.94, 'rgba(255,190,40,.5)'); l.addColorStop(1, 'rgba(255,190,40,0)'); g.fillStyle = l; g.fillRect(0, 0, 256, 256); });
+  const discM = new T.MeshBasicMaterial({ map: blur, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false });
+  const sprayM = (c) => new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { t: { value: 0 }, on: { value: 0 }, h: { value: 1 }, px: { value: 60 }, c: { value: new T.Color(c) } },
+    vertexShader: 'attribute vec4 s; uniform float t,h,px; varying float a; void main(){ float f=fract(t*(1.6+s.w*.8)+s.x); vec3 p=vec3((s.y-.5)*(.5+f*1.5)+sin(s.x*40.)*.05, -f*h, (s.z-.5)*(.2+f*.7)); p.y+=max(0.,f-.86)*2.2*s.w; a=smoothstep(0.,.08,f)*(1.-smoothstep(.8,1.,f)*.8); vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=px*(.5+s.w*.8+f*.7)/-m.z; }',
+    fragmentShader: 'uniform float on; uniform vec3 c; varying float a; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(c,on*a*.5*smoothstep(.5,.0,d)); }' });
+  const coneM = (c, k) => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, uniforms: { t: { value: 0 }, on: { value: 0 }, c: { value: new T.Color(c) } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec2 v;uniform float t,on;uniform vec3 c;void main(){gl_FragColor=vec4(c,on*${k}*(.35+.65*v.y)*(.8+.2*sin(v.y*26.-t*9.)));}` });
+  function drone(kind) {
+    const g = new T.Group(), body = new T.Group(); g.add(body); fleet.add(g); g.scale.setScalar(K * 1.55);
+    const b = put(body, slab(0.62, 0.42, 0.16, 0.13, 0.04), shell, 0, 0, 0); b.scale.y = 0.95; put(body, slab(0.44, 0.3, 0.07, 0.1, 0.03), kind ? dark : gold, 0, 0.2, 0); put(body, new T.SphereGeometry(0.07, 20, 14), dark, 0, 0.02, 0.27);
+    const rot = [];
+    for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const arm = put(body, new T.CylinderGeometry(0.028, 0.04, 0.78, 12), dark, x * 0.42, 0.12, z * 0.34); arm.rotation.set(0, Math.atan2(-z * 0.5, x * 0.66), Math.PI / 2, 'YXZ');
+      cyl(body, 0.065, 0.055, 0.13, grey, x * 0.72, 0.09, z * 0.6, 20); cyl(body, 0.02, 0.02, 0.06, steel, x * 0.72, 0.2, z * 0.6, 10);
+      const r = new T.Group(); r.position.set(x * 0.72, 0.25, z * 0.6); body.add(r); const d = new T.Mesh(new T.CircleGeometry(0.42, 40), discM); d.rotation.x = -Math.PI / 2; d.renderOrder = 5; r.add(d);
+      for (const k of [0, 1]) { const q = put(r, new T.BoxGeometry(0.78, 0.012, 0.055), dark, 0, 0, 0, false); q.rotation.y = k * Math.PI / 2; } rot.push([r, x * z]);
+      put(body, new T.SphereGeometry(0.03, 10, 8), glow(z > 0 ? 0x39ff88 : 0xff4b3a), x * 0.76, 0.05, z * 0.64, false);
+    }
+    for (const x of [-0.26, 0.26]) { for (const z of [-0.16, 0.16]) { const l = cyl(body, 0.016, 0.016, 0.34, dark, x * 1.15, -0.34, z, 8); l.rotation.z = x > 0 ? 0.2 : -0.2; } const s = put(body, new T.CylinderGeometry(0.02, 0.02, 0.62, 8), dark, x * 1.3, -0.34, 0); s.rotation.x = Math.PI / 2; }
+    const H = 1.5 / 1.55, out = { g, body, rot, H, at: new T.Vector3(), to: new T.Vector3(), yaw: 0, sh: shade(fleet, 0.42, 0.36, 0) }; out.sh.renderOrder = 3;
+    if (kind) { // the inspector: a camera and a scanning beam
+      put(body, new T.SphereGeometry(0.1, 24, 16), dark, 0, -0.12, 0.08); put(body, new T.CircleGeometry(0.05, 24), glow(0x3bd6ff), 0, -0.12, 0.182, false);
+      out.beam = put(body, new T.ConeGeometry(1.25, 2.4, 4, 1, true), coneM(0x1fc4ff, '.34'), 0, -1.3, 0, false); out.beam.rotation.y = Math.PI / 4; out.beam.renderOrder = 6;
+    } else { // the washer: a boom of soft nozzles
+      const bar = put(body, new T.CylinderGeometry(0.018, 0.018, 0.9, 10), steel, 0, -0.12, 0); bar.rotation.z = Math.PI / 2; for (let i = -2; i <= 2; i++) cyl(body, 0.012, 0.026, 0.06, gold, i * 0.2, -0.19, 0, 10);
+      const n = 900, s = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) s[i] = rnd(); const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); q.setAttribute('s', new T.BufferAttribute(s, 4));
+      out.spray = new T.Points(q, sprayM(0xffffff)); out.spray.frustumCulled = false; out.spray.position.y = -0.2; out.spray.renderOrder = 6; g.add(out.spray);
+      out.mist = put(g, new T.CylinderGeometry(0.42, 0.95, 0.82, 28, 1, true).scale(1, 1, 0.42), coneM(0xffffff, '.3'), 0, -0.6, 0, false); out.mist.renderOrder = 6;
+      out.hose = new T.InstancedMesh(new T.CylinderGeometry(0.011, 0.011, 1, 7), phys(0x1f6fd6, 0.4), 34); out.hose.frustumCulled = false; out.hose.castShadow = true; fleet.add(out.hose);
+    }
+    return out;
+  }
+  const washers = [drone(0), drone(0)], scout = drone(1), sky1 = new T.Vector3(0, 1, 0), v1 = new T.Vector3(), v2 = new T.Vector3();
+  { const r = new T.Group(); r.position.copy(P(4.4, -7.9, 0.1)); r.scale.setScalar(K); fleet.add(r); const a = put(r, new T.TorusGeometry(0.42, 0.16, 14, 40), phys(0x1f6fd6, 0.4), 0, 0.55, 0); a.rotation.y = 0.5; const b = put(r, new T.CylinderGeometry(0.34, 0.34, 0.34, 28), gold, 0, 0.55, 0); b.rotation.set(Math.PI / 2, 0, -0.5); box(r, 0.9, 0.08, 0.7, dark, 0, 0, 0); }
+  let wash = 0, rest = 0, routes = [[], []], routeFor = -1, told = -1;
+  const order = (L) => L.sort((a, b) => a[1][1] - b[1][1] || a[1][0] - b[1][0]).map((q, i, all) => { const row = all.filter((z) => z[1][1] === q[1][1]), k = [...new Set(all.map((z) => z[1][1]))].indexOf(q[1][1]); return k % 2 ? row[row.length - 1 - row.indexOf(q)] : q; });
+  function fly(t, dt, calm) {
+    const on = !!(st.care && house); fleet.visible = on; if (!house) return; const Lp = house.panels, n = Math.min(st.panels, Lp.length);
+    if (!on) { if (routeFor !== -1) { routeFor = -1; house.dirt(() => 0); } return; }
+    if (routeFor !== n) { routeFor = n; wash = 0; rest = 0; const all = Lp.slice(0, n).map((p, i) => [i, p]); routes = [order(all.filter((q) => q[1][2] > 5)), order(all.filter((q) => q[1][2] <= 5))]; if (!routes[1].length) { const u = routes[0], h = Math.ceil(u.length / 2); routes = [u.slice(0, h), u.slice(h).reverse()]; } }
+    const long = Math.max(routes[0].length, routes[1].length), pace = long / 17;
+    if (calm) { wash = long * 0.55; rest = 0; } else if (wash < long + 1.5) wash += dt * pace; else { rest += dt; if (rest > 9) { wash = 0; rest = 0; } }
+    const dusty = rest > 6 ? smooth((rest - 6) / 3) : 0, done = new Float32Array(Lp.length); let clean = 0;
+    routes.forEach((r, w) => {
+      const s = wash * r.length / long, D = washers[w], busy = r.length > 0 && s < r.length + 0.2; r.forEach((q, i) => { const k = smooth(s - i); done[q[0]] = k; if (k > 0.9) clean++; });
+      const at = clamp(s - 0.5, 0, Math.max(0, r.length - 1)), a = r[Math.floor(at)], b = r[Math.ceil(at)] || a, f = at - Math.floor(at); if (!a) { D.g.visible = false; D.hose.visible = D.sh.visible = false; return; } D.g.visible = D.hose.visible = D.sh.visible = true;
+      const px = a[1][0] + (b[1][0] - a[1][0]) * f, py = a[1][1] + (b[1][1] - a[1][1]) * f, pz = a[1][2];
+      if (busy) D.to.copy(P(px, py, pz + 1.55)); else D.to.copy(P(w ? 7.3 : -3.5, w ? -1.5 : -4.2, w ? 7.2 : 10.3)); D.to.y += calm ? 0 : Math.sin(t * 2.1 + w * 2) * 0.012;
+      v1.copy(D.at); if (calm || D.at.lengthSq() === 0) D.at.copy(D.to); else D.at.lerp(D.to, 1 - Math.exp(-dt * 4)); v1.subVectors(D.at, v1).divideScalar(Math.max(dt, 0.001));
+      D.g.position.copy(D.at); D.body.rotation.z += (clamp(-v1.x * 0.5, -0.24, 0.24) - D.body.rotation.z) * 0.12; D.body.rotation.x += (clamp(v1.z * 0.5, -0.24, 0.24) - D.body.rotation.x) * 0.12;
+      const S0 = D.spray.material.uniforms; S0.t.value = t; S0.on.value += ((busy && s > 0.05 ? 1 : 0) - S0.on.value) * (calm ? 1 : 0.1); S0.h.value = 1.25 / 1.55; D.mist.material.uniforms.t.value = t; D.mist.material.uniforms.on.value = S0.on.value; S0.px.value = H0 * R.getPixelRatio() * 0.02;
+      D.sh.position.set(px * K, (pz + 0.16) * K, -py * K); D.sh.visible = busy;
+      // the hose drops over the front edge of the roof to the reel on the driveway
+      const c = [D.at.clone().add(v2.set(0, -0.06, 0)), P(D.at.x / K * 0.75 + 1, -5.4, pz + 0.7), P(3.6 + w, -6.6, 2.4), P(4.4, -7.9, 0.8)], cv = new T.CatmullRomCurve3(c, false, 'centripetal'); let q0 = cv.getPoint(0);
+      for (let i = 0; i < 34; i++) { const q1 = cv.getPoint((i + 1) / 34); dummy.position.copy(q0).add(q1).multiplyScalar(0.5); dummy.quaternion.setFromUnitVectors(sky1, v2.subVectors(q1, q0).normalize()); dummy.scale.set(1, q0.distanceTo(q1) * 1.05, 1); dummy.updateMatrix(); D.hose.setMatrixAt(i, dummy.matrix); q0 = q1; } D.hose.instanceMatrix.needsUpdate = true; dummy.rotation.set(0, 0, 0);
+    });
+    house.dirt((i, was) => { if (i >= n) return 0; if (dusty) return Math.max(was, dusty); const k = done[i]; if (k < 1) return rest ? was : 1 - 2 * k; return was < 0 ? Math.min(0, was + dt * 0.16) : 0; });
+    const a = t * 0.34, A = scout; A.sh.visible = false; A.to.copy(P(-1.5 + Math.cos(a) * 7.5, 1.4 + Math.sin(a * 2) * 2.2, 10.7)); if (calm || A.at.lengthSq() === 0) A.at.copy(A.to); else A.at.lerp(A.to, 1 - Math.exp(-dt * 2)); A.g.position.copy(A.at); A.body.rotation.z = calm ? 0 : Math.sin(a) * 0.14; A.beam.material.uniforms.t.value = t; A.beam.material.uniforms.on.value = 1;
+    [...washers, scout].forEach((D) => D.rot.forEach(([r, d]) => { r.rotation.y = calm ? 0.4 : t * 31 * d; }));
+    if (o.onWash && clean !== told) { told = clean; o.onWash(clean, n); }
+  }
+
   /* ---------- views, state and camera ---------- */
   // look: point in metres on the house; d: distance; az, el: angles; every view keeps the whole subject in the free area
   const V = {
     home: { l: [0, 0, 1.6], d: 17.5, az: 0.42, el: 0.5 }, roof: { l: [-0.5, -0.5, 1.8], d: 19, az: 0.25, el: 0.86 }, money: { l: [0.4, -2.5, 2.6], d: 16.8, az: -0.5, el: 0.42 },
     drive: { l: [2.8, -3.2, 1.5], d: 17, az: 0.62, el: 0.4 }, power: { l: [0.6, -3.4, 2.3], d: 16.6, az: 0.34, el: 0.4 }, door: { l: [-1.4, -3, 1.9], d: 17, az: -0.34, el: 0.3 },
-    shop: { l: [0, 0, 4.1], d: 8.4, az: 0, el: 0.13 }
+    clean: { l: [0.2, -0.8, 3.4], d: 19.4, az: 0.3, el: 0.56 }, shop: { l: [0, 0, 4.1], d: 8.4, az: 0, el: 0.13 }
   };
-  const st = { view: 'home', panels: 0, plan: 0, light: 1, item: 0, flow: {} };
+  const st = { view: 'home', panels: 0, plan: 0, light: 1, item: 0, flow: {}, care: false };
   const cur = { l: P(0, 0, 1.6), d: 34, az: -0.9, el: 0.95, light: 1, ox: 0, oy: 0, sh: 0 }, tgt = new T.Vector3(), v = new T.Vector3();
   let dead = false, paused = false, W0 = 1, H0 = 1, now = 0, prev = 0, raf = 0, ratio = 2, mx = 0, my = 0, px = 0, py = 0, spinBy = 0, spin = 0, slow = 0, frames = 0;
   function size() { const w = root.clientWidth, h = root.clientHeight; if (!w || !h) return; W0 = w; H0 = h; R.setPixelRatio(Math.min(devicePixelRatio || 1, ratio, Math.sqrt(4.5e6 / (w * h)))); R.setSize(w, h, false); cam.aspect = w / h; dirty = true; }
@@ -247,7 +314,7 @@ export function createHomeWorld(o) {
     cur.sh += ((st.view === 'shop' ? 1 : 0) - cur.sh) * (calm ? 1 : Math.min(1, dt * 6));
     home.visible = cur.sh < 0.97; home.scale.setScalar(Math.max(0.001, 1 - smooth(cur.sh))); home.position.y = calm ? 0 : Math.sin(t * 0.9) * 0.035; drop.visible = home.visible; drop.scale.setScalar(1 - smooth(cur.sh) * 0.99);
     shop.visible = cur.sh > 0.03;
-    if (house) { house.light(cur.light); house.tick(t, 99, 1, calm ? 99 : dt); }
+    if (house) { house.light(cur.light); house.tick(t, 99, 1, calm ? 99 : dt); } fly(t, dt, calm);
     rim.color.setRGB(1, 0.92 - 0.2 * (1 - cur.light), 0.62 + 0.2 * Math.sin(t * 1.5) * 0.4);
     for (const k in flows) { const f = flows[k].material.uniforms, w = st.flow[k] || 0; f.t.value = t; f.dir.value = w < 0 ? -1 : 1; f.on.value += ((w ? 1 : 0) - f.on.value) * e; flows[k].visible = f.on.value > 0.02; }
     if (shop.visible) { shop.position.set(0, 0, 0); shop.scale.setScalar(Math.max(0.001, smooth(cur.sh)) ); items.forEach((q, i) => { const w = i - st.item; q.x += (w * 2.9 - q.x) * e; q.g.position.set(q.x, 0, -Math.abs(q.x) * 0.55); q.g.visible = Math.abs(q.x) < 5; q.spin.rotation.y = (i === 4 ? -0.35 : 0.45) + (i === st.item ? spin + (calm ? 0 : Math.sin(t * 0.5) * 0.45) : 0); if (q.spin.userData.tick) q.spin.userData.tick(t); }); }

@@ -1,4 +1,4 @@
-export type HomeView = "home" | "roof" | "money" | "drive" | "power" | "door" | "shop";
+export type HomeView = "home" | "roof" | "money" | "drive" | "power" | "door" | "clean" | "shop";
 export type HomeFlow = { solar?: boolean; home?: boolean; car?: boolean; grid?: number };
 export type HomeState = {
   view?: HomeView;
@@ -11,6 +11,8 @@ export type HomeState = {
   /** Showroom item: panel, inverter, battery, EV charger, heat pump. */
   item?: number;
   flow?: HomeFlow;
+  /** Drones washing the panels, dusty to clean. */
+  care?: boolean;
 };
 export type HomeWorld = {
   ready: Promise<unknown>;
@@ -28,4 +30,6 @@ export function createHomeWorld(options: {
   files: { model: string; day: string; night: string; shared: string; sky: string; leaves: { oak: string; ash: string; aspen: string } };
   onProgress?: (percent: number) => void;
   onFrame?: () => void;
+  /** Panels washed so far on this pass. */
+  onWash?: (washed: number, total: number) => void;
 }): HomeWorld;
