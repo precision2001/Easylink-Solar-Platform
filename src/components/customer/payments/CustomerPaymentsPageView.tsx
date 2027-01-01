@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalPageHeader } from "@/components/customer/portal/CustomerPortalShell";
 import { useCallback, useEffect, useState } from "react";
 import classNames from "classnames";
 import {
@@ -73,15 +74,7 @@ export function CustomerPaymentsPageView() {
     <div className="flex flex-col">
 
       <main className="mx-auto flex w-full max-w-[1024px] flex-1 flex-col gap-5 px-4 py-6 md:px-6">
-        <div>
-          <h1 className="font-inter text-lg font-bold text-[#0F172A]">
-            Payment History
-          </h1>
-          <p className="mt-1 font-dm-sans text-sm text-[#475569]">
-            Every payment linked to your account — products you&apos;ve bought
-            directly, and any charge from your installer.
-          </p>
-        </div>
+        <PortalPageHeader title="Payment history" intro="Every payment linked to your account: products you've bought directly, and any charge from your installer." />
 
         {loading ? (
           <div className="rounded-2xl border border-dashed border-warm-border bg-white px-6 py-12 text-center">

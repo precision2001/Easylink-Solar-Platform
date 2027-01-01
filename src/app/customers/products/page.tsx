@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalPageHeader } from "@/components/customer/portal/CustomerPortalShell";
 import { useEffect, useMemo, useState } from "react";
 import type { FilterValue } from "@/components/customer/products/CategoryFilterChips";
 import { CategoryFilterChips } from "@/components/customer/products/CategoryFilterChips";
@@ -67,20 +68,7 @@ export default function SolarProductsPage() {
     <div className="flex flex-col">
 
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-4 py-5 md:gap-5 md:px-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-          <div>
-            <h1 className="font-inter text-lg font-bold leading-[27px] text-[#0F172A]">
-              {CUSTOMER_PORTAL.products.title}
-            </h1>
-            <p
-              className="mt-0.5 font-dm-sans text-xs font-normal leading-[18px] text-[#475569]"
-              style={{ fontVariationSettings: "'opsz' 9" }}
-            >
-              {CUSTOMER_PORTAL.products.subtitle}
-            </p>
-          </div>
-          <CategoryFilterChips value={filter} onChange={setFilter} />
-        </div>
+        <PortalPageHeader title={CUSTOMER_PORTAL.products.title} intro={CUSTOMER_PORTAL.products.subtitle} actions={<CategoryFilterChips value={filter} onChange={setFilter} />} />
 
         {error ? (
           <div className="customer-cream-card-bg customer-cream-card-border rounded-[10px] border p-6 text-sm text-warm-ink">

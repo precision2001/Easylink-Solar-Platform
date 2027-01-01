@@ -226,8 +226,8 @@ export function createHomeWorld(o) {
   /* ---------- views, state and camera ---------- */
   // look: point in metres on the house; d: distance; az, el: angles; every view keeps the whole subject in the free area
   const V = {
-    home: { l: [0, 0, 1.6], d: 17.5, az: 0.42, el: 0.5 }, roof: { l: [-0.5, -0.5, 1.8], d: 17.6, az: 0.25, el: 0.86 }, money: { l: [0.4, -2.5, 2.6], d: 16.8, az: -0.5, el: 0.42 },
-    drive: { l: [4.6, -5.2, 1.2], d: 15.6, az: 0.62, el: 0.4 }, power: { l: [0.6, -3.4, 2.3], d: 16.6, az: 0.34, el: 0.4 }, door: { l: [-3.4, -4.8, 1.8], d: 15, az: -0.34, el: 0.3 },
+    home: { l: [0, 0, 1.6], d: 17.5, az: 0.42, el: 0.5 }, roof: { l: [-0.5, -0.5, 1.8], d: 19, az: 0.25, el: 0.86 }, money: { l: [0.4, -2.5, 2.6], d: 16.8, az: -0.5, el: 0.42 },
+    drive: { l: [2.8, -3.2, 1.5], d: 17, az: 0.62, el: 0.4 }, power: { l: [0.6, -3.4, 2.3], d: 16.6, az: 0.34, el: 0.4 }, door: { l: [-1.4, -3, 1.9], d: 17, az: -0.34, el: 0.3 },
     shop: { l: [0, 0, 4.1], d: 8.4, az: 0, el: 0.13 }
   };
   const st = { view: 'home', panels: 0, plan: 0, light: 1, item: 0, flow: {} };

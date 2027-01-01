@@ -6,7 +6,7 @@ import { MyInstallerView } from "@/components/customer/portal/ExtraScreens";
 export default function CustomerInstallerPage() {
   return (
     <CustomerPortalShell>
-      <PortalPageHeader eyebrow="Go ahead" title="My installer" intro="Who's installing your system, when, and how to reach them." />
+      <PortalPageHeader title="My installer" intro="Who's installing your system, when, and how to reach them." />
       <MyInstallerView />
     </CustomerPortalShell>
   );

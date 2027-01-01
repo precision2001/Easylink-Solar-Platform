@@ -106,7 +106,7 @@ export function CustomerEnergy() {
 
       <main className="flex w-full flex-col gap-[18px] pt-4">
         <div className="flex flex-wrap items-end gap-3.5">
-          <div className="grow">
+          <div className="flex grow flex-col-reverse gap-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[12px] font-bold" style={{ color: MUTED }}>
                 Sample reading · not live

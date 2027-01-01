@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalPageHeader } from "@/components/customer/portal/CustomerPortalShell";
 import { useEffect, useState } from "react";
 
 /** Customer portal: review your installer, once your system has been live for a while. */
@@ -95,7 +96,7 @@ export default function CustomerReviewPage() {
   return (
     <div className="flex flex-col">
       <main className="mx-auto flex w-full max-w-[760px] flex-1 flex-col gap-4 px-4 py-5 md:px-5">
-        <h1 className="m-0 font-source-sans text-[26px] font-bold text-[#0F172A]">Review your installer</h1>
+        <PortalPageHeader title="Review your installer" intro="Tell us how your install went once your system is live." />
         {!jobs && <p className="text-[14px] text-[#475569]">Loading…</p>}
         {jobs && jobs.length === 0 && (
           <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">You can leave a review once your system is live.</div>

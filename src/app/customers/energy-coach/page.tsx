@@ -6,7 +6,7 @@ import { ComingSoonView } from "@/components/customer/portal/ExtraScreens";
 export default function CustomerEnergyCoachPage() {
   return (
     <CustomerPortalShell>
-      <PortalPageHeader eyebrow="After install" title="Energy coach" />
+      <PortalPageHeader title="Energy coach" />
       <ComingSoonView
         icon="leaf"
         title="Daily advice from your own system"

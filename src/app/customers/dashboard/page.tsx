@@ -91,7 +91,7 @@ export default function CustomerDashboardPage() {
         </Panel>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-[1fr_1.35fr_1fr]">
+      <div className="grid gap-5 md:grid-cols-2 md:max-xl:*:last:col-span-2 xl:grid-cols-3">
         <Panel title="My installer">
           <EmptyNote icon="shield" title="Matched by EasyLink">
             Your accredited local installer appears here once your job is booked. EasyLink checks their licence and insurance.

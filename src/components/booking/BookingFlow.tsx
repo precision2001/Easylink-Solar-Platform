@@ -212,6 +212,10 @@ export function BookingFlow({ leadToken, installerToken, move, embedded = false,
 
   const heading = move ? "Change your booking" : personal?.firstName ? `Hi ${personal.firstName}, book a time` : "Book a time with EasyLink Solar";
 
+  // Inside the customer portal the page already has its own <main> and heading.
+  const Body = embedded ? "div" : "main";
+  const Title = embedded ? "h2" : "h1";
+
   return (
     <div className={embedded ? "" : "min-h-screen bg-[#F2F9FC]"} style={{ color: "#111C27" }}>
       {!embedded ? (
@@ -232,11 +236,11 @@ export function BookingFlow({ leadToken, installerToken, move, embedded = false,
         </header>
       ) : null}
 
-      <main className={`mx-auto flex max-w-[1120px] flex-wrap items-start gap-6 ${embedded ? "py-2" : "px-4 py-8 sm:px-6"}`}>
+      <Body className={`flex flex-wrap items-start ${embedded ? "gap-5" : "mx-auto max-w-[1120px] gap-6 px-4 py-8 sm:px-6"}`}>
         <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 md:max-w-[360px]">
           <div className="flex flex-col gap-4 rounded-2xl border border-[#E1E7EF] bg-white p-6">
             {config?.installer?.name ? <p className="m-0 text-[15px] font-semibold text-[#0369A1]">With {config.installer.name}</p> : null}
-            <h1 className="m-0 text-[28px] font-bold leading-[34px]">{heading}</h1>
+            <Title className={`m-0 font-bold ${embedded ? "text-[22px] leading-[28px]" : "text-[28px] leading-[34px]"}`}>{heading}</Title>
             <p className="m-0 text-[16px] leading-6 text-[#304050]">
               {move ? (
                 <>
@@ -532,7 +536,7 @@ export function BookingFlow({ leadToken, installerToken, move, embedded = false,
             </div>
           ) : null}
         </section>
-      </main>
+      </Body>
     </div>
   );
 }

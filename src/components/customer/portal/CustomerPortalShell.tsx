@@ -10,12 +10,10 @@ export function CustomerPortalShell({ children }: { children: ReactNode }) {
 
 /** Page title block used at the top of every portal screen. */
 export function PortalPageHeader({
-  eyebrow,
   title,
   intro,
   actions,
 }: {
-  eyebrow?: ReactNode;
   title: ReactNode;
   intro?: ReactNode;
   actions?: ReactNode;
@@ -23,7 +21,6 @@ export function PortalPageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-1.5">
-        {eyebrow ? <p className="m-0 text-[13px] font-semibold text-[#5B6B80]">{eyebrow}</p> : null}
         <h1 className="m-0 font-source-sans text-[30px] font-extrabold leading-[1.15] tracking-[-0.01em] text-[#0F172A] sm:text-[34px]">
           {title}
         </h1>

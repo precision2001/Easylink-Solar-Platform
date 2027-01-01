@@ -177,7 +177,7 @@ export function AdditionalWorksView() {
 
       <div className="flex flex-col gap-3">
         <h2 className="m-0 text-[17px] font-bold">Works some homes need</h2>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 sm:max-xl:*:last:odd:col-span-2 xl:grid-cols-6 xl:*:col-span-2 xl:*:nth-[n+4]:col-span-3">
           {COMMON_WORKS.map((w) => (
             <div key={w.title} className="flex flex-col gap-3 rounded-[20px] border border-[#E2E8F0] bg-white p-5">
               <span className="flex size-10 items-center justify-center rounded-[12px] bg-[#FFF4D6] text-[#7A3E00]">

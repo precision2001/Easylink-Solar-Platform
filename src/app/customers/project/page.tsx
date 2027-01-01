@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalPageHeader } from "@/components/customer/portal/CustomerPortalShell";
 import { useEffect, useState } from "react";
 import { CustomerBookingCard } from "@/components/booking/CustomerBookingCard";
 import { ProjectWorkspace } from "@/components/ai/ProjectWorkspace";
@@ -31,10 +32,7 @@ export default function CustomerProjectPage() {
   return (
     <div className="flex flex-col">
       <main className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col gap-4 px-4 py-5 md:px-5">
-        <div className="flex flex-col gap-1">
-          <h1 className="m-0 font-source-sans text-[26px] font-bold text-[#0F172A]">My Project</h1>
-          <p className="m-0 text-[14px] text-[#475569]">Your installation step by step, and every document, photo and message from EasyLink and your installer.</p>
-        </div>
+        <PortalPageHeader title="My project" intro="Your installation step by step, and every document, photo and message from EasyLink and your installer." />
         <CustomerBookingCard variant="row" />
         <WhatsAppContact title="Questions about your installation?" line="WhatsApp the EasyLink Solar team about bookings, install day or paperwork." context="I have a question about my project." />
         {state === "loading" && <p className="text-[14px] text-[#475569]">Loading…</p>}
