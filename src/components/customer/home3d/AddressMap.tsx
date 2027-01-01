@@ -8,7 +8,8 @@ import type { HomePlace, RoofLook } from "@/lib/customers/portal-home";
 /**
  * The customer's own address in Google's photorealistic 3D: the camera flies
  * in from above the suburb, circles the house, and their panel layout lands on
- * the roof one panel at a time. Calls onFail (once) when Google can't show it,
+ * the roof one panel at a time. Once it has landed, dragging turns the home all
+ * the way round, like the example home. Calls onFail (once) when Google can't show it,
  * so the portal can use the example home instead.
  */
 
@@ -21,6 +22,15 @@ type Map3D = HTMLElement & {
 };
 type Ctor<T> = new (options: Record<string, unknown>) => T;
 type Maps3D = { Map3DElement?: Ctor<Map3D>; Polygon3DElement?: Ctor<HTMLElement> };
+
+/** Degrees turned per pixel dragged: the same feel as the example home. */
+const TURN = 0.35;
+const KEY_TURN = 15;
+const NEAR = 50;
+const FAR = 320;
+/** The fly in lasts 7 s; if Maps never says it has landed, hand over anyway. */
+const FLY_MS = 7000;
+const wrap = (deg: number) => ((deg % 360) + 360) % 360;
 
 /** Long enough for a slow phone connection, short enough not to leave a blank window. */
 const GIVE_UP_MS = 20_000;
@@ -52,7 +62,9 @@ export default function AddressMap({
   const lib = useRef<Maps3D | null>(null);
   const home = useRef<LatLng | null>(null);
   const failed = useRef(false);
+  const turner = useRef<HTMLDivElement>(null);
   const [arrived, setArrived] = useState(false);
+  const [landed, setLanded] = useState(false);
   const cb = useRef({ onStatus, onFail });
   useEffect(() => {
     cb.current = { onStatus, onFail };
@@ -125,7 +137,8 @@ export default function AddressMap({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !m.flyCameraTo) {
       Object.assign(m, end);
       cb.current.onStatus("ready");
-      return;
+      setLanded(true);
+      return () => setLanded(false);
     }
     cb.current.onStatus("flying");
     if (replay > 0) Object.assign(m, { center: { ...at, altitude: 0 }, range: 1500, tilt: 30, heading: 335 });
@@ -133,23 +146,116 @@ export default function AddressMap({
     const next = () => {
       if (circling) return;
       circling = true;
+      clearTimeout(late);
       cb.current.onStatus("ready");
+      setLanded(true);
       try {
         m.flyCameraAround?.({ camera: end, durationMillis: 80_000, repeatCount: 1 });
       } catch {
         /* no slow circle in this version of Maps; the close view stays */
       }
     };
-    const stop = () => m.stopCameraAnimation?.();
     m.addEventListener("gmp-animationend", next);
-    m.addEventListener("pointerdown", stop);
-    m.flyCameraTo({ endCamera: end, durationMillis: 7000 });
+    const late = setTimeout(next, FLY_MS + 2500);
+    m.flyCameraTo({ endCamera: end, durationMillis: FLY_MS });
     return () => {
       m.removeEventListener("gmp-animationend", next);
-      m.removeEventListener("pointerdown", stop);
-      stop();
+      clearTimeout(late);
+      circling = true;
+      m.stopCameraAnimation?.();
+      setLanded(false);
     };
   }, [arrived, replay]);
+
+  // Landed: drag (or arrow keys) to turn the home all the way round; pinch or Ctrl + scroll to zoom.
+  // The camera stays centred on the house, and an up or down swipe on a phone still scrolls the page.
+  useEffect(() => {
+    const m = map.current as (Map3D & Camera) | null;
+    const at = home.current;
+    const el = turner.current;
+    if (!landed || !m || !at || !el) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fingers = new Map<number, { x: number; y: number }>();
+    let mine = false, raf = 0, heading = CLOSE.heading, range = CLOSE.range, toHeading = heading, toRange = range;
+    const take = () => {
+      if (mine) return;
+      mine = true;
+      // Carry on from wherever the slow circle has got to.
+      const seen = wrap(Number(m.heading ?? CLOSE.heading));
+      m.stopCameraAnimation?.();
+      heading = toHeading = seen;
+      Object.assign(m, { center: { ...at, altitude: 3 }, tilt: CLOSE.tilt, range, heading: seen });
+    };
+    const draw = () => {
+      raf = 0;
+      const k = calm ? 1 : 0.16;
+      heading += (toHeading - heading) * k;
+      range += (toRange - range) * k;
+      const done = Math.abs(toHeading - heading) < 0.05 && Math.abs(toRange - range) < 0.05;
+      if (done) [heading, range] = [toHeading, toRange];
+      m.heading = wrap(heading);
+      m.range = range;
+      el.setAttribute("aria-valuenow", String(Math.round(wrap(heading)) % 360));
+      if (!done) raf = requestAnimationFrame(draw);
+    };
+    const go = (turn: number, zoom = 1) => {
+      take();
+      toHeading += turn;
+      toRange = Math.max(NEAR, Math.min(FAR, toRange * zoom));
+      raf ||= requestAnimationFrame(draw);
+    };
+    const gap = () => {
+      const [a, b] = [...fingers.values()];
+      return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+    };
+    const down = (e: PointerEvent) => {
+      if (e.button) return;
+      take();
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        /* the pointer has already gone */
+      }
+    };
+    const move = (e: PointerEvent) => {
+      const was = fingers.get(e.pointerId);
+      if (!was) return;
+      const before = fingers.size === 2 ? gap() : 0;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (before) go(0, before / gap());
+      else if (fingers.size === 1) go((e.clientX - was.x) * TURN);
+    };
+    const up = (e: PointerEvent) => void fingers.delete(e.pointerId);
+    const wheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      go(0, Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.004));
+    };
+    const key = (e: KeyboardEvent) => {
+      const turn = { ArrowLeft: -KEY_TURN, ArrowRight: KEY_TURN }[e.key];
+      if (!turn) return;
+      e.preventDefault();
+      go(turn);
+    };
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("lostpointercapture", up);
+    el.addEventListener("wheel", wheel, { passive: false });
+    el.addEventListener("keydown", key);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+      el.removeEventListener("lostpointercapture", up);
+      el.removeEventListener("wheel", wheel);
+      el.removeEventListener("keydown", key);
+    };
+  }, [landed]);
 
   useEffect(() => {
     if (!shown) map.current?.stopCameraAnimation?.();
@@ -192,7 +298,15 @@ export default function AddressMap({
     };
   }, [arrived, roof, place.panels, replay]);
 
-  return <div ref={box} className="hp-map-box" />;
+  return (
+    <>
+      <div ref={box} className="hp-map-box" />
+      {/* Sits over the map, clear of Google's logo and links along the bottom edge. */}
+      <div
+        ref={turner} className="hp-turn" data-on={landed} role="slider" tabIndex={landed ? 0 : -1} aria-label="Turn your home" aria-disabled={!landed}
+        aria-valuemin={0} aria-valuemax={359} aria-valuenow={CLOSE.heading} />
+    </>
+  );
 }
 
 async function lookUp(address: string): Promise<LatLng | null> {

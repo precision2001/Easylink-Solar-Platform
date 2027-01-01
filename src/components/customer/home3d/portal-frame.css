@@ -93,6 +93,10 @@
 .hp-map { z-index: 2; overflow: hidden; border-radius: 28px; border: 5px solid #fff; background: #dfe8ee; box-shadow: 0 22px 54px rgba(110, 55, 0, 0.34); }
 .hp-map[data-shown="false"] { visibility: hidden; pointer-events: none; }
 .hp-map-box { width: 100%; height: 100%; }
+.hp-turn { position: absolute; inset: 0 0 30px; z-index: 1; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: 22px 22px 0 0; }
+.hp-turn[data-on="true"] { cursor: grab; }
+.hp-turn[data-on="true"]:active { cursor: grabbing; }
+.hp-turn:focus-visible { outline: 3px solid var(--hp-navy); outline-offset: -6px; }
 .hp-map-wait { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 18px; background: linear-gradient(165deg, #fff3a0, #ffd60a 55%, #ffb300); animation: hp-breathe-soft 2s ease-in-out infinite; }
 @keyframes hp-breathe-soft { 50% { opacity: 0.82; } }
 

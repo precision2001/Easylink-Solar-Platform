@@ -184,7 +184,7 @@ function Frame({ place, page, children }: { place: PortalPlace; page: PortalPage
   }, [pathname]);
 
   const caption = useMap
-    ? mapStatus === "loading" ? "Finding your home…" : home.address
+    ? mapStatus === "loading" ? "Finding your home…" : mapStatus === "ready" ? `${home.address ? `${home.address}. ` : ""}Drag to turn.` : home.address
     : page.key === "products" ? "Generic shapes, not exact brands. Drag to turn."
     : ownPage && waiting ? "Finding your home…"
     : "Example home";
