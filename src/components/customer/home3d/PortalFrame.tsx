@@ -27,7 +27,7 @@ import { HomePanel } from "./HomePanel";
 import { PortalHomeContext, type PortalHome } from "./PortalHomeContext";
 import { PORTAL_PLACES, portalPageFor, type PortalPage, type PortalPlace } from "./portal-nav";
 import { SunPath } from "./SunPath";
-import type { HomeView, HomeWorld } from "./home-world";
+import type { HomeFlow, HomeView, HomeWorld } from "./home-world";
 import "./portal-frame.css";
 
 const AddressMap = dynamic(() => import("./AddressMap"), { ssr: false });
@@ -40,7 +40,7 @@ const SHOWROOM = ["Solar panel", "Hybrid inverter", "Home battery", "EV charger"
 
 const VIEWS: Partial<Record<PortalPage["key"], HomeView>> = {
   designs: "roof", maintenance: "clean", pricing: "money", payments: "money", products: "shop", works: "power",
-  installer: "drive", book: "drive", review: "drive", energy: "power", vpp: "power", coach: "power",
+  installer: "drive", book: "drive", review: "drive", energy: "power", connect: "power", vpp: "power", coach: "power",
   messages: "door", voice: "door", privacy: "door", profile: "door",
 };
 /** Pages about their own home open on their own address; the rest use the example home. */
@@ -89,9 +89,10 @@ function Frame({ place, page, children }: { place: PortalPlace; page: PortalPage
     [journey, options, chosen],
   );
   const home = useMemo(() => homePlace(designs ?? [], user?.address), [designs, user?.address]);
+  const [lines, setFlow] = useState<HomeFlow>({});
   const shared = useMemo<PortalHome>(
-    () => ({ journey, journeyLoading, options, optionsLoading, optionsError, setOptions, quotes, steps, place: home }),
-    [journey, journeyLoading, options, optionsLoading, optionsError, quotes, steps, home],
+    () => ({ journey, journeyLoading, options, optionsLoading, optionsError, setOptions, quotes, steps, place: home, designs, setFlow }),
+    [journey, journeyLoading, options, optionsLoading, optionsError, quotes, steps, home, designs],
   );
 
   /* ---------- what the 3D window shows ---------- */
@@ -186,9 +187,9 @@ function Frame({ place, page, children }: { place: PortalPlace; page: PortalPage
     if (!w) return;
     w.set({
       view: VIEWS[page.key] ?? "home", care, panels: care ? panelCount || CARE_PANELS : look === "empty" ? 0 : panelCount, plan: look === "plan", light, item,
-      flow: day ? { solar: light > 0.1, home: true, car: light > 0.6, grid: light > 0.6 ? 1 : 0 } : {},
+      flow: day ? { solar: light > 0.1, home: true, car: light > 0.6, grid: light > 0.6 ? 1 : 0 } : page.key === "connect" ? lines : {},
     });
-  }, [model, needModel, page.key, look, panelCount, light, item, day, care]);
+  }, [model, needModel, page.key, look, panelCount, light, item, day, care, lines]);
 
   // Nothing is drawn while it can't be seen.
   useEffect(() => {
@@ -286,7 +287,7 @@ function Frame({ place, page, children }: { place: PortalPlace; page: PortalPage
           {place.pages.length > 1 ? (
             <nav className="hp-tabs" aria-label={`${place.label} pages`} ref={tabs}>
               {place.pages.map((p) => (
-                <Link key={p.key} href={p.href} prefetch={false} aria-current={p.key === page.key ? "page" : undefined} data-hint={p.key === "review" ? undefined : CUSTOMER_MENU_HINTS[p.key]}>
+                <Link key={p.key} href={p.href} prefetch={false} aria-current={p.key === page.key ? "page" : undefined} data-hint={p.key === "review" || p.key === "connect" ? undefined : CUSTOMER_MENU_HINTS[p.key]}>
                   {p.label}
                   {p.soon ? <em>Soon</em> : null}
                 </Link>
