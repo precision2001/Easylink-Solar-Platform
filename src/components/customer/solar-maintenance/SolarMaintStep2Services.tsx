@@ -34,9 +34,9 @@ export function SolarMaintStep2Services() {
   return (
     <>
       <div className="flex flex-col gap-[7px]">
-        <h1 className="font-inter text-[30px] font-bold leading-9 tracking-[0.42px] text-white">
+        <h2 className="font-inter text-[30px] font-bold leading-9 tracking-[0.42px] text-white">
           {copy.pageTitle}
-        </h1>
+        </h2>
         <p className="font-inter text-sm leading-5 tracking-[-0.154px] text-sm-wizard-slate-400">
           {s2.subtitle}
         </p>

@@ -141,7 +141,7 @@ export default function CustomerProfilePage() {
 
       <main className="flex flex-1 flex-col gap-5 px-4 py-4 md:px-5">
         <PortalPageHeader title="My account" intro="Your contact details, sign-in and the documents shared with you." />
-        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-stretch gap-5 md:grid-cols-2 md:max-lg:*:last:col-span-2 lg:grid-cols-3">
           <CustomerPanelCard
             title="My profile"
             icon={

@@ -7,7 +7,7 @@ import { VoiceConciergeView } from "@/components/customer/portal/ExtraScreens";
 export default function CustomerVoicePage() {
   return (
     <CustomerPortalShell>
-      <PortalPageHeader eyebrow="Go ahead" title="Talk to EasyLink AI" intro="Chat or call, day or night. A real person is always one step away." />
+      <PortalPageHeader title="Talk to EasyLink AI" intro="Chat or call, day or night. A real person is always one step away." />
       <CustomerBookingCard variant="row" callBack title="Rather we call you?" body="Pick a time and a solar specialist will ring you." />
       <VoiceConciergeView />
     </CustomerPortalShell>

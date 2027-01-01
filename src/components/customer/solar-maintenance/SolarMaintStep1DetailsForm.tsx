@@ -37,12 +37,12 @@ export function SolarMaintStep1DetailsForm() {
       <SolarMaintenanceStepper currentStepId={1} />
 
       <div className="mt-6 flex flex-col gap-[7px]">
-        <h1
+        <h2
           id="solar-maint-title"
           className="font-inter text-[30px] font-bold leading-9 tracking-[0.42px] text-sm-heading"
         >
           {copy.pageTitle}
-        </h1>
+        </h2>
         <p className="font-inter text-sm leading-5 tracking-[-0.154px] text-sm-muted">
           {copy.pageSubtitle}
         </p>

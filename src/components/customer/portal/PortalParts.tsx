@@ -72,7 +72,7 @@ export function ButtonLink({
 /** The journey as a row of steps; wraps on small screens. */
 export function JourneySteps({ milestones }: { milestones: Pick<JourneyMilestone, "key" | "label" | "state" | "completedAt">[] }) {
   return (
-    <ol className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-[repeat(auto-fit,minmax(128px,1fr))]">
+    <ol className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-4 lg:grid-cols-[repeat(auto-fit,minmax(118px,1fr))]">
       {milestones.map((m) => {
         const done = m.state === "completed";
         const now = m.state === "current";

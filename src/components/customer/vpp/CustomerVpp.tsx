@@ -90,7 +90,7 @@ export function CustomerVpp() {
     <div className="flex flex-col" style={{ color: INK }}>
 
       <main className="flex w-full flex-col gap-[18px] pt-4">
-        <div>
+        <div className="flex flex-col-reverse gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[12px] font-bold" style={{ color: MUTED }}>
               EasyLink VPP · with [Retailer partner] · NSW
@@ -149,16 +149,16 @@ export function CustomerVpp() {
               Credits by month, winter evenings pay most
             </h2>
             <div
-              className="flex h-45 items-end gap-3"
+              className="flex h-45 items-end gap-1.5 sm:gap-3"
               role="img"
               aria-label="Monthly VPP credits from May to October"
             >
               {MONTHS.map((m) => (
                 <div
                   key={m.month}
-                  className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
+                  className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
                 >
-                  <span className="text-[12px] font-semibold">
+                  <span className="text-[11px] sm:text-[12px] font-semibold">
                     A${m.credit.toFixed(2)}
                   </span>
                   <span
@@ -175,7 +175,7 @@ export function CustomerVpp() {
                 </div>
               ))}
             </div>
-            <div className="flex text-[12px]" style={{ color: MUTED }}>
+            <div className="flex gap-1.5 text-[12px] sm:gap-3" style={{ color: MUTED }}>
               {MONTHS.map((m) => (
                 <span key={m.month} className="flex-1 text-center">
                   {m.month}
@@ -282,7 +282,7 @@ export function CustomerVpp() {
         >
           <h2 className="m-0 text-[16px] font-bold">Recent events</h2>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-150 border-collapse text-[13px]">
+            <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr className="text-left" style={{ color: SLATE }}>
                   {["When", "Your battery gave", "Lowest charge"].map((h) => (

@@ -18,8 +18,8 @@ export function SolarMaintenanceWizard() {
 
   const shellClass =
     step >= 2
-      ? "solar-maint-wizard-card-v2 solar-maint-card-shadow w-full max-w-[1024px] overflow-hidden p-0"
-      : "solar-maint-card-shadow w-full max-w-[1024px] rounded-[18px] border border-sm-panel-border bg-sm-card-surface p-8 backdrop-blur-xs";
+      ? "solar-maint-wizard-card-v2 solar-maint-card-shadow w-full overflow-hidden p-0"
+      : "solar-maint-card-shadow w-full rounded-[18px] border border-sm-panel-border bg-sm-card-surface p-8 backdrop-blur-xs";
 
   return (
     <section
