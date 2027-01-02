@@ -59,7 +59,7 @@ const FLOW = [
   {
     label: "Grid",
     value: "1.8 kW",
-    detail: "Exporting · [feed-in] c/kWh",
+    detail: "Exporting",
     background: "linear-gradient(135deg, #38BDF8, #0EA5E9)",
     colour: "#06293D",
   },
@@ -90,7 +90,7 @@ const TOTALS = [
   { label: "Generated", value: "44.1 kWh" },
   { label: "Exported", value: "21.3 kWh" },
   { label: "Bought from grid", value: "0.8 kWh" },
-  { label: "Saved today", value: "A$[x]", good: true },
+  { label: "Used at home", value: "23.6 kWh", good: true },
 ];
 
 const DEVICES = [

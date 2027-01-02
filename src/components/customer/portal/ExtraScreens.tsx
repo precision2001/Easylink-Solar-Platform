@@ -79,7 +79,8 @@ export function PriceRebatesView() {
   }
   const { rows, savedCents } = breakdown(quote);
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="flex min-w-0 flex-col gap-4">
       <Panel title="Your price, line by line" meta={`${quoteStatusLabel(quote)} · valid until ${formatQuoteDate(quote.validUntil)}`}>
         <p className="m-0 text-[14px] text-[#475569]">{quoteSystemSummary(quote)}</p>
         <ul className="m-0 flex list-none flex-col p-0">
@@ -103,10 +104,17 @@ export function PriceRebatesView() {
           ))}
         </ul>
       </Panel>
+        <Panel title="Questions about a line?">
+          <p className="m-0 text-[14px] text-[#475569]">EasyLink AI can explain any line, rebate or payment option on your quote.</p>
+          <div>
+            <AskButton question="Can you explain each line and rebate on my quote?">Explain my quote</AskButton>
+          </div>
+        </Panel>
+      </div>
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">
           <Stat label="Rebates applied" value={formatCents(savedCents)} tone="good" />
-          <Stat label={`Deposit (${depositLabel(quote)})`} value={formatCents(quote.depositCents)} hint={quote.depositPaidAt ? "Paid" : undefined} />
+          <Stat label={depositLabel(quote)} value={formatCents(quote.depositCents)} hint={quote.depositPaidAt ? "Paid" : undefined} />
           <Stat label="Balance on completion" value={formatCents(balanceCents(quote))} />
           <Stat label="Quote" value={`#${quote.number}`} hint={`Version ${quote.version}`} />
         </div>
@@ -117,12 +125,6 @@ export function PriceRebatesView() {
           <div className="flex flex-wrap gap-2">
             <ButtonLink href="/customers/payments" icon="payments">Go to payments</ButtonLink>
             <ButtonLink href={`/customers/design?quote=${encodeURIComponent(quote.id)}#quotes`} variant={isOpen(quote) ? "primary" : "quiet"}>{isOpen(quote) ? "Read and accept this quote" : "Open the full quote"}</ButtonLink>
-          </div>
-        </Panel>
-        <Panel title="Questions about a line?">
-          <p className="m-0 text-[14px] text-[#475569]">EasyLink AI can explain any line, rebate or payment option on your quote.</p>
-          <div>
-            <AskButton question="Can you explain each line and rebate on my quote?">Explain my quote</AskButton>
           </div>
         </Panel>
       </div>
@@ -179,7 +181,7 @@ export function AdditionalWorksView() {
         <h2 className="m-0 text-[17px] font-bold">Works some homes need</h2>
         <div className="grid gap-5 sm:grid-cols-2 sm:max-xl:*:last:odd:col-span-2 xl:grid-cols-6 xl:*:col-span-2 xl:*:nth-[n+4]:col-span-3">
           {COMMON_WORKS.map((w) => (
-            <div key={w.title} className="flex flex-col gap-3 rounded-[20px] border border-[#E2E8F0] bg-white p-5">
+            <div key={w.title} className="flex flex-col gap-3 hp-card">
               <span className="flex size-10 items-center justify-center rounded-[12px] bg-[#FFF4D6] text-[#7A3E00]">
                 <PortalIcon name={w.icon} size={20} />
               </span>
@@ -209,7 +211,7 @@ export function MyInstallerView() {
   if (job === undefined) return <Skeleton className="h-[260px]" />;
   const dates = job?.installDates;
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <Panel title="Your installer">
         {job?.installerName ? (
           <>
@@ -258,7 +260,7 @@ export function MyInstallerView() {
 
 export function VoiceConciergeView() {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid items-start gap-6 lg:grid-cols-2">
       <section className="flex flex-col gap-4 rounded-[24px] bg-[#0B1A2E] p-6 text-white sm:p-8">
         <span className="flex size-12 items-center justify-center rounded-[14px] bg-[#F68A0A] text-[#3B1D00]">
           <PortalIcon name="spark" size={24} />
@@ -277,7 +279,7 @@ export function VoiceConciergeView() {
           </button>
         </div>
       </section>
-      <section className="flex flex-col gap-4 rounded-[24px] border border-[#E2E8F0] bg-white p-6 sm:p-8">
+      <section className="flex flex-col gap-4 hp-card">
         <span className="flex size-12 items-center justify-center rounded-[14px] bg-[#FFF4D6] text-[#7A3E00]">
           <PortalIcon name="messages" size={24} />
         </span>
@@ -320,7 +322,7 @@ export function PrivacyConsentView({ email }: { email?: string | null }) {
   const mail = (subject: string) =>
     `mailto:${EASYLINK_EMAIL}?subject=${encodeURIComponent(`${subject} (customer portal)`)}&body=${encodeURIComponent(`Hi EasyLink,\n\n${subject}.\n\nMy account email: ${email ?? ""}\n\nThanks`)}`;
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <Panel title="What we hold about you">
         <ul className="m-0 flex list-none flex-col p-0">
           {DATA_HELD.map(([k, v]) => (
@@ -369,7 +371,7 @@ export function PrivacyConsentView({ email }: { email?: string | null }) {
 
 export function ComingSoonView({ icon, title, body, points, now }: { icon: PortalIconName; title: string; body: string; points: string[]; now: { label: string; href: string } }) {
   return (
-    <section className="flex flex-col gap-5 rounded-[24px] border border-[#E2E8F0] bg-white p-6 sm:p-8">
+    <section className="flex flex-col gap-5 hp-card">
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex size-12 items-center justify-center rounded-[14px] bg-[#0B1A2E] text-[#FFE866]">
           <PortalIcon name={icon} size={24} />

@@ -127,7 +127,7 @@ export function CustomerVpp() {
               5:30 pm to 7:00 pm · up to 4 kW from your battery
             </strong>
             <p className="mt-0.5 mb-0 text-[13px]" style={{ color: "#C3CFDF" }}>
-              Price spike forecast in NSW. Estimated credit A$[4]. Your battery
+              Price spike forecast in NSW. Your battery
               won&rsquo;t go below {reserve}%.
             </p>
           </div>
@@ -186,7 +186,7 @@ export function CustomerVpp() {
               ))}
             </div>
             <span className="text-[12px]" style={{ color: SLATE }}>
-              Credits would appear on your [Retailer partner] bill each month.
+              Credits would appear on your electricity bill each month.
             </span>
           </section>
 

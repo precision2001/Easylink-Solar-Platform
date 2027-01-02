@@ -14,12 +14,13 @@ import { designProductSummaryItems } from "@/lib/customers/design-products";
 import type { DesignSummaryItem } from "@/components/customer/products/types";
 import { useAppSelector } from "@/lib/store/hooks";
 import { addLineToCart } from "@/components/cart/AddToCartButton";
+import { EmptyCard, Skeleton } from "@/components/customer/portal/PortalParts";
 import { MyOrders } from "@/components/cart/MyOrders";
 import { CUSTOMER_PORTAL } from "@/utils/constant";
 
 export default function SolarProductsPage() {
   const user = useAppSelector((s) => s.customerAuth.user);
-  const [products, setProducts] = useState<SolarProduct[]>([]);
+  const [products, setProducts] = useState<SolarProduct[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterValue>("all");
   const [selectedDesignProducts, setSelectedDesignProducts] = useState<
@@ -59,8 +60,8 @@ export default function SolarProductsPage() {
   }, []);
 
   const filteredProducts = useMemo(() => {
-    if (filter === "all") return products;
-    return products.filter((p) => p.category === filter);
+    if (filter === "all") return products ?? [];
+    return (products ?? []).filter((p) => p.category === filter);
   }, [filter, products]);
 
 
@@ -68,12 +69,23 @@ export default function SolarProductsPage() {
     <div className="flex flex-col">
 
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-4 py-5 md:gap-5 md:px-5">
-        <PortalPageHeader title={CUSTOMER_PORTAL.products.title} intro={CUSTOMER_PORTAL.products.subtitle} actions={<CategoryFilterChips value={filter} onChange={setFilter} />} />
+        <PortalPageHeader title={CUSTOMER_PORTAL.products.title} intro={CUSTOMER_PORTAL.products.subtitle} />
+        <CategoryFilterChips value={filter} onChange={setFilter} />
 
         {error ? (
-          <div className="customer-cream-card-bg customer-cream-card-border rounded-[10px] border p-6 text-sm text-warm-ink">
+          <EmptyCard icon="products" title="We couldn't load the products">
             {error}
+          </EmptyCard>
+        ) : products === null ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-[340px]" />
+            ))}
           </div>
+        ) : filteredProducts.length === 0 ? (
+          <EmptyCard icon="products" title="Nothing in this group right now">
+            Try another group, or ask us and we&rsquo;ll find the right product for your home.
+          </EmptyCard>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {filteredProducts.map((product) => (
@@ -100,9 +112,7 @@ export default function SolarProductsPage() {
           <SelectedDesignProductsSection items={selectedDesignProducts} />
         ) : null}
 
-        <div className="customer-cream-card-bg customer-cream-card-border rounded-[10px] border p-4">
-          <MyOrders portal="customer" />
-        </div>
+        <MyOrders portal="customer" />
       </main>
     </div>
   );

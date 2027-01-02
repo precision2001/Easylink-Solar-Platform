@@ -154,8 +154,7 @@ export default function CustomerProfilePage() {
             headerAction={
               <button
                 type="button"
-                className="flex items-center gap-1 font-dm-sans text-[10px] font-semibold leading-[15px] text-orange-amber"
-                style={{ fontVariationSettings: "'opsz' 14" }}
+                className="inline-flex min-h-11 items-center gap-2 rounded-[13px] bg-[#FFF1C4] px-4 text-[15px] font-bold text-[#0B1736] hover:bg-[#FFE45C]"
                 onClick={() => {
                   setSaveError(null);
                   setEditOpen(true);
@@ -163,7 +162,7 @@ export default function CustomerProfilePage() {
               >
                 <Icon
                   name="Pencil"
-                  className="size-3 shrink-0"
+                  className="size-4 shrink-0"
                   aria-hidden
                 />
                 Edit
@@ -177,53 +176,34 @@ export default function CustomerProfilePage() {
                 lastName={user?.lastName}
               />
               <div className="text-center">
-                <p className="font-inter text-base font-bold leading-6 text-warm-ink">
+                <p className="font-source-sans text-[24px] font-extrabold leading-tight">
                   {displayName}
                 </p>
                 <p
-                  className="mt-1 font-dm-sans text-[11px] font-normal leading-[16.5px] text-warm-gray"
-                  style={{ fontVariationSettings: "'opsz' 9" }}
+                  className="mt-1 font-dm-sans text-[16px] leading-[1.5] text-warm-gray"
                 >
                   Solar customer
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 flex flex-col gap-3">
+            <dl className="m-0 mt-5 flex flex-col gap-4">
               <ProfileContactField
-                icon={
-                  <Icon
-                    name="Mail"
-                    className="size-3 shrink-0 text-warm-gray"
-                    aria-hidden
-                  />
-                }
+                icon="send"
                 label="Email"
                 value={email}
               />
               <ProfileContactField
-                icon={
-                  <Icon
-                    name="Phone"
-                    className="size-3 shrink-0 text-warm-gray"
-                    aria-hidden
-                  />
-                }
+                icon="messages"
                 label="Phone"
                 value={phone}
               />
               <ProfileContactField
-                icon={
-                  <Icon
-                    name="Mail"
-                    className="size-3 shrink-0 text-warm-gray"
-                    aria-hidden
-                  />
-                }
+                icon="home"
                 label="Address"
                 value={address}
               />
-            </div>
+            </dl>
           </CustomerPanelCard>
 
           <CustomerPanelCard
@@ -238,25 +218,22 @@ export default function CustomerProfilePage() {
           >
             <div className="flex flex-col gap-3">
               {accountCreated ? (
-                <div className="flex items-center justify-between gap-2 text-xs">
+                <div className="flex items-center justify-between gap-2 text-[16px]">
                   <span
                     className="font-dm-sans text-warm-gray"
-                    style={{ fontVariationSettings: "'opsz' 9" }}
                   >
                     Account created
                   </span>
                   <span
                     className="font-dm-sans font-medium text-warm-ink"
-                    style={{ fontVariationSettings: "'opsz' 14" }}
                   >
                     {accountCreated}
                   </span>
                 </div>
               ) : null}
-              <div className="flex items-center justify-between gap-2 text-xs">
+              <div className="flex items-center justify-between gap-2 text-[16px]">
                 <span
                   className="font-dm-sans text-warm-gray"
-                  style={{ fontVariationSettings: "'opsz' 9" }}
                 >
                   Account status
                 </span>
@@ -267,7 +244,6 @@ export default function CustomerProfilePage() {
             <div className="mt-4 border-t customer-cream-card-border pt-4">
               <p
                 className="font-dm-sans text-[9px] font-normal uppercase leading-[13.5px] tracking-[0.3px] text-warm-gray"
-                style={{ fontVariationSettings: "'opsz' 9" }}
               >
                 Platform
               </p>
@@ -302,15 +278,13 @@ export default function CustomerProfilePage() {
                   >
                     {documentsLoading ? (
                       <p
-                        className="font-dm-sans text-[11px] font-normal leading-[16.5px] text-warm-gray"
-                        style={{ fontVariationSettings: "'opsz' 9" }}
+                        className="font-dm-sans text-[16px] leading-[1.5] text-warm-gray"
                       >
                         Loading documents…
                       </p>
                     ) : documentsError ? (
                       <p
                         className="font-dm-sans text-[11px] font-normal leading-[16.5px] text-red-600"
-                        style={{ fontVariationSettings: "'opsz' 9" }}
                       >
                         {documentsError}
                       </p>
@@ -325,17 +299,12 @@ export default function CustomerProfilePage() {
                       ))
                     ) : (
                       <p
-                        className="font-dm-sans text-[11px] font-normal leading-[16.5px] text-warm-gray"
-                        style={{ fontVariationSettings: "'opsz' 9" }}
+                        className="font-dm-sans text-[16px] leading-[1.5] text-warm-gray"
                       >
-                        No documents shared yet.
+                        Nothing shared yet. Documents from EasyLink and your installer will be listed here.
                       </p>
                     )}
                   </div>
-                  <div
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[var(--color-cream-50)] to-transparent"
-                    aria-hidden
-                  />
                 </div>
               </div>
             </div>
