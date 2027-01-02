@@ -29,6 +29,7 @@ import { PORTAL_PLACES, portalPageFor, type PortalPage, type PortalPlace } from 
 import { SunPath } from "./SunPath";
 import type { HomeFlow, HomeView, HomeWorld } from "./home-world";
 import "./portal-frame.css";
+import "./portal-cards.css";
 
 const AddressMap = dynamic(() => import("./AddressMap"), { ssr: false });
 

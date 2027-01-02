@@ -19,10 +19,10 @@ export function Panel({
   id?: string;
 }) {
   return (
-    <section id={id} className={`flex flex-col gap-4 rounded-[20px] border border-[#E2E8F0] bg-white p-5 sm:p-6 ${className}`}>
+    <section id={id} className={`hp-card flex flex-col gap-4 ${className}`}>
       {title || meta ? (
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          {title ? <h2 className="m-0 text-[17px] font-bold text-[#0F172A]">{title}</h2> : null}
+          {title ? <h2 className="hp-h2">{title}</h2> : null}
           {meta ? <span className="text-[13px] text-[#5B6B80]">{meta}</span> : null}
         </div>
       ) : null}
@@ -33,9 +33,9 @@ export function Panel({
 
 export function Stat({ label, value, hint, tone = "plain" }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "plain" | "good" }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-[14px] bg-[#F4F6FA] px-3.5 py-3">
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-[14px] bg-[#FFEFBF] px-4 py-3.5">
       <span className="text-[12.5px] text-[#5B6B80]">{label}</span>
-      <span className={`truncate text-[20px] font-bold tabular-nums ${tone === "good" ? "text-[#15803D]" : "text-[#0F172A]"}`}>{value}</span>
+      <span className={`truncate font-source-sans text-[24px] font-extrabold tabular-nums ${tone === "good" ? "text-[#15803D]" : "text-[#0F172A]"}`}>{value}</span>
       {hint ? <span className="truncate text-[12px] text-[#5B6B80]">{hint}</span> : null}
     </div>
   );
@@ -53,8 +53,8 @@ export function ButtonLink({
   icon?: PortalIconName;
 }) {
   const styles = {
-    primary: "bg-[#F68A0A] text-[#3B1D00] hover:bg-[#FF9A1F]",
-    dark: "bg-[#0B1A2E] text-white hover:bg-[#16304F]",
+    primary: "bg-[linear-gradient(100deg,#FFE45C,#FFB70F)] text-[#0B1736] hover:brightness-105",
+    dark: "bg-[#0B1736] text-[#FFE45C] hover:bg-[#1A3468]",
     quiet: "border border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#64748B]",
     "ghost-dark": "border border-[#3E5A80] text-white hover:bg-white/[0.06]",
   }[variant];
@@ -81,7 +81,7 @@ export function JourneySteps({ milestones }: { milestones: Pick<JourneyMilestone
             key={m.key}
             aria-current={now ? "step" : undefined}
             className={`flex flex-col gap-1.5 rounded-[14px] border p-3 ${
-              now ? "border-[#F68A0A] bg-[#FFF4D6]" : done ? "border-[#BBF7D0] bg-[#ECFDF3]" : "border-[#E2E8F0] bg-[#F8FAFC]"
+              now ? "border-[#F68A0A] bg-[#FFF4D6]" : done ? "border-[#BBF7D0] bg-[#ECFDF3]" : "border-transparent bg-[#F6F4EC]"
             }`}
           >
             <span className={`flex items-center gap-1 text-[12px] font-bold ${now ? "text-[#7A3E00]" : done ? "text-[#15803D]" : "text-[#5B6B80]"}`}>
@@ -98,15 +98,29 @@ export function JourneySteps({ milestones }: { milestones: Pick<JourneyMilestone
 
 export function EmptyNote({ icon, title, children }: { icon: PortalIconName; title: string; children?: ReactNode }) {
   return (
-    <div className="flex items-start gap-3 rounded-[14px] bg-[#F4F6FA] p-4">
+    <div className="flex items-start gap-3 rounded-[18px] bg-[#FFF6DA] p-5">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-[#0B1A2E]">
         <PortalIcon name={icon} size={20} />
       </span>
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="m-0 text-[14.5px] font-bold text-[#0F172A]">{title}</p>
+        <p className="m-0 text-[17px] font-bold text-[#0F172A]">{title}</p>
         {children ? <div className="text-[13.5px] leading-[1.5] text-[#475569]">{children}</div> : null}
       </div>
     </div>
+  );
+}
+
+/** A page or section with nothing in it yet: what will be here, and what to do next. */
+export function EmptyCard({ icon, title, children, actions }: { icon: PortalIconName; title: string; children: ReactNode; actions?: ReactNode }) {
+  return (
+    <section className="hp-card hp-empty">
+      <span className="hp-empty-icon">
+        <PortalIcon name={icon} size={32} />
+      </span>
+      <h2 className="hp-h2">{title}</h2>
+      <p>{children}</p>
+      {actions ? <div className="hp-empty-do">{actions}</div> : null}
+    </section>
   );
 }
 

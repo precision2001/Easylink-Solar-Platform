@@ -1,5 +1,6 @@
 "use client";
 
+import { ButtonLink, EmptyCard } from "@/components/customer/portal/PortalParts";
 import { PortalPageHeader } from "@/components/customer/portal/CustomerPortalShell";
 import { useEffect, useState } from "react";
 
@@ -99,7 +100,9 @@ export default function CustomerReviewPage() {
         <PortalPageHeader title="Review your installer" intro="Tell us how your install went once your system is live." />
         {!jobs && <p className="text-[14px] text-[#475569]">Loading…</p>}
         {jobs && jobs.length === 0 && (
-          <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">You can leave a review once your system is live.</div>
+          <EmptyCard icon="spark" title="Your review opens when your system is live" actions={<ButtonLink href="/customers/project" variant="dark">See my progress</ButtonLink>}>
+            Once the install is finished and switched on, you can rate your installer here.
+          </EmptyCard>
         )}
         {jobs?.map((j) => <ReviewCard key={j.leadId} job={j} onDone={load} />)}
       </main>

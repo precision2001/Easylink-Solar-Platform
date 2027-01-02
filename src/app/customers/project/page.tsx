@@ -1,5 +1,6 @@
 "use client";
 
+import { ButtonLink, EmptyCard } from "@/components/customer/portal/PortalParts";
 import { PortalPageHeader } from "@/components/customer/portal/CustomerPortalShell";
 import { useEffect, useState } from "react";
 import { CustomerBookingCard } from "@/components/booking/CustomerBookingCard";
@@ -36,8 +37,8 @@ export default function CustomerProjectPage() {
         <CustomerBookingCard variant="row" />
         <WhatsAppContact title="Questions about your installation?" line="WhatsApp the EasyLink Solar team about bookings, install day or paperwork." context="I have a question about my project." />
         {state === "loading" && <p className="text-[14px] text-[#475569]">Loading…</p>}
-        {state === "none" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project will appear here once EasyLink has set it up.</div>}
-        {state === "offline" && <div className="rounded-[14px] border border-[#E3E8EF] bg-white p-6 text-[14px] text-[#334155]">Your project files will appear here soon.</div>}
+        {state === "none" && <EmptyCard icon="project" title="Your project hasn't started yet" actions={<ButtonLink href="/customers/pricing" variant="dark">See price and rebates</ButtonLink>}>Every step of your install shows here once EasyLink has set up your project.</EmptyCard>}
+        {state === "offline" && <EmptyCard icon="project" title="Your project files are on the way">They will show here soon.</EmptyCard>}
         <MyJob />
         <PowerBillCard portal="customer" />
         <CustomerStcSigning />

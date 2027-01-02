@@ -21,6 +21,7 @@ const LiveKitCallOverlay = dynamic(
   { ssr: false },
 );
 import type { CustomerUser } from "@/lib/store/customerAuthSlice";
+import { EmptyCard } from "@/components/customer/portal/PortalParts";
 import { CustomerAvatar } from "@/components/customer/CustomerAvatar";
 import { initialsFromDisplayName } from "@/lib/customer/initialsFromName";
 import {
@@ -76,10 +77,7 @@ export function PortalRealtimeMessagesPanel({
     [chat.activeContactName],
   );
 
-  const emptyHint =
-    portal === "customer"
-      ? "No installers are linked to your projects yet. When a lead is assigned to an installer, you can chat here."
-      : "No customers are linked to your assigned leads yet.";
+  const emptyHint = "No customers are linked to your assigned leads yet.";
 
   if (chat.loadState === "loading") {
     return (
@@ -94,6 +92,14 @@ export function PortalRealtimeMessagesPanel({
       <div className="customer-cream-card-bg customer-cream-card-border rounded-[10px] border px-4 py-8 text-center font-dm-sans text-sm text-red-600">
         {chat.loadError ?? "Could not load messages."}
       </div>
+    );
+  }
+
+  if (chat.contacts.length === 0 && portal === "customer") {
+    return (
+      <EmptyCard icon="messages" title="Your installer isn't linked yet">
+        Once an installer is assigned to your project, you can message them here.
+      </EmptyCard>
     );
   }
 

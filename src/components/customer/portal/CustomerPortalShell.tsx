@@ -20,11 +20,11 @@ export function PortalPageHeader({
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <h1 className="m-0 font-source-sans text-[30px] font-extrabold leading-[1.15] tracking-[-0.01em] text-[#0F172A] sm:text-[34px]">
+      <div className="flex min-w-0 flex-col gap-2.5">
+        <h1 className="m-0">
           {title}
         </h1>
-        {intro ? <p className="m-0 max-w-[720px] text-[15px] leading-[1.55] text-[#475569]">{intro}</p> : null}
+        {intro ? <p className="hp-lead">{intro}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>

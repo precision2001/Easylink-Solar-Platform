@@ -6,11 +6,11 @@ export type FilterValue = "all" | SolarProductCategory;
 
 const OPTIONS: { value: FilterValue; label: string }[] = [
   { value: "all", label: "All" },
-  { value: "panel", label: "Panel" },
-  { value: "inverter", label: "Inverter" },
-  { value: "battery", label: "Battery" },
-  { value: "ev-charger", label: "EV charger" },
-  { value: "heat-pump", label: "Heat pump" },
+  { value: "panel", label: "Panels" },
+  { value: "inverter", label: "Inverters" },
+  { value: "battery", label: "Batteries" },
+  { value: "ev-charger", label: "EV chargers" },
+  { value: "heat-pump", label: "Heat pumps" },
   { value: "portable-power", label: "Portable power" },
 ];
 
@@ -22,7 +22,7 @@ type Props = {
 export function CategoryFilterChips({ value, onChange }: Props) {
   return (
     <div
-      className="customer-cream-card-bg customer-cream-card-border inline-flex flex-wrap gap-1 rounded-lg border p-1"
+      className="hp-filters"
       role="group"
       aria-label="Filter by category"
     >
@@ -33,12 +33,7 @@ export function CategoryFilterChips({ value, onChange }: Props) {
             key={opt.value}
             type="button"
             onClick={() => onChange(opt.value)}
-            className={`rounded-md px-3 py-1.5 font-dm-sans text-[10px] font-semibold uppercase leading-[15px] tracking-[0.3px] transition-colors ${
-              active
-                ? "customer-chip-active"
-                : "text-warm-gray hover:bg-black/[0.04]"
-            }`}
-            style={{ fontVariationSettings: "'opsz' 14" }}
+            aria-pressed={active}
           >
             {opt.label}
           </button>
